@@ -8,6 +8,12 @@
 //      final → trust → footer), carry .view-home + hidden, and
 //      Hype Stories has NO homepage section (its menu link and
 //      its own panel page are untouched).
+//      →255 (2026-11-28): Emil reordered the home flow —
+//      hero → featured → leaderboard (now its OWN section) →
+//      more → battle (a compact VS teaser first; the full
+//      card opens on tap) → board → merch → final → trust →
+//      footer. §A asserts the new order; §C1 drives the
+//      teaser → open path before the card assertions.
 //   B. Wiring statics: renderAll calls renderHome230 behind the
 //      house typeof guard; loadDaily100 re-renders the home
 //      sections at BOTH exits; the R230 block calls the same
@@ -54,9 +60,9 @@ const css = read("public/styles.css");
 const serverJs = read("server.js");
 
 // ---------- A. statics: pins, hero, section order, stories ----------
-assert(home.includes('src="app.js?v=248"') && home.includes('href="styles.css?v=237"'), "A: asset pins — app.js v226 / styles v219 (Round 230) — →231: app.js now v227 (Round 231); styles keeps v219 (unchanged this round) — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('src="app.js?v=249"') && home.includes('href="styles.css?v=238"'), "A: asset pins — app.js v226 / styles v219 (Round 230) — →231: app.js now v227 (Round 231); styles keeps v219 (unchanged this round) — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 {
-  const hero = home.slice(home.indexOf('<div class="hero view-home"'), home.indexOf('id="homeBattle230"'));
+  const hero = home.slice(home.indexOf('<div class="hero view-home"'), home.indexOf('id="homeFeat230"'));
   assert(hero.includes('id="heroVideo"') && hero.includes('data-src="/hero-film.mp4"'), "A: the hero film is untouched (same video, same source)");
   assert(hero.includes("Watch Highlights"), "A: the hero keeps its gold Watch Highlights button");
   assert(hero.includes('<p class="hero-explainer230">Watch youth sports highlights. Vote for your favorite plays.</p>'), "A: Emil's explainer line rides under the hero CTAs, verbatim");
@@ -64,18 +70,20 @@ assert(home.includes('src="app.js?v=248"') && home.includes('href="styles.css?v=
   assert(appJs.includes('link.id = "heroBattleLink230"') && appJs.includes('link.textContent = "Vote in Today\'s Battle ↓"') && appJs.includes('link.href = "#homeBattle230"'), "A: app.js creates the hero battle anchor (id, label, target) when a battle is available");
 }
 {
-  const order = ['<div class="hero view-home"', 'id="homeBattle230"', 'id="homeFeat230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'class="final view-home"', 'class="trust view-home"', "<footer"];
+  const order = ['<div class="hero view-home"', 'id="homeFeat230"', 'id="homeLb230"', 'id="homeMore230"', 'id="homeBattle230"', 'id="plays"', 'id="merchTeaser125"', 'class="final view-home"', 'class="trust view-home"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
   assert(idx.every((i) => i > -1), "A: every B2 section marker is present on the page");
-  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: home-flow order is hero → Today's Battle → Featured → More Highlights → board → Hype Frame → final CTA → trust → footer");
-  for (const id of ["homeBattle230", "homeFeat230", "homeMore230"]) {
+  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: home-flow order is hero → Featured → Leaderboard → More Highlights → Today's Battle → board → Hype Frame → final CTA → trust → footer — →255: Emil's reorder (was hero → battle → featured → more in R230)");
+  for (const id of ["homeBattle230", "homeFeat230", "homeMore230", "homeLb230"]) {
     const tag = home.slice(home.indexOf(`id="${id}"`) - 60, home.indexOf(`id="${id}"`) + 30);
     assert(tag.includes("view-home") && tag.includes("hidden"), `A: #${id} carries .view-home and starts hidden (its renderer unhides it only with content)`);
   }
-  const battle = home.slice(home.indexOf('id="homeBattle230"'), home.indexOf('id="homeFeat230"'));
-  assert(battle.includes("Today's Battle") && battle.includes("Which play wins?") && battle.includes('id="homeBattleBody230"'), "A: the battle section carries its eyebrow, Emil's question and the render host");
-  const more = home.slice(home.indexOf('id="homeMore230"'), home.indexOf('id="plays"'));
-  assert(more.includes("More Highlights") && more.includes("Leaderboard") && more.includes('id="homeMoreGrid230"') && more.includes('id="homeLbRows230"') && more.includes('id="homeLbTabMonth230"') && more.includes('id="homeLbTabFame230"'), "A: the More Highlights section carries the tiles grid, the Leaderboard heading, its two tabs and the rows host — the leaderboard lives INSIDE the section");
+  const battle = home.slice(home.indexOf('id="homeBattle230"'), home.indexOf('id="plays"'));
+  assert(battle.includes('id="homeBattleBody230"') && !battle.includes("Which play wins?"), "A: the battle section carries the render host — →255: the eyebrow + question ride the OPENED render (homeBattleHead255), not the static markup; the section's first paint is the VS teaser");
+  const lbSec = home.slice(home.indexOf('id="homeLb230"'), home.indexOf('id="homeMore230"'));
+  assert(lbSec.includes("Leaderboard") && lbSec.includes('id="homeLbRows230"') && lbSec.includes('id="homeLbTabMonth230"') && lbSec.includes('id="homeLbTabFame230"'), "A: the leaderboard has its OWN section (→255) carrying the heading, its two tabs and the rows host");
+  const more = home.slice(home.indexOf('id="homeMore230"'), home.indexOf('id="homeBattle230"'));
+  assert(more.includes("More Highlights") && more.includes('id="homeMoreGrid230"') && !more.includes('id="homeLbRows230"'), "A: the More Highlights section carries the tiles grid only — →255: the leaderboard no longer lives inside it");
   const homeFlow = home.slice(home.indexOf('<div class="hero view-home"'), home.indexOf('id="plays"'));
   assert(!homeFlow.includes('data-panel="stories"') && !homeFlow.includes('class="stories') && !homeFlow.includes("stories-title"), "A: no Hype Stories section anywhere in the homepage's home flow (the stories panel is a separate page-mode panel, checked below)");
   assert(home.includes('<a href="/stories">Hype Stories</a>'), "A: the hamburger-menu Hype Stories link is untouched");
@@ -163,10 +171,15 @@ vm.runInContext(helpers + "\n" + block230, sb);
 const $id = (id) => REG.get(id);
 
 try {
-  // C1: battle available, unpicked — card + hero anchor render from d100.daily.
+  // C1: battle available, unpicked — →255: the section's first
+  // paint is the compact VS teaser; a tap (homeBattleOpen255)
+  // opens the full card, whose assertions stand as built.
   sb.d100.daily = { available: true, practice: false, date: "2026-11-27", a: P71, b: P51, yourPick: null, split: null };
   vm.runInContext("renderHomeBattle230()", sb);
   assert($id("homeBattle230").hidden === false, "C: the battle section unhides when a matchup is available");
+  const tz = $id("homeBattleBody230").innerHTML;
+  assert(tz.includes("hb255-teaser") && tz.includes('src="/uploads/poster-71.jpg"') && tz.includes('src="/uploads/poster-51.jpg"') && tz.includes("VS") && tz.includes("Tap to play") && !tz.includes("hb230-card") && !tz.includes("homeBattlePick230"), "C: →255: the first paint is the VS teaser — both posters, VS, 'Tap to play', no full cards, no Vote buttons");
+  vm.runInContext("homeBattleOpen255()", sb);
   const bb = $id("homeBattleBody230").innerHTML;
   assert(bb.includes('src="/uploads/poster-71.jpg"') && bb.includes('src="/uploads/poster-51.jpg"'), "C: the battle thumbnails are the plays' poster stills");
   assert(bb.includes("homeBattlePick230('A')") && bb.includes("homeBattlePick230('B')") && bb.includes(">Vote A</button>") && bb.includes(">Vote B</button>"), "C: Vote A / Vote B sit beneath their sides, wired to the home pick entry");

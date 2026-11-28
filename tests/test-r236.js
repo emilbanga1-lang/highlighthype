@@ -68,7 +68,7 @@ const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=237"') && home.includes('src="app.js?v=248"'), "A: asset pins — app.js now v232 (Round 236); styles now v223 (Round 236) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('href="styles.css?v=238"') && home.includes('src="app.js?v=249"'), "A: asset pins — app.js now v232 (Round 236); styles now v223 (Round 236) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 
 // ---- B. the tab control is gone from the homepage ----
 assert(!home.includes('class="viewseg"'), "B: no .viewseg tab control anywhere in the homepage markup");
@@ -111,7 +111,7 @@ const feedGoSrc = appJs.slice(appJs.indexOf("window.feedGo189"), appJs.indexOf("
 assert(feedGoSrc.includes('homeLbLanding232("month")') && feedGoSrc.includes('switchView(view)'), "F: the feed's Leaderboard landing still goes to the homepage leaderboard; its other tabs still switch views");
 const slimHandler = appJs.slice(appJs.indexOf('$("#contestSlim123")?.addEventListener'), appJs.indexOf('$("#contestSlim123")?.addEventListener') + 420);
 assert(slimHandler.includes('homeLbLanding232("month")') && slimHandler.includes('switchView("month")') && slimHandler.includes("scrollBoardIntoView122()"), "F: the slim line's tap now lands on the homepage leaderboard (homeLbLanding232), with the old Month-view switch as its fallback");
-assert(appJs.includes("function homeLbLanding232(tab)") && appJs.includes('document.getElementById("homeMore230")'), "F: homeLbLanding232 stands — it paints the leaderboard tab and scrolls the More Highlights section in");
+assert(appJs.includes("function homeLbLanding232(tab)") && appJs.includes('document.getElementById("homeMore230")'), "F: homeLbLanding232 stands — it paints the leaderboard tab and scrolls the leaderboard's section in (→255: #homeLb230 first, the More Highlights section as its fallback)");
 const advSrc = appJs.slice(appJs.indexOf("function applyDefaultView()"), appJs.indexOf("/* ---------------- media + cards"));
 assert(advSrc.includes('switchView((CONTEST.entries || []).length ? "month" : "all")'), "F: the default landing rule is unchanged (Month when the contest has entries, Watch otherwise)");
 const goSubmitSrc = appJs.slice(appJs.indexOf("function goSubmit()"), appJs.indexOf("function openUploadOverlay") > -1 ? appJs.indexOf("function goSubmit()") + 1400 : appJs.indexOf("function goSubmit()") + 1400);
@@ -194,7 +194,7 @@ assert(bootSrc.includes('const ap236 = document.querySelector(".panel.active")')
       await new Promise((r) => setTimeout(r, 400));
     }
     assert(served.length > 0, "H: the server serves the homepage from a scratch DATA_DIR");
-    assert(served.includes('src="app.js?v=248"') && served.includes('href="styles.css?v=237"'), "H: the served homepage carries the v232/v223 pins — →238: served pins now v234/v225 (Round 238) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(served.includes('src="app.js?v=249"') && served.includes('href="styles.css?v=238"'), "H: the served homepage carries the v232/v223 pins — →238: served pins now v234/v225 (Round 238) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
     assert(!served.includes('class="viewseg"') && !served.includes('id="contestStrip"'), "H: the served homepage has no tab control and no banner card");
     assert(served.includes('id="seeAllRow"') && served.includes("See all plays →") && served.includes('id="homeLbRows230"'), "H: the served homepage keeps See all plays and the homepage leaderboard");
   } finally {

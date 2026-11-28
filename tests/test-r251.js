@@ -70,7 +70,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=237"') && home.includes('src="app.js?v=248"'), "A: asset pins — app.js v245 / styles v234 (Round 251)");
+assert(home.includes('href="styles.css?v=238"') && home.includes('src="app.js?v=249"'), "A: asset pins — app.js v245 / styles v234 (Round 251)");
 assert(css.includes("Round 251"), "A: styles.css carries the Round 251 marker note at the tile-media rules");
 
 // ---- B. statics: the fix's shape ----
@@ -207,10 +207,21 @@ try {
     const state = await page.evaluate(() => [...document.querySelectorAll("#allBoard .tile")].map((tile) => {
       const v = tile.querySelector("video");
       return { poster: v ? v.getAttribute("poster") : null, src: v ? v.getAttribute("src") : null,
+        beyondBand: tile.getBoundingClientRect().top > window.innerHeight * 2,
         vote: !!tile.querySelector('[onclick*="toggleVote"]') };
     }));
     assert(state.length === N && state.every((t) => t.poster), "E1: with all media blocked, EVERY board tile still carries its poster — the board paints posters, never black boxes");
-    assert(state.every((t) => !t.src), "E1: no tile carries a video src at render — zero video bytes are fetched for the board's off-screen tiles");
+    // →255: the src assertion is band-aware. The gate's band is
+    // the viewport + a full viewport of margin (rootMargin
+    // 100%); a tile inside it loads BY DESIGN (the fetch head
+    // start is the round's point). Round 255 shortened the home
+    // stack above the board (teaser instead of the full battle
+    // card; the leaderboard's empty state no longer pads the
+    // More section), so the board's first tile now legitimately
+    // sits inside the band on this entry-less fixture. What the
+    // assertion protects — zero video bytes for tiles nobody is
+    // near — is asserted on every tile BEYOND the band.
+    assert(state.some((t) => t.beyondBand) && state.filter((t) => t.beyondBand).every((t) => !t.src), "E1: no tile BEYOND the gate's band carries a video src at render — zero video bytes are fetched for the board's far tiles (tiles inside the band load by design — the R251 head start)");
     assert(state.every((t) => t.vote), "E1: every tile keeps its Vote control wired to toggleVote (contract unchanged)");
     await ctx.close();
   }

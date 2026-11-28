@@ -49,7 +49,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('src="app.js?v=248"') && home.includes('href="styles.css?v=237"'), "A: asset pins — app.js v236 / styles v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('src="app.js?v=249"') && home.includes('href="styles.css?v=238"'), "A: asset pins — app.js v236 / styles v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 
 // ---- B. statics ----
 // B1 (item 1): the clarifier + the relabeled skip.
@@ -157,6 +157,7 @@ const rowCount = (html) => (html.match(/data-tile-id=/g) || []).length;
 // ---- C. VM drive: the battle card (item 1) ----
 sb.d100.daily = { available: true, practice: false, a: P77, b: P78, yourPick: null, split: null };
 run("renderHomeBattle230()");
+run("homeBattleOpen255()"); // →255: the section first paints the VS teaser — open the full card before its assertions
 let bb = $id("homeBattleBody230").innerHTML;
 assert((bb.split("hb230-official240").length - 1) === 1 && bb.includes("Today's official matchup — votes here decide today's winner."), "C: an official day renders the clarifier exactly once");
 assert(bb.includes("Try another battle →") && !bb.includes("Skip matchup") && !bb.includes("hb230-practice"), "C: the official card's skip is 'Try another battle' — no old label, no practice line");
@@ -280,7 +281,7 @@ if (fs.existsSync(deployDir)) {
       } catch { await wait(250); }
     }
     servedApp = await (await fetch("http://127.0.0.1:3541/app.js")).text();
-    assert(servedHome.includes('src="app.js?v=248"') && servedHome.includes('href="styles.css?v=237"'), "G: the served homepage carries the Round 240 pins — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(servedHome.includes('src="app.js?v=249"') && servedHome.includes('href="styles.css?v=238"'), "G: the served homepage carries the Round 240 pins — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
     assert(servedApp.includes("Today's official matchup — votes here decide today's winner.") && servedApp.includes("Try another battle →") && servedApp.includes("View full leaderboard"), "G: the served app.js carries the clarifier, the relabeled skip and the View-full link");
   } finally {
     child.kill();

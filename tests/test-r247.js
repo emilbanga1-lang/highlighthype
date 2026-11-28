@@ -37,8 +37,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 {
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('href="styles.css?v=237"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
-  assert(home.includes('src="app.js?v=248"'), "A: app.js pin stays v241 (CSS-only round)");
+  assert(home.includes('href="styles.css?v=238"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=249"'), "A: app.js pin stays v241 (CSS-only round)");
   assert(css.includes(":root{--sec-gap:40px}"), "A: the --sec-gap:40px token ships on :root");
   const r247 = css.slice(css.indexOf("Round 247"));
   for (const rule of [
@@ -179,17 +179,29 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 20) <= 2, `B: ${l
       const r = await page.evaluate((src) => {
         const G = eval("(" + src + ")")();
         return {
-          heroBattle: G.cTop("#homeBattle230") - G.box(".hero").bottom,
-          battleFeat: G.cTop("#homeFeat230") - G.cBottom("#homeBattle230"),
-          featMore: G.cTop("#homeMore230") - G.cBottom("#homeFeat230"),
-          moreDeck: G.box("#plays").top - G.cBottom("#homeMore230"),
+          heroFeat: G.cTop("#homeFeat230") - G.box(".hero").bottom,
+          featLb: G.cTop("#homeLb230") - G.cBottom("#homeFeat230"),
+          lbMore: G.cTop("#homeMore230") - G.cBottom("#homeLb230"),
+          battleDeck: G.box("#plays").top - G.cBottom("#homeBattle230"),
           deckMerch: G.cTop("#merchTeaser125") - G.box("#plays").bottom,
         };
       }, GAPFN.toString());
-      near40("homepage hero→battle", r.heroBattle);
-      near40("homepage battle→featured", r.battleFeat);
-      near40("homepage featured→more", r.featMore);
-      near40("homepage more→board", r.moreDeck);
+      // →255: the more→battle boundary is measured from the rail
+      // TILES' bottom edge, not the section box: the rail carries
+      // 14px of bottom padding inside its scroll box, canceled by
+      // its −14px bottom margin (Round 252), so the section's
+      // border box overhangs the visible content by exactly that
+      // pad. Tiles → teaser is the gap a visitor sees.
+      const moreBattle = await page.evaluate(() => {
+        const tile = document.querySelector("#homeMoreGrid230 .hm230-tile").getBoundingClientRect();
+        const teaser = document.querySelector("#homeBattleBody230 .hb255-teaser").getBoundingClientRect();
+        return Math.round((teaser.top + window.scrollY) - (tile.bottom + window.scrollY));
+      });
+      near40("homepage hero→featured", r.heroFeat);
+      near40("homepage featured→leaderboard", r.featLb);
+      near40("homepage leaderboard→more", r.lbMore);
+      near40("homepage more→battle (rail tiles → teaser)", moreBattle);
+      near40("homepage battle→board", r.battleDeck);
       near40("homepage board→Hype Frame card", r.deckMerch);
     }
     // WATCH board — the same merch rule carries the standard under the board

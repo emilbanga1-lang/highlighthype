@@ -40,8 +40,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const app = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('src="app.js?v=248"'), "A: index pins app.js v242 (Round 248) — →249: now v243 (pin sweep)");
-  assert(home.includes('href="styles.css?v=237"'), "A: index pins styles v231 (Round 248) — →249: now v232 (pin sweep)");
+  assert(home.includes('src="app.js?v=249"'), "A: index pins app.js v242 (Round 248) — →249: now v243 (pin sweep)");
+  assert(home.includes('href="styles.css?v=238"'), "A: index pins styles v231 (Round 248) — →249: now v232 (pin sweep)");
 
   // Fix 1 — the rotation exists and the skip tries it BEFORE the old path
   assert(app.includes("const homeFun248 = {"), "A1: the fun-rotation state ships");
@@ -193,6 +193,10 @@ const pairOf = () => [...document.querySelectorAll("#homeBattleBody230 .hb230-ca
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
     await page.waitForSelector("#homeBattle230:not([hidden])", { timeout: 30000 });
     await page.waitForTimeout(1500);
+    // →255: the section's first paint is the compact VS teaser — tap it open to reach the full card.
+    await page.locator("#homeBattleBody230 .hb255-teaser").click();
+    await page.waitForSelector("#homeBattleBody230 .hb230-card", { timeout: 20000 });
+    await page.waitForTimeout(400);
     const daily = await page.evaluate(pairOf);
     assert(daily.length === 2 && daily[0] && daily[1], `B1: the daily matchup renders two plays (${daily})`);
     const dailySet = [...daily].sort((a, b) => a - b).join("-");

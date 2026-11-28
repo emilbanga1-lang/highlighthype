@@ -68,7 +68,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins + markers ----
-assert(home.includes('href="styles.css?v=237"') && home.includes('src="app.js?v=248"'), "A: asset pins — app.js v246 / styles v235 (Round 252)");
+assert(home.includes('href="styles.css?v=238"') && home.includes('src="app.js?v=249"'), "A: asset pins — app.js v246 / styles v235 (Round 252)");
 assert(css.includes("Round 252") && appJs.includes("Round 252"), "A: the Round 252 markers ship in app.js + styles.css");
 assert(!serverJs.includes("Round 252"), "A: server.js carries no Round 252 code — the rail is client-only");
 
@@ -268,7 +268,7 @@ async function bootServer(port, dir) {
       const keys = (h) => { const s = new Set(); if (!h) return s; if (h.athlete_id) s.add("id:" + h.athlete_id); const n = (x) => String(x || "").trim().toLowerCase().replace(/\s+/g, " "); if (n(h.athlete_label)) s.add("nm:" + n(h.athlete_label)); if (n(h.player_name)) s.add("nm:" + n(h.player_name)); return s; };
       const same = (a, b) => { const ka = keys(a); for (const k of keys(b)) if (ka.has(k)) return true; return false; };
       const featId = onclickId(document.querySelector("#homeFeatBody230 .feat230-media"));
-      const battleIds = [...document.querySelectorAll("#homeBattleBody230 .hb230-media")].map(onclickId).filter(Boolean);
+      const battleIds = [...document.querySelectorAll("#homeBattleBody230 .hb255-side")].map((el) => Number(el.getAttribute("data-play-id"))).filter(Boolean);
       const byId = (id) => list.find((h) => h.id === id);
       const excluded = [byId(featId), ...battleIds.map(byId)].filter(Boolean);
       const expected = list.filter((h) => !excluded.some((x) => same(x, h))).slice(0, 4).map((h) => h.id);
@@ -278,7 +278,7 @@ async function bootServer(port, dir) {
         tileIds: tiles.map((t) => onclickId(t.querySelector(".hm230-media"))),
         expected,
         title: document.querySelector("#homeMore230 .hm230-title").textContent.trim(),
-        lbInside: !!document.querySelector("#homeMore230 #homeLbRows230"),
+        lbInside: !!document.querySelector("#homeLb230 #homeLbRows230"),
         boardPlain: !!document.querySelector("#allBoard.tile-grid") && !document.querySelector("#allBoard").classList.contains("hm252-rail"),
         endCard: !!rail.querySelector(".hm252-endcard"),
         endIsLast: rail.lastElementChild && rail.lastElementChild.classList.contains("hm252-endcard"),
@@ -295,7 +295,7 @@ async function bootServer(port, dir) {
     assert(S.isRail && S.overflowX === "auto" && /x/.test(S.snap), "D1: the section renders as a horizontal snap rail (overflow-x auto, snap on x)");
     assert(S.touchAction === "pan-x pan-y", "D1: computed touch-action is pan-x pan-y — the page's vertical scroll is never trapped by the rail");
     assert(JSON.stringify(S.tileIds) === JSON.stringify(S.expected), `D1: live rail selection == the old grid logic on the live payload (tiles ${S.tileIds} == expected ${S.expected})`);
-    assert(S.title === "More Highlights" && S.lbInside && S.boardPlain, "D1: the section header + in-section leaderboard stand; the Watch board keeps its plain grid");
+    assert(S.title === "More Highlights" && S.lbInside && S.boardPlain, "D1: the section header stands, the leaderboard lives in its own section (→255) and the Watch board keeps its plain grid");
     assert(S.endCard && S.endIsLast && /See all plays/.test(S.endText), "D1: the rail ends with the 'See all plays' end card");
     assert(S.videos === 0 && S.imgs === S.tileIds.length && S.tileIds.length > 0, "D1: zero <video> in the rail; every tile is a poster still");
     assert(S.docScrollW <= S.innerW, `D1: NO horizontal page overflow at 390px (document scrollWidth ${S.docScrollW} <= ${S.innerW}) — only the rail scrolls sideways`);
