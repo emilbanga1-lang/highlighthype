@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=234" />
+<link rel="stylesheet" href="styles.css?v=235" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -705,14 +705,18 @@
      →240: the section's first render is SHORT — top 3 rows
      plus a "View full leaderboard" link; the link (and every
      fame/month landing) expands this same section to the
-     complete rankings via homeLbLanding232. -->
+     complete rankings via homeLbLanding232.
+     →252: the tiles ride a horizontal SWIPE RAIL now (Emil
+     approved 2026-11-28) — the host keeps its R230 id/class
+     and gains .hm252-rail; renderHomeMore230 appends the
+     "See all plays" end card. Selection is unchanged. -->
 <section class="home-more230 view-home" id="homeMore230" hidden>
   <div class="wrap">
     <div class="hm230-head">
       <span class="sec-tag">Keep watching</span>
       <h2 class="hm230-title">More Highlights</h2>
     </div>
-    <div class="hm230-grid" id="homeMoreGrid230"></div>
+    <div class="hm230-grid hm252-rail" id="homeMoreGrid230"></div>
     <div class="hlb230-head">
       <h3 class="hlb230-title">Leaderboard</h3>
       <div class="hlb230-tabs" role="group" aria-label="Leaderboard — this month or the Hall of Fame">
@@ -2701,6 +2705,6 @@
   </div>
 </div>
 
-<script src="app.js?v=245"></script>
+<script src="app.js?v=246"></script>
 </body>
 </html>

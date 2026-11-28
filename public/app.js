@@ -13231,7 +13231,12 @@ function renderHomeMore230() {
   if (daily && daily.available) { if (daily.a) excluded.push(daily.a); if (daily.b) excluded.push(daily.b); }
   const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
   const tiles = plays.filter((h) => !excluded.some((x) => homeSameAthlete230(x, h))).slice(0, 4);
-  grid.innerHTML = tiles.map(homeMoreTile230).join("");
+  /* Round 252: the tiles ride the swipe rail (the host's markup
+     carries .hm252-rail) and the rail ENDS with the "See all
+     plays" card — appended only when there are tiles to swipe
+     past; with no tiles the rail stays empty, and hidden,
+     exactly as the grid did. */
+  grid.innerHTML = tiles.map(homeMoreTile230).join("") + (tiles.length ? homeMoreAllCard252() : "");
   grid.hidden = tiles.length === 0;
   const lbHas = renderHomeLb230();
   sec.hidden = !(tiles.length || lbHas || plays.some((h) => !h.isSample));
@@ -13259,6 +13264,10 @@ function renderHome230() {
        the whole document at the end of this render means no
        gated tile from ANY section can sit unobserved. */
     if (typeof bindTileGate233 === "function") bindTileGate233();
+    /* Round 252: the More Highlights rail's drag guard binds
+       once against the persistent host — its innerHTML swaps
+       per render; the host, and the binding, survive. */
+    if (typeof homeRailBind252 === "function") homeRailBind252();
   } catch (e) { /* the B2 sections are decoration — a hiccup here never breaks the board load */ }
 }
 (function homeLbWire230() {
@@ -13271,6 +13280,87 @@ function renderHome230() {
     bind("homeLbTabFame230", "fame");
   } catch (e) { /* no DOM in this context — the tabs simply stay unwired */ }
 })();
+
+/* ---------------- Round 252 (2026-11-28): the More Highlights
+   SWIPE RAIL — Emil asked whether the section should swipe
+   sideways to see more videos, then approved the rail as its
+   own round (09:28). The two-column grid is a horizontal snap
+   rail now: the host keeps its R230 id/class (a dozen suites
+   address #homeMoreGrid230) and gains .hm252-rail in the
+   markup; the rail styles live in styles.css (two cards plus
+   a peek of the next at phone widths — the peek is the swipe
+   affordance). Selection is UNCHANGED — renderHomeMore230's
+   athlete-identity exclusions (the daily battle pair + the
+   featured athlete), the payload order and the four-tile cap
+   all stand; this round is presentation only, and the Watch
+   board itself is untouched (Round 251 owns its loading).
+   The rail ENDS with the "See all plays →" card below, riding
+   the board's own All Hypes path (Round 86's menu handler,
+   mirrored in homeMoreAll252).
+   The drag guard follows the Round 150 review-card pattern
+   (reviewDrag150 / reviewSwallowClick150): pointer travel
+   past 8px on the rail marks the gesture a drag, and the
+   click that gesture ends with is swallowed at document
+   capture — a swipe starting on a card can never fire its
+   Vote or open its play on release. A clean tap (no travel)
+   passes through untouched: the media still routes to
+   homeOpenPlay232 and the pill to toggleVote, exactly as the
+   grid's did. Touch drags scroll the rail natively (pan-x in
+   its touch-action; pan-y still scrolls the page), mouse and
+   trackpad scroll it as any overflow strip, and keyboard
+   clicks never arm the guard (no pointerdown, no state). */
+let homeRailDrag252 = null;
+let homeRailSwallow252 = 0;
+function homeMoreAllCard252() {
+  return `<a class="hm252-endcard" href="/?view=all" onclick="homeMoreAll252(event)" aria-label="See all plays on the Watch board"><span class="hm252-endcard-big">See all plays</span><span class="hm252-endcard-arrow" aria-hidden="true">→</span><span class="hm252-endcard-sub">Every hype on the board</span></a>`;
+}
+function homeMoreAll252(e) {
+  /* Round 86's in-site path, mirrored: on the homepage the
+     board is already on the page — switch in place and scroll
+     to it. Off that path (a stale cached page) the card's
+     plain href stands. */
+  try { if (e && typeof e.preventDefault === "function") e.preventDefault(); } catch (err) { /* the href stands */ }
+  try { if (typeof closeMenu === "function") closeMenu(false); } catch (err) { /* no menu in this context */ }
+  try { if (typeof showHome === "function") showHome(); } catch (err) { /* already home */ }
+  try { if (typeof showPanel === "function") showPanel("plays"); } catch (err) { /* the panel stands */ }
+  try { if (typeof switchView === "function") switchView("all"); } catch (err) { /* the view stands */ }
+  try { const p = document.getElementById("plays"); if (p && typeof p.scrollIntoView === "function") p.scrollIntoView({ behavior: "smooth" }); } catch (err) { /* scrolling is a courtesy */ }
+}
+function homeRailBind252() {
+  try {
+    const rail = document.getElementById("homeMoreGrid230");
+    if (!rail || rail.dataset.rail252 === "1" || typeof rail.addEventListener !== "function") return;
+    rail.dataset.rail252 = "1";
+    rail.addEventListener("pointerdown", (e) => {
+      if (e.button != null && e.button !== 0) return;
+      homeRailDrag252 = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false };
+    });
+    rail.addEventListener("pointermove", (e) => {
+      const d = homeRailDrag252; if (!d || e.pointerId !== d.id) return;
+      if (Math.abs(e.clientX - d.x0) > 8 || Math.abs(e.clientY - d.y0) > 8) d.moved = true;
+    });
+    const end252 = (e) => {
+      const d = homeRailDrag252; if (!d || (e && e.pointerId !== d.id)) return;
+      homeRailDrag252 = null;
+      if (d.moved) homeRailSwallow252 = Date.now() + 350;
+    };
+    rail.addEventListener("pointerup", end252);
+    rail.addEventListener("pointercancel", end252);
+  } catch (e) { /* the rail still scrolls — taps keep the browser's own discrimination */ }
+}
+try {
+  if (typeof document !== "undefined" && document && typeof document.addEventListener === "function") {
+    document.addEventListener("click", (e) => {
+      if (Date.now() >= homeRailSwallow252) return;
+      const t = e && e.target;
+      if (!t || typeof t.closest !== "function") return;
+      if (!t.closest("#homeMoreGrid230")) return;
+      try { e.preventDefault(); } catch (err) { /* the swallow stands */ }
+      try { e.stopPropagation(); } catch (err) { /* the swallow stands */ }
+      try { if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation(); } catch (err) { /* the swallow stands */ }
+    }, { capture: true });
+  }
+} catch (e) { /* no DOM in this context — the guard simply stays unwired */ }
 
 /* ================================================================
    Round 232 (2026-11-27): Emil's phone review of the R230

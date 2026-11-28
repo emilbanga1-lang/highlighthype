@@ -4372,6 +4372,32 @@ body.feed-open189{overflow:hidden}
 .hm230-votebtn{margin-top:9px;background:var(--gold);color:#0a0a0a;border:0;border-radius:999px;font-weight:800;font-size:13.5px;padding:8px 14px;cursor:pointer;font-family:"Archivo",sans-serif;display:inline-block}
 .hm230-votebtn.voted{background:#d9a92f;box-shadow:inset 0 0 0 2px rgba(23,18,0,.35)}
 .hm230-votebtn.is-static{cursor:default;opacity:.85}
+/* Round 252 (2026-11-28): More Highlights becomes a horizontal
+   SWIPE RAIL (Emil, 09:28 — "swipe to the right to see more
+   videos", approved as its own round). The host keeps its R230
+   class + id (a dozen suites address #homeMoreGrid230); this
+   modifier re-flows it into a flex strip that bleeds to the
+   screen edges inside .wrap's 20px padding, scroll-snaps card
+   to card, and hides its scrollbar. Card width is sized so
+   TWO cards plus the gaps leave a ~26px PEEK of the next card
+   at phone widths — the peek is the swipe affordance.
+   touch-action pan-x pan-y: horizontal drags scroll the rail,
+   vertical drags still scroll the PAGE — the rail never traps
+   the page's scroll. The 4px top margin + 14px top padding
+   land the cards exactly where the grid's 18px margin-top put
+   them; the -14px bottom margin hands the rail's 14px bottom
+   padding back, so the leaderboard head keeps its usual 28px
+   clearance and the section's --sec-gap rhythm is untouched. */
+.hm230-grid.hm252-rail{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:20px;margin:4px -20px -14px;padding:14px 20px;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.hm230-grid.hm252-rail::-webkit-scrollbar{display:none}
+.hm230-grid.hm252-rail .hm230-tile{flex:0 0 calc((100% - 12px)/2.25);scroll-snap-align:start}
+.hm230-grid.hm252-rail[hidden]{display:none}
+.hm252-endcard{flex:0 0 calc((100% - 12px)/2.25);scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background:linear-gradient(180deg,#171307,var(--card2));border:1px solid var(--gold);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--white);cursor:pointer}
+.hm252-endcard-big{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:19px;line-height:1.1}
+.hm252-endcard-arrow{font-size:22px;color:var(--gold);line-height:1}
+.hm252-endcard-sub{color:var(--muted);font-size:12.5px;font-weight:600}
+@media(min-width:860px){ .hm230-grid.hm252-rail .hm230-tile,.hm230-grid.hm252-rail .hm252-endcard{flex-basis:calc((100% - 36px)/4.25)} }
+@media(prefers-reduced-motion:reduce){ .hm230-grid.hm252-rail{scroll-snap-type:x proximity} }
 .hlb230-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 0 6px;flex-wrap:wrap}
 .hlb230-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:26px;margin:0}
 .hlb230-tabs{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:800;color:var(--muted)}
