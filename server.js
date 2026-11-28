@@ -449,24 +449,63 @@ function hfAvatarDesign218(body) {
     customText: hfAvatarSlot218(b.customText, 16),
     label: hfAvatarSlot218(b.label, 24).toUpperCase(),
     tone: b.tone === "pink" ? "pink" : "blue",
+    // Round 257 (Studio v2 Phase 2): the Step 1 style rides
+    // the same fixed-slot discipline — one of the four studio
+    // styles, anything else reads as brush (the Round 218
+    // format, whose prompt stays byte-for-byte the locked
+    // recipe; the other styles swap treatment sentences only,
+    // see hfAvatarPrompt218).
+    style: ["ombre", "vintage", "varsity"].includes(b.style) ? b.style : "brush",
   };
 }
 function hfAvatarPrompt218(d) {
+  // Round 257: the Step 1 style (d.style) — brush builds the
+  // locked recipe EXACTLY as Rounds 218/221/222 left it (the
+  // string below is byte-for-byte that recipe); the other
+  // three styles swap ONLY their treatment sentences (the top
+  // line's lettering treatment, the duty split's style words,
+  // the center frame treatment, the bottom line's lettering,
+  // and — Vintage — the illustration medium). Every R218 slot,
+  // the R221 composition lock and the R222 exact-lettering
+  // clause stand untouched for all four styles.
+  const style257 = ["ombre", "vintage", "varsity"].includes(d.style) ? d.style : "brush";
   const top = d.nameMode === "none" ? "" :
     d.nameMode === "custom" ? d.customText :
     d.nameMode === "number" ? d.number :
     d.nameMode === "name_number" ? [d.name, d.number].filter(Boolean).join(" ") :
     d.name;
   const colorWord = d.tone === "pink" ? "hot pink" : "bright blue";
+  const topTreat257 = style257 === "ombre" ? "rounded graffiti lettering with a smooth ombré gradient fill"
+    : style257 === "varsity" ? "collegiate block lettering"
+    : style257 === "vintage" ? "chunky dimensional graffiti lettering"
+    : "brush-stroke lettering";
   const topLine = top
-    ? `Across the very top, the text "${top}" in huge ${colorWord} brush-stroke lettering. `
+    ? `Across the very top, the text "${top}" in huge ${colorWord} ${topTreat257}. `
     : "There is NO name or word line across the top — the top of the design carries only the gold crown and the label above the frame. ";
   const labelLine = d.label
     ? `Near the top, above the frame, the label "${d.label}" in small white letter-spaced capital letters, with a thin gold brush stroke beneath it. `
     : "";
-  return "Turn this youth sports photo into a finished Hype Frame print design on a solid black background: a bold, stylized illustrated avatar of the same athlete in the same moment, staying faithful to the photo — keep the exact pose, sport, action, uniform and uniform colors, and keep the photo's real setting, background, other players, lighting and colors; illustrate the scene that is actually there instead of inventing a new one. Keep the photo's exact camera angle, framing and composition — redraw THIS scene from THIS viewpoint and do not move the camera. Do not add or remove people or objects: whoever and whatever is in the photo stays in the picture, and nothing that is not in the photo appears. The athlete's pose, body position and action must match the photo's moment exactly — the same instant, not a similar play. Two images are attached: the photo to illustrate, and a finished Hype Frame design that is the house style reference. Take the illustration STYLE from the reference design — its bold ink outlines, sports-poster energy, radiating speed lines, distressed grunge frame, layout and brush-lettering treatment. Take the SCENE from the photo alone: its camera angle, composition, the athlete's pose and moment, the people in it, and the gear exactly as photographed — the bat's real color and shape, the helmet worn straight, the uniform and its colors. Never copy the reference design's athlete, pose, moment or text — it sets the style, never the scene. Build the design in this exact format, top to bottom. " +
+  let p257 = "Turn this youth sports photo into a finished Hype Frame print design on a solid black background: a bold, stylized illustrated avatar of the same athlete in the same moment, staying faithful to the photo — keep the exact pose, sport, action, uniform and uniform colors, and keep the photo's real setting, background, other players, lighting and colors; illustrate the scene that is actually there instead of inventing a new one. Keep the photo's exact camera angle, framing and composition — redraw THIS scene from THIS viewpoint and do not move the camera. Do not add or remove people or objects: whoever and whatever is in the photo stays in the picture, and nothing that is not in the photo appears. The athlete's pose, body position and action must match the photo's moment exactly — the same instant, not a similar play. Two images are attached: the photo to illustrate, and a finished Hype Frame design that is the house style reference. Take the illustration STYLE from the reference design — its bold ink outlines, sports-poster energy, radiating speed lines, distressed grunge frame, layout and brush-lettering treatment. Take the SCENE from the photo alone: its camera angle, composition, the athlete's pose and moment, the people in it, and the gear exactly as photographed — the bat's real color and shape, the helmet worn straight, the uniform and its colors. Never copy the reference design's athlete, pose, moment or text — it sets the style, never the scene. Build the design in this exact format, top to bottom. " +
     topLine + labelLine +
     "In the top-right corner, a gold brush-stroke crown. In the center, the illustrated moment inside a distressed white grunge frame with rough, splattered edges — the frame is WIDE: a landscape frame with a 4:3 shape spanning most of the design's width (about 86% of it), never a tall narrow portrait frame (Round 237: the wide window is the format now, matching the photo path's composed design). At the bottom, the words \"HYPE FRAME\" in huge white brush-stroke lettering, and beneath them \"HIGHLIGHTHYPE\" in small white letter-spaced capital letters with the word HYPE in gold. The ONLY text in the image is the text named in this prompt, spelled exactly as given — no other words, letters, numbers, logos or watermarks anywhere. Premium sports-poster illustration with clean shapes and strong outlines. The athlete's face is a stylized illustration, never photorealistic. Render the name and label text exactly as given in this prompt, letter for letter, in the reference design's brush script — no changed, added or missing letters, and no mixed casing.";
+  if (style257 === "ombre") {
+    p257 = p257
+      .replace("distressed grunge frame, layout and brush-lettering treatment", "distressed grunge frame, layout and rounded graffiti-lettering treatment")
+      .replace("the words \"HYPE FRAME\" in huge white brush-stroke lettering", `the words "HYPE FRAME" in huge ${colorWord} brush-stroke lettering with a smooth ombré gradient fill`);
+  } else if (style257 === "varsity") {
+    p257 = p257
+      .replace("distressed grunge frame, layout and brush-lettering treatment", "clean double frame, layout and collegiate block-lettering treatment")
+      .replace("the illustrated moment inside a distressed white grunge frame with rough, splattered edges", "the illustrated moment inside a clean white double frame — two neat ruled borders, no distressing and no splatter")
+      .replace("the words \"HYPE FRAME\" in huge white brush-stroke lettering", "the words \"HYPE FRAME\" in huge white collegiate block lettering");
+  } else if (style257 === "vintage") {
+    p257 = p257
+      .replace("a bold, stylized illustrated avatar of the same athlete in the same moment", "a hand-drawn pencil-sketch avatar of the same athlete in the same moment — graphite pencil lines and shading, with only a subtle wash of color in the background")
+      .replace("distressed grunge frame, layout and brush-lettering treatment", "open frameless layout and chunky dimensional graffiti-lettering treatment")
+      .replace("the illustrated moment inside a distressed white grunge frame with rough, splattered edges — the frame is WIDE: a landscape frame with a 4:3 shape spanning most of the design's width (about 86% of it), never a tall narrow portrait frame (Round 237: the wide window is the format now, matching the photo path's composed design)", "the pencil-sketched moment standing open with NO frame and NO border around it — open edges on the ground, the sketch WIDE: a landscape shape with a 4:3 proportion spanning most of the design's width (about 86% of it), never a tall narrow portrait crop")
+      .replace("the words \"HYPE FRAME\" in huge white brush-stroke lettering", "the words \"HYPE FRAME\" in huge white chunky dimensional graffiti lettering")
+      .replace("Premium sports-poster illustration with clean shapes and strong outlines.", "Premium hand-drawn pencil-sketch illustration with detailed graphite shading.");
+  }
+  return p257;
 }
 // Round 222: the style anchor — server-side copies of Emil's
 // own two reference designs (his 2026-11-26 uploads, downscaled
@@ -6114,6 +6153,7 @@ function avatarRateLimited(req) {
   avatarHitsByIp.set(ip, hits);
   return false;
 }
+
 /* Round 229 (2026-11-27, Emil): studio auto fence-clean — the
    detect half. Detection (the Round 227 vision question, reused
    verbatim via r227DetectFence227) gets its OWN lighter per-IP
@@ -6788,7 +6828,7 @@ const server = http.createServer(async (req, res) => {
       const design218 = hfAvatarDesign218(body);
       try {
         const image = await runHfAvatar206(buf, "image/" + m[1], design218);
-        console.log("hype-frame avatar: generated (" + HF_AVATAR_MODEL206 + ", mode " + design218.nameMode + ")");
+        console.log("hype-frame avatar: generated (" + HF_AVATAR_MODEL206 + ", mode " + design218.nameMode + ", style " + design218.style + ")");
         return sendJson(res, 200, { ok: true, configured: true, image });
       } catch (e) {
         console.error("hype-frame avatar failed:", e.message);
@@ -7270,7 +7310,10 @@ const server = http.createServer(async (req, res) => {
       const quantity256 = Number.isFinite(qty256) ? Math.min(5, Math.max(1, Math.round(qty256))) : 1;
       const designStyle256 = ["ombre", "brush", "vintage", "varsity"].includes(String(body.designStyle || "").trim().toLowerCase())
         ? String(body.designStyle).trim().toLowerCase() : "brush";
-      const lettering256 = ["Blue", "Green", "Pink", "Purple", "Red", "Gold", "Cream"].includes(String(body.letteringColor || "").trim())
+      // Round 257: the lettering set is Emil's eight (2026-11-28:
+      // "We need pink in" — Pink joins the shipped seven; Cream
+      // was never in the shipped set and stays out).
+      const lettering256 = ["White", "Black", "Blue", "Red", "Green", "Gold", "Purple", "Pink"].includes(String(body.letteringColor || "").trim())
         ? String(body.letteringColor).trim() : "Blue";
       // Garment color (Round 199, 2026-11-26 — Emil): the studio
       // sells exactly two colorways now, Black and Heather Gray,
