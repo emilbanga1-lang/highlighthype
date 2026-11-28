@@ -73,7 +73,7 @@ const at = (id) => prod.indexOf(`id="${id}"`);
 
 // ---- A. pins + page-top / flip statics ----
 {
-  assert(home.includes('src="app.js?v=247"') && home.includes('href="styles.css?v=236"'), "A: asset pins — app.js v239 / styles v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=248"') && home.includes('href="styles.css?v=237"'), "A: asset pins — app.js v239 / styles v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
   // (5a) Back to the board is the first content of the studio view.
   const wrapOpen = studio.indexOf('<div class="wrap">');
   const firstBits = studio.slice(wrapOpen, wrapOpen + 220);
@@ -106,7 +106,7 @@ const at = (id) => prod.indexOf(`id="${id}"`);
   assert(!art.includes('id="hfBackText197"') && !art.includes('id="hfName"'), "B: Name on design is OUT of the Artwork section");
   assert(!art.includes('id="hfAvatarPanel206"') && art.includes('id="hfLabel218"'), "B: the Artwork section keeps the avatar maker, the design label and print placement — →246: the Artwork section is DELETED — the avatar maker is gone (the lifecycle lives in the preview card), the design label is its own section, and print placement follows as its own section");
   const name = prod.slice(at("hfRowBackText215"), at("hfRowDesign246")); // →246: the Name block now runs to the Design row
-  assert(name.includes('id="hfBackText197"') && name.includes('id="hfName"') && name.includes('id="hfJerseyRow205"') && name.includes('id="hfRowBackTextState215"'), "B: the moved Name block is whole (modes, name field, jersey row, state line)");
+  assert(name.includes('id="hfBackText197"') && name.includes('id="hfName"') && name.includes('id="hfJerseyRow205"') && !name.includes('id="hfRowBackTextState215"'), "B: the moved Name block is whole (modes, name field, jersey row, state line) — →254: the state-line echo is DELETED (Emil: the pill already shows the pick); modes, name field and jersey row stand");
 }
 
 // ---- shared fake-DOM helpers ----
@@ -364,7 +364,7 @@ function driveFence() {
     for (let i = 0; i < 50 && !up; i++) { try { const r = await fetch(`http://localhost:${port}/api/health`); up = r.ok; } catch { await wait(200); } }
     assert(up, "G: the server boots");
     const html = await (await fetch(`http://localhost:${port}/`)).text();
-    assert(html.includes("app.js?v=247") && html.includes("styles.css?v=236"), "G: the served page carries the Round 244 pins — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(html.includes("app.js?v=248") && html.includes("styles.css?v=237"), "G: the served page carries the Round 244 pins — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
     assert(html.includes('id="hfGarmentFlip206"') && html.includes('id="hfAvatarCard244"') && !html.includes('id="hfPlayLine"'), "G: …with the price-row flip + avatar card in, and the hero block out");
   } finally { child.kill("SIGKILL"); }
 }

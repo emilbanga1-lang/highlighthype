@@ -37,8 +37,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 {
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('href="styles.css?v=236"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
-  assert(home.includes('src="app.js?v=247"'), "A: app.js pin stays v241 (CSS-only round)");
+  assert(home.includes('href="styles.css?v=237"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=248"'), "A: app.js pin stays v241 (CSS-only round)");
   assert(css.includes(":root{--sec-gap:40px}"), "A: the --sec-gap:40px token ships on :root");
   const r247 = css.slice(css.indexOf("Round 247"));
   for (const rule of [
@@ -153,6 +153,7 @@ const GAPFN = () => {
   return { box, cTop, cBottom };
 };
 const near40 = (label, v) => assert(v !== null && Math.abs(v - 40) <= 2, `B: ${label} = ${v} (standard 40 ±2)`);
+const near20 = (label, v) => assert(v !== null && Math.abs(v - 20) <= 2, `B: ${label} = ${v} (studio compact 20 ±2 — Round 254)`);
 
 // ---------- B. real-browser measurement layer ----------
 {
@@ -232,6 +233,9 @@ const near40 = (label, v) => assert(v !== null && Math.abs(v - 40) <= 2, `B: ${l
       near40("mine form→points", r.formPoints);
     }
     // STUDIO — internal boundaries at the standard, R246 top untouched
+    // →254: the studio's internal boundaries ride the COMPACT 20px
+    // rhythm now (Emil: the sections sat too far apart); the 40px
+    // standard stands everywhere else measured in this section.
     await page.evaluate(() => openHypeFrame(71));
     await page.waitForTimeout(2500);
     {
@@ -247,12 +251,12 @@ const near40 = (label, v) => assert(v !== null && Math.abs(v - 40) <= 2, `B: ${l
           backCard: G.box("#hfStudio").top - G.box(".hf-backrow246").bottom,
         };
       }, GAPFN.toString());
-      near40("studio garment→Your moment", r.garmentMoment);
-      near40("studio moment→Name", r.momentName);
-      near40("studio Name→Design label", r.nameDesign);
-      near40("studio Design→Placement", r.designPlacement);
-      near40("studio Placement→Color & size card", r.placementBuy);
-      near40("studio buy card→Review bar", r.buyReview);
+      near20("studio garment→Your moment", r.garmentMoment);
+      near20("studio moment→Name", r.momentName);
+      near20("studio Name→Design label", r.nameDesign);
+      near20("studio Design→Placement", r.designPlacement);
+      near20("studio Placement→Color & size card", r.placementBuy);
+      near20("studio buy card→Review bar", r.buyReview);
       assert(Math.abs(r.backCard - 14) <= 2, `B: R246 guard — studio back→card still 14 (${r.backCard})`);
     }
     // SHOP

@@ -76,13 +76,13 @@ const app = fs.readFileSync(path.join(PUB, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(PUB, "styles.css"), "utf8");
 
 // ---------- A. statics ----------
-assert(html.includes('src="app.js?v=247"'), "A: app.js pin v241");
-assert(html.includes('href="styles.css?v=236"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
-for (const gone of ["hfRowArtwork215", "hfArtworkPanel215", "hfAvatarPanel206", "hfAvatarMake206", "hfAvatarUse206", "hfAvatarPhoto206", "hfAvatarCropStage221", "hfAvatarImg206", "hfFence222", "hfFenceBtn222", "hfFenceUse222", "hfFenceKeep222", "hfFenceImg222", "hfRowArtworkState215", "hfAvatarStatus206", "hfAvatarResult206", "hfFenceStatus222", "hfFenceResult222"]) {
+assert(html.includes('src="app.js?v=248"'), "A: app.js pin v241");
+assert(html.includes('href="styles.css?v=237"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
+for (const gone of ["hfRowArtwork215", "hfArtworkPanel215", "hfAvatarPanel206", "hfAvatarMake206", "hfAvatarUse206", "hfAvatarPhoto206", "hfAvatarCropStage221", "hfAvatarImg206", "hfFence222", "hfFenceBtn222", "hfFenceUse222", "hfFenceKeep222", "hfFenceImg222", "hfRowArtworkState215", "hfAvatarStatus206", "hfAvatarResult206", "hfFenceStatus222", "hfFenceResult222", "hfRowDesignState246"]) {
   assert(!html.includes('id="' + gone + '"'), `A: index.html no longer carries #${gone} (d/e)`);
   assert(!app.includes('$("#' + gone + '")'), `A: app.js no longer queries #${gone} (d/e)`);
 }
-for (const here of ["hfRowDesign246", "hfDesignPanel246", "hfRowDesignState246", "hfAvatarAgain246", "hfBackBtn246", "hfLabel218", "hfAvatarCard244", "hfFenceAutoNote229", "hfFenceAutoRetry244"]) {
+for (const here of ["hfRowDesign246", "hfDesignPanel246", "hfAvatarAgain246", "hfBackBtn246", "hfLabel218", "hfAvatarCard244", "hfFenceAutoNote229", "hfFenceAutoRetry244"]) {
   assert(html.includes('id="' + here + '"'), `A: index.html carries #${here}`);
 }
 assert(!html.includes("OpenAI"), "A: index.html never names OpenAI (d/e — no generation mechanics in customer copy)");
