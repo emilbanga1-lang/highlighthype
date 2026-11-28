@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=236" />
+<link rel="stylesheet" href="styles.css?v=237" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1607,7 +1607,10 @@
                   </div>
         <div class="hf-sec-head222" id="hfRowPhoto215">
           <span class="hf-sec-k222">Your moment</span>
-          <span class="hf-sec-v222" id="hfRowPhotoState215"></span>
+          <!-- Round 254 (2026-11-28, Emil): the head's selected-value
+               echo (the span that named the picked frame) is GONE —
+               the frozen frame in the preview already shows the
+               pick. Same for the three heads below. -->
         </div>
         <div class="hf-optpanel215 hf-sec-body222" id="hfPhotoPanel215">
           <div class="hf-strip-wrap" id="hfStripWrap" hidden>
@@ -1700,7 +1703,6 @@
              section below placement; same head + panel, same wiring. -->
         <div class="hf-sec-head222" id="hfRowBackText215">
           <span class="hf-sec-k222">Name on design</span>
-          <span class="hf-sec-v222" id="hfRowBackTextState215"></span>
         </div>
         <div class="hf-optpanel215 hf-sec-body222" id="hfBackTextPanel215">
           <div class="seg hf-backtext197" id="hfBackText197" role="group" aria-label="Name on the design">
@@ -1721,7 +1723,6 @@
         </div>
         <div class="hf-sec-head222" id="hfRowDesign246">
           <span class="hf-sec-k222">Design label</span>
-          <span class="hf-sec-v222" id="hfRowDesignState246"></span>
         </div>
         <div class="hf-optpanel215 hf-sec-body222" id="hfDesignPanel246">
             <!-- Round 246 (2026-11-27, Emil): the Artwork section
@@ -1740,7 +1741,6 @@
         </div>
         <div class="hf-sec-head222" id="hfRowPlacement215">
             <span class="hf-sec-k222">Print placement</span>
-            <span class="hf-sec-v222" id="hfRowPlacementState215"></span>
           </div>
           <div class="hf-optpanel215 hf-sec-body222" id="hfPlacementPanel215">
             <div class="seg hf-sides" id="hfSides" role="group" aria-label="Print placement">
@@ -2711,6 +2711,6 @@
   </div>
 </div>
 
-<script src="app.js?v=247"></script>
+<script src="app.js?v=248"></script>
 </body>
 </html>

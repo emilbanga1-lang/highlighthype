@@ -3972,7 +3972,6 @@ function initHfStudio(play) {
   hfShowScreen215("product", true);
   hfSyncClipRow211();
   hfSetClipOpen211(hfState.mediaType !== "video");
-  if (typeof hfSyncRowStates215 === "function") hfSyncRowStates215();
   const photoMsg215 = $("#hfPhotoMsg215");
   if (photoMsg215) { photoMsg215.hidden = true; photoMsg215.textContent = ""; }
   hfSeedPoster215(play);
@@ -4108,8 +4107,6 @@ let hfTapToken127 = 0;
 function hfSetSelected205(t) {
   const el = $("#hfSelected205");
   hfState.frameTime205 = (typeof t === "number" && isFinite(t)) ? t : null;
-  // Round 215: the Change photo row's state names the picked frame.
-  if (typeof hfSyncRowStates215 === "function") hfSyncRowStates215();
   if (!el) return;
   if (hfState.frameTime205 == null) { el.hidden = true; el.textContent = ""; return; }
   el.textContent = `Frame selected · ${hfFmtTime(hfState.frameTime205)}`;
@@ -5090,7 +5087,6 @@ function hfPickSide(side) {
   // it stays truthful about which view carries the print);
   // the preview's own view is NOT changed by this picker.
   if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
-  if (typeof hfSyncRowStates215 === "function") hfSyncRowStates215();
 }
 /* Photo or Avatar (Round 38, 2026-11-08 — Twinkie's idea, approved by
    Twinkie + Nicholas): 'photo' prints the frozen frame as-is; 'avatar'
@@ -5110,7 +5106,6 @@ function hfPickImageStyle(style) {
   // Round 206: the avatar maker panel follows the style pick
   // (it also kicks the one-time configured check).
   if (typeof hfSyncAvatar206 === "function") hfSyncAvatar206();
-  if (typeof hfSyncRowStates215 === "function") hfSyncRowStates215();
   // Round 244 (2026-11-27, Emil): picking Illustrated avatar
   // STARTS the generation — his flow is "pick image → pick
   // Frame or avatar → if avatar, generate it right when avatar
@@ -5167,7 +5162,6 @@ function hfPickBackText197(choice) {
   // frozen format print recomposes on the pick.
   if (hfState.frozen && typeof composeHfPrint === "function") composeHfPrint();
   if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
-  if (typeof hfSyncRowStates215 === "function") hfSyncRowStates215();
 }
 function hfBuildColorButtons() {
   const wrap = $("#hfColors");
@@ -5206,7 +5200,7 @@ function hfBuildColorButtons() {
   const hfSeek = (d) => { if (v.duration) { v.pause(); v.currentTime = Math.min(Math.max(0, (v.currentTime || 0) + d), Math.max(0, v.duration - 0.05)); hfUpdateTime(); } };
   $("#hfStepBack").addEventListener("click", () => hfSeek(-1));
   $("#hfStepFwd").addEventListener("click", () => hfSeek(1));
-  ["hfName", "hfJersey", "hfLabel218"].forEach((id) => { const el218 = $("#" + id); if (el218) el218.addEventListener("input", () => { if (hfState.frozen) composeHfPrint(); if (typeof hfGarmentSync206 === "function") hfGarmentSync206(); if (id === "hfLabel218" && typeof hfSyncRowStates215 === "function") hfSyncRowStates215(); }); });
+  ["hfName", "hfJersey", "hfLabel218"].forEach((id) => { const el218 = $("#" + id); if (el218) el218.addEventListener("input", () => { if (hfState.frozen) composeHfPrint(); if (typeof hfGarmentSync206 === "function") hfGarmentSync206(); }); });
   // Round 206: the custom back words feed the garment preview's
   // back treatment live, like the name fields above.
   // Round 218: they are the design's top line now — a frozen
@@ -5706,7 +5700,16 @@ function hfShowScreen215(name, instant) {
    hfSyncRowStates215 still names each section's current
    choice in its head. hfSetRow215 / hfRowOpen215 remain as
    no-op shims for the older flows that still call them (the
-   Change frame action) — there is nothing to open or close. */
+   Change frame action) — there is nothing to open or close.
+   Round 254 (2026-11-28, Emil): the heads' selected-value
+   echoes are RETIRED — the "Name" beside NAME ON DESIGN, the
+   label beside DESIGN LABEL, the "Back" beside PRINT
+   PLACEMENT and the picked-frame line beside YOUR MOMENT
+   repeated what the highlighted pill / the preview already
+   shows ("They can already see that by the selection they
+   made"). The echo spans are out of index.html,
+   hfSyncRowStates215 and every call site are deleted, and
+   the heads carry their labels alone. */
 const HF_ROWS215 = {
   photo: ["#hfRowPhoto215", "#hfPhotoPanel215"],
   design: ["#hfRowDesign246", "#hfDesignPanel246"],
@@ -5715,16 +5718,6 @@ const HF_ROWS215 = {
 };
 function hfSetRow215(row, open) { /* Round 222: no-op — the sections stand open. */ }
 function hfRowOpen215(row) { return true; /* Round 222: every section is open. */ }
-function hfSyncRowStates215() {
-  const photo = $("#hfRowPhotoState215");
-  if (photo) photo.textContent = hfState.frameTime205 != null ? `Frame ${hfFmtTime(hfState.frameTime205)}` : (hfState.frozen ? "Frame picked" : "");
-  const design246 = $("#hfRowDesignState246");
-  if (design246) design246.textContent = (typeof hfDesignLabel218 === "function") ? hfDesignLabel218() : ""; // →246: the Artwork head is gone; the Design label section names the current label
-  const place = $("#hfRowPlacementState215");
-  if (place) place.textContent = hfState.side === "front" ? "Front" : "Back";
-  const bt = $("#hfRowBackTextState215");
-  if (bt) bt.textContent = { name: "Name", name_number: "Name + number", none: "No name", custom: "Your own words" }[hfState.backText] || "Name";
-}
 
 /* Round 211 → 215: the Pick from video row — the play's poster
    thumb on a collapsed bar inside the Change photo panel; the
