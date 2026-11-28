@@ -774,6 +774,16 @@ window.toggleVote = async (id, btn) => {
       }
     }
     try { await loadData(); } catch { /* the vote landed; a failed refresh is not a vote error */ }
+    /* Round 249: a vote on a LINK-LIVE play refreshes that
+       play from the resolver instead — it is in no public
+       list, so loadData leaves the detail showing the
+       pre-vote count (and renderPlayDetail would find
+       nothing to render). Refetch, then repaint the detail
+       if it is the one on screen. */
+    if (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(id)) {
+      const fresh249 = await fetchLinkPlay249(id);
+      if (fresh249 && detailPlayId === id) renderPlayDetail();
+    }
   } finally {
     if (btn) {
       delete btn.dataset.voteBusy;
@@ -1564,7 +1574,15 @@ function guardianPlaysHtml121(plays) {
     // that is somehow still entered keeps the entered chip:
     // inContest is checked first, exactly as before.)
     if (p.status === "approved") return `<span class="status-chip chip-live">✅ Live on the board</span>` + (p.inContest ? ` <span class="status-chip chip-contest">🏆 Entered in Hype of the Month</span>` : p.contestRetired ? ` <span class="status-chip chip-contest">🏆 Hype of the Month winner — retired to the Hall of Fame</span>` : p.contestSitOut ? ` <span class="status-chip chip-contest">🏆 Champions sit out this month — back next month</span>` : "");
-    if (p.status === "pending") return `<span class="status-chip chip-review">⏳ In review</span>`;
+    /* Round 249: a pending play whose private link is live says
+       so — the family can share it today; the board follows the
+       safety check. A pending play back from appeal says that
+       instead (its link stays off until the second look ends). */
+    if (p.status === "pending") return p.linkLive ? `<span class="status-chip chip-review">🔗 Link live — in review</span>` : p.appealed ? `<span class="status-chip chip-review">⚖️ Second look — in review</span>` : `<span class="status-chip chip-review">⏳ In review</span>`;
+    /* Round 249: a rejected play reads "Not approved" with its
+       plain-language reason right here — the record is never a
+       mystery (the same words the rejection email carried). */
+    if (p.status === "hidden" && p.rejectReason) return `<span class="status-chip chip-off">Not approved</span><br><span class="mine-reason249">${esc(p.rejectReason)}</span>`;
     return `<span class="status-chip chip-off">Not on the board</span>`;
   };
   const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
@@ -1588,9 +1606,16 @@ function guardianPlaysHtml121(plays) {
        button cannot reopen the phone overflow. */
     const actions = [
       p.status === "approved" && p.athlete_id ? `<button type="button" class="mini-btn" onclick="openAthlete('${esc(p.athlete_id)}')">See plays →</button>` : "",
-      p.status === "approved" ? `<button type="button" class="mini-btn" onclick="sharePlay(${p.id}, this)">🔗 Share</button>` : "",
+      /* Round 249: Share belongs to link-live plays too — the
+         link is the family's to re-grab here any time (the
+         Round 172 gate was the status alone, and link-live is
+         precisely the new shareable pending state). */
+      p.status === "approved" || p.linkLive ? `<button type="button" class="mini-btn" onclick="sharePlay(${p.id}, this)">🔗 Share</button>` : "",
       p.status === "approved" && p.canReel ? `<button type="button" class="mini-btn" onclick="getReel165(${p.id}, this)">${p.reelReady || reelsReady179.has(p.id) ? REEL_READY_LABEL179 : "🎬 Get the reel"}</button>` : "",
       p.inContest ? `<button type="button" class="mini-btn" onclick="withdrawContest130(${p.id}, this)">Withdraw from contest</button>` : "",
+      /* Round 249 (Decision 5): the appeal — one ask, one human
+         re-review, offered only while it is still available. */
+      p.canAppeal ? `<button type="button" class="mini-btn" onclick="appealPlay249(${p.id}, this)">⚖️ Ask for another look</button>` : "",
     ].filter(Boolean).join("");
     return `
     <div class="queue-item mine-play-row">
@@ -1615,6 +1640,23 @@ window.withdrawContest130 = async (id, btn) => {
     if (findForm) findForm.requestSubmit();
   } catch (e) {
     if (btn) { btn.disabled = false; btn.textContent = "Withdraw from contest"; btn.insertAdjacentHTML("afterend", `<p class="mine-find-msg">${esc(e.message)}</p>`); }
+  }
+};
+/* Round 249 (Decision 5): "Ask for another look" — the My Plays
+   appeal. The lookup email rides along (the server matches it
+   against the play's guardian contact, the Round 121 rule); on
+   success the list re-renders from a fresh lookup, so the row
+   flips to its "Second look — in review" state. An error keeps
+   the button and says why, in place (the withdraw pattern). */
+window.appealPlay249 = async (id, btn) => {
+  const email = ($("#mineEmail")?.value || "").trim();
+  if (btn) { btn.disabled = true; btn.textContent = "Asking…"; }
+  try {
+    await api(`/api/highlights/${id}/appeal`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }) });
+    const findForm = $("#mineFind");
+    if (findForm) findForm.requestSubmit();
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = "⚖️ Ask for another look"; btn.insertAdjacentHTML("afterend", `<p class="mine-find-msg">${esc(e.message)}</p>`); }
   }
 };
 /* Round 165 (2026-11-14): "Get the reel" — the guardian who
@@ -1884,8 +1926,12 @@ function watchHtml107(h, entry) {
   const votes = h.voteCount;
   const voteLabel = entry ? "this month" : "all-time";
   const label = h.athlete_label || h.player_name || "";
+  /* Round 249: on the pre-approval link page the athlete name
+     is plain text — the athlete collection is a public surface
+     and stays out until approval. The name itself is the
+     public form (first name + last initial), as everywhere. */
   const athleteBit = label
-    ? (h.athlete_id ? `<button type="button" class="athlete-link watch-athlete" onclick="openAthlete('${esc(h.athlete_id)}')">${esc(label)}</button>` : esc(label))
+    ? (h.athlete_id && !h.linkLive ? `<button type="button" class="athlete-link watch-athlete" onclick="openAthlete('${esc(h.athlete_id)}')">${esc(label)}</button>` : esc(label))
     : "";
   /* Round 223 (2026-11-27): the watch view gains an ALWAYS-
      visible control row under the player — play/pause, a
@@ -1906,6 +1952,7 @@ function watchHtml107(h, entry) {
       <h2 class="watch-title">${esc(h.title)}</h2>
       <p class="watch-line"><b>${esc(cap(h.sport))}</b>${h.play_type ? ` · ${esc(h.play_type)}` : ""} · ${h.division === "girls" ? "Girls" : h.division === "boys" ? "Boys" : "Coed"}${athleteBit ? ` · ${athleteBit}` : ""}</p>
       <p class="watch-views151">👁 ${fmtCount151(h.viewCount)} view${Number(h.viewCount) === 1 ? "" : "s"}</p>
+      ${h.linkLive ? `<p class="link-live-chip249">🔗 In review — joins the public board after a quick safety check</p>` : ""}
       ${typeof badgesHtml100 === "function" ? badgesHtml100(h) : ""}
       ${typeof momentChip162 === "function" ? momentChip162(h) : ""}
       ${typeof crownsHtml105 === "function" ? crownsHtml105(h, true) : ""}
@@ -1919,7 +1966,7 @@ function watchHtml107(h, entry) {
     </div>
     <div class="card-actions watch-actions">
       ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
-      ${enterControl182(h, entry ? ENTERED_BTN179 : "")}
+      ${h.linkLive ? "" : enterControl182(h, entry ? ENTERED_BTN179 : "")}
       <button type="button" class="mini-btn" onclick="sharePlay(${h.id}, this)">🔗 Share</button>
       ${playHasVideo(h) ? `<button type="button" class="mini-btn" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
       <button type="button" class="mini-btn" onclick="reportPlay(${h.id})">🚩 Report</button>
@@ -1933,9 +1980,12 @@ function renderPlayDetail() {
   const body = $("#playDetailBody");
   if (!body || detailPlayId == null) return;
   const entry = (CONTEST.entries || []).find((p) => p.id === detailPlayId);
-  const play = entry || ALL_PLAYS.find((p) => p.id === detailPlayId);
+  const play = entry || ALL_PLAYS.find((p) => p.id === detailPlayId) || (typeof LINK_PLAYS249 !== "undefined" ? LINK_PLAYS249.get(detailPlayId) : undefined);
   if (!play) { hidePlayDetail(); return; }
-  body.innerHTML = watchHtml107(entry || play, entry) + upNextHtml(play);
+  /* Round 249: a link-live play renders WITHOUT the Up Next
+     rail — that rail is a public-listing surface, and the
+     link page stands alone until approval. */
+  body.innerHTML = watchHtml107(entry || play, entry) + (play.linkLive ? "" : upNextHtml(play));
   hydrateDurPills();
   if (typeof wireWatchVertical113 === "function") wireWatchVertical113(body);
   /* Round 123: the watch player joins the Round 118/119 pattern —
@@ -2048,9 +2098,40 @@ function advanceDetailAutoplay(fromId) {
   if (!next) return; // pool exhausted: stop at the end — no wrap, no replay
   openPlayDetail(next.id);
 }
+/* Round 249 (2026-11-28): the private-link cache. A LINK-LIVE
+   play (pending, share link on) is in NO public list, so the
+   board data can never resolve its #play-<id> — the client
+   fetches it from the single-play resolver (GET
+   /api/highlights/:id/link, which serves approved-or-link-live
+   and 404s everything else) and caches it here. renderPlayDetail
+   / openPlayDetail / openHypeFrame consult the cache after the
+   public lists; a play that later approves simply also appears
+   in ALL_PLAYS, and the public copy wins by lookup order. */
+const LINK_PLAYS249 = new Map();
+const LINK_FETCHING249 = new Set();
+async function fetchLinkPlay249(id) {
+  try {
+    const d = await api(`/api/highlights/${id}/link?voterToken=${encodeURIComponent(voterToken)}`);
+    if (d && d.play) { LINK_PLAYS249.set(id, d.play); return d.play; }
+  } catch { /* a 404 is a dead or never-live link — nothing to cache */ }
+  return null;
+}
 window.openPlayDetail = (id, opts = {}) => {
-  const exists = ALL_PLAYS.some((p) => p.id === id) || (CONTEST.entries || []).some((p) => p.id === id);
-  if (!exists) return;
+  const exists = ALL_PLAYS.some((p) => p.id === id) || (CONTEST.entries || []).some((p) => p.id === id) || (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(id));
+  if (!exists) {
+    /* Round 249: not in the public data — it may be a link-live
+       play (a shared link opened cold). Fetch it once; if the
+       resolver serves it, open on arrival. A 404 leaves the
+       visit exactly as it was, like any dead link before. */
+    if (typeof LINK_FETCHING249 !== "undefined" && !LINK_FETCHING249.has(id)) {
+      LINK_FETCHING249.add(id);
+      fetchLinkPlay249(id).then((play) => {
+        LINK_FETCHING249.delete(id);
+        if (play) window.openPlayDetail(id, opts);
+      });
+    }
+    return;
+  }
   /* Round 15 session bookkeeping: opening while NO detail is open
      (board tile, athlete page, Hall of Fame, winner strip) — or an
      explicitly fresh route (a shared #play- link) — starts a new
@@ -2238,7 +2319,22 @@ function highlightSharedPlay() {
   const id = Number(pm[1]);
   if (detailPlayId === id) return;
   const entry = (CONTEST.entries || []).find((p) => p.id === id);
-  if (!entry && !ALL_PLAYS.some((p) => p.id === id)) return;
+  if (!entry && !ALL_PLAYS.some((p) => p.id === id)) {
+    /* Round 249: a shared link to a LINK-LIVE play resolves
+       here — the play is in no public list, so fetch it from
+       the resolver and route again once it lands. The board
+       behind it is All Hypes, the sensible landing, exactly
+       like a non-contest public play. */
+    if (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(id)) { switchView("all"); openPlayDetail(id, { keepHash: true, fresh: true }); return; }
+    if (typeof LINK_FETCHING249 !== "undefined" && !LINK_FETCHING249.has(id)) {
+      LINK_FETCHING249.add(id);
+      fetchLinkPlay249(id).then((play) => {
+        LINK_FETCHING249.delete(id);
+        if (play) { handledPlayHash = ""; highlightSharedPlay(); }
+      });
+    }
+    return;
+  }
   switchView(entry ? "month" : "all");
   openPlayDetail(id, { keepHash: true, fresh: true });
 }
@@ -3644,7 +3740,10 @@ const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", im
 // image loader is gone.)
 
 window.openHypeFrame = (id) => {
-  const play = ALL_PLAYS.find((p) => p.id === id) || (CONTEST.entries || []).find((p) => p.id === id);
+  /* Round 249: the link page's 📸 entry seeds from the
+     private-link cache — a link-live play designs exactly
+     like a public one (the server gates the order itself). */
+  const play = ALL_PLAYS.find((p) => p.id === id) || (CONTEST.entries || []).find((p) => p.id === id) || (typeof LINK_PLAYS249 !== "undefined" ? LINK_PLAYS249.get(id) : undefined);
   if (!play) { alert("That play isn't on the board anymore."); return; }
   /* Round 231 (2026-11-27, Emil): sample plays can't be used in
      the studio at all. Every entry route funnels through here —
@@ -7127,7 +7226,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
     // the clip already landed once; show the variant screen.
     // Round 155: a fast-laned answer is a success too — the play
     // is already live, so the screen says so (4th argument).
-    showUploadSuccess121(j.athlete_tag || "", postedEmail121, j.deduped ? (j.status || "pending") : null, !j.deduped && !!j.fastLaned);
+    showUploadSuccess121(j.athlete_tag || "", postedEmail121, j.deduped ? (j.status || "pending") : null, !j.deduped && !!j.fastLaned, j.linkLive ? (j.shareUrl || `${location.origin}/#play-${j.id}`) : "");
   } catch (err) { setUploadLock145(form, false); msg.textContent = "Error: " + err.message; }
 });
 
@@ -7138,10 +7237,10 @@ $("#uploadForm").addEventListener("submit", async (e) => {
    pre-filled with the email just posted with. "Post another play"
    hands the (already reset) form back. */
 let lastPostedEmail121 = "";
-function showUploadSuccess121(tag, email, dedupStatus145, fastLaned155) {
+function showUploadSuccess121(tag, email, dedupStatus145, fastLaned155, linkUrl249 = "") {
   const form = $("#uploadForm");
   const panel = $("#uploadSuccess");
-  if (!form || !panel) { const m = $("#uploadMsg"); if (m) m.textContent = "Thanks! Your play is in review and will appear once the owner approves it."; return; }
+  if (!form || !panel) { const m = $("#uploadMsg"); if (m) m.textContent = "Your play is in! Share its link now — it joins the public board after a quick safety check."; return; }
   lastPostedEmail121 = email || "";
   const tagEl = $("#uploadSuccessTag"), tagline = $("#uploadSuccessTagline");
   if (tagEl) tagEl.textContent = tag || "";
@@ -7156,7 +7255,10 @@ function showUploadSuccess121(tag, email, dedupStatus145, fastLaned155) {
     if (checkEl145) checkEl145.textContent = "This clip is already in — no need to post it twice.";
     if (stepsEl145) stepsEl145.hidden = true;
     if (statusEl145) {
-      statusEl145.textContent = dedupStatus145 === "approved" ? "It's already live on the board. 🎉" : dedupStatus145 === "pending" ? "It's in review — once the owner approves it, it's live on the board." : "It's already on file — the owner has it.";
+      /* Round 249: a deduped PENDING play may already be
+         link-live — its status line hands the family the link
+         instead of a queue wait. */
+      statusEl145.textContent = dedupStatus145 === "approved" ? "It's already live on the board. 🎉" : dedupStatus145 === "pending" ? (linkUrl249 ? `It's in review — and its link is already live: ${linkUrl249} It joins the public board after a quick safety check.` : "It's in review — once the owner approves it, it's live on the board.") : "It's already on file — the owner has it.";
       statusEl145.hidden = false;
     }
   } else if (fastLaned155) {
@@ -7171,7 +7273,13 @@ function showUploadSuccess121(tag, email, dedupStatus145, fastLaned155) {
   } else {
     if (checkEl145) checkEl145.textContent = "🎉 Your play is in!";
     if (stepsEl145) stepsEl145.hidden = false;
-    if (statusEl145) { statusEl145.textContent = ""; statusEl145.hidden = true; }
+    /* Round 249: the plain success IS the link variant now —
+       every fresh pending play's link is live, so the status
+       line carries the link itself, ready to copy. */
+    if (statusEl145) {
+      statusEl145.textContent = linkUrl249 ? `Share it now: ${linkUrl249}` : "";
+      statusEl145.hidden = !linkUrl249;
+    }
   }
   const msg = $("#uploadMsg"); if (msg) msg.textContent = "";
   form.classList.add("upload-done");
@@ -7392,7 +7500,7 @@ function renderOwnerQueue157() {
        queue head (Select all + Review mode + the batch bar) is
        prepended below, and each PENDING card carries a batch
        checkbox whose state comes from batchSel150. */
-    const queueCards150 = viewRows157.map((h) => groupHeader145(h) + `<div class="queue-item">${h.status === "pending" ? `<label class="qsel150"><input type="checkbox" class="qsel-box150" data-qsel="${h.id}" ${batchSel150.has(h.id) ? "checked" : ""} onchange="toggleBatchSel150(${h.id}, this.checked)"> Select for batch actions</label><br>` : ""}<b>${esc(h.title)}</b> — ${esc(h.sport)} — status: <b>${esc(h.status)}</b>${h.isSample ? ` — <span class="tagchip">⭐ Sample play</span>` : ""}${h.fast_laned_at ? ` — <span class="tagchip">⚡ Fast lane</span>` : ""}${h.missing_rendition ? ` — <span class="tagchip">⚠ No rendition</span>` : ""}${h.text_flag227 ? ` — <span class="tagchip warn">⚠ Check text: ${esc(h.text_flag227)}</span>` : ""} — ${h.voteCount} votes
+    const queueCards150 = viewRows157.map((h) => groupHeader145(h) + `<div class="queue-item">${h.status === "pending" ? `<label class="qsel150"><input type="checkbox" class="qsel-box150" data-qsel="${h.id}" ${batchSel150.has(h.id) ? "checked" : ""} onchange="toggleBatchSel150(${h.id}, this.checked)"> Select for batch actions</label><br>` : ""}<b>${esc(h.title)}</b> — ${esc(h.sport)} — status: <b>${esc(h.status)}</b>${h.isSample ? ` — <span class="tagchip">⭐ Sample play</span>` : ""}${h.fast_laned_at ? ` — <span class="tagchip">⚡ Fast lane</span>` : ""}${h.link_live ? ` — <span class="tagchip">🔗 Link live</span>` : ""}${h.appeal_at ? ` — <span class="tagchip warn">⚖️ Appeal — second look</span>` : ""}${h.missing_rendition ? ` — <span class="tagchip">⚠ No rendition</span>` : ""}${h.text_flag227 ? ` — <span class="tagchip warn">⚠ Check text: ${esc(h.text_flag227)}</span>` : ""} — ${h.voteCount} votes
       ${h.player_name ? `<br>Athlete: ${esc(h.athlete_label || h.player_name)}${h.athlete_tag ? ` · ${esc(h.athlete_tag)}` : ""}${h.team ? ` · ${esc(h.team)}` : ""}` : ""}
       ${(() => { const bits = [];
         if (h.guardian_email) bits.push(`${esc(h.guardian_email)} <a class="mini-btn" style="text-decoration:none" href="mailto:${esc(h.guardian_email)}?subject=${encodeURIComponent("HighlightHype — " + h.title)}">✉️ Contact guardian</a>`);
@@ -7404,7 +7512,7 @@ function renderOwnerQueue157() {
       ${h.guardian_email ? `<br>Guardian email: <b>${esc(h.guardian_email)}</b>` : `<br><label class="moment-set162">Guardian email: <input type="email" id="gemail162-${h.id}" placeholder="parent/guardian email" size="26" autocomplete="off"> <button type="button" class="mini-btn" onclick="setGuardianEmail162(${h.id})">Save</button></label> <span style="color:var(--muted)">— none on file; attach one so this family can find the play in My Plays.</span>`}
       ${h.review ? `<p>🤖 Pre-review: <b>${esc(h.review.verdict)}</b>${h.review.flags && h.review.flags.length ? `<br>${h.review.flags.map((f) => "• " + esc(f)).join("<br>")}` : ""}<br><i>First-pass check only — it does not approve the play. Watch it yourself before approving.</i></p>` : ""}
       ${h.ai ? `<p>🤖 AI: <b>${esc(h.ai.sport || "?")}</b> · ${esc(h.ai.division || "?")} · gate <b>${esc(h.ai.gate === "play" ? "pass" : h.ai.gate || "?")}</b>${typeof h.ai.confidence === "number" ? ` (${Math.round(h.ai.confidence * 100)}%)` : ""}${h.ai.reason ? ` — ${esc(h.ai.reason)}` : ""}<br><i>AI first pass — its suggestions were shown to the guardian, who could edit them. It never approves a play.</i></p>` : ""}
-      <div class="qa"><button type="button" class="mini-btn" onclick="setStatus(${h.id},'approved')">Approve</button><button type="button" class="mini-btn" onclick="setStatus(${h.id},'hidden')">Hide</button><button type="button" class="mini-btn" onclick="setStatus(${h.id},'pending')">Back to review</button><button type="button" class="mini-btn" onclick="deletePlay(${h.id})">Delete</button>${h.isSample ? `<button type="button" class="mini-btn" onclick="setSample(${h.id},'${h.status}',false)">Remove sample mark</button>` : `<button type="button" class="mini-btn" onclick="setSample(${h.id},'approved',true)">Approve as Sample play</button>`}${h.status === "approved" && !h.isSample ? `<button type="button" class="mini-btn" onclick="setCelebration(${h.id},${h.celebration_spotlight ? "false" : "true"})">${h.celebration_spotlight ? "★ Celebration spotlight: ON — tap to remove" : "Celebration spotlight"}</button>` : ""}</div></div>`).join("");
+      <div class="qa"><button type="button" class="mini-btn" onclick="setStatus(${h.id},'approved')">Approve</button>${h.status === "pending" ? `<select id="rejReason249-${h.id}" class="moment-select162" aria-label="Rejection reason"><option value="other">Doesn't fit the guidelines</option><option value="not_your_clip">Not their clip</option><option value="name_school_visible">Full name + school visible</option><option value="unsafe_content">Unsafe / doesn't belong</option><option value="duplicate">Duplicate clip</option></select><button type="button" class="mini-btn" onclick="ownerReject249(${h.id})">Decline (emails the family)</button>` : `<button type="button" class="mini-btn" onclick="setStatus(${h.id},'hidden')">Hide</button>`}<button type="button" class="mini-btn" onclick="setStatus(${h.id},'pending')">Back to review</button><button type="button" class="mini-btn" onclick="deletePlay(${h.id})">Delete</button>${h.status === "pending" ? (h.link_live ? `<button type="button" class="mini-btn" onclick="ownerLinkLive249(${h.id}, false)">🔗 Kill link</button>` : `<button type="button" class="mini-btn" onclick="ownerLinkLive249(${h.id}, true)">🔗 Restore link</button>`) : ""}${h.isSample ? `<button type="button" class="mini-btn" onclick="setSample(${h.id},'${h.status}',false)">Remove sample mark</button>` : `<button type="button" class="mini-btn" onclick="setSample(${h.id},'approved',true)">Approve as Sample play</button>`}${h.status === "approved" && !h.isSample ? `<button type="button" class="mini-btn" onclick="setCelebration(${h.id},${h.celebration_spotlight ? "false" : "true"})">${h.celebration_spotlight ? "★ Celebration spotlight: ON — tap to remove" : "Celebration spotlight"}</button>` : ""}</div></div>`).join("");
     const body157 = queueView157 === "new" && !pendRows157.length
       ? `<p class="queue-empty157">🎉 All caught up — no new plays waiting</p>`
       : (queueCards150 || "<p>Queue is empty.</p>");
@@ -7674,6 +7782,24 @@ window.revokeTrusted155 = async (id) => {
   } catch (e) { alert(e.message); }
 };
 window.setStatus = async (id, status) => { await api(`/api/highlights/${id}/status`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ status }) }); loadOwner(); loadData(); };
+/* Round 249: declining a PENDING play from the panel is a
+   rejection — it carries the standard-list reason picked in
+   the card's reason select (the server validates it and
+   emails the family). Hiding an approved play stays the plain
+   takedown above (setStatus), no reason, no email. */
+window.ownerReject249 = async (id) => {
+  const sel = document.getElementById(`rejReason249-${id}`);
+  const reason = sel ? sel.value : "other";
+  await api(`/api/highlights/${id}/status`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: "hidden", reason }) });
+  loadOwner(); loadData();
+};
+/* Round 249: the queue's link kill switch — one tap takes a
+   circulating share link down (or restores it) while the play
+   itself stays pending in the queue. */
+window.ownerLinkLive249 = async (id, live) => {
+  await api(`/api/highlights/${id}/link-live`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ live }) });
+  loadOwner();
+};
 // Sample flag (Round 7): rides the same status call — one tap in the
 // owner queue approves AND flags a play as a sample (or removes the
 // mark, keeping the play's current status).

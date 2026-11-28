@@ -4478,3 +4478,10 @@ body.plays-view236 .float-submit{display:none}
 #shop .hs-hero{margin-bottom:var(--sec-gap)}
 #shop .hs-grid{margin-bottom:var(--sec-gap)}
 #shop .hs-hf{margin-bottom:var(--sec-gap)}
+
+/* Round 249 (2026-11-28): the private-link states. The link
+   page's "In review" chip — an honest gold-tinted pill under
+   the view count, the visible proof the public gate exists —
+   and the plain-language rejection reason in My Plays. */
+.link-live-chip249{display:inline-block;margin:8px 0 0;padding:5px 12px;border:1px solid #c9a227;border-radius:999px;background:rgba(201,162,39,.12);color:#e8cf8f;font-size:13px;font-weight:600}
+.mine-reason249{display:inline-block;margin-top:6px;color:var(--muted);font-size:13.5px;line-height:1.45;max-width:56ch}

@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=231" />
+<link rel="stylesheet" href="styles.css?v=232" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1088,6 +1088,8 @@
         <h3>Posting guidelines</h3>
         <ul>
           <li>Every play is <b>owner-approved before it appears</b> — new posts start in review.</li>
+          <li><b>Reviewed before it's live.</b> Every upload is checked by a person before it reaches the board — nothing posts automatically.</li>
+          <li><b>Your share link works right away</b> — anyone you send it to can watch and vote while the play is in review. The public board follows the safety check, at the same link.</li>
           <li><b>Only your own clips</b>, and <b>first names only</b> — no full name + school + team together.</li>
           <li><b>Under 13? A parent or guardian gives permission first.</b> Winners are contacted through the parent/guardian — never the child directly.</li>
           <li>See a play that doesn't belong? Use <b>Report</b> on any play.</li>
@@ -1314,9 +1316,9 @@
              earlier copy of the same clip (in review / live). -->
         <p class="us-note" id="uploadSuccessStatus145" hidden></p>
         <ol class="us-steps" id="uploadSuccessSteps">
-          <li>The owner reviews it.</li>
-          <li>Once approved, it's live on the board.</li>
-          <li>If you left the contest box checked, it's in Hype of the Month once approved.</li>
+          <li>Share your link now — it's live for anyone you send it to, and votes from it count.</li>
+          <li>A person gives it a quick safety check.</li>
+          <li>Once approved, it joins the public board at the same link — and if you left the contest box checked, it's in Hype of the Month.</li>
         </ol>
         <p class="us-tagline" id="uploadSuccessTagline">Your athlete tag: <span class="us-tag" id="uploadSuccessTag"></span> — save it!</p>
         <p class="us-note">Check your play's status anytime in <b>My Plays</b> with the email you posted with.</p>
@@ -1432,7 +1434,7 @@
     </div>
     <div class="board" id="athleteBoard"></div>
     <div class="empty" id="athleteEmpty">No approved public plays for this athlete yet.</div>
-    <p class="board-note">This collection shows only this athlete's <b>approved, public</b> plays — across months and teams. Pending or private clips never appear here.</p>
+    <p class="board-note">This athlete's plays — across months and teams.</p>
   </div>
 </section>
 
@@ -1862,14 +1864,18 @@
       <div>
         <div class="steps">
           <div class="step"><div class="num">01</div><div><h3>Post your play</h3><p>Film it, or find it in your camera roll. <b>Video first</b> — upload the clip, then add the sport and team. The moment is the content; no editing needed.</p></div></div>
-          <div class="step"><div class="num">02</div><div><h3>Share your link</h3><p>Every approved play gets <b>its own link</b>. Send it to family, drop it in the group chat — that's where the votes come from.</p></div></div>
+          <div class="step"><div class="num">02</div><div><h3>Share your link</h3><p>Every play gets <b>its own link</b> the moment it's posted — share it right away; the public board follows a quick safety check. Send it to family, drop it in the group chat — that's where the votes come from.</p></div></div>
           <div class="step"><div class="num">03</div><div><h3>Get hyped</h3><p>One vote per person, per play, per month. <b>Most votes this month takes Hype of the Month.</b> All-time votes climb to the Top 10 Hall of Fame.</p></div></div>
         </div>
+        <!-- Round 249: the safety explainer moved OUT of this
+             athlete-facing panel (it lives in the Posting
+             guidelines + About now, in full). What stays here is
+             the Part 2 bargain in athlete words. -->
         <div class="review-note">
-          <p><b>Reviewed before it's live.</b> Every upload is checked by a person before it reaches the board — nothing posts automatically.</p>
+          <p><b>Post it, share it right away.</b> Your link is live the moment you post — it joins the public board after a quick safety check.</p>
         </div>
         <div class="review-note">
-          <p><b>What's on the line:</b> the <b>Hype of the Month</b> title — the play with the most votes cast this month wins, and every play starts the month even. The winner gets bragging rights: <b>featured on the homepage</b> plus a <b>shoutout on HighlightHype socials</b>. Winners are contacted through a <b>parent or guardian</b> — never the child.</p>
+          <p><b>What's on the line:</b> the <b>Hype of the Month</b> title — the play with the most votes cast this month wins, and every play starts the month even. The winner gets bragging rights: <b>featured on the homepage</b> plus a <b>shoutout on HighlightHype socials</b>.</p>
         </div>
         <div class="review-note">
           <p><b>Fair play:</b> one win per play — a winning play retires to the Hall of Fame. Champions sit out the next month, then they're back in. And one clip, one play: the same video can't be posted or entered twice.</p>
@@ -2515,13 +2521,10 @@
         <p>A community young athletes are excited to wear, share, and belong to.</p>
       </div>
     </div>
-    <div class="t">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6z"/><path d="M9 11.8l2.2 2.2 4-4.2"/></svg>
-      <div>
-        <h3>Moments That Last</h3>
-        <p>A safe, parent-managed place to preserve big plays and memories.</p>
-      </div>
-    </div>
+    <!-- Round 249: the third card (the safe, parent-managed
+         keepsake card) moved off this athlete-facing strip to
+         About + My Plays, its parent-voice homes. The two
+         athlete cards above stay. -->
   </div>
 </div>
 
@@ -2661,6 +2664,6 @@
   </div>
 </div>
 
-<script src="app.js?v=242"></script>
+<script src="app.js?v=243"></script>
 </body>
 </html>
