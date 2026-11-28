@@ -8578,4 +8578,112 @@ async function r241RepickPosters() {
     }
   } catch (e) { console.error("[r241] grab phase failed:", e && e.message); }
 }
-server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); });
+/* Round 254 (2026-11-28): one-time, self-retiring boot migration —
+   the play 71 poster re-pick Emil approved (2026-11-28 13:55).
+   Nicholas B. "Double" (play 71) rides the board at #2, but its
+   poster is a dugout-side frame from ~11.5s — the open R246
+   finding — not the moment. The R246 frame scorer puts the
+   at-bat at 2.0s (a fresh studio entry has defaulted there since
+   R246), so the poster is re-picked to 2.0s through the same
+   machinery as the R241 re-picks, PLUS the fence-clean pass: the
+   at-bat frames are shot through the backstop fence, and the
+   cleaned posters from the 2026-11-27 library pass (poster-66
+   is the type specimen) are the quality bar — the poster must
+   end up fence-free.
+
+   THE SLOT: play 71's r209 record is a kept-flat verdict
+   (chosenTime null, like play 75's), so publicHighlight's
+   poster_time falls back to enhance_json.r227time — the R241
+   play-75 slot. This migration writes r227time {t:2,
+   origin:"repick-r254"} (the origin doubles as the idempotency
+   marker, again like play 75) plus an r254 record naming the
+   field. If a real smart pick ever owned chosenTime, the
+   re-pick could not take effect — that state is logged and
+   skipped rather than shadow-written.
+
+   ORDERING: invoked in the listen callback alongside R241, and
+   phase 1 contains no await — the record is durable before any
+   backfill timer is scheduled, so the Round 227 backfill's
+   poster-time gate (which smart-re-picks any play whose poster
+   has no recorded frame time) sees 2.0s and never re-picks
+   this poster.
+
+   THE FILE WORK (phase 2): the outgoing poster is first copied
+   to poster-71-prerepick254.jpg (recoverable by hand), then the
+   frame is grabbed through r124MakePoster — the pipeline's own
+   grab shape — and the NEW poster goes through the Round 227
+   stage itself (r227ProcessPoster227): fence detection, the
+   fence edit, the poster-71-preclean.jpg preservation and the
+   r227 verdict record all ride the exact code the library pass
+   used. A grab failure reverts the records (a frame time never
+   claims a frame the poster does not show) and retries next
+   boot; the clean stage never reverts the re-pick — the poster
+   is the right frame either way, and the r227 stage retries
+   unsettled posters on its own schedule. */
+const R254_REPICK = { id: 71, t: 2.0 };
+function r254ReadRow254(id) {
+  const row = db.prepare("SELECT media_kind, media_url, poster_url, status, enhance_json FROM highlights WHERE id=?").get(id);
+  if (!row) return null;
+  let ej = {};
+  try { ej = JSON.parse(row.enhance_json || "{}") || {}; } catch { ej = {}; }
+  return { row, ej };
+}
+function r254WriteEj254(id, ej) {
+  db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ej), id);
+}
+async function r254Repick71() {
+  let job = null;
+  // ---- Phase 1 (synchronous): the record. No await above the
+  // grab, so this runs inside the listen callback, ahead of
+  // every backfill timer.
+  try {
+    const got = r254ReadRow254(R254_REPICK.id);
+    if (!got) { console.log(`[r254] play ${R254_REPICK.id}: not found — at-bat re-pick skipped`); return; }
+    const { row, ej } = got;
+    if (row.status === "trashed" || row.media_kind !== "file" || !row.media_url) { console.log(`[r254] play ${R254_REPICK.id}: not a live file play — at-bat re-pick skipped`); return; }
+    if (ej.r227time && ej.r227time.origin === "repick-r254") return; // applied — self-retired
+    const ct254 = ej.r209 ? Number(ej.r209.chosenTime) : NaN;
+    if (Number.isFinite(ct254) && ct254 > 0) { console.log(`[r254] play ${R254_REPICK.id}: a smart pick owns poster_time (r209.chosenTime ${ct254}) — the r227time re-pick could not take effect, skipped`); return; }
+    const videoAbs = path.join(UPLOAD_DIR, path.basename(row.media_url));
+    if (!fs.existsSync(videoAbs)) { console.log(`[r254] play ${R254_REPICK.id}: source video absent (${path.basename(row.media_url)}) — at-bat re-pick skipped, will retry next boot`); return; }
+    const posterAbs = path.join(UPLOAD_DIR, path.basename(row.poster_url || `poster-${R254_REPICK.id}.jpg`));
+    const prev = ej.r227time; // normally absent; restored verbatim on a failed grab
+    ej.r227time = { t: R254_REPICK.t, origin: "repick-r254", at: new Date().toISOString() };
+    ej.r254 = { origin: "repick-r254", t: R254_REPICK.t, field: "r227time", at: new Date().toISOString() };
+    r254WriteEj254(R254_REPICK.id, ej);
+    job = { videoAbs, posterAbs, revert() {
+      const cur = r254ReadRow254(R254_REPICK.id); if (!cur) return;
+      if (prev === undefined) delete cur.ej.r227time; else cur.ej.r227time = prev;
+      delete cur.ej.r254;
+      r254WriteEj254(R254_REPICK.id, cur.ej);
+    } };
+    console.log(`[r254] play ${R254_REPICK.id}: at-bat re-pick recorded (frame time ${R254_REPICK.t}s) — poster grab queued`);
+  } catch (e) { console.error("[r254] record phase failed:", e && e.message); }
+  if (!job) return;
+  // ---- Phase 2: preserve, grab, clean.
+  try {
+    const bins = await r124ResolveBins();
+    if (!bins) {
+      console.log("[r254] ffmpeg unavailable — record reverted, at-bat re-pick deferred to next boot");
+      try { job.revert(); } catch {}
+      return;
+    }
+    // The outgoing poster stays recoverable by hand before the
+    // grab overwrites it (the r227 stage below keeps its own
+    // -preclean copy of the NEW frame when it cleans).
+    try {
+      if (fs.existsSync(job.posterAbs)) fs.copyFileSync(job.posterAbs, path.join(UPLOAD_DIR, `poster-${R254_REPICK.id}-prerepick254.jpg`));
+    } catch (e) { console.error("[r254] play 71: outgoing poster preservation failed (continuing):", e && e.message); }
+    const ok = await r124MakePoster(bins, job.videoAbs, job.posterAbs, R254_REPICK.t);
+    if (!ok) { console.error(`[r254] play ${R254_REPICK.id}: poster grab failed — record reverted, will retry next boot`); try { job.revert(); } catch {} return; }
+    console.log(`[r254] play ${R254_REPICK.id}: poster re-grabbed at ${R254_REPICK.t}s — at-bat re-pick applied`);
+    // The fence-clean pass on the new frame, through the Round
+    // 227 stage itself (sig-guarded: its verdict record settles
+    // the new poster, and a later backfill pass no-ops).
+    try {
+      const out = await r227ProcessPoster227(bins, R254_REPICK.id);
+      console.log(`[r254] play ${R254_REPICK.id}: poster auto-clean pass complete (${out && out.cleaned ? "fence cleaned" : "no clean applied — the r227 stage recorded its verdict"})`);
+    } catch (e) { console.error(`[r254] play ${R254_REPICK.id}: poster auto-clean pass error (poster stands; the r227 stage retries unsettled posters):`, e && e.message); }
+  } catch (e) { console.error("[r254] grab phase failed:", e && e.message); }
+}
+server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); });
