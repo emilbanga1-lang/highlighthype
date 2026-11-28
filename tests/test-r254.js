@@ -83,7 +83,7 @@ const dhashDist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (
 
 // ================= A. statics =================
 {
-  assert(home.includes('src="app.js?v=250"') && home.includes('href="styles.css?v=239"'), "A: asset pins — app.js v248 / styles v237 (Round 254)");
+  assert(home.includes('src="app.js?v=251"') && home.includes('href="styles.css?v=240"'), "A: asset pins — app.js v248 / styles v237 (Round 254)");
   // Workstream A machinery.
   assert(serverJs.includes("async function r254Repick71()") && serverJs.includes("R254_REPICK = { id: 71, t: 2.0 }") && serverJs.includes('"repick-r254"'), "A: the r254 migration, its re-pick spec (play 71 @ 2.0s) and the repick-r254 marker ship in server.js");
   const fnAt = serverJs.indexOf("async function r254Repick71()");
@@ -114,6 +114,14 @@ const dhashDist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (
     assert(css.includes(rule), "A: R254 compact studio rule ships — " + rule);
     const wide = rule.replace("{margin-top:20px}", "{margin-top:var(--sec-gap)}");
     assert(css.indexOf(rule) > css.indexOf(wide), "A: the R254 rule lands after the R247 rule it overrides — " + rule);
+  }
+  // →257: the compact rhythm tightened once more — the same
+  // three boundaries at 12px, landing after the R254 rules
+  // they override (the Phase 2 compact pass).
+  for (const rule of [".hf-sec-head222:not(.hf-sec-in-card222){margin-top:12px}", "#hfBuyCard215{margin-top:12px}", "#hfStickyBar215{margin-top:12px}"]) {
+    assert(css.includes(rule), "A: R257 tighter studio rule ships — " + rule);
+    const prev = rule.replace("{margin-top:12px}", "{margin-top:20px}");
+    assert(css.indexOf(rule) > css.indexOf(prev), "A: the R257 rule lands after the R254 rule it overrides — " + rule);
   }
   assert(css.includes(":root{--sec-gap:40px}"), "A: --sec-gap itself is untouched (40px — homepage/shop/athlete/My Plays keep the R247 rhythm)");
   assert(css.includes(".hf-sec-in-card222{margin:6px 0 2px}"), "A: the in-card Color & size head keeps its card-internal margin (not a section boundary)");
@@ -348,8 +356,9 @@ const GAPFN = () => {
       assert(heads.echoEls === 0 && heads.stateIds === 0, "D: no selected-value echo renders anywhere in the studio form (no .hf-sec-v222 element, none of the four state spans)");
       assert(heads.photo === "Your moment" && heads.name === "Name on design" && heads.design === "Design label" && heads.placement === "Print placement" && heads.hoodie === "Hoodie color" && heads.size === "Choose your size",
         `D: each section head reads as its label alone — Round 256: Color & size became the Hoodie color / Choose your size step heads (${JSON.stringify(heads)})`);
-      // The gaps: ~20 now, 40 under R253. Round 256: the pairs
-      // follow the v2 shell — preview column → steps → buy card.
+      // The gaps: ~12 now (Round 257's compact pass), 20 under
+      // R254, 40 under R253. Round 256: the pairs follow the v2
+      // shell — preview column → steps → buy card.
       const gaps = await page.evaluate((src) => {
         const G = eval("(" + src + ")")();
         return {
@@ -364,7 +373,7 @@ const GAPFN = () => {
         };
       }, GAPFN.toString());
       for (const [k, v] of Object.entries(gaps))
-        assert(v !== null && Math.abs(v - 20) <= 3 && v < 30, `D: studio boundary ${k} = ${v}px — the compact ~20px rhythm (it measured 40 under R253)`);
+        assert(v !== null && Math.abs(v - 12) <= 3 && v < 20, `D: studio boundary ${k} = ${v}px — the compact ~12px rhythm (Round 257; it measured 20 under R254, 40 under R253)`);
       // The form still completes to Review, rows intact. The
       // frame pick is the real one: the strip's committed
       // default (the at-bat, per R246), tapped, composed.

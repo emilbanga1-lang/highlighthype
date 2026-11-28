@@ -37,8 +37,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 {
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('href="styles.css?v=239"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
-  assert(home.includes('src="app.js?v=250"'), "A: app.js pin stays v241 (CSS-only round)");
+  assert(home.includes('href="styles.css?v=240"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=251"'), "A: app.js pin stays v241 (CSS-only round)");
   assert(css.includes(":root{--sec-gap:40px}"), "A: the --sec-gap:40px token ships on :root");
   const r247 = css.slice(css.indexOf("Round 247"));
   for (const rule of [
@@ -153,7 +153,12 @@ const GAPFN = () => {
   return { box, cTop, cBottom };
 };
 const near40 = (label, v) => assert(v !== null && Math.abs(v - 40) <= 2, `B: ${label} = ${v} (standard 40 ±2)`);
-const near20 = (label, v) => assert(v !== null && Math.abs(v - 20) <= 2, `B: ${label} = ${v} (studio compact 20 ±2 — Round 254)`);
+// →257: the studio's compact rhythm tightened again — 20px
+// (Round 254) to 12px (Emil: the shipped studio scrolled too
+// much against his mockup). The helper measures the studio's
+// internal boundaries only; everything else in this section
+// keeps the 40px standard.
+const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${label} = ${v} (studio compact 12 ±2 — Round 257, was 20 in Round 254)`);
 
 // ---------- B. real-browser measurement layer ----------
 {
@@ -248,6 +253,8 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 20) <= 2, `B: ${l
     // →254: the studio's internal boundaries ride the COMPACT 20px
     // rhythm now (Emil: the sections sat too far apart); the 40px
     // standard stands everywhere else measured in this section.
+    // →257: the compact rhythm is 12px now (the Phase 2 compact
+    // pass — same boundaries, tighter).
     await page.evaluate(() => openHypeFrame(71));
     await page.waitForTimeout(2500);
     {

@@ -53,7 +53,7 @@ const BACKUP = path.join(ROOT, "..", "highlighthype-backups", "nightly", "2026-1
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=250"') && home.includes('href="styles.css?v=239"'), "A: asset pins — app.js v250 / styles v239 (Round 256)");
+assert(home.includes('src="app.js?v=251"') && home.includes('href="styles.css?v=240"'), "A: asset pins — app.js v250 / styles v239 (Round 256)");
 const studio = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="hfReview215"'));
 {
   const steps = [...studio.matchAll(/data-hf-step256="([a-z]+)"/g)].map((m) => m[1]);
@@ -89,7 +89,7 @@ assert(appJs.includes("hfState.avatarBusy206") && appJs.includes("still being ma
 // The Phase 2 seam is honest: Phase 1 returns the frame itself.
 {
   const seam = appJs.slice(appJs.indexOf("function hfArtworkForStyle256"), appJs.indexOf("function hfNameFont256"));
-  assert(seam.includes("return frameCanvas"), "A: Phase 1's artwork seam returns the frozen frame for every style (Phase 2 swaps the generator here)");
+  assert(seam.includes("return frameCanvas"), "A: the artwork seam returns the frozen frame for the composed path (Round 257: per-style generation rides the avatar path instead — the seam stays the composed path's one artwork source)");
 }
 // Preservation statics.
 assert(home.includes('id="hfImageStyles"') && home.includes('data-hf-image-style="avatar"') && home.includes('id="hfAvatarCard244"'), "A: preservation — the Frame/Avatar pills + the avatar's preview-card lifecycle stand");

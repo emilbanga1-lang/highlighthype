@@ -68,7 +68,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins + markers ----
-assert(home.includes('href="styles.css?v=239"') && home.includes('src="app.js?v=250"'), "A: asset pins — app.js v246 / styles v235 (Round 252)");
+assert(home.includes('href="styles.css?v=240"') && home.includes('src="app.js?v=251"'), "A: asset pins — app.js v246 / styles v235 (Round 252)");
 assert(css.includes("Round 252") && appJs.includes("Round 252"), "A: the Round 252 markers ship in app.js + styles.css");
 assert(!serverJs.includes("Round 252"), "A: server.js carries no Round 252 code — the rail is client-only");
 
