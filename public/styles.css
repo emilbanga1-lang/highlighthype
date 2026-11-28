@@ -4718,3 +4718,63 @@ body.a2hs-steps161 #hfReview215{padding-bottom:232px}
 .hf-confirm256 input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--gold)}
 .hf-confirm-msg256{color:#ff9c9c;font-size:13.5px;margin:6px 0 0}
 #hfOrderForm button[type=submit][disabled]{opacity:.45;cursor:not-allowed}
+
+/* ================================================================
+   Round 257 (2026-11-28, Studio v2 Phase 2): the compact pass.
+   Emil, comparing the shipped studio to his mockup: "too much
+   scrolling." The studio's internal rhythm tightens from the
+   Round 254 20px to 12px, the step sections carry less air,
+   the style cards and lettering swatches shrink, and the
+   preview column narrows — the goal is the mockup's one-screen
+   density on desktop (preview left; the steps and the Review
+   bar in view at a typical laptop height) and materially less
+   scrolling on mobile. Everything keeps its place and its
+   behavior: all five steps with their summaries and checks,
+   the in-flow Review bar (never pinned — R237), the desktop
+   sticky preview. The site-wide --sec-gap (40px) is untouched.
+   ================================================================ */
+.hf-sec-head222:not(.hf-sec-in-card222){margin-top:12px}
+#hfBuyCard215{margin-top:12px}
+#hfStickyBar215{margin-top:12px}
+.hf-step256{padding:2px 14px 10px;margin-top:12px}
+.hf-v2-steps256 > .hf-step256:first-child{margin-top:12px}
+.hf-step-head256{padding:7px 0 2px;gap:8px}
+.hf-step-num256{width:23px;height:23px;font-size:13px}
+.hf-step-name256{font-size:15.5px}
+.hf-step-body256{padding-top:3px}
+.hf-stylecards256{gap:10px}
+.hf-stylecard256{gap:6px;padding:8px;border-radius:12px}
+.hf-style-thumbwrap256{aspect-ratio:4/2.6;border-radius:8px}
+.hf-style-label256{font-size:14px}
+.hf-style-mininame256{font-size:13.5px;bottom:4px}
+.hf-letters256{gap:8px}
+.hf-letter256{gap:3px}
+.hf-letter-swatch256{width:32px;height:32px;border-radius:9px}
+.hf-letter-name256{font-size:11px}
+.hf-captionhide256{margin-top:6px}
+.hf-changeplay256{margin-top:8px;padding:9px 14px}
+.hf-product-sub215{margin-bottom:8px}
+@media (min-width:1024px){
+  /* The desktop shell takes the studio's full width: the
+     product page still carried its single-column cap
+     (#hfProduct215{max-width:560px}, R215) into the v2 grid,
+     so the two columns split 560px — a 460px preview beside
+     a ~76px steps column whose text wrapped a word at a time
+     and the desktop studio measured ~5,900px tall (found in
+     Round 257's compact pass; the R256 base rules stand, this
+     override is desktop-only and scoped to the shell). The
+     same cap's garment-stage rule (284px, ID specificity)
+     also silently outranked the shell's own stage widths —
+     the stage overrides below are written at ID specificity
+     so they actually land. */
+  #hfProduct215{max-width:none}
+  .hf-v2-256{grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:24px}
+  .hf-v2-prev256 .hf-garment206{max-width:460px}
+  #hfProduct215 .hf-v2-prev256 .hf-garment-stage206{max-width:400px}
+}
+@media (max-width:1023.5px){
+  #hfProduct215 .hf-v2-prev256 .hf-garment-stage206{max-width:248px}
+}
+/* a style card whose design is being made (Round 257) */
+.hf-stylecard256.busy257{border-color:var(--gold);animation:hfBusyPulse257 1.6s ease-in-out infinite}
+@keyframes hfBusyPulse257{0%,100%{box-shadow:0 0 0 0 rgba(240,180,0,0)}50%{box-shadow:0 0 0 2px rgba(240,180,0,.45)}}

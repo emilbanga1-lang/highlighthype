@@ -3715,7 +3715,7 @@ const HF_PLACEMENT_DEFAULT = { cx: 50, cy: 42, size: 78 };
 // maker, null = not asked yet), and frameCanvas206 — the frozen
 // frame's canvas snapshot (the photo the avatar reverts to; a
 // canvas clone, so reverting never re-seeks the video).
-const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null };
+const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false };
 // Round 256 (Studio v2 Phase 1) state, on the line above:
 // style256 (Step 1: ombre / brush / vintage / varsity; Brush is
 // the fully-wired treatment, the others ride its artwork until
@@ -3733,6 +3733,23 @@ const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", im
 // layers), keep256 (the Change-highlight snapshot initHfStudio
 // restores after a play switch). The declaration stays on ONE
 // line: several suites slice it by line (test-r199's pattern).
+// Round 257 (Studio v2 Phase 2) state, also on the line above:
+// avatarCache257 ({design key: data URL} — every avatar design
+// made this session, keyed by play + frame content + style +
+// the design's text slots; a repeat make for the same design
+// is served from here, never regenerated — and initHfStudio
+// deliberately does NOT clear it), avatarThumb257 ({frame
+// key|style: data URL} — the last design made per frame +
+// style, which the Step 1 cards wear as their thumbnails),
+// avatarThumbKey257 (the frame key those thumbnails belong
+// to), avatarStyle257 (the style the current avatar design
+// was made in), avatarMakingStyle257 (the style of the make
+// in flight), avatarDisplayUrl257 / avatarDisplayFor257 (the
+// Blob object URL the stages paint the avatar design through,
+// and the data URL it was built from — see
+// hfAvatarDisplayUrl257), avatarFenceWait257 (the avatar
+// auto-start's fence-settle deferral count), avatarForce257
+// ("Make it again" bypasses the session cache for one make).
 // Round 244 state: avatarFailed244 (the last auto-started avatar
 // generation produced nothing — the preview card offers its
 // retry) and avatarStale244 (a generation finished for a frame
@@ -3886,7 +3903,15 @@ function initHfStudio(play) {
   // (2026-11-07, Emil). Reset all three pickers for the new play.
   hfState.apparel = "hoodie";
   hfPickSide("back");
-  hfPickImageStyle("photo");
+  // Round 257 (Emil): the studio opens on the AVATAR — "most
+  // people are going to do the avatar… make it the default —
+  // as soon as they come to the page the avatar is there."
+  // The pick runs the auto-start, which waits for the frame
+  // (the seed / ★ pick below starts the make for real through
+  // the same hooks a frame change uses); the Frame pill stays
+  // one tap away and brings the photo back. This supersedes
+  // Round 244's tap-to-generate at Emil's direct instruction.
+  hfPickImageStyle("avatar");
   // Round 197: the back-text choice resets to the player's name for
   // each new play, and any typed custom words are cleared.
   hfPickBackText197("name");
@@ -3962,6 +3987,19 @@ function initHfStudio(play) {
   hfState.avatarBusy206 = false;
   hfState.avatarFailed244 = false; // Round 244: the card retry belongs to the previous play too
   hfState.avatarStale244 = false;
+  // Round 257: the per-play avatar bookkeeping resets too —
+  // the style the (cleared) design wore, the make in flight's
+  // style, the fence-settle deferral, a pending "again" force,
+  // and the display object URL (revoked with its design). The
+  // session caches (avatarCache257 / avatarThumb257) are NOT
+  // reset — reuse across plays is their whole point.
+  hfState.avatarStyle257 = "brush";
+  hfState.avatarMakingStyle257 = "";
+  hfState.avatarFenceWait257 = 0;
+  hfState.avatarForce257 = false;
+  if (hfState.avatarDisplayUrl257) { try { URL.revokeObjectURL(hfState.avatarDisplayUrl257); } catch {} }
+  hfState.avatarDisplayUrl257 = "";
+  hfState.avatarDisplayFor257 = "";
   hfState.frameCanvas206 = null;
   hfState.designAspect218 = 0;
   hfState.avatarFocus221 = null;
@@ -4889,10 +4927,18 @@ function hfFormatLayout218(W, artW, artH, hasTop) {
    same split — the art layer as the print image, the text as
    a live SVG overlay (hfLayersSync256) — so what the parent
    sees while choosing is the composition the order carries. */
+/* The lettering colors (Step 3). Round 257 (2026-11-28,
+   Emil): "We need pink in" — the set is the shipped seven
+   (White, Black, Blue, Red, Green, Gold, Purple) PLUS Pink,
+   eight in all; Cream is NOT in the set. This one list drives
+   the swatches, the canvas text layers and the live SVG
+   overlay, and the server validates order lettering against
+   the same eight names — a swap stays a one-line change here
+   plus its mirror in server.js's order handler. */
 const HF_LETTERS256 = [
-  { name: "Blue", hex: "#0a63f0" }, { name: "Green", hex: "#12b76a" }, { name: "Pink", hex: "#f00080" },
-  { name: "Purple", hex: "#8b3dff" }, { name: "Red", hex: "#e03131" }, { name: "Gold", hex: "#f0b400" },
-  { name: "Cream", hex: "#f6f1e4" },
+  { name: "White", hex: "#ffffff" }, { name: "Black", hex: "#171717" }, { name: "Blue", hex: "#0a63f0" },
+  { name: "Red", hex: "#e03131" }, { name: "Green", hex: "#12b76a" }, { name: "Gold", hex: "#f0b400" },
+  { name: "Purple", hex: "#8b3dff" }, { name: "Pink", hex: "#f00080" },
 ];
 function hfLetterHex256() {
   const hit = HF_LETTERS256.find((l) => l.name === hfState.letter256);
@@ -4907,11 +4953,12 @@ function hfTint256(hex, amt) { return hfMix256(hex, "#ffffff", amt); }
 function hfShade256(hex, amt) { return hfMix256(hex, "#000000", amt); }
 /* The four styles (Step 1). frame = the art layer's frame
    treatment; font = the text layers' lettering treatment.
-   Phase 1 wires Brush end-to-end (it IS the Round 218 format);
-   the other three already carry their lettering + frame
-   treatments here, while their distinct ARTWORK generation
-   lands in Phase 2 behind hfArtworkForStyle256 — the seam
-   below — without touching the shell. */
+   Brush is the Round 218 format re-expressed in layers; the
+   other three carry their own lettering + frame treatments
+   here. Since Round 257 each style also has its own
+   generated treatment on the avatar path (the avatar recipe's
+   style slot); the composed path's artwork stays the frame
+   behind hfArtworkForStyle256, the seam below. */
 const HF_STYLES256 = {
   ombre: { label: "Ombré", frame: "grunge", font: "ombre" },
   brush: { label: "Brush", frame: "grunge", font: "brush" },
@@ -4919,11 +4966,17 @@ const HF_STYLES256 = {
   varsity: { label: "Varsity", frame: "double", font: "varsity" },
 };
 function hfStyleTreat256() { return HF_STYLES256[hfState.style256] || HF_STYLES256.brush; }
-/* THE PHASE 2 SEAM: the artwork source for a style. Phase 1
-   returns the frozen frame for every style (the other styles
-   ride the Brush artwork); Phase 2 generates each style's own
-   illustration here — per style, cached per frame — and
-   nothing else in the shell changes. */
+/* THE SEAM (Round 256, kept by Round 257): the artwork
+   source for the composed (Frame) path is the frozen frame
+   itself — the styles' treatments on this path are the
+   compositing treatments above (frame + lettering), exactly
+   as Phase 1 shipped. Round 257's per-style GENERATION lives
+   on the avatar path instead (Emil: the avatar is the
+   default artwork and the styles' natural source — one
+   generation path, not two): a style pick with the avatar
+   as the artwork remakes the design in that style through
+   hfMakeAvatar206 (see hfAvatarStyleSync257). The seam stays
+   so compose reads its artwork through one place. */
 function hfArtworkForStyle256(style, frameCanvas) { return frameCanvas; }
 function hfNameFont256(treat, fs) {
   if (treat.font === "varsity" || treat.font === "vintage") return `900 ${fs}px Archivo, "Arial Black", Arial, sans-serif`;
@@ -5114,7 +5167,10 @@ function hfSyncFrozenThumb() {
 function hfOpenLightbox128() {
   const lb = $("#hfLightbox128"), im = $("#hfLightboxImg128");
   if (!lb || !im || !hfState.frozen || !hfState.printDataUrl) return;
-  im.src = hfState.printDataUrl;
+  // Round 257: an applied avatar design shows through its
+  // Blob object URL, like the garment stage (hfAvatarDisplayUrl257).
+  im.src = (hfState.avatarDataUrl206 && hfState.printDataUrl === hfState.avatarDataUrl206 && typeof hfAvatarDisplayUrl257 === "function")
+    ? (hfAvatarDisplayUrl257() || hfState.printDataUrl) : hfState.printDataUrl;
   lb.hidden = false;
   document.body.style.overflow = "hidden";
 }
@@ -5165,7 +5221,7 @@ function composeHfPrint() {
   // the photo itself stays a photo, untouched inside the
   // distressed frame; only the elements are drawn around it.
   const lay = hfFormatLayout218(W, W, H, !!hfDesignTopLine218());
-  const artSrc = hfArtworkForStyle256(hfState.style256, fc); // Round 256: the Phase 2 seam — Phase 1 returns the frame itself for every style
+  const artSrc = hfArtworkForStyle256(hfState.style256, fc); // Round 256: the seam — the composed path's artwork is the frozen frame (per-style generation rides the avatar path, Round 257)
   // Round 256: the composition is assembled in two layers. The
   // ART layer (the artwork + its frame treatment, no text) is
   // banked on its own — hfState.artDataUrl256 — and the garment
@@ -5947,13 +6003,20 @@ function hfGarmentSync206() {
   // exactly as before.
   const layered256 = !!(hfState.frozen && printSrc && printSrc === hfState.composedPrint256 && hfState.composedArt256 && !hfState.avatarApplied206);
   if (layered256) printSrc = hfState.composedArt256;
+  // Round 257: when the stage wears the avatar design, it
+  // paints the Blob object URL for the design's bytes, never
+  // the raw data URL (hfAvatarDisplayUrl257 — the data URL is
+  // what some phones refuse to decode; the order still
+  // carries the data URL itself, untouched in printDataUrl).
+  const isAvatar256 = !!(hfState.avatarDataUrl206 && printSrc === hfState.avatarDataUrl206);
+  const paintSrc257 = (isAvatar256 && typeof hfAvatarDisplayUrl257 === "function") ? (hfAvatarDisplayUrl257() || printSrc) : printSrc;
   hfGarmentPaint211({
     img: $("#hfGarmentImg206"), area: $("#hfGarmentPrintArea206"), print: $("#hfGarmentPrint206"),
     shade: $("#hfGarmentShade211"), crest: $("#hfGarmentCrest211"), backText: $("#hfGarmentBackText206"), layers: $("#hfLayers256"),
     // Round 218: when the garment is wearing the generated
     // design (previewing or approved), it composites with
     // screen blend so the design's black knocks out.
-  }, { view, printSrc, words: "", blendScreen: !!(hfState.avatarDataUrl206 && printSrc === hfState.avatarDataUrl206), layers256: layered256 });
+  }, { view, printSrc: paintSrc257, words: "", blendScreen: isAvatar256, layers256: layered256 });
   if (typeof hfLayersSync256 === "function") hfLayersSync256();
   // Round 215: the wide-frame note that used to follow the
   // paint is gone with the dashed guide (see hfGarmentPaint211).
@@ -6122,8 +6185,39 @@ function hfAvatarCardSync244() {
 async function hfAvatarAutoStart244() {
   if (hfState.imageStyle !== "avatar" || hfState.avatarBusy206) { hfAvatarCardSync244(); return; }
   if (hfState.avatarApplied206 && hfState.avatarDataUrl206) { hfAvatarCardSync244(); return; } // already the design
-  if (hfState.avatarDataUrl206) { hfApplyAvatar206(); hfAvatarCardSync244(); return; } // generated for this frame, not yet the print
-  if (!hfState.frozen || !hfState.frameCanvas206) { hfAvatarNote206("Pick a frame first — the avatar is made from your frame."); hfAvatarCardSync244(); return; }
+  if (hfState.avatarDataUrl206) { await hfApplyAvatar206(); hfAvatarCardSync244(); return; } // generated for this frame, not yet the print (Round 257: the apply is awaited — see hfApplyAvatar206)
+  if (!hfState.frozen || !hfState.frameCanvas206) {
+    // Round 257: the studio opens on the avatar now, so at
+    // entry the frame is usually still on its way — the seed
+    // or the ★ pick lands within moments and its own hook
+    // restarts this — and the note says so instead of reading
+    // like a dead end (Emil's R256 field report hit exactly
+    // this line with a frame already on screen). The
+    // pick-a-frame wording stands where no frame can arrive.
+    const coming257 = !!(hfState.play && hfState.mediaType !== "link");
+    hfAvatarNote206(coming257 ? "Your frame is on its way — the avatar starts as soon as it's picked." : "Pick a frame first — the avatar is made from your frame.");
+    hfAvatarCardSync244(); return;
+  }
+  // Round 257: if the fence auto-clean is mid-run for this
+  // frame, let it settle first — the avatar is made from the
+  // frame the clean leaves behind, not the one it's about to
+  // replace (a make from the pre-clean frame is discarded at
+  // landing, so the family waits — and the account pays —
+  // twice). The clean's own landing re-runs this auto-start;
+  // the poll below is the backstop for a clean that ends
+  // without one (a no-fence verdict, a failed clean), capped
+  // inside the fence run's own ~90s budget.
+  if (hfState.fenceAutoBusy229) {
+    const waited257 = hfState.avatarFenceWait257 || 0;
+    if (waited257 < 25) {
+      hfState.avatarFenceWait257 = waited257 + 1;
+      hfAvatarNote206("Cleaning up your frame first — the avatar starts right after.");
+      hfAvatarCardSync244();
+      setTimeout(() => { if (hfState.imageStyle === "avatar" && !hfState.avatarBusy206) hfAvatarAutoStart244(); }, 3000);
+      return;
+    }
+  }
+  hfState.avatarFenceWait257 = 0;
   if (hfState.avatarConfigured206 === null) { hfAvatarStatus206().then(() => hfAvatarAutoStart244()); return; } // the one-time status word is still out
   if (hfState.avatarConfigured206 !== true) { hfAvatarNote206("The avatar maker isn't available right now — your Frame design still works."); hfState.avatarFailed244 = true; hfAvatarCardSync244(); return; }
   hfState.avatarFailed244 = false;
@@ -6136,10 +6230,33 @@ async function hfAvatarAutoStart244() {
     if (hfState.imageStyle === "avatar") return hfAvatarAutoStart244();
     return;
   }
+  // Round 257: the design that landed wears the style the
+  // parent has since switched away from — it never applies;
+  // the make for the picked style runs instead. The comparison
+  // is against the maker's OWN normalization of the pick (an
+  // unset style reads as brush, exactly as hfMakeAvatar206
+  // sends it) — a raw comparison could loop this re-make
+  // forever on a state whose style was never set.
+  const effStyle257 = ["ombre", "vintage", "varsity"].includes(hfState.style256) ? hfState.style256 : "brush";
+  if (hfState.avatarDataUrl206 && hfState.avatarStyle257 !== effStyle257) {
+    hfState.avatarDataUrl206 = "";
+    if (hfState.imageStyle === "avatar") return hfAvatarAutoStart244();
+    return;
+  }
   if (hfState.imageStyle === "avatar" && hfState.avatarDataUrl206 && !hfState.avatarApplied206) {
-    hfApplyAvatar206(); // the generated avatar becomes the design on the garment
-    hfAvatarNote206("Your avatar is ready — it's the design on the hoodie now. Prefer the photo? Tap Frame above.");
-    hfState.avatarFailed244 = false;
+    // Round 257: the apply is awaited — the "ready" line is
+    // only ever written for a design that actually landed on
+    // the garment. R256's field failure was this exact
+    // ordering: the line was written the moment the apply was
+    // CALLED, so a design whose image never loaded still read
+    // as ready while the photo stayed on the hoodie.
+    const landed257 = await hfApplyAvatar206(); // the generated avatar becomes the design on the garment
+    if (landed257) {
+      hfAvatarNote206("Your avatar is ready — it's the design on the hoodie now. Prefer the photo? Tap Frame above.");
+      hfState.avatarFailed244 = false;
+    } else if (hfState.imageStyle === "avatar") {
+      hfState.avatarFailed244 = true; // the apply's own note already landed; the card adds the retry
+    }
   } else if (!hfState.avatarDataUrl206) {
     hfState.avatarFailed244 = true; // the make stood down or failed — its note already landed; the card adds the retry
   }
@@ -6190,6 +6307,32 @@ async function hfMakeAvatar206() {
   if (mode218 === "name_number" && !jersey218) { hfAvatarNote206("Add the jersey number under “Name on design” — you picked name + number."); return; }
   if (mode218 === "number" && !jersey218) { hfAvatarNote206("Add the jersey number under “Make it yours” — you picked number only."); return; }
   if (mode218 === "custom" && !custom218) { hfAvatarNote206("Write your words under “Name on design” first — they print at the top of the design."); return; }
+  // Round 257: the design's slots gain the Step 1 style (the
+  // styles' generation rides this one path — the server swaps
+  // the recipe's treatment sentences for it; brush is the
+  // locked Round 218 recipe). The style of a make is recorded
+  // at send time (avatarStyle257 / avatarMakingStyle257) so a
+  // landing can be checked against the style picked NOW.
+  const design218 = { nameMode: mode218, name: first218, number: jersey218, customText: custom218, label: hfDesignLabel218(), tone: hfTone218(), style: ["ombre", "vintage", "varsity"].includes(hfState.style256) ? hfState.style256 : "brush" };
+  hfState.avatarStyle257 = design218.style;
+  hfState.avatarMakingStyle257 = design218.style;
+  // Round 257: the session cache — a design already made this
+  // session for this exact play + frame + style + text slots
+  // is served from the cache, never regenerated (Emil: reuse
+  // the avatar for the same play/frame). "Make it again" sets
+  // avatarForce257 to bypass the cache for one make.
+  const frameKey257 = (typeof hfFenceFrameKey229 === "function" && hfState.frameCanvas206) ? hfFenceFrameKey229(hfState.frameCanvas206) : "";
+  const cacheKey257 = frameKey257 ? [hfState.play ? hfState.play.id : "", frameKey257, design218.style, design218.nameMode, design218.name, design218.number, design218.customText, design218.label, design218.tone].join("|") : "";
+  if (cacheKey257 && !hfState.avatarForce257 && hfState.avatarCache257 && hfState.avatarCache257[cacheKey257]) {
+    hfState.avatarDataUrl206 = hfState.avatarCache257[cacheKey257];
+    hfState.avatarThumbKey257 = frameKey257;
+    hfState.avatarPreview206 = true;
+    hfGarmentSync206();
+    hfAvatarNote206("Your avatar is ready.");
+    hfState.avatarForce257 = false;
+    return;
+  }
+  hfState.avatarForce257 = false;
   hfState.avatarBusy206 = true;
   hfSyncAvatar206();
   hfAvatarNote206("Creating your avatar… this can take up to a minute. Your photo stays put until it's ready.");
@@ -6220,12 +6363,11 @@ async function hfMakeAvatar206() {
     tc.height = Math.max(1, Math.round(crop221.h * scale));
     tc.getContext("2d").drawImage(src, crop221.x, crop221.y, crop221.w, crop221.h, 0, 0, tc.width, tc.height);
     const image = tc.toDataURL("image/jpeg", 0.87);
-    const design218 = { nameMode: mode218, name: first218, number: jersey218, customText: custom218, label: hfDesignLabel218(), tone: hfTone218() };
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 120000);
     let j = null;
     try {
-      const r = await fetch("/api/hype-frame/avatar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image, nameMode: design218.nameMode, name: design218.name, number: design218.number, customText: design218.customText, label: design218.label, tone: design218.tone }), signal: ctl.signal });
+      const r = await fetch("/api/hype-frame/avatar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image, nameMode: design218.nameMode, name: design218.name, number: design218.number, customText: design218.customText, label: design218.label, tone: design218.tone, style: design218.style }), signal: ctl.signal });
       j = await r.json().catch(() => null);
       if (!r.ok || !j || !j.ok || !j.image) throw new Error((j && j.message) || "The avatar maker couldn't finish that one.");
     } finally { clearTimeout(timer); }
@@ -6241,6 +6383,12 @@ async function hfMakeAvatar206() {
       return;
     }
     hfState.avatarDataUrl206 = j.image;
+    // Round 257: bank the design — the session cache (a repeat
+    // make for the same play + frame + style + slots is served
+    // from here) and the Step 1 card thumbnails (this frame in
+    // this style).
+    if (cacheKey257 && hfState.avatarCache257) hfState.avatarCache257[cacheKey257] = j.image;
+    if (frameKey244 && hfState.avatarThumb257) { hfState.avatarThumb257[frameKey244 + "|" + design218.style] = j.image; hfState.avatarThumbKey257 = frameKey244; }
     // Approval (→246): the card flow approves the avatar into
     // the print on arrival — hfAvatarAutoStart244 applies it
     // (and the "Make it again" path applies its own landing).
@@ -6267,18 +6415,49 @@ async function hfMakeAvatar206() {
    frozen frame's canvas snapshot is untouched, so "Use my
    photo" restores the photo path exactly. */
 function hfApplyAvatar206() {
-  if (!hfState.avatarDataUrl206) return;
-  const im = new Image();
-  im.onload = () => {
-    hfState.designAspect218 = (im.naturalWidth || 0) > 0 ? (im.naturalHeight / im.naturalWidth) : 0;
-    hfState.avatarApplied206 = true;
-    hfState.avatarPreview206 = false; // approved: it IS the print now, no longer a preview
-    if (hfState.imageStyle !== "avatar") hfPickImageStyle("avatar");
-    composeHfPrint();
-    hfSyncAvatar206();
-  };
-  im.onerror = () => hfAvatarNote206("That avatar image didn't load — your photo print still works.");
-  im.src = hfState.avatarDataUrl206;
+  // Round 257: the apply is a promise now, and it resolves
+  // TRUE only when the design's image actually loaded and the
+  // design was composed as the print — the callers (the
+  // auto-start, "Make it again") write their "ready" line
+  // only on a true landing. THE R256 FIELD BUG lived here:
+  // the auto-start wrote "Your avatar is ready — it's the
+  // design on the hoodie now" the moment this function was
+  // CALLED, while the apply itself gated on a throwaway Image
+  // decoding the design's multi-MB base64 data URL — on the
+  // phone that reported it, that load never completed and
+  // neither onload nor onerror ever fired, so the studio sat
+  // in a false "ready" with the photo still on the hoodie and
+  // no error anywhere. Two changes close it: the load test
+  // (and every stage that paints the design) runs against a
+  // Blob object URL for the same bytes
+  // (hfAvatarDisplayUrl257 — object URLs carry no data-URL
+  // decode ceiling), and a load that neither lands nor errors
+  // inside 30s resolves false with the failure note, never a
+  // silent stall. Callers that don't await keep working —
+  // the promise is fire-and-forget safe.
+  if (!hfState.avatarDataUrl206) return Promise.resolve(false);
+  const dataUrl257 = hfState.avatarDataUrl206;
+  return new Promise((resolve257) => {
+    const im = new Image();
+    let done257 = false;
+    const finish257 = (ok257) => { if (done257) return; done257 = true; clearTimeout(timer257); resolve257(ok257); };
+    const timer257 = setTimeout(() => { hfAvatarNote206("That avatar image didn't load — your photo print still works."); finish257(false); }, 30000);
+    im.onload = () => {
+      // A newer design replaced this one while it loaded —
+      // never apply a superseded design.
+      if (hfState.avatarDataUrl206 !== dataUrl257) { finish257(false); return; }
+      hfState.designAspect218 = (im.naturalWidth || 0) > 0 ? (im.naturalHeight / im.naturalWidth) : 0;
+      hfState.avatarApplied206 = true;
+      hfState.avatarPreview206 = false; // approved: it IS the print now, no longer a preview
+      if (hfState.imageStyle !== "avatar") hfPickImageStyle("avatar");
+      composeHfPrint();
+      hfSyncAvatar206();
+      if (typeof hfStepsSync256 === "function") hfStepsSync256(); // Round 257: the style cards pick up the landed design as their thumbnail
+      finish257(true);
+    };
+    im.onerror = () => { hfAvatarNote206("That avatar image didn't load — your photo print still works."); finish257(false); };
+    im.src = (typeof hfAvatarDisplayUrl257 === "function" ? hfAvatarDisplayUrl257() : "") || dataUrl257;
+  });
 }
 /* Reverting: the frozen frame's canvas snapshot goes back —
    no re-seek, no re-capture, the exact still they froze. */
@@ -6731,7 +6910,12 @@ function hfReviewSync206() {
   // studio stage) — the art layer as the image, the text as
   // the live overlay.
   const layered256 = !!(hfState.printDataUrl && hfState.printDataUrl === hfState.composedPrint256 && hfState.composedArt256 && !hfState.avatarApplied206);
-  const printSrc256 = layered256 ? hfState.composedArt256 : hfState.printDataUrl;
+  let printSrc256 = layered256 ? hfState.composedArt256 : hfState.printDataUrl;
+  // Round 257: an approved avatar design paints through its
+  // Blob object URL on the proofs too (hfAvatarDisplayUrl257)
+  // — the order payload keeps the data URL; only the paint
+  // source changes.
+  if (!layered256 && hfState.avatarApplied206 && hfState.avatarDataUrl206 && printSrc256 === hfState.avatarDataUrl206 && typeof hfAvatarDisplayUrl257 === "function") printSrc256 = hfAvatarDisplayUrl257() || printSrc256;
   // Round 211: the Review stage paints through the same
   // painter as the hero (photoreal blank, fit math, shade
   // layer, front crest) — the garment as ordered, compact.
@@ -6917,6 +7101,7 @@ function hfShowThanks250(r, guardianEmail) {
   if (again246) again246.addEventListener("click", async () => {
     if (hfState.avatarBusy206 || typeof hfMakeAvatar206 !== "function") return;
     hfState.avatarFailed244 = false;
+    hfState.avatarForce257 = true; // Round 257: "again" means a fresh make — the session cache stands aside for this one
     await hfMakeAvatar206();
     if (hfState.avatarStale244) {
       hfState.avatarStale244 = false;
@@ -6924,9 +7109,15 @@ function hfShowThanks250(r, guardianEmail) {
       return;
     }
     if (hfState.imageStyle === "avatar" && hfState.avatarDataUrl206) {
-      hfApplyAvatar206();
-      hfAvatarNote206("Your new avatar is ready — it's the design on the hoodie now. Prefer the photo? Tap Frame above.");
-      hfState.avatarFailed244 = false;
+      // Round 257: awaited, like the auto-start's — the
+      // "ready" line only follows a design that landed.
+      const landed257 = await hfApplyAvatar206();
+      if (landed257) {
+        hfAvatarNote206("Your new avatar is ready — it's the design on the hoodie now. Prefer the photo? Tap Frame above.");
+        hfState.avatarFailed244 = false;
+      } else if (hfState.imageStyle === "avatar") {
+        hfState.avatarFailed244 = true;
+      }
     } else if (!hfState.avatarDataUrl206) {
       hfState.avatarFailed244 = true;
     }
@@ -6979,6 +7170,12 @@ function hfShowThanks250(r, guardianEmail) {
       if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    // Round 257: with the avatar as the default artwork, a
+    // style's make IS an avatar make — the avatar-busy gate
+    // directly above already holds Review while the picked
+    // style's design is being made. (The Phase 2 draft's
+    // separate style-art gate is gone with that pipeline;
+    // there is one generation path.)
     // Round 222: the size gate — no size is preselected, so
     // Review holds here with a clear prompt until one is tapped.
     if (!hfState.size) {
@@ -7028,17 +7225,86 @@ function hfShowThanks250(r, guardianEmail) {
    lettering colors, Step 4 hoodie color, Step 5 size, each
    with a summary in its head, around the one live layered
    preview. ============================================================ */
+/* ============================================================
+   Round 257 (2026-11-28, Studio v2 Phase 2 + Emil's scope
+   update): the avatar is the studio's DEFAULT artwork and the
+   styles' one generation path.
+   - On entry the studio opens on the avatar and its make
+     auto-starts (initHfStudio picks the avatar; the seed /
+     frame-commit hooks run hfAvatarAutoStart244 as they
+     always have — R244's tap-to-generate is superseded at
+     Emil's direct instruction: "most people are going to do
+     the avatar… make it the default — as soon as they come
+     to the page the avatar is there").
+   - A Step 1 style pick with the avatar as the artwork
+     remakes the design in that style through the same maker
+     (the style rides hfMakeAvatar206's fixed slots to the
+     server's recipe); the Frame path keeps the R256 layered
+     treatments. No second generation path exists.
+   - Designs are cached per session (play + frame + style +
+     text slots) and reused, never regenerated.
+   - The design is PAINTED through a Blob object URL
+     (hfAvatarDisplayUrl257): the R256 field failure was a
+     phone that received the design fine and claimed it
+     ready, yet never painted it — the apply gated on a
+     throwaway Image decoding the design's multi-MB base64
+     data URL, which never completed there. Object URLs
+     carry the same bytes without the data-URL ceiling; the
+     order payload still carries the data URL itself.
+   ============================================================ */
+function hfAvatarDisplayUrl257() {
+  const data = hfState.avatarDataUrl206;
+  if (!data) return "";
+  if (hfState.avatarDisplayFor257 === data && hfState.avatarDisplayUrl257) return hfState.avatarDisplayUrl257;
+  if (hfState.avatarDisplayUrl257) { try { URL.revokeObjectURL(hfState.avatarDisplayUrl257); } catch {} hfState.avatarDisplayUrl257 = ""; hfState.avatarDisplayFor257 = ""; }
+  try {
+    const m257 = /^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/.exec(data);
+    if (!m257 || typeof URL === "undefined" || !URL.createObjectURL || typeof atob !== "function") return "";
+    const bin257 = atob(m257[2]);
+    const bytes257 = new Uint8Array(bin257.length);
+    for (let i257 = 0; i257 < bin257.length; i257++) bytes257[i257] = bin257.charCodeAt(i257);
+    hfState.avatarDisplayUrl257 = URL.createObjectURL(new Blob([bytes257], { type: m257[1] }));
+    hfState.avatarDisplayFor257 = data;
+    return hfState.avatarDisplayUrl257;
+  } catch { return ""; }
+}
+function hfAvatarStyleSync257() {
+  // A Step 1 style pick reaches the avatar here (hfPickStyle256
+  // calls this after its recompose). On the Frame path there
+  // is nothing to do — the pick already restyled the layered
+  // treatments. With the avatar as the artwork, the design is
+  // remade in the picked style: the old style's design stands
+  // down (the photo design shows while the new one is made —
+  // never a blank preview), and the auto-start makes the new
+  // style, served from the session cache when this frame
+  // already has one. A make already in flight is left alone:
+  // its landing is style-checked by the auto-start.
+  if (hfState.imageStyle !== "avatar") return;
+  if (hfState.avatarBusy206) return;
+  if (!hfState.avatarDataUrl206 && !hfState.avatarApplied206) return; // nothing made yet — the entry auto-start owns the first make
+  if (hfState.avatarStyle257 === (["ombre", "vintage", "varsity"].includes(hfState.style256) ? hfState.style256 : "brush")) return; // the design already wears the picked style (the maker's normalization)
+  hfState.avatarDataUrl206 = "";
+  hfState.avatarApplied206 = false;
+  hfState.avatarPreview206 = false;
+  hfState.designAspect218 = 0;
+  if (hfState.frozen && typeof composeHfPrint === "function") composeHfPrint();
+  if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
+  if (typeof hfAvatarAutoStart244 === "function") hfAvatarAutoStart244();
+}
 function hfPickStyle256(style) {
   if (!HF_STYLES256[style]) return;
   hfState.style256 = style;
   // Switching style keeps every other selection (name, number,
   // lettering, hoodie color, size) — only the treatment
-  // changes, and a frozen design recomposes in it. The
-  // artwork itself is regenerated only by the style's own
-  // pipeline (Phase 2 — hfArtworkForStyle256 is the seam).
+  // changes, and a frozen design recomposes in it. Round 257:
+  // with the avatar as the artwork, the pick also remakes the
+  // design in the new style on the avatar path (the styles'
+  // one generation path — hfAvatarStyleSync257); on the Frame
+  // path the recompose above already restyled the treatments.
   if (hfState.frozen && typeof composeHfPrint === "function") composeHfPrint();
   if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
   hfStepsSync256();
+  if (typeof hfAvatarStyleSync257 === "function") hfAvatarStyleSync257();
 }
 function hfPickLetter256(name) {
   if (!HF_LETTERS256.some((l) => l.name === name)) return;
@@ -7057,8 +7323,23 @@ function hfStepsSync256() {
   // The style cards all show the SAME athlete + moment (the
   // current design, or the play's poster before a frame is
   // frozen) — the treatments differ, the kid doesn't.
+  // Round 257: once an avatar design has been made for this
+  // frame in a style, THAT style's card wears the design
+  // itself (hfState.avatarThumb257 — the current moment in
+  // that style, never a generic sample); until then the card
+  // rides the shared design / poster, exactly as Phase 1
+  // shipped. The picked card carries the busy class while its
+  // design is being made (a make in flight is always for the
+  // picked style).
   const thumbSrc = (hfState.frozen && hfState.printDataUrl) ? hfState.printDataUrl : (hfState.play && typeof hfPosterUrl211 === "function" ? hfPosterUrl211(hfState.play) : "");
-  if (thumbSrc) $$("#hfStyleCards256 [data-hf-style-thumb256]").forEach((img) => { if (img.getAttribute("src") !== thumbSrc) img.src = thumbSrc; });
+  $$("#hfStyleCards256 [data-hf-style256]").forEach((card) => {
+    const st = card.dataset ? card.dataset.hfStyle256 : "";
+    const styled257 = (st && hfState.avatarThumb257) ? hfState.avatarThumb257[(hfState.avatarThumbKey257 || "") + "|" + st] : "";
+    const src = styled257 || thumbSrc;
+    const img = typeof card.querySelector === "function" ? card.querySelector("[data-hf-style-thumb256]") : null;
+    if (img && src && img.getAttribute("src") !== src) img.src = src;
+    if (card.classList && typeof card.classList.toggle === "function") card.classList.toggle("busy257", !!(st && hfState.avatarBusy206 && st === hfState.style256));
+  });
   const first = (typeof hfDesignFirstName218 === "function") ? hfDesignFirstName218() : "";
   const letterHex = (typeof hfLetterHex256 === "function") ? hfLetterHex256() : "#0a63f0";
   $$("#hfStyleCards256 [data-hf-style-name256]").forEach((el) => { el.textContent = (first || "Your name").toUpperCase(); el.style.color = letterHex; });
