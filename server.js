@@ -900,6 +900,22 @@ db.exec(`CREATE TABLE IF NOT EXISTS trusted_guardians(
 );`);
 try { db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_trusted_guardians_hash ON trusted_guardians(email_hash)"); } catch {}
 try { db.exec("ALTER TABLE highlights ADD COLUMN fast_laned_at TEXT"); } catch {}
+/* Round 249 (2026-11-28): the private-link flow — a PENDING play
+   may be LINK-LIVE: reachable by anyone holding its share link
+   (and votable from it) while it stays off every public surface
+   until moderation approves it. link_live is a flag ON pending,
+   never a new status: every list query in the building filters
+   status='approved' and is untouched, so the flag can only ever
+   be served by the one single-play resolver that opts in.
+   link_live_at stamps when the link went live. reject_reason
+   holds the standard-list key from a rejection of a pending play
+   ('' = never rejected); appeal_at / appeal_count track the
+   family's one "ask for another look" (Decision 5). */
+try { db.exec("ALTER TABLE highlights ADD COLUMN link_live INTEGER DEFAULT 0"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN link_live_at TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN reject_reason TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN appeal_at TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN appeal_count INTEGER DEFAULT 0"); } catch {}
 /* Round 162 (2026-11-14): the milestone tag — WHY this moment
    mattered, in the family's own category, not just how big it
    was (Emil: the first hit after a run of outs must not have to
@@ -1298,12 +1314,20 @@ function moderatePage(row, token, message = "") {
     <form method="POST" action="/moderate" style="display:inline;margin-left:12px">
       <input type="hidden" name="id" value="${row.id}"><input type="hidden" name="token" value="${escHtml(token)}">
       <input type="hidden" name="action" value="hide">
+      <label style="font-size:15px">Reason: <select name="reason" style="font-size:15px;padding:6px">
+        <option value="other">Doesn't fit the guidelines</option>
+        <option value="not_your_clip">Not their clip</option>
+        <option value="name_school_visible">Full name + school visible</option>
+        <option value="unsafe_content">Unsafe / doesn't belong</option>
+        <option value="duplicate">Duplicate clip</option>
+      </select></label>
       <button type="submit" style="font-size:18px;padding:12px 20px">Decline (hide)</button>
     </form>` : "";
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moderate: ${escHtml(row.title)}</title></head>
 <body style="font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px">
 <h1>Moderate this play</h1>${message ? `<p><b>${escHtml(message)}</b></p>` : ""}
 <p><b>${escHtml(row.title)}</b> — ${escHtml(row.sport)}${row.player_name ? ` — ${escHtml(row.player_name)}` : ""}${row.team ? ` — team: ${escHtml(row.team)}` : ""}${row.athlete_tag ? ` — athlete ${escHtml(row.athlete_tag)}` : ""}</p>
+${linkLive249(row) ? `<p style="background:#fdf6d8;border:1px solid #c9a227;padding:10px 12px"><b>🔗 LINK IS LIVE</b> — this play's share link is already circulating (real people may be watching it). Approving makes it public at the same link; declining kills the link and emails the family the reason picked below.</p>` : ""}${row.appeal_at ? `<p style="background:#fde8e8;border:1px solid #c0392b;padding:10px 12px"><b>⚖️ APPEAL — second look.</b> This family appealed an earlier rejection. This decision is final.</p>` : ""}
 ${consentText(row) ? `<p>${escHtml(consentText(row))}</p>` : ""}${row.story ? `<p>${escHtml(row.story)}</p>` : ""}${flags}${aiLine}${moderateMediaHtml(row)}${statusNote}${forms}
 <p><a href="/">← Back to the HighlightHype homepage</a></p>
 <p style="color:#666">Private beta only: anyone with this link can approve or decline. Do not forward it.</p>
@@ -1352,7 +1376,7 @@ function moderateQueuePage(rows, token, message = "", liveRows = []) {
     </div>`).join("") : "<p>Nothing is live on the board right now.</p>";
   const items = rows.length ? rows.map((r) => `
     <div style="border:1px solid #ccc;padding:12px;margin:12px 0">
-      <b>${escHtml(r.title)}</b> — ${escHtml(r.sport)} — Play ID ${r.id}${consentText(r) ? `<br>${escHtml(consentText(r))}` : ""}
+      <b>${escHtml(r.title)}</b> — ${escHtml(r.sport)} — Play ID ${r.id}${linkLive249(r) ? ` — <b>🔗 LINK IS LIVE</b>` : ""}${r.appeal_at ? ` — <b>⚖️ APPEAL (second look — final)</b>` : ""}${consentText(r) ? `<br>${escHtml(consentText(r))}` : ""}
       <p><a href="/moderate?id=${r.id}&token=${escHtml(token)}">View and approve / decline this play</a></p>
       <form method="POST" action="/moderate" style="display:inline">
         <input type="hidden" name="id" value="${r.id}"><input type="hidden" name="token" value="${escHtml(token)}">
@@ -1367,6 +1391,13 @@ function moderateQueuePage(rows, token, message = "", liveRows = []) {
       <form method="POST" action="/moderate" style="display:inline;margin-left:12px">
         <input type="hidden" name="id" value="${r.id}"><input type="hidden" name="token" value="${escHtml(token)}">
         <input type="hidden" name="action" value="hide">
+        <label style="font-size:15px">Reason: <select name="reason" style="font-size:15px;padding:6px">
+          <option value="other">Doesn't fit the guidelines</option>
+          <option value="not_your_clip">Not their clip</option>
+          <option value="name_school_visible">Full name + school visible</option>
+          <option value="unsafe_content">Unsafe / doesn't belong</option>
+          <option value="duplicate">Duplicate clip</option>
+        </select></label>
         <button type="submit" style="font-size:18px;padding:12px 20px">Decline (hide)</button>
       </form>
     </div>`).join("") : "<p>No plays are pending right now.</p>";
@@ -1761,6 +1792,69 @@ function notifyApproved(title, id, to) {
     subject: `HighlightHype: your play is live — ${title}`,
     body: `Good news — your play "${title}" was approved and is now live on HighlightHype!\n\nSee it here: https://highlighthype.com/#play-${id}\n\nThanks for posting!\n` })
     .catch((e) => console.error("notifyApproved failed:", e.message));
+}
+/* ---- Round 249 (2026-11-28): the private-link flow ----
+   A pending play with link_live=1 is reachable (and votable)
+   through its share link only. The five decisions Emil approved
+   with the spec: link votes COUNT; no battles pre-approval;
+   public name form on the link page; the same URL becomes the
+   public URL; rejection carries a plain-language reason with a
+   reply / My Plays appeal and one human re-review. */
+function linkLive249(row) { return !!row && row.status === "pending" && !!row.link_live; }
+const REJECT_REASONS249 = {
+  not_your_clip: "It doesn't look like your family's clip — we can only post plays from the family who filmed them.",
+  name_school_visible: "A full name appears together with a school or team name — for safety we keep it to first name + last initial, with no school named.",
+  unsafe_content: "Something in the clip isn't right for a youth-sports board (language, contact info, or content that doesn't belong).",
+  duplicate: "This clip is already on HighlightHype as another play — one clip, one play.",
+  other: "It doesn't fit the posting guidelines — take a look at them in My Plays and you're welcome to post again.",
+};
+function rejectReasonText249(key) { return REJECT_REASONS249[key] || REJECT_REASONS249.other; }
+/* The link-ready note to the family, fired from the upload
+   handler the moment a pending play's link goes live. Voice
+   follows the Round 188 welcome: warm, plain, the link up
+   front, and the public-board bargain stated honestly. Email
+   via the house smtpSend (silent no-op unconfigured) + the
+   guardian text when they opted in. Fire-and-forget, always. */
+function notifyLinkLive249(row) {
+  try {
+    const url = `https://highlighthype.com/#play-${row.id}`;
+    notifyGuardianText(row, `HighlightHype: your play "${row.title}" is live at its link — share it now: ${url} It joins the public board after a quick safety check.`);
+    const to = String(row.notify_email || "").trim();
+    const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
+    if (!user || !pass || !to) return;
+    smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to,
+      subject: `HighlightHype: your play has its link — ${row.title}`,
+      body: `Your play "${row.title}" is in — and its link is already live.\n\nShare it now: ${url}\n\nAnyone with the link can watch it and vote for it right away (votes count!). It joins the public board after a quick safety check — usually within a day — and this same link becomes its public page, so there's nothing to re-send.\n\nWelcome to the family — we believe every young athlete should be celebrated.\n\n— The HighlightHype Family\nhighlighthype.com\n` })
+      .catch((e) => console.error("notifyLinkLive249 failed:", e.message));
+  } catch (e) { console.error("notifyLinkLive249 failed:", e.message); }
+}
+/* The rejection note (Decision 5): plain-language reason from
+   the standard list, the appeal path spelled out, and the
+   play's My Plays home named so the record isn't a mystery. */
+function notifyRejected249(row, reasonKey) {
+  try {
+    const reason = rejectReasonText249(reasonKey);
+    notifyGuardianText(row, `HighlightHype: your play "${row.title}" wasn't approved this time. Reason: ${reason} Think we got it wrong? Open My Plays and tap "Ask for another look."`);
+    const to = String(row.notify_email || "").trim();
+    const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
+    if (!user || !pass || !to) return;
+    smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to,
+      subject: `HighlightHype: about your play — ${row.title}`,
+      body: `Hi — thanks for posting "${row.title}" to HighlightHype.\n\nAfter a look, we can't put this one on the board. Here's why, in plain words:\n\n${reason}\n\nIts share link is off while it isn't approved. You'll find the play under "Not approved" in My Plays (look it up with this email address) — nothing about it is a mystery there.\n\nThink we got it wrong? Just reply to this email, or open My Plays and tap "Ask for another look" — a person will review it once more, and that second look is final. If the appeal succeeds, the same link comes back to life.\n\n— The HighlightHype Family\nhighlighthype.com\n` })
+      .catch((e) => console.error("notifyRejected249 failed:", e.message));
+  } catch (e) { console.error("notifyRejected249 failed:", e.message); }
+}
+/* An appeal lands the play back in the owner's queue — the
+   owner hears about it on the same mailbox the pending alerts
+   use, with the moderation link (never forwarded, as ever). */
+function notifyAppeal249(row) {
+  const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
+  if (!user || !pass) return;
+  const to = process.env.NOTIFY_TO || "hello@highlighthype.com";
+  smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to,
+    subject: `HighlightHype: a family asked for another look — ${row.title}`,
+    body: `A family appealed the rejection of play ${row.id} ("${row.title}"). It is back in the moderation queue as pending; its share link stays OFF until you decide. This second look is final.\n\nReview it here: ${moderateLinkFor(row.id)}\n` })
+    .catch((e) => console.error("notifyAppeal249 failed:", e.message));
 }
 // Owner notification for a new Hype Frame order request — same pattern
 // as notifyPending: silent no-op when SMTP is not configured.
@@ -2325,6 +2419,10 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     // Hall of Fame ranking drops samples client-side as a second
     // layer under the server-side contest exclusions.
     isSample: !!row.is_sample,
+    // Round 249: the private-link state — true only while the
+    // play is pending with its share link live. Public and safe:
+    // it is the state the link page itself announces in its chip.
+    linkLive: linkLive249(row),
     // Round 162: the milestone tag + its display label (null /
     // "" when untagged — pre-162 plays included). Public and
     // safe: the family picked the category themselves.
@@ -6356,6 +6454,16 @@ const server = http.createServer(async (req, res) => {
           athlete_tag: r.athlete_tag || "",
           team: r.team || "",
           status: r.status,
+          // Round 249: the private-link states for the family's
+          // own list — a pending play whose link is live wears
+          // its "Link live — in review" chip and gets its Share
+          // button; a rejected play shows its plain-language
+          // reason and, until its one appeal is used, the
+          // "Ask for another look" action.
+          linkLive: linkLive249(r),
+          rejectReason: r.status === "hidden" && r.reject_reason ? rejectReasonText249(r.reject_reason) : "",
+          canAppeal: r.status === "hidden" && !!r.reject_reason && Number(r.appeal_count || 0) < 1,
+          appealed: Number(r.appeal_count || 0) > 0,
           inContest: r.status === "approved" ? !!db.prepare("SELECT 1 FROM contest_entries WHERE highlight_id=? AND period=?").get(r.id, period) : false,
           // Round 182: the guardian's own contest-integrity
           // states — My Plays shows the winner / sit-out chip
@@ -6720,8 +6828,8 @@ const server = http.createServer(async (req, res) => {
         // override resubmits through this same handler, so it is
         // covered identically — no special case.
         mediaHash145 = crypto.createHash("sha256").update(file.data).digest("hex");
-        const dup145 = db.prepare("SELECT id, status, athlete_tag FROM highlights WHERE media_hash=? AND created_at >= datetime('now','-30 minutes') ORDER BY id DESC LIMIT 1").get(mediaHash145);
-        if (dup145) return sendJson(res, 200, { ok: true, deduped: true, id: dup145.id, status: dup145.status, athlete_tag: dup145.athlete_tag || "", message: "This clip is already in — no need to post it twice." });
+        const dup145 = db.prepare("SELECT id, status, athlete_tag, link_live FROM highlights WHERE media_hash=? AND created_at >= datetime('now','-30 minutes') ORDER BY id DESC LIMIT 1").get(mediaHash145);
+        if (dup145) return sendJson(res, 200, { ok: true, deduped: true, id: dup145.id, status: dup145.status, linkLive: dup145.status === "pending" && !!dup145.link_live, athlete_tag: dup145.athlete_tag || "", message: "This clip is already in — no need to post it twice." });
         // Round 182: same clip = same play, ALL-TIME. Past the
         // 30-minute retry window, a byte-match against a LIVE
         // play (pending or approved) of ANY age gets the same
@@ -6734,8 +6842,8 @@ const server = http.createServer(async (req, res) => {
         // hash is the stored Round 145 media_hash, so no new
         // data is needed; NULL hashes (link plays) never match,
         // exactly as before.
-        const dup182 = db.prepare("SELECT id, status, athlete_tag FROM highlights WHERE media_hash=? AND status IN ('pending','approved') ORDER BY id DESC LIMIT 1").get(mediaHash145);
-        if (dup182) return sendJson(res, 200, { ok: true, deduped: true, id: dup182.id, status: dup182.status, athlete_tag: dup182.athlete_tag || "", message: "This clip is already in — no need to post it twice." });
+        const dup182 = db.prepare("SELECT id, status, athlete_tag, link_live FROM highlights WHERE media_hash=? AND status IN ('pending','approved') ORDER BY id DESC LIMIT 1").get(mediaHash145);
+        if (dup182) return sendJson(res, 200, { ok: true, deduped: true, id: dup182.id, status: dup182.status, linkLive: dup182.status === "pending" && !!dup182.link_live, athlete_tag: dup182.athlete_tag || "", message: "This clip is already in — no need to post it twice." });
         if (storageIsFull()) return sendJson(res, 507, { ok: false, message: "Storage is full right now — please try again later." });
         const name = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${ext}`;
         fs.writeFileSync(path.join(UPLOAD_DIR, name), file.data);
@@ -6827,11 +6935,86 @@ const server = http.createServer(async (req, res) => {
         // exactly one alert round goes out per genuinely new
         // queue arrival.
         notifyOwnerTextAlert156({ id: newPlayId, playerName: fields.playerName || "", title, sport });
+        // Round 249: the private link goes LIVE the moment the
+        // upload's processing settles (the pipeline above is
+        // awaited before this response). The play stays pending
+        // and off every public surface — but its share link
+        // resolves from here on, votes from it count, and the
+        // family hears about it now (email + opted-in text),
+        // not after a queue wait. The flag flips BEFORE the
+        // response so the success screen's link works the
+        // instant it renders.
+        db.prepare("UPDATE highlights SET link_live=1, link_live_at=datetime('now') WHERE id=?").run(newPlayId);
+        const linkRow249 = db.prepare("SELECT * FROM highlights WHERE id=?").get(newPlayId);
+        if (linkRow249) notifyLinkLive249(linkRow249);
       }
       // Round 121: the response carries the athlete's HH tag so the
       // client can show it on the post-success screen ("save it!") —
       // the tag is a public identifier, safe to hand back.
-      return sendJson(res, 201, { ok: true, id: newPlayId, status: insertStatus155, fastLaned: !!trusted155, athlete_tag: athlete.athlete_tag || "", media_url, poster_url: (rowNow && rowNow.poster_url) || "", message: trusted155 ? "Your play is live on the board!" : "Thanks! Your play is in review and will appear once the owner approves it." });
+      // Round 249: a pending answer now also carries linkLive +
+      // the share URL — the success screen shows the link itself.
+      return sendJson(res, 201, { ok: true, id: newPlayId, status: insertStatus155, linkLive: !trusted155, shareUrl: `https://highlighthype.com/#play-${newPlayId}`, fastLaned: !!trusted155, athlete_tag: athlete.athlete_tag || "", media_url, poster_url: (rowNow && rowNow.poster_url) || "", message: trusted155 ? "Your play is live on the board!" : "Your play is in! Share its link now — it joins the public board after a quick safety check." });
+    }
+
+    // ---- Round 249: the private-link resolver ----
+    // The ONE new servable path of the round: a single play by
+    // id, served when it is approved (its normal public state)
+    // OR link-live (pending with its share link on). Everything
+    // else — pending without the link, hidden, trashed, missing —
+    // is the same 404, so the endpoint cannot be used to probe
+    // which ids sit in the queue. The payload is the standard
+    // publicHighlight allowlist (guardian contact never rides
+    // it); its linkLive flag tells the client to render the
+    // pre-approval variant of the play page.
+    const linkMatch249 = p.match(/^\/api\/highlights\/(\d+)\/link$/);
+    if (linkMatch249 && req.method === "GET") {
+      const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(Number(linkMatch249[1]));
+      if (!row || (row.status !== "approved" && !linkLive249(row))) return sendJson(res, 404, { ok: false, message: "Play not found." });
+      const voter = u.searchParams.get("voterToken") || "";
+      return sendJson(res, 200, { ok: true, play: publicHighlight(row, voter) });
+    }
+
+    // ---- Round 249: the family's appeal ("ask for another look") ----
+    // Guardian-authorized the My Plays way: the email in the body
+    // must hash to THIS play's guardian contact on file (the
+    // Round 121 expression). Eligible exactly once: the play was
+    // rejected (hidden with a stored reason) and has never been
+    // appealed. Success returns it to pending — with the link
+    // still OFF (link_live is not restored) until the re-review
+    // approves it — logs the appeal, and notifies the owner.
+    const appealMatch249 = p.match(/^\/api\/highlights\/(\d+)\/appeal$/);
+    if (appealMatch249 && req.method === "POST") {
+      const id = Number(appealMatch249[1]);
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const email = String(body.email || "").trim();
+      const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
+      if (!row) return sendJson(res, 404, { ok: false, message: "Play not found." });
+      if (!email || !row.notify_email_hash || sha(normIdentity(email)) !== row.notify_email_hash)
+        return sendJson(res, 403, { ok: false, message: "That email doesn't match the one this play was posted with." });
+      if (!(row.status === "hidden" && row.reject_reason)) return sendJson(res, 400, { ok: false, message: "This play isn't waiting on an appeal — it was never declined, or it's already back in review." });
+      if (Number(row.appeal_count || 0) >= 1) return sendJson(res, 409, { ok: false, message: "This play already had its second look — that decision is final." });
+      db.prepare("UPDATE highlights SET status='pending', appeal_at=datetime('now'), appeal_count=appeal_count+1 WHERE id=?").run(id);
+      logModeration146(id, "appeal", "guardian", `"${row.title}" — the family asked for another look; back in the queue, link stays off`);
+      notifyAppeal249(row);
+      notifyOwnerTextAlert156({ id, playerName: row.player_name || "", title: row.title, sport: row.sport });
+      return sendJson(res, 200, { ok: true, message: "Got it — a person will take a second look. We'll email you the decision." });
+    }
+
+    // ---- Round 249: owner link kill switch ----
+    // One action in the queue takes a circulating link down (or
+    // restores it) without touching the play's status: the play
+    // stays pending either way; only its link stops resolving.
+    const linkLiveMatch249 = p.match(/^\/api\/highlights\/(\d+)\/link-live$/);
+    if (linkLiveMatch249 && req.method === "POST") {
+      if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const id = Number(linkLiveMatch249[1]);
+      const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
+      if (!row) return sendJson(res, 404, { ok: false, message: "Play not found." });
+      const live = !!body.live;
+      db.prepare("UPDATE highlights SET link_live=?, link_live_at=CASE WHEN ?=1 THEN datetime('now') ELSE link_live_at END WHERE id=?").run(live ? 1 : 0, live ? 1 : 0, id);
+      logModeration146(id, live ? "link-on" : "link-off", ownerActor152(req), `"${row.title}" — share link ${live ? "restored" : "killed"} by the owner (play stays ${row.status})`);
+      return sendJson(res, 200, { ok: true, linkLive: live && row.status === "pending" });
     }
 
     // ---- Vote toggle ----
@@ -6841,8 +7024,13 @@ const server = http.createServer(async (req, res) => {
       const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
       const voter = String(body.voterToken || "").trim();
       if (!voter) return sendJson(res, 400, { ok: false, message: "Missing voter token." });
-      const row = db.prepare("SELECT * FROM highlights WHERE id=? AND status='approved'").get(id);
-      if (!row) return sendJson(res, 404, { ok: false, message: "Play not found or not yet approved." });
+      // Round 249 (Decision 1): a LINK-LIVE play is votable from
+      // its link and the votes count — they sit in the same votes
+      // table under the same one-vote rules, and carry into the
+      // contest untouched when the play is approved. Any other
+      // non-approved play still refuses exactly as before.
+      const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
+      if (!row || (row.status !== "approved" && !linkLive249(row))) return sendJson(res, 404, { ok: false, message: "Play not found or not yet approved." });
       const period = currentPeriod();
       const existing = db.prepare("SELECT 1 FROM votes WHERE highlight_id=? AND voter_token=? AND (period IS NULL OR period=?)").get(id, voter, period);
       if (existing) db.prepare("DELETE FROM votes WHERE highlight_id=? AND voter_token=? AND (period IS NULL OR period=?)").run(id, voter, period);
@@ -6901,7 +7089,13 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/hype-frame/orders" && req.method === "POST") {
       const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
       const play = db.prepare("SELECT * FROM highlights WHERE id=?").get(Number(body.highlightId));
-      if (!play || play.status !== "approved")
+      // Round 249: a LINK-LIVE play can also start an order — the
+      // studio entry rides the link page (designing is
+      // engagement, not exposure), and the request's copy states
+      // production starts once the play clears review (see the
+      // message at this endpoint's tail). Any other non-approved
+      // play refuses exactly as before.
+      if (!play || (play.status !== "approved" && !linkLive249(play)))
         return sendJson(res, 404, { ok: false, message: "Hype Frame starts from an approved play on the board — this play is not approved yet." });
       // Round 231 (2026-11-27, Emil): sample plays can't be used
       // in the studio at all — this is the defense-in-depth layer
@@ -7055,7 +7249,11 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 201, { ok: true, id: newId200, status: "awaiting_payment", paymentStatus: "awaiting_payment", checkoutUrl: hfCheckoutUrl200(saved200, play), imageSaved: !!imgName, backTextToEmbroider: hfBackTextToEmbroider197(order), message: "Your Hype Frame is saved — one step left: complete payment to send it to production." });
       }
       notifyHypeFrameRequest({ ...order, id: Number(info.lastInsertRowid) }, play);
-      return sendJson(res, 201, { ok: true, id: Number(info.lastInsertRowid), status: "pending-guardian", imageSaved: !!imgName, backTextToEmbroider: hfBackTextToEmbroider197(order), message: "Request received — we'll email the parent/guardian to confirm before anything is printed." });
+      // Round 249: an order from a LINK-LIVE play carries the
+      // review line in its confirmation copy — the request is
+      // in, and production starts once the play clears its
+      // safety review. Approved plays keep the classic line.
+      return sendJson(res, 201, { ok: true, id: Number(info.lastInsertRowid), status: "pending-guardian", imageSaved: !!imgName, backTextToEmbroider: hfBackTextToEmbroider197(order), message: linkLive249(play) ? "Request received — we'll email the parent/guardian to confirm before anything is printed. Production starts once this play clears its safety review." : "Request received — we'll email the parent/guardian to confirm before anything is printed." });
     }
 
     // ---- Round 100: Daily Battle ----
@@ -7352,6 +7550,15 @@ const server = http.createServer(async (req, res) => {
       }
       if (action === "approve_sample") db.prepare("UPDATE highlights SET status=?, is_sample=1 WHERE id=?").run(status, id);
       else db.prepare("UPDATE highlights SET status=? WHERE id=?").run(status, id);
+      // Round 249: the same private-link bookkeeping as the
+      // owner status route — approval retires the link state;
+      // declining a PENDING play is a rejection (reason from
+      // the form's standard-list select, default "other"),
+      // which kills the link and emails the family.
+      const modReason249 = action === "hide" && before.status === "pending"
+        ? (Object.prototype.hasOwnProperty.call(REJECT_REASONS249, String(params.get("reason") || "")) ? String(params.get("reason")) : "other") : null;
+      if (status === "approved" && before.status !== "approved") db.prepare("UPDATE highlights SET link_live=0, reject_reason='' WHERE id=?").run(id);
+      if (modReason249) { db.prepare("UPDATE highlights SET link_live=0, reject_reason=? WHERE id=?").run(modReason249, id); notifyRejected249(before, modReason249); }
       // Round 146: approvals and declines via the email link land
       // in the moderation log (transitions only, like the owner
       // status route — a re-post of the same state logs nothing).
@@ -7419,6 +7626,17 @@ const server = http.createServer(async (req, res) => {
           // fields above) — the queue card wears the ⚡ chip for a
           // play that skipped the queue via a trusted guardian.
           fast_laned_at: r.fast_laned_at || "",
+          // Round 249: the private-link state (owner-only, like
+          // the fields above) — the queue card wears the 🔗 chip
+          // for a pending play whose share link is already
+          // circulating, so the moderator can prioritize it and
+          // kill the link in one action; reject_reason /
+          // appeal_at say whether a pending play is an appeal
+          // back in for its second look.
+          link_live: linkLive249(r),
+          link_live_at: r.link_live_at || "",
+          reject_reason: r.reject_reason || "",
+          appeal_at: r.appeal_at || "",
           // Round 224: the missing-rendition flag (owner-only,
           // like the fields above) — the queue card wears a
           // warning chip for a file play rendition-less for
@@ -7871,6 +8089,19 @@ const server = http.createServer(async (req, res) => {
       // { sample: false } removes the mark. Absent = flag untouched.
       const hasSample = Object.prototype.hasOwnProperty.call(body, "sample");
       if (hasSample) db.prepare("UPDATE highlights SET is_sample=? WHERE id=?").run(body.sample ? 1 : 0, Number(statusMatch[1]));
+      // Round 249: the private-link bookkeeping rides the same
+      // transition. An approval retires the link state (the URL
+      // is simply the public URL now) and clears any stored
+      // rejection. Declining a PENDING play is a REJECTION: it
+      // stores the standard-list reason (body.reason, validated
+      // against the list, defaulting to "other"), kills the
+      // link, and emails the family the reason + appeal path.
+      // Declining an APPROVED play is a takedown, not a
+      // rejection — no reason stored, no email sent.
+      const reason249 = body.status === "hidden" && before && before.status === "pending"
+        ? (Object.prototype.hasOwnProperty.call(REJECT_REASONS249, String(body.reason || "")) ? String(body.reason) : "other") : null;
+      if (before && body.status === "approved" && before.status !== "approved") db.prepare("UPDATE highlights SET link_live=0, reject_reason='' WHERE id=?").run(Number(statusMatch[1]));
+      if (reason249) { db.prepare("UPDATE highlights SET link_live=0, reject_reason=? WHERE id=?").run(reason249, Number(statusMatch[1])); notifyRejected249(before, reason249); }
       // Round 146: approvals and declines land in the moderation
       // log (transitions only — a same-state re-post, e.g. a pure
       // sample-flag change, logs nothing).
