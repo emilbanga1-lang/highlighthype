@@ -58,7 +58,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=238"') && home.includes('src="app.js?v=249"'), "A: asset pins — app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('href="styles.css?v=239"') && home.includes('src="app.js?v=250"'), "A: asset pins — app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 
 // ---- B. layout statics: the wide window replaced contain-fit ----
 const laySrc = appJs.slice(appJs.indexOf("function hfFormatLayout218"), appJs.indexOf("function hfDrawFormat218"));
@@ -157,7 +157,13 @@ const L = sb.hfFormatLayout218;
   assert(S.printDataUrl === "data:image/png;base64,REC237" && Math.abs(S.printAspect - 782 / 720) < 1e-9, "D: printAspect records the wide design (782/720) — the garment fit math consumes exactly this");
   const draw = calls.filter((c) => c.m === "drawImage" && c.a[0] === photoStub).pop();
   assert(draw && draw.a.length === 9 && draw.a[1] === 0 && draw.a[2] === 498 && draw.a[3] === 720 && draw.a[4] === 540 && draw.a[5] === 50 && draw.a[6] === 169 && draw.a[7] === 620 && draw.a[8] === 465, "D: the photo is drawn through the crop rect (0,498 720×540) into the window (50,169 620×465) — cover-fit, no letterbox, no distortion");
-  assert((appJs.match(/hfDrawFormat218\(x, W, fc, lay\)/g) || []).length === 1, "D: exactly ONE draw call site composes the format (composeHfPrint) — no second renderer to drift");
+  {
+    const wrapBody = appJs.slice(appJs.indexOf("function hfDrawFormat218"), appJs.indexOf("function hfDrawFormat218") + 200);
+    const compBody = appJs.slice(appJs.indexOf("function composeHfPrint"), appJs.indexOf("function hfSyncSummary205"));
+    const count = (s, n) => (s.match(new RegExp(n, "g")) || []).length;
+    assert(count(wrapBody, "hfDrawArtLayer256\\(") === 1 && count(wrapBody, "hfDrawTextLayers256\\(") === 1 && count(compBody, "hfDrawArtLayer256\\(") === 1 && count(compBody, "hfDrawTextLayers256\\(") === 1 && count(appJs, "hfDrawArtLayer256\\(") === 3 && count(appJs, "hfDrawTextLayers256\\(") === 3,
+      "D: exactly ONE composition path — the layer renderers are called only by the format wrapper and by composeHfPrint, once each (definition + two call sites) — no second renderer to drift (Round 256 layered the format; the single-renderer rule stands)");
+  }
   const submit = appJs.slice(appJs.indexOf("async function hfSubmitOrder206"), appJs.indexOf("(function wireHf206()"));
   assert(submit.includes("image: hfState.printDataUrl"), "D: the order payload carries hfState.printDataUrl itself — the file production prints is the composition the studio previewed");
   const paint = appJs.slice(appJs.indexOf("function hfGarmentPaint211"), appJs.indexOf("function hfGarmentBackText206"));
@@ -185,7 +191,7 @@ const L = sb.hfFormatLayout218;
   assert(css.includes(".hf-stickybar215{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}") && css.includes(".hf-review-btn215{padding:12px}") && css.includes(".hf-stickybar-note215{margin-top:5px}"), "F: the bar's components are unchanged — compact padding, the button, the note's margin (only the positioning left)");
   const prod = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="hfReview215"'));
   const barHtml = prod.slice(prod.indexOf('id="hfStickyBar215"'), prod.indexOf('id="hfStickyBar215"') + 400);
-  assert(prod.indexOf('id="hfStickyBar215"') > prod.indexOf('id="hfSizeMsg222"') && barHtml.includes("Review hoodie →") && barHtml.includes("No payment today — a parent or guardian confirms first"), "F: in the markup the bar still sits directly after the size card, with the 'No payment today' note inside it");
+  assert(prod.indexOf('id="hfStickyBar215"') > prod.indexOf('id="hfSizeMsg222"') && barHtml.includes("Review My Hoodie →") && barHtml.includes("No payment today — a parent or guardian confirms first"), "F: in the markup the bar still sits directly after the size card, with the 'No payment today' note inside it");
   assert(!css.includes("#hfProduct215{max-width:560px;margin:0 auto;padding-bottom:96px}") && css.includes("#hfProduct215{max-width:560px;margin:0 auto;padding-bottom:12px}"), "F: no reserve crept back — the product page still ends on its normal 12px padding");
 }
 
@@ -206,7 +212,7 @@ const L = sb.hfFormatLayout218;
       await new Promise((r) => setTimeout(r, 400));
     }
     assert(served.length > 0, "G: the server serves the homepage from a scratch DATA_DIR");
-    assert(served.includes('src="app.js?v=249"') && served.includes('href="styles.css?v=238"'), "G: the served homepage carries the v233/v224 pins — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(served.includes('src="app.js?v=250"') && served.includes('href="styles.css?v=239"'), "G: the served homepage carries the v233/v224 pins — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
     servedApp = await (await fetch(`http://127.0.0.1:${port}/app.js`)).text();
     assert(servedApp.includes("Math.round(W * 31 / 36)") && servedApp.includes("0.60 * aH - sh / 2"), "G: the served app.js carries the wide layout + 60% band crop");
     servedCss = await (await fetch(`http://127.0.0.1:${port}/styles.css`)).text();

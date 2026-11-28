@@ -37,8 +37,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 {
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('href="styles.css?v=238"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
-  assert(home.includes('src="app.js?v=249"'), "A: app.js pin stays v241 (CSS-only round)");
+  assert(home.includes('href="styles.css?v=239"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=250"'), "A: app.js pin stays v241 (CSS-only round)");
   assert(css.includes(":root{--sec-gap:40px}"), "A: the --sec-gap:40px token ships on :root");
   const r247 = css.slice(css.indexOf("Round 247"));
   for (const rule of [
@@ -254,20 +254,22 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 20) <= 2, `B: ${l
       const r = await page.evaluate((src) => {
         const G = eval("(" + src + ")")();
         return {
-          garmentMoment: G.box("#hfRowPhoto215").top - G.box("#hfGarment206").bottom,
-          momentName: G.box("#hfRowBackText215").top - G.box("#hfPhotoPanel215").bottom,
-          nameDesign: G.box("#hfRowDesign246").top - G.box("#hfBackTextPanel215").bottom,
-          designPlacement: G.box("#hfRowPlacement215").top - G.box("#hfDesignPanel246").bottom,
-          placementBuy: G.box("#hfBuyCard215").top - G.box("#hfPlacementPanel215").bottom,
+          garmentMoment: G.box("#hfRowPhoto215").top - G.box("#hfChangePlay256").bottom,
+          momentStyle: G.box('[data-hf-step256="style"]').top - G.box("#hfPhotoPanel215").bottom,
+          stylePers: G.box('[data-hf-step256="pers"]').top - G.box('[data-hf-step256="style"]').bottom,
+          persLetter: G.box('[data-hf-step256="letter"]').top - G.box('[data-hf-step256="pers"]').bottom,
+          letterPlacement: G.box('[data-hf-step256="placement"]').top - G.box('[data-hf-step256="letter"]').bottom,
+          placementBuy: G.box("#hfBuyCard215").top - G.box('[data-hf-step256="placement"]').bottom,
           buyReview: G.box("#hfStickyBar215").top - G.box("#hfBuyCard215").bottom,
           backCard: G.box("#hfStudio").top - G.box(".hf-backrow246").bottom,
         };
       }, GAPFN.toString());
       near20("studio garment→Your moment", r.garmentMoment);
-      near20("studio moment→Name", r.momentName);
-      near20("studio Name→Design label", r.nameDesign);
-      near20("studio Design→Placement", r.designPlacement);
-      near20("studio Placement→Color & size card", r.placementBuy);
+      near20("studio moment→Step 1 style", r.momentStyle);
+      near20("studio Step 1→Step 2", r.stylePers);
+      near20("studio Step 2→Step 3 lettering", r.persLetter);
+      near20("studio Step 3→Placement", r.letterPlacement);
+      near20("studio Placement→buy card (Steps 4–5)", r.placementBuy);
       near20("studio buy card→Review bar", r.buyReview);
       assert(Math.abs(r.backCard - 14) <= 2, `B: R246 guard — studio back→card still 14 (${r.backCard})`);
     }

@@ -40,7 +40,7 @@ const appJs = read("public/app.js");
 const css = read("public/styles.css");
 const server = read("server.js");
 
-assert(home.includes('src="app.js?v=249"') && home.includes('href="styles.css?v=238"'), "A: index pins app.js v244 / styles v233 (Round 250)");
+assert(home.includes('src="app.js?v=250"') && home.includes('href="styles.css?v=239"'), "A: index pins app.js v244 / styles v233 (Round 250)");
 
 /* ---- items 2 + 4: the removals ---- */
 assert(!home.includes('id="hfReviewTitle211"') && !home.includes('id="hfReviewLine211"'), "A2: the duplicated headline elements are gone from the Review screen");
@@ -207,6 +207,8 @@ try {
   assert(Math.abs(center.stageCx - center.cardCx) <= 6, `C1: the hoodie stage is centered in the Review card (stage center ${center.stageCx.toFixed(1)} vs card center ${center.cardCx.toFixed(1)})`);
 
   /* ---- item 6: a real submit → Thank You + the email ---- */
+  // Round 256: the send needs the spelling confirmation ticked.
+  await page.locator("#hfConfirm256").check();
   await page.locator("#hfOrderForm button[type=submit]").click();
   await page.waitForFunction(() => !document.querySelector("#hfThanks250").hidden, null, { timeout: 20000 });
   assert(true, "C6: the submit lands on the Thank You screen");

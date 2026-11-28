@@ -83,7 +83,7 @@ const dhashDist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (
 
 // ================= A. statics =================
 {
-  assert(home.includes('src="app.js?v=249"') && home.includes('href="styles.css?v=238"'), "A: asset pins — app.js v248 / styles v237 (Round 254)");
+  assert(home.includes('src="app.js?v=250"') && home.includes('href="styles.css?v=239"'), "A: asset pins — app.js v248 / styles v237 (Round 254)");
   // Workstream A machinery.
   assert(serverJs.includes("async function r254Repick71()") && serverJs.includes("R254_REPICK = { id: 71, t: 2.0 }") && serverJs.includes('"repick-r254"'), "A: the r254 migration, its re-pick spec (play 71 @ 2.0s) and the repick-r254 marker ship in server.js");
   const fnAt = serverJs.indexOf("async function r254Repick71()");
@@ -103,8 +103,10 @@ const dhashDist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (
   assert(!appJs.includes("function hfSyncRowStates215") && !appJs.includes("hfSyncRowStates215()"), "A: hfSyncRowStates215 — the echo writer — and every call site are deleted from app.js");
   for (const id of ["hfRowPhotoState215", "hfRowBackTextState215", "hfRowDesignState246", "hfRowPlacementState215"])
     assert(!appJs.includes(`$("#${id}")`), `A: app.js no longer queries #${id}`);
-  for (const label of [">Your moment</span>", ">Name on design</span>", ">Design label</span>", ">Print placement</span>", "Color &amp; size</span>"])
+  for (const label of [">Your moment</span>", ">Name on design</span>", ">Design label</span>", ">Print placement</span>"])
     assert(home.includes(label), `A: the section head label stands — ${label}`);
+  // Round 256: the Color & size section became Steps 4 + 5
+  // (Hoodie color / Choose your size) — test-r256 pins them.
   // Review is out of scope and intact.
   assert(home.includes('id="hfReviewSize206"') && home.includes('id="hfReviewPlacement206"') && home.includes('id="hfReviewBack206"') && appJs.includes("hfReviewSync206"), "A: the Review screen's summary rows + sync stand untouched (out of scope)");
   // Workstream B: the compact studio rhythm.
@@ -338,21 +340,26 @@ const GAPFN = () => {
           echoEls: document.querySelectorAll(".hf-sec-v222").length,
           stateIds: ["hfRowPhotoState215", "hfRowBackTextState215", "hfRowDesignState246", "hfRowPlacementState215"].filter((id) => document.getElementById(id)).length,
           photo: txt("#hfRowPhoto215"), name: txt("#hfRowBackText215"), design: txt("#hfRowDesign246"),
-          placement: txt("#hfRowPlacement215"), colorSize: txt("#hfBuyCard215 .hf-sec-head222"),
+          placement: txt("#hfRowPlacement215"),
+          hoodie: txt('#hfBuyCard215 [data-hf-step256="hoodie"] .hf-step-name256'),
+          size: txt('#hfBuyCard215 [data-hf-step256="size"] .hf-step-name256'),
         };
       });
       assert(heads.echoEls === 0 && heads.stateIds === 0, "D: no selected-value echo renders anywhere in the studio form (no .hf-sec-v222 element, none of the four state spans)");
-      assert(heads.photo === "Your moment" && heads.name === "Name on design" && heads.design === "Design label" && heads.placement === "Print placement" && heads.colorSize === "Color & size",
-        `D: each section head reads as its label alone (${JSON.stringify(heads)})`);
-      // The gaps: ~20 now, 40 under R253.
+      assert(heads.photo === "Your moment" && heads.name === "Name on design" && heads.design === "Design label" && heads.placement === "Print placement" && heads.hoodie === "Hoodie color" && heads.size === "Choose your size",
+        `D: each section head reads as its label alone — Round 256: Color & size became the Hoodie color / Choose your size step heads (${JSON.stringify(heads)})`);
+      // The gaps: ~20 now, 40 under R253. Round 256: the pairs
+      // follow the v2 shell — preview column → steps → buy card.
       const gaps = await page.evaluate((src) => {
         const G = eval("(" + src + ")")();
         return {
-          garmentMoment: G.box("#hfRowPhoto215").top - G.box("#hfGarment206").bottom,
-          momentName: G.box("#hfRowBackText215").top - G.box("#hfPhotoPanel215").bottom,
-          nameDesign: G.box("#hfRowDesign246").top - G.box("#hfBackTextPanel215").bottom,
-          designPlacement: G.box("#hfRowPlacement215").top - G.box("#hfDesignPanel246").bottom,
-          placementBuy: G.box("#hfBuyCard215").top - G.box("#hfPlacementPanel215").bottom,
+          garmentMoment: G.box("#hfRowPhoto215").top - G.box("#hfChangePlay256").bottom,
+          momentStyle: G.box('[data-hf-step256="style"]').top - G.box("#hfPhotoPanel215").bottom,
+          stylePers: G.box('[data-hf-step256="pers"]').top - G.box('[data-hf-step256="style"]').bottom,
+          persLetter: G.box('[data-hf-step256="letter"]').top - G.box('[data-hf-step256="pers"]').bottom,
+          letterPlacement: G.box('[data-hf-step256="placement"]').top - G.box('[data-hf-step256="letter"]').bottom,
+          placementBuy: G.box("#hfBuyCard215").top - G.box('[data-hf-step256="placement"]').bottom,
+          hoodieSize: G.box('[data-hf-step256="size"]').top - G.box('[data-hf-step256="hoodie"]').bottom,
           buyReview: G.box("#hfStickyBar215").top - G.box("#hfBuyCard215").bottom,
         };
       }, GAPFN.toString());
@@ -383,7 +390,7 @@ const GAPFN = () => {
         placement: document.querySelector("#hfReviewPlacement206").textContent,
         back: document.querySelector("#hfReviewBack206").textContent,
       }));
-      assert(review.size.length > 0 && review.placement === "Back print" && review.back.length > 0, `D: the Review summary rows carry the order as before (${JSON.stringify(review)}) — Review was out of scope and is unchanged`);
+      assert(review.size.length > 0 && review.placement === "Back print" && review.back.length > 0, `D: the Review summary rows carry the order (${JSON.stringify(review)}) — Round 256 kept the rows and added its own around them`);
       await ctx.close();
     } finally {
       await browser.close();
