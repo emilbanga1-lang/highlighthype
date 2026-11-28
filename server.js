@@ -436,7 +436,7 @@ Gate rules: "play" = clearly a sports play; "unsure" = probably sports but uncle
 // failure it guards). All R218 slots and R221 clauses stay
 // byte-stable; the additions are additions only.
 const HF_AVATAR_MODEL206 = process.env.HF_AVATAR_MODEL || "gpt-image-1";
-const HF_AVATAR_NAME_MODES218 = ["name", "name_number", "none", "custom"];
+const HF_AVATAR_NAME_MODES218 = ["name", "name_number", "none", "custom", "number"]; // →256: "number" (number only) joins the personalization modes
 function hfAvatarSlot218(v, max) {
   return String(v == null ? "" : v).replace(/[^\p{L}\p{N} .,'&#!-]/gu, "").replace(/\s+/g, " ").trim().slice(0, max);
 }
@@ -454,6 +454,7 @@ function hfAvatarDesign218(body) {
 function hfAvatarPrompt218(d) {
   const top = d.nameMode === "none" ? "" :
     d.nameMode === "custom" ? d.customText :
+    d.nameMode === "number" ? d.number :
     d.nameMode === "name_number" ? [d.name, d.number].filter(Boolean).join(" ") :
     d.name;
   const colorWord = d.tone === "pink" ? "hot pink" : "bright blue";
@@ -1127,6 +1128,15 @@ try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN paid_email_sent_at TEXT 
 // illustrate at fulfillment. The owner email + Owner view read
 // the two apart so a finished avatar is never re-illustrated.
 try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN avatar_generated INTEGER DEFAULT 0"); } catch {}
+// Studio v2 (Round 256, 2026-11-28): an order now also carries
+// the family's quantity (the Review stepper, 1–5), the design
+// style they picked in Step 1 (ombre / brush / vintage /
+// varsity) and their lettering color (Step 3) — the choices the
+// v2 studio sells on. Added additively, same pattern; older
+// rows read the defaults (1 / '' / '').
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN quantity INTEGER DEFAULT 1"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN design_style TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN lettering_color TEXT DEFAULT ''"); } catch {}
 const normIdentity = (s) => String(s || "").toLowerCase().trim().replace(/\s+/g, " ");
 function athleteDisplayName(raw) {
   const parts = String(raw || "").trim().split(/\s+/).filter(Boolean);
@@ -2141,6 +2151,10 @@ function hfBackTextToEmbroider197(o) {
   if (choice === "name_number") {
     const digits = String(o.jersey || "").replace(/\D/g, "");
     return digits ? `${name} · #${digits}` : name;
+  }
+  if (choice === "number") {
+    const digits = String(o.jersey || "").replace(/\D/g, "");
+    return digits ? `#${digits}` : "";
   }
   return name;
 }
@@ -7223,7 +7237,7 @@ const server = http.createServer(async (req, res) => {
       // rejects the order with a clear message rather than saving a
       // bad order. 'name_number' stores the jersey digits (and only
       // the digits) in the order's jersey field.
-      const backTextChoice = ["name", "name_number", "none", "custom"].includes(String(body.backText || "").trim().toLowerCase())
+      const backTextChoice = ["name", "name_number", "none", "custom", "number"].includes(String(body.backText || "").trim().toLowerCase())
         ? String(body.backText).trim().toLowerCase() : "name";
       let backTextCustom = "";
       if (backTextChoice === "custom") {
@@ -7232,9 +7246,9 @@ const server = http.createServer(async (req, res) => {
         backTextCustom = String(body.backTextCustom || "").trim();
       }
       let jersey197 = String(body.jersey || "").trim().slice(0, 8);
-      if (backTextChoice === "name_number") {
+      if (backTextChoice === "name_number" || backTextChoice === "number") {
         const digits197 = String(body.jersey || "").replace(/\D/g, "").slice(0, 3);
-        if (!digits197) return sendJson(res, 400, { ok: false, message: "Add the jersey number — you picked name + number for the back." });
+        if (!digits197) return sendJson(res, 400, { ok: false, message: backTextChoice === "number" ? "Add the jersey number — you picked number only for the design." : "Add the jersey number — you picked name + number for the back." });
         jersey197 = digits197;
       }
       // Design name mode + label (Round 218): the client sends
@@ -7243,9 +7257,21 @@ const server = http.createServer(async (req, res) => {
       // to the back-text choice) and the design's label line,
       // sanitized with the avatar slot rules (printable chars
       // only, <=24) and stored uppercased as the format prints it.
-      const nameMode218 = ["name", "name_number", "none", "custom"].includes(String(body.nameMode || "").trim().toLowerCase())
+      const nameMode218 = ["name", "name_number", "none", "custom", "number"].includes(String(body.nameMode || "").trim().toLowerCase())
         ? String(body.nameMode).trim().toLowerCase() : backTextChoice;
       const designLabel218 = hfAvatarSlot218(body.designLabel, 24).toUpperCase();
+      // Studio v2 (Round 256): quantity (the Review stepper,
+      // clamped 1–5, anything else reads 1), the Step 1 design
+      // style and the Step 3 lettering color ride the order so
+      // production sees exactly what the family picked. Unknown
+      // values sanitize to the defaults (brush / Blue) — the
+      // same posture as the enum fields above.
+      const qty256 = Number(body.quantity);
+      const quantity256 = Number.isFinite(qty256) ? Math.min(5, Math.max(1, Math.round(qty256))) : 1;
+      const designStyle256 = ["ombre", "brush", "vintage", "varsity"].includes(String(body.designStyle || "").trim().toLowerCase())
+        ? String(body.designStyle).trim().toLowerCase() : "brush";
+      const lettering256 = ["Blue", "Green", "Pink", "Purple", "Red", "Gold", "Cream"].includes(String(body.letteringColor || "").trim())
+        ? String(body.letteringColor).trim() : "Blue";
       // Garment color (Round 199, 2026-11-26 — Emil): the studio
       // sells exactly two colorways now, Black and Heather Gray,
       // and an order must name one of them. Unlike the enum fields
@@ -7336,9 +7362,12 @@ const server = http.createServer(async (req, res) => {
         guardian_name: String(body.guardianName || "").trim().slice(0, 80),
         guardian_email: guardianEmail,
         placement,
+        quantity: quantity256,
+        design_style: designStyle256,
+        lettering_color: lettering256,
       };
-      const info = db.prepare(`INSERT INTO hype_frame_orders(highlight_id,athlete_id,print_image,custom_name,jersey,branding,apparel,side,image_style,avatar_generated,colorway,size,guardian_name,guardian_email,placement,back_text,back_text_custom,name_mode,design_label)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(order.highlight_id, order.athlete_id, order.print_image, order.custom_name, order.jersey, order.branding, order.apparel, order.side, order.image_style, order.avatar_generated, order.colorway, order.size, order.guardian_name, order.guardian_email, order.placement, order.back_text, order.back_text_custom, order.name_mode, order.design_label);
+      const info = db.prepare(`INSERT INTO hype_frame_orders(highlight_id,athlete_id,print_image,custom_name,jersey,branding,apparel,side,image_style,avatar_generated,colorway,size,guardian_name,guardian_email,placement,back_text,back_text_custom,name_mode,design_label,quantity,design_style,lettering_color)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(order.highlight_id, order.athlete_id, order.print_image, order.custom_name, order.jersey, order.branding, order.apparel, order.side, order.image_style, order.avatar_generated, order.colorway, order.size, order.guardian_name, order.guardian_email, order.placement, order.back_text, order.back_text_custom, order.name_mode, order.design_label, order.quantity, order.design_style, order.lettering_color);
       if (imgProblem) console.error(`hype-frame order ${Number(info.lastInsertRowid)} saved WITHOUT its print image: ${imgProblem}`);
       // Round 200: with the Shopify handoff ON, the order starts
       // as awaiting_payment and the owner email is DEFERRED to the
