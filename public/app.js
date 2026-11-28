@@ -5666,12 +5666,17 @@ function hfGarmentSync206() {
    lives on the product page.) */
 function hfShowScreen215(name, instant) {
   const review = name === "review";
-  hfState.screen215 = review ? "review" : "product";
-  const prod = $("#hfProduct215"), rev = $("#hfReview215");
-  if (prod) prod.hidden = review;
+  // Round 250: the Thank You screen joins the two — a sent
+  // order request lands there (hfShowThanks250). Screen state
+  // stays presentation only, exactly as R215 framed it.
+  const thanks = name === "thanks";
+  hfState.screen215 = thanks ? "thanks" : review ? "review" : "product";
+  const prod = $("#hfProduct215"), rev = $("#hfReview215"), thx = $("#hfThanks250");
+  if (prod) prod.hidden = review || thanks;
   if (rev) rev.hidden = !review;
+  if (thx) thx.hidden = !thanks;
   if (review) hfReviewSync206();
-  else hfGarmentSync206();
+  else if (!thanks) hfGarmentSync206();
   const studio = $("#hfStudio");
   if (studio && !instant) studio.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -6422,17 +6427,18 @@ function hfReviewSync206() {
     // ordered garment with screen blend — never as a standalone
     // black rectangle.
   }, { view, printSrc: hfState.printDataUrl, words: "", blendScreen: hfState.avatarApplied206 === true });
-  // Round 211: the summary headline in the mockup's form,
-  // derived from live state — "Black hoodie" over
-  // "Back print · Hype Frame".
-  const titleEl211 = $("#hfReviewTitle211");
-  if (titleEl211) titleEl211.textContent = `${hfState.colorway} hoodie`;
-  const lineEl211 = $("#hfReviewLine211");
-  if (lineEl211) lineEl211.textContent = `${hfState.side === "back" ? "Back" : "Front"} print · ${HF_PRESET_LABELS205[hfState.preset] || "Hype Frame"}`;
+  // Round 250 (Emil): the Round 211 summary headline ("Black
+  // hoodie" over "Back print · Hype Frame") is GONE with its
+  // elements — it repeated the rows below it. The rows carry
+  // every fact once now.
   const sizeEl = $("#hfReviewSize206");
   if (sizeEl) { const s = hfState.size || ""; sizeEl.textContent = s ? `${hfState.colorway} hoodie · ${s.startsWith("Y") ? "Youth " + s.slice(1) : "Adult " + s}` : `${hfState.colorway} hoodie · Pick a size`; }
+  // Round 250 (Emil): the placement row reads as the choice,
+  // not the geometry — "Back print" / "Front print". The
+  // placement data itself (hfState.placement, the payload,
+  // the stored order) is untouched; this is display only.
   const placeEl = $("#hfReviewPlacement206");
-  if (placeEl) { const pl = hfState.placement || HF_PLACEMENT_DEFAULT; placeEl.textContent = `${hfState.side === "back" ? "Back" : "Front"} print · centered ${pl.cx}% / ${pl.cy}% · ${pl.size}% size · ${HF_PRESET_LABELS205[hfState.preset] || "Hype Frame"} style`; }
+  if (placeEl) placeEl.textContent = hfState.side === "back" ? "Back print" : "Front print";
   const artEl = $("#hfReviewArt206");
   if (artEl) artEl.textContent = hfState.imageStyle === "avatar"
     ? (hfState.avatarApplied206 ? "Illustrated avatar — the avatar you approved in the studio" : "Illustrated avatar — illustrated from your frame before printing")
@@ -6491,13 +6497,44 @@ async function hfSubmitOrder206() {
       if (formMsg && formMsg !== msg) formMsg.innerHTML = html206;
       return;
     }
-    // Round 197: the confirmation names exactly what will be
-    // embroidered across the back — or, for the no-name choice,
-    // says so plainly.
-    const done206 = r.message + (r.backTextToEmbroider ? ` Back text: “${r.backTextToEmbroider}”` : " Back text: No back text");
-    if (msg) msg.textContent = done206;
-    if (formMsg && formMsg !== msg) formMsg.textContent = done206;
+    // Round 250 (Emil): the request lands on the Thank You
+    // screen — the inline "Request received" line is retired.
+    // The server's message still returns (the API contract is
+    // unchanged) and the order summary email tells the same
+    // story; the screen carries the celebration + the summary,
+    // including the Round 197 back-text derivation the server
+    // computed (r.backTextToEmbroider — the exact words, or
+    // none). The inline slots are cleared so no stale
+    // confirmation waits back on the Review screen.
+    if (msg) msg.textContent = "";
+    if (formMsg && formMsg !== msg) formMsg.textContent = "";
+    hfShowThanks250(r, guardianEmail);
   } catch (err) { if (msg) msg.textContent = "Error: " + err.message; }
+}
+/* Round 250: the Thank You screen's fill — the celebration
+   first (the athlete is the hero), then the same summary
+   facts the order summary email carries: athlete, garment +
+   color, size, print side, back text. The safety-review line
+   shows only when the server's message carries it (a
+   link-live play, Round 249) — the client invents nothing. */
+function hfShowThanks250(r, guardianEmail) {
+  const play = hfState.play || {};
+  const athlete = (play.athlete_label || play.player_name || "").trim() || "Your athlete";
+  const title = String(play.title || "").trim();
+  const hero = $("#hfThanksHero250");
+  if (hero) hero.textContent = title ? `${athlete}'s “${title}” — framed for good.` : `${athlete} — framed for good.`;
+  const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+  set("#hfThanksAthlete250", athlete);
+  set("#hfThanksGarment250", `${hfState.colorway} hoodie`);
+  const s = hfState.size || "";
+  set("#hfThanksSize250", s ? (s.startsWith("Y") ? "Youth " + s.slice(1) : "Adult " + s) : "");
+  set("#hfThanksPrint250", hfState.side === "back" ? "Back print" : "Front print");
+  set("#hfThanksBackText250", r && r.backTextToEmbroider ? `“${r.backTextToEmbroider}”` : "No back text");
+  set("#hfThanksNext250", `Next step: we emailed ${guardianEmail} — a parent or guardian confirms the design before anything is printed. No payment was collected today.`);
+  const rev250 = $("#hfThanksReview250");
+  if (rev250) rev250.hidden = !(r && String(r.message || "").includes("safety review"));
+  set("#hfThanksOrder250", r && r.id ? `Order request #${r.id} · HYPE FRAME™ by HIGHLIGHTHYPE™` : "HYPE FRAME™ by HIGHLIGHTHYPE™");
+  hfShowScreen215("thanks");
 }
 (function wireHf206() {
   $$("#hfGarmentFlip206 [data-hf-garment-view]").forEach((b) => b.addEventListener("click", () => { hfState.garmentView206 = b.dataset.hfGarmentView === "back" ? "back" : "front"; hfGarmentSync206(); })); // →244: the flip group lives in the price row now, under its own id
@@ -6582,6 +6619,12 @@ async function hfSubmitOrder206() {
   });
   const back215 = $("#hfReviewBack215");
   if (back215) back215.addEventListener("click", () => hfShowScreen215("product"));
+  // Round 250: the Thank You screen's way back is the studio's
+  // own exit — hfBack246 returns the parent to wherever they
+  // opened the studio from (the R246 origin behavior), the
+  // same landing as the studio's Back button.
+  const thanksBack250 = $("#hfThanksBack250");
+  if (thanksBack250) thanksBack250.addEventListener("click", () => { if (typeof hfBack246 === "function") hfBack246(); });
   const clipRow211 = $("#hfClipRow211");
   if (clipRow211) clipRow211.addEventListener("click", () => hfSetClipOpen211(!hfState.clipOpen211));
   // Round 222: Upload a photo — the button fronts the hidden
