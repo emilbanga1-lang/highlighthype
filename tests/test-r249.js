@@ -32,7 +32,7 @@ const appJs = read("public/app.js");
 const css = read("public/styles.css");
 const server = read("server.js");
 
-assert(home.includes('src="app.js?v=245"') && home.includes('href="styles.css?v=234"'), "A: index pins app.js v243 / styles v232 (Round 249)");
+assert(home.includes('src="app.js?v=246"') && home.includes('href="styles.css?v=235"'), "A: index pins app.js v243 / styles v232 (Round 249)");
 
 /* ---- the reorder ---- */
 const howPanel = home.slice(home.indexOf("HOW IT WORKS"), home.indexOf('id="ownerPanel"'));
