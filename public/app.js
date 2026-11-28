@@ -3715,7 +3715,24 @@ const HF_PLACEMENT_DEFAULT = { cx: 50, cy: 42, size: 78 };
 // maker, null = not asked yet), and frameCanvas206 — the frozen
 // frame's canvas snapshot (the photo the avatar reverts to; a
 // canvas clone, so reverting never re-seeks the video).
-const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "" };
+const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null };
+// Round 256 (Studio v2 Phase 1) state, on the line above:
+// style256 (Step 1: ombre / brush / vintage / varsity; Brush is
+// the fully-wired treatment, the others ride its artwork until
+// Phase 2 swaps hfArtworkForStyle256), letter256 (Step 3: the
+// lettering color NAME — free choice for everyone; the Round
+// 218 boys-blue / girls-pink rule is retired on the composed
+// path), captionHide256 (Step 2: the design label hidden),
+// qty256 (Review quantity), artDataUrl256 (the ART-ONLY layer
+// of the composed design — artwork + frame, no text — which
+// the garment preview wears under the live text layers),
+// composedPrint256 / composedArt256 (the last compose's
+// outputs, so the preview only layers over a print the current
+// compose actually made), nameFit256 (the name's shrink-to-fit
+// factor from the last canvas draw, shared with the SVG text
+// layers), keep256 (the Change-highlight snapshot initHfStudio
+// restores after a play switch). The declaration stays on ONE
+// line: several suites slice it by line (test-r199's pattern).
 // Round 244 state: avatarFailed244 (the last auto-started avatar
 // generation produced nothing — the preview card offers its
 // retry) and avatarStale244 (a generation finished for a frame
@@ -3882,6 +3899,27 @@ function initHfStudio(play) {
   if (hfLabelEl218) hfLabelEl218.value = hfLabelDefault218(play);
   hfPickColor((HF_COLORWAYS.hoodie[0] || {}).name || "Black");
   hfClearSize222(); // Round 222: no preselected size — the parent taps one (the Review gate holds until then)
+  // Round 256: the v2 shell starts fresh for a new play —
+  // Brush, Blue lettering, the caption shown, one hoodie, the
+  // Review confirmation unticked — UNLESS the parent arrived
+  // via Change highlight, whose snapshot restores over these
+  // defaults once the play is loaded (see the keep256 block
+  // below, just before the poster seed).
+  hfState.style256 = "brush";
+  hfState.letter256 = "Blue";
+  hfState.captionHide256 = false;
+  hfState.qty256 = 1;
+  hfState.artDataUrl256 = "";
+  hfState.composedPrint256 = "";
+  hfState.composedArt256 = "";
+  hfState.nameFit256 = 1;
+  const confirmEl256 = $("#hfConfirm256");
+  if (confirmEl256) confirmEl256.checked = false;
+  const captionHideEl256 = $("#hfCaptionHide256");
+  if (captionHideEl256) captionHideEl256.checked = false;
+  const confirmMsgEl256 = $("#hfConfirmMsg256");
+  if (confirmMsgEl256) { confirmMsgEl256.hidden = true; confirmMsgEl256.textContent = ""; }
+  if (typeof hfConfirmSync256 === "function") hfConfirmSync256();
   const v = $("#hfVideo"), photo = $("#hfPhoto"), scrubRow = $("#hfScrubRow"), freezeBtn = $("#hfFreeze"), linkNote = $("#hfLinkNote");
   v.pause(); v.removeAttribute("src"); v.removeAttribute("poster"); v.load();
   photo.removeAttribute("src");
@@ -3974,6 +4012,29 @@ function initHfStudio(play) {
   hfSetClipOpen211(hfState.mediaType !== "video");
   const photoMsg215 = $("#hfPhotoMsg215");
   if (photoMsg215) { photoMsg215.hidden = true; photoMsg215.textContent = ""; }
+  // Round 256: Change highlight keeps the family's selections
+  // across the play switch — the style, the lettering color,
+  // the personalization mode + their custom words, the hoodie
+  // color, the size, the print side and the caption choice
+  // restore over the fresh-play defaults above. The name, the
+  // jersey number and the design label stay the NEW play's
+  // own — they name the athlete and the moment.
+  if (hfState.keep256) {
+    const k256 = hfState.keep256;
+    hfState.keep256 = null;
+    hfPickStyle256(k256.style);
+    hfPickLetter256(k256.letter);
+    const customEl256 = $("#hfBackCustom197");
+    if (customEl256) customEl256.value = k256.custom || "";
+    hfPickBackText197(k256.backText);
+    hfPickColor(k256.colorway);
+    if (k256.size) hfPickSize(k256.size);
+    hfPickSide(k256.side);
+    hfState.captionHide256 = !!k256.captionHide;
+    const chEl256 = $("#hfCaptionHide256");
+    if (chEl256) chEl256.checked = hfState.captionHide256;
+  }
+  if (typeof hfStepsSync256 === "function") hfStepsSync256();
   hfSeedPoster215(play);
   if (typeof hfFenceStatus222 === "function") hfFenceStatus222(); // Round 222: the fence step's one-time configured check
   if (typeof hfSyncFence222 === "function") hfSyncFence222();
@@ -4743,6 +4804,7 @@ function hfDesignFirstName218() {
 }
 const HF_LABEL_RE218 = /^[\p{L}\p{N} .,'&#!-]*$/u;
 function hfDesignLabel218() {
+  if (hfState.captionHide256) return ""; // Round 256: the caption's hide option (Step 2) — the design carries no label line
   const raw = (($("#hfLabel218") ? $("#hfLabel218").value : "") || "").trim().replace(/\s+/g, " ");
   return (HF_LABEL_RE218.test(raw) ? raw : "").slice(0, 24).toUpperCase();
 }
@@ -4755,6 +4817,7 @@ function hfLabelDefault218(play) {
 function hfDesignTopLine218() {
   if (hfState.backText === "none") return "";
   if (hfState.backText === "custom") return ($("#hfBackCustom197") ? $("#hfBackCustom197").value.trim() : "");
+  if (hfState.backText === "number") return ($("#hfJersey") ? $("#hfJersey").value.trim().replace(/^#/, "").replace(/\D/g, "") : ""); // Round 256: number only — the digits ride the top line alone
   const first = hfDesignFirstName218();
   if (hfState.backText === "name_number") {
     const num = ($("#hfJersey") ? $("#hfJersey").value.trim().replace(/^#/, "").replace(/\D/g, "") : "");
@@ -4814,22 +4877,136 @@ function hfFormatLayout218(W, artW, artH, hasTop) {
   const footerH = W * 0.205;
   return { headerH, footerH, fw, fh, sx, sy, sw, sh, frameX: Math.round((W - fw) / 2), frameY: Math.round(headerH), totalH: Math.round(headerH + fh + footerH) };
 }
-/* Draw the format onto a 2d context of width W. NOTHING fills
-   the background — the canvas stays transparent outside the
-   elements (the name, the label + gold rule, the crown, the
-   framed photo, the branding). */
-function hfDrawFormat218(x, W, art, lay) {
+/* Round 256 (2026-11-28, Studio v2 Phase 1): the design is
+   LAYERED now. The artwork (the moment + the style's frame
+   treatment) composes as its own layer; the name, the caption,
+   the crown and the branding are TEXT layers drawn over it.
+   Lettering-color changes and name edits re-draw the text
+   layers only — the artwork layer is regenerated solely when
+   the artwork itself changes (a new frame, a fence clean, a
+   style's frame treatment). Spelling is exact by construction:
+   every word is rendered text. The garment preview wears the
+   same split — the art layer as the print image, the text as
+   a live SVG overlay (hfLayersSync256) — so what the parent
+   sees while choosing is the composition the order carries. */
+const HF_LETTERS256 = [
+  { name: "Blue", hex: "#0a63f0" }, { name: "Green", hex: "#12b76a" }, { name: "Pink", hex: "#f00080" },
+  { name: "Purple", hex: "#8b3dff" }, { name: "Red", hex: "#e03131" }, { name: "Gold", hex: "#f0b400" },
+  { name: "Cream", hex: "#f6f1e4" },
+];
+function hfLetterHex256() {
+  const hit = HF_LETTERS256.find((l) => l.name === hfState.letter256);
+  return hit ? hit.hex : HF_TONE_BLUE218;
+}
+function hfMix256(hex, hex2, amt) {
+  const p = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const a = p(hex), b = p(hex2);
+  return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * amt).toString(16).padStart(2, "0")).join("");
+}
+function hfTint256(hex, amt) { return hfMix256(hex, "#ffffff", amt); }
+function hfShade256(hex, amt) { return hfMix256(hex, "#000000", amt); }
+/* The four styles (Step 1). frame = the art layer's frame
+   treatment; font = the text layers' lettering treatment.
+   Phase 1 wires Brush end-to-end (it IS the Round 218 format);
+   the other three already carry their lettering + frame
+   treatments here, while their distinct ARTWORK generation
+   lands in Phase 2 behind hfArtworkForStyle256 — the seam
+   below — without touching the shell. */
+const HF_STYLES256 = {
+  ombre: { label: "Ombré", frame: "grunge", font: "ombre" },
+  brush: { label: "Brush", frame: "grunge", font: "brush" },
+  vintage: { label: "Vintage", frame: "none", font: "vintage" },
+  varsity: { label: "Varsity", frame: "double", font: "varsity" },
+};
+function hfStyleTreat256() { return HF_STYLES256[hfState.style256] || HF_STYLES256.brush; }
+/* THE PHASE 2 SEAM: the artwork source for a style. Phase 1
+   returns the frozen frame for every style (the other styles
+   ride the Brush artwork); Phase 2 generates each style's own
+   illustration here — per style, cached per frame — and
+   nothing else in the shell changes. */
+function hfArtworkForStyle256(style, frameCanvas) { return frameCanvas; }
+function hfNameFont256(treat, fs) {
+  if (treat.font === "varsity" || treat.font === "vintage") return `900 ${fs}px Archivo, "Arial Black", Arial, sans-serif`;
+  return `italic 900 ${fs}px Archivo, "Arial Black", Arial, sans-serif`;
+}
+/* Shrink-to-fit for a text line: a long name steps its font
+   down until it fits the design's measure — it never
+   overflows (the fields' character limits are the outer
+   bound; this is the readable fit inside them). */
+function hfFitFont256(x, text, basePx, fontFn, maxW) {
+  let fs = basePx;
+  x.font = fontFn(fs);
+  const w = x.measureText(text).width;
+  if (w > maxW && w > 0) { fs = Math.max(10, Math.floor(basePx * maxW / w)); x.font = fontFn(fs); }
+  return fs;
+}
+/* The ART layer: the moment through the layout's cover-fit
+   crop + the style's frame treatment. NO text on this layer —
+   the text layers draw over it, in the print file and in the
+   preview alike. */
+function hfDrawArtLayer256(x, W, art, lay) {
+  const treat = hfStyleTreat256();
+  // Round 237: the art is drawn through the layout's cover-fit
+  // crop rect (source rect → window rect) — the wide window
+  // filled edge to edge, no letterbox, no distortion.
+  x.drawImage(art, lay.sx, lay.sy, lay.sw, lay.sh, lay.frameX, lay.frameY, lay.fw, lay.fh);
+  if (treat.frame === "grunge") {
+    x.save();
+    x.translate(lay.frameX, lay.frameY);
+    hfGrungeFrame(x, lay.fw, lay.fh, HF_BONE218);
+    x.restore();
+  } else if (treat.frame === "double") {
+    // Varsity: a clean double frame — two ruled strokes.
+    x.save();
+    x.strokeStyle = HF_BONE218; x.lineCap = "square";
+    x.lineWidth = Math.max(3, W * 0.008);
+    x.strokeRect(lay.frameX + W * 0.008, lay.frameY + W * 0.008, lay.fw - W * 0.016, lay.fh - W * 0.016);
+    x.lineWidth = Math.max(1.5, W * 0.0035);
+    x.strokeRect(lay.frameX + W * 0.020, lay.frameY + W * 0.020, lay.fw - W * 0.040, lay.fh - W * 0.040);
+    x.restore();
+  }
+  // "none" (Vintage): open edges — the moment stands frameless.
+}
+/* The TEXT layers: the top line, the caption + its gold rule,
+   the crown, HYPE FRAME and HIGHLIGHTHYPE — in the style's
+   lettering treatment and the Step 3 lettering color. The top
+   line and HYPE FRAME take the lettering color; the caption,
+   the crown and the HIGHLIGHTHYPE line stay as the format has
+   always carried them (bone / gold). */
+function hfDrawTextLayers256(x, W, lay) {
+  const treat = hfStyleTreat256();
+  const letter = hfLetterHex256();
   const top = hfDesignTopLine218();
   const label = hfDesignLabel218();
   const cx = W / 2;
   x.save();
   x.textAlign = "center"; x.textBaseline = "middle";
   if (top) {
-    const fs = Math.round(W * 0.115);
+    const base = Math.round(W * 0.115);
     x.save();
     x.translate(cx, W * 0.082); x.rotate(-0.012);
-    x.font = `italic 900 ${fs}px Archivo, "Arial Black", Arial, sans-serif`;
-    x.fillStyle = hfToneColor218();
+    const fs = hfFitFont256(x, top.toUpperCase(), base, (s) => hfNameFont256(treat, s), W * 0.94);
+    hfState.nameFit256 = fs / base;
+    if (treat.font === "ombre") {
+      const g = x.createLinearGradient(0, -fs * 0.55, 0, fs * 0.55);
+      g.addColorStop(0, hfTint256(letter, 0.55)); g.addColorStop(1, letter);
+      x.fillStyle = g;
+    } else x.fillStyle = letter;
+    if (treat.font === "varsity") { try { x.letterSpacing = "2px"; } catch {} }
+    if (treat.font === "vintage") {
+      x.save();
+      x.translate(W * 0.006, W * 0.007);
+      x.fillStyle = hfShade256(letter, 0.45);
+      x.fillText(top.toUpperCase(), 0, 0);
+      x.restore();
+      if (treat.font === "ombre") {
+        const g2 = x.createLinearGradient(0, -fs * 0.55, 0, fs * 0.55);
+        g2.addColorStop(0, hfTint256(letter, 0.55)); g2.addColorStop(1, letter);
+        x.fillStyle = g2;
+      } else x.fillStyle = letter;
+      x.lineWidth = Math.max(1.5, fs * 0.045); x.strokeStyle = hfShade256(letter, 0.55);
+      x.strokeText(top.toUpperCase(), 0, 0);
+    }
     x.fillText(top.toUpperCase(), 0, 0);
     x.restore();
   }
@@ -4855,20 +5032,18 @@ function hfDrawFormat218(x, W, art, lay) {
     const cw = W * 0.155, ch = cw * (crown.naturalHeight / crown.naturalWidth);
     x.drawImage(crown, W - cw - W * 0.035, W * 0.012, cw, ch);
   }
-  // Round 237: the art is drawn through the layout's cover-fit
-  // crop rect (source rect → window rect) — the wide window
-  // filled edge to edge, no letterbox, no distortion.
-  x.drawImage(art, lay.sx, lay.sy, lay.sw, lay.sh, lay.frameX, lay.frameY, lay.fw, lay.fh);
-  x.save();
-  x.translate(lay.frameX, lay.frameY);
-  hfGrungeFrame(x, lay.fw, lay.fh, HF_BONE218);
-  x.restore();
   const fy = lay.frameY + lay.fh;
-  const fs3 = Math.round(W * 0.098);
+  const fs3base = Math.round(W * 0.098);
   x.save();
   x.translate(cx, fy + lay.footerH * 0.42); x.rotate(-0.015);
-  x.font = `italic 900 ${fs3}px Archivo, "Arial Black", Arial, sans-serif`;
-  x.fillStyle = HF_BONE218;
+  const fs3 = hfFitFont256(x, "HYPE FRAME", fs3base, (s) => hfNameFont256(treat, s), W * 0.94);
+  if (treat.font === "ombre") {
+    const g3 = x.createLinearGradient(0, -fs3 * 0.55, 0, fs3 * 0.55);
+    g3.addColorStop(0, hfTint256(letter, 0.55)); g3.addColorStop(1, letter);
+    x.fillStyle = g3;
+  } else x.fillStyle = letter;
+  if (treat.font === "varsity") { try { x.letterSpacing = "2px"; } catch {} }
+  if (treat.font === "vintage") { x.lineWidth = Math.max(1.5, fs3 * 0.045); x.strokeStyle = hfShade256(letter, 0.55); x.strokeText("HYPE FRAME", 0, 0); }
   x.fillText("HYPE FRAME", 0, 0);
   x.restore();
   const fs4 = Math.max(10, Math.round(W * 0.030));
@@ -4884,6 +5059,17 @@ function hfDrawFormat218(x, W, art, lay) {
   x.fillText("HYPE", cx - total / 2 + hiW, fy + lay.footerH * 0.80);
   x.restore();
   x.restore();
+}
+/* Draw the format onto a 2d context of width W. NOTHING fills
+   the background — the canvas stays transparent outside the
+   elements (the name, the label + gold rule, the crown, the
+   framed photo, the branding). Round 256: the format is the
+   art layer + the text layers, composed in that order — the
+   wrapper keeps the one-call shape every existing caller and
+   suite drives. */
+function hfDrawFormat218(x, W, art, lay) {
+  hfDrawArtLayer256(x, W, art, lay);
+  hfDrawTextLayers256(x, W, lay);
 }
 
 /* Freeze confirmation (Fixes batch, 2026-11-05): Round 2 removed the
@@ -4956,7 +5142,7 @@ function hfCloseLightbox128() {
 // the composition is no longer shown on a garment preview in the
 // studio; it lives in hfState and rides on the order payload.)
 function composeHfPrint() {
-  if (!hfState.frozen) { hfState.printDataUrl = ""; hfState.printAspect = 0; hfSyncFrozenThumb(); return; }
+  if (!hfState.frozen) { hfState.printDataUrl = ""; hfState.printAspect = 0; hfState.artDataUrl256 = ""; hfState.composedPrint256 = ""; hfState.composedArt256 = ""; hfSyncFrozenThumb(); return; }
   // Round 218: an approved avatar design IS the print, wholesale —
   // the generated design already carries the name, label, crown,
   // frame and branding, so it is never re-wrapped or recomposed;
@@ -4964,6 +5150,7 @@ function composeHfPrint() {
   if (hfState.avatarApplied206 && hfState.avatarDataUrl206) {
     hfState.printDataUrl = hfState.avatarDataUrl206;
     hfState.printAspect = hfState.designAspect218 || 0;
+    hfState.artDataUrl256 = ""; hfState.composedPrint256 = ""; hfState.composedArt256 = ""; // Round 256: no layered split on the avatar path — the design is one piece
     hfSyncFrozenThumb();
     return;
   }
@@ -4978,12 +5165,27 @@ function composeHfPrint() {
   // the photo itself stays a photo, untouched inside the
   // distressed frame; only the elements are drawn around it.
   const lay = hfFormatLayout218(W, W, H, !!hfDesignTopLine218());
+  const artSrc = hfArtworkForStyle256(hfState.style256, fc); // Round 256: the Phase 2 seam — Phase 1 returns the frame itself for every style
+  // Round 256: the composition is assembled in two layers. The
+  // ART layer (the artwork + its frame treatment, no text) is
+  // banked on its own — hfState.artDataUrl256 — and the garment
+  // preview wears it under the live text layers; the TEXT
+  // layers then draw over a copy of it to make the order's
+  // print file. The print file's content is the format exactly
+  // as before: layering is how it is assembled, not a new look.
+  const ac = document.createElement("canvas");
+  ac.width = W; ac.height = lay.totalH;
+  hfDrawArtLayer256(ac.getContext("2d"), W, artSrc, lay);
+  hfState.artDataUrl256 = ac.toDataURL("image/png");
   const c = document.createElement("canvas");
   c.width = W; c.height = lay.totalH;
   const x = c.getContext("2d");
-  hfDrawFormat218(x, W, fc, lay);
+  x.drawImage(ac, 0, 0);
+  hfDrawTextLayers256(x, W, lay);
   hfState.printDataUrl = c.toDataURL("image/png");
   hfState.printAspect = c.height / c.width;
+  hfState.composedPrint256 = hfState.printDataUrl;
+  hfState.composedArt256 = hfState.artDataUrl256;
   hfSyncFrozenThumb();
 }
 /* Round 205 (2026-11-26, Emil): the order summary line above the
@@ -5046,6 +5248,7 @@ function hfPickColor(name) {
   // synced explicitly (not only via a recompose) so the garment
   // illustration follows even before a frame is frozen.
   if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
+  if (typeof hfStepsSync256 === "function") hfStepsSync256(); // Round 256: the Step 4 summary follows
 }
 function hfPickSize(size) {
   if (!HF_STUDIO_SIZES222.includes(size)) return; // Round 222: the studio's nine — YXXS is not offered here (→226: cut catalog-wide)
@@ -5055,6 +5258,7 @@ function hfPickSize(size) {
   // Round 222: a pick answers the Review gate's size prompt.
   const sizeMsg222 = $("#hfSizeMsg222");
   if (sizeMsg222) { sizeMsg222.hidden = true; sizeMsg222.textContent = ""; }
+  if (typeof hfStepsSync256 === "function") hfStepsSync256(); // Round 256: the Step 5 summary follows
 }
 /* Round 222: NO preselected size — a new play starts sizeless
    (the R215 YM default is gone at Emil's direction) and the
@@ -5065,6 +5269,7 @@ function hfClearSize222() {
   const sizeMsg222 = $("#hfSizeMsg222");
   if (sizeMsg222) { sizeMsg222.hidden = true; sizeMsg222.textContent = ""; }
   hfSyncSummary205();
+  if (typeof hfStepsSync256 === "function") hfStepsSync256(); // Round 256: the Step 5 summary follows
 }
 /* Print side (RESTORED in Round 35, 2026-11-07 — Emil's call after
    the usability audit): the picker was removed in the Round 3 studio
@@ -5127,7 +5332,7 @@ function hfPickImageStyle(style) {
    stitchable characters only — the server copy enforces). The
    owner reads every custom line before production: the Owner view
    flags unreviewed custom orders (see hfMarkBackTextReviewed197). */
-const HF_BACK_TEXT_197 = ["name", "name_number", "none", "custom"];
+const HF_BACK_TEXT_197 = ["name", "name_number", "none", "custom", "number"]; // →256: "number" (number only) joins the modes — Studio v2 Step 2's five choices
 const HF_CUSTOM_TEXT_RE197 = /^[\p{L}\p{N} .,'&#!-]+$/u;
 function hfCustomTextError197(raw) {
   const t = String(raw || "").trim();
@@ -5145,16 +5350,21 @@ function hfPickBackText197(choice) {
   // the design — the Name + number choice. Its value is left in
   // place while hidden (the Signature caption still reads it);
   // the digits-required validation for name_number is unchanged.
+  // Round 256: Number only rides the digits too — the field
+  // shows for both number-carrying modes.
   const jerseyRow205 = $("#hfJerseyRow205");
-  if (jerseyRow205) jerseyRow205.hidden = hfState.backText !== "name_number";
+  if (jerseyRow205) jerseyRow205.hidden = !(hfState.backText === "name_number" || hfState.backText === "number");
   // With "No name" or "Your own words" picked, the name/number
   // fields no longer decide the back — disable them so the form
   // never implies otherwise. Their values stay put (the composed
   // print's Signature caption still reads them).
-  const lockName = hfState.backText === "none" || hfState.backText === "custom";
+  // Round 256: Number only locks the NAME (it doesn't print)
+  // but keeps the number editable — the number IS the design.
+  const lockName = hfState.backText === "none" || hfState.backText === "custom" || hfState.backText === "number";
+  const lockJersey = hfState.backText === "none" || hfState.backText === "custom";
   const nameEl = $("#hfName"), jerseyEl = $("#hfJersey");
   if (nameEl) nameEl.disabled = lockName;
-  if (jerseyEl) jerseyEl.disabled = lockName;
+  if (jerseyEl) jerseyEl.disabled = lockJersey;
   // Round 206: the garment preview's back shows the picked
   // treatment — it follows the choice even when the composed
   // print itself doesn't change (the Classic style).
@@ -5162,6 +5372,7 @@ function hfPickBackText197(choice) {
   // frozen format print recomposes on the pick.
   if (hfState.frozen && typeof composeHfPrint === "function") composeHfPrint();
   if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
+  if (typeof hfStepsSync256 === "function") hfStepsSync256(); // Round 256: the Step 2 summary follows
 }
 function hfBuildColorButtons() {
   const wrap = $("#hfColors");
@@ -5590,6 +5801,25 @@ function hfGarmentPaint211(refs, opts) {
   } else if (refs.shade) {
     refs.shade.hidden = true;
   }
+  // Round 256: the live text layers ride the print's exact box
+  // when the stage wears the layered composition (the art
+  // layer as the print image, this overlay as its text). The
+  // painter owns the geometry, so the overlay copies the
+  // print's box — left / top / width in area fractions (the
+  // print is center-anchored; the overlay carries the same
+  // anchor in CSS), height from the design's aspect — and the
+  // SVG inside scales to fit it exactly.
+  if (refs.layers) {
+    const showLayers = !!(printHere && opts.layers256);
+    refs.layers.hidden = !showLayers;
+    if (showLayers && refs.print) {
+      refs.layers.style.left = refs.print.style.left || "";
+      refs.layers.style.top = refs.print.style.top || "";
+      refs.layers.style.width = refs.print.style.width || "";
+      const asp256 = hfState.printAspect || 0;
+      refs.layers.style.aspectRatio = asp256 > 0 ? `1 / ${asp256}` : "";
+    }
+  }
   // The front's embroidered crest: it rides the front view
   // whenever the print itself is on the back — with a front
   // print, the print IS the front design.
@@ -5620,8 +5850,67 @@ function hfGarmentBackText206() {
   const jersey = ($("#hfJersey") ? $("#hfJersey").value.trim().replace(/^#/, "") : "");
   if (hfState.backText === "none") return "";
   if (hfState.backText === "custom") return ($("#hfBackCustom197") ? $("#hfBackCustom197").value.trim() : "");
+  if (hfState.backText === "number") return jersey ? "#" + jersey : ""; // Round 256: number only
   if (hfState.backText === "name_number") return [name, jersey ? "#" + jersey : ""].filter(Boolean).join("  ");
   return name;
+}
+
+/* Round 256: the preview's live TEXT layers — an SVG twin of
+   hfDrawTextLayers256 (same layout math at the format's
+   native 720 width, same words, same colors), rendered over
+   the art layer inside the garment's print area; the painter
+   positions the overlay element over the print image's exact
+   box. A name keystroke or a lettering pick re-renders THIS
+   and the artwork underneath never moves; the order's print
+   file is composed on canvas from the same two layers
+   (composeHfPrint), so the preview and the print can't drift. */
+function hfLayersSvg256() {
+  const W = 720;
+  const treat = hfStyleTreat256();
+  const letter = hfLetterHex256();
+  const top = hfDesignTopLine218();
+  const label = hfDesignLabel218();
+  const lay = hfFormatLayout218(W, W, W, !!top);
+  const cx = W / 2;
+  const escSvg = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const FONT = `Archivo, "Arial Black", Arial, sans-serif`;
+  const italic = (treat.font === "brush" || treat.font === "ombre") ? "italic" : "normal";
+  const nameFill = treat.font === "ombre" ? "url(#hfOmbre256)" : letter;
+  let out = "";
+  if (treat.font === "ombre") out += `<defs><linearGradient id="hfOmbre256" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hfTint256(letter, 0.55)}"/><stop offset="1" stop-color="${letter}"/></linearGradient></defs>`;
+  if (top) {
+    const fs = Math.max(10, Math.round(W * 0.115 * (hfState.nameFit256 || 1)));
+    const y = W * 0.082;
+    const ls = treat.font === "varsity" ? ` letter-spacing="2"` : "";
+    if (treat.font === "vintage") out += `<text x="${cx + W * 0.006}" y="${y + W * 0.007}" text-anchor="middle" dominant-baseline="central" font-family="${FONT}" font-weight="900" font-size="${fs}" fill="${hfShade256(letter, 0.45)}" transform="rotate(-0.7 ${cx} ${y})">${escSvg(top.toUpperCase())}</text>`;
+    out += `<text x="${cx}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${FONT}" font-weight="900" font-style="${italic}" font-size="${fs}" fill="${nameFill}"${treat.font === "vintage" ? ` stroke="${hfShade256(letter, 0.55)}" stroke-width="${Math.max(1.5, fs * 0.045)}"` : ""}${ls} transform="rotate(-0.7 ${cx} ${y})">${escSvg(top.toUpperCase())}</text>`;
+  }
+  if (label) {
+    const ly = top ? W * 0.168 : W * 0.062;
+    const fs2 = Math.max(10, Math.round(W * 0.033));
+    out += `<text x="${cx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="${fs2}" letter-spacing="${Math.max(2, Math.round(W * 0.008))}" fill="${HF_BONE218}">${escSvg(label)}</text>`;
+    out += `<path d="M ${cx - W * 0.30} ${ly + W * 0.034} Q ${cx} ${ly + W * 0.042} ${cx + W * 0.30} ${ly + W * 0.030}" stroke="${HF_GOLD218}" stroke-width="${Math.max(2, W * 0.007)}" fill="none" stroke-linecap="round"/>`;
+  }
+  const crown = (typeof hfCrown218 === "function") ? hfCrown218() : null;
+  if (crown) {
+    const cw = W * 0.155, ch = cw * (crown.naturalHeight / crown.naturalWidth);
+    out += `<image href="/crown.png" x="${W - cw - W * 0.035}" y="${W * 0.012}" width="${cw}" height="${ch}"/>`;
+  }
+  const fy = lay.frameY + lay.fh;
+  const fs3 = Math.round(W * 0.098);
+  const ls3 = treat.font === "varsity" ? ` letter-spacing="2"` : "";
+  out += `<text x="${cx}" y="${fy + lay.footerH * 0.42}" text-anchor="middle" dominant-baseline="central" font-family="${FONT}" font-weight="900" font-style="${italic}" font-size="${fs3}" fill="${nameFill}"${treat.font === "vintage" ? ` stroke="${hfShade256(letter, 0.55)}" stroke-width="${Math.max(1.5, fs3 * 0.045)}"` : ""}${ls3} transform="rotate(-0.86 ${cx} ${fy + lay.footerH * 0.42})">HYPE FRAME</text>`;
+  const fs4 = Math.max(10, Math.round(W * 0.030));
+  out += `<text x="${cx}" y="${fy + lay.footerH * 0.80}" text-anchor="middle" dominant-baseline="central" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="${fs4}" letter-spacing="${Math.max(2, Math.round(W * 0.010))}"><tspan fill="${HF_BONE218}">HIGHLIGHT</tspan><tspan fill="${HF_GOLD218}">HYPE</tspan></text>`;
+  return `<svg viewBox="0 0 ${W} ${lay.totalH}" width="100%" height="100%" aria-hidden="true" focusable="false">${out}</svg>`;
+}
+function hfLayersSync256() {
+  const has = !!(hfState.frozen && hfState.composedArt256 && hfState.artDataUrl256 && !hfState.avatarApplied206);
+  const html = has ? hfLayersSvg256() : "";
+  for (const sel of ["#hfLayers256", "#hfLayersReview256", "#hfLayersReviewB256"]) {
+    const el = $(sel);
+    if (el && el.innerHTML !== html) el.innerHTML = html;
+  }
 }
 
 function hfGarmentSync206() {
@@ -5648,14 +5937,24 @@ function hfGarmentSync206() {
   // (approval flips it — hfApplyAvatar206); otherwise the
   // composed print; before capture, the poster.
   const previewSrc206 = (hfState.avatarPreview206 && hfState.avatarDataUrl206 && !hfState.avatarApplied206) ? hfState.avatarDataUrl206 : hfState.printDataUrl;
-  const printSrc = (hfState.frozen && previewSrc206) ? previewSrc206 : hfPosterUrl211(hfState.play);
+  let printSrc = (hfState.frozen && previewSrc206) ? previewSrc206 : hfPosterUrl211(hfState.play);
+  // Round 256: when the stage is wearing the CURRENT composed
+  // design, it wears the layered split — the art layer as the
+  // image, the text as the live overlay (hfLayersSync256) — so
+  // a lettering pick or a name keystroke lands instantly and
+  // the artwork underneath never moves. An avatar (previewing
+  // or approved) and the pre-capture poster stay one piece,
+  // exactly as before.
+  const layered256 = !!(hfState.frozen && printSrc && printSrc === hfState.composedPrint256 && hfState.composedArt256 && !hfState.avatarApplied206);
+  if (layered256) printSrc = hfState.composedArt256;
   hfGarmentPaint211({
     img: $("#hfGarmentImg206"), area: $("#hfGarmentPrintArea206"), print: $("#hfGarmentPrint206"),
-    shade: $("#hfGarmentShade211"), crest: $("#hfGarmentCrest211"), backText: $("#hfGarmentBackText206"),
+    shade: $("#hfGarmentShade211"), crest: $("#hfGarmentCrest211"), backText: $("#hfGarmentBackText206"), layers: $("#hfLayers256"),
     // Round 218: when the garment is wearing the generated
     // design (previewing or approved), it composites with
     // screen blend so the design's black knocks out.
-  }, { view, printSrc, words: "", blendScreen: !!(hfState.avatarDataUrl206 && printSrc === hfState.avatarDataUrl206) });
+  }, { view, printSrc, words: "", blendScreen: !!(hfState.avatarDataUrl206 && printSrc === hfState.avatarDataUrl206), layers256: layered256 });
+  if (typeof hfLayersSync256 === "function") hfLayersSync256();
   // Round 215: the wide-frame note that used to follow the
   // paint is gone with the dashed guide (see hfGarmentPaint211).
 }
@@ -5889,6 +6188,7 @@ async function hfMakeAvatar206() {
   const custom218 = ($("#hfBackCustom197") ? $("#hfBackCustom197").value.trim() : "");
   if ((mode218 === "name" || mode218 === "name_number") && !first218) { hfAvatarNote206("Add the athlete's name under “Name on design” first — it prints at the top of the design."); return; }
   if (mode218 === "name_number" && !jersey218) { hfAvatarNote206("Add the jersey number under “Name on design” — you picked name + number."); return; }
+  if (mode218 === "number" && !jersey218) { hfAvatarNote206("Add the jersey number under “Make it yours” — you picked number only."); return; }
   if (mode218 === "custom" && !custom218) { hfAvatarNote206("Write your words under “Name on design” first — they print at the top of the design."); return; }
   hfState.avatarBusy206 = true;
   hfSyncAvatar206();
@@ -6419,26 +6719,57 @@ function hfValidateOrder206() {
   if (hfState.backText === "name_number" && !$("#hfJersey").value.replace(/\D/g, "")) {
     return "Add the jersey number — you picked name + number for the back.";
   }
+  if (hfState.backText === "number" && !$("#hfJersey").value.replace(/\D/g, "")) {
+    return "Add the jersey number — you picked number only for the design.";
+  }
   return "";
 }
 function hfReviewSync206() {
   const view = hfState.side === "back" ? "back" : "front"; // the garment as ordered
+  // Round 256: the proofs wear the layered split when the
+  // current composed design is on show (same rule as the
+  // studio stage) — the art layer as the image, the text as
+  // the live overlay.
+  const layered256 = !!(hfState.printDataUrl && hfState.printDataUrl === hfState.composedPrint256 && hfState.composedArt256 && !hfState.avatarApplied206);
+  const printSrc256 = layered256 ? hfState.composedArt256 : hfState.printDataUrl;
   // Round 211: the Review stage paints through the same
   // painter as the hero (photoreal blank, fit math, shade
   // layer, front crest) — the garment as ordered, compact.
   hfGarmentPaint211({
     img: $("#hfReviewImg206"), area: $("#hfReviewPrintArea206"), print: $("#hfReviewPrint206"),
-    shade: $("#hfReviewShade211"), crest: $("#hfReviewCrest211"), backText: null,
+    shade: $("#hfReviewShade211"), crest: $("#hfReviewCrest211"), backText: null, layers: $("#hfLayersReview256"),
     // Round 218: an approved design shows composited on the
     // ordered garment with screen blend — never as a standalone
     // black rectangle.
-  }, { view, printSrc: hfState.printDataUrl, words: "", blendScreen: hfState.avatarApplied206 === true });
+  }, { view, printSrc: printSrc256, words: "", blendScreen: hfState.avatarApplied206 === true, layers256: layered256 });
+  // Round 256: the SECOND proof — the other side of the same
+  // hoodie (the chest crest when the print is on the back, the
+  // print when it rides the front) — so the parent approves
+  // both faces before sending.
+  hfGarmentPaint211({
+    img: $("#hfReviewImgB256"), area: $("#hfReviewPrintAreaB256"), print: $("#hfReviewPrintB256"),
+    shade: $("#hfReviewShadeB256"), crest: $("#hfReviewCrestB256"), backText: null, layers: $("#hfLayersReviewB256"),
+  }, { view: view === "back" ? "front" : "back", printSrc: printSrc256, words: "", blendScreen: hfState.avatarApplied206 === true, layers256: layered256 });
+  const capA256 = $("#hfProofCapA256");
+  if (capA256) capA256.textContent = (view === "back" ? "Back" : "Front") + " — as ordered";
+  const capB256 = $("#hfProofCapB256");
+  if (capB256) capB256.textContent = view === "back" ? "Front" : "Back";
+  if (typeof hfLayersSync256 === "function") hfLayersSync256();
   // Round 250 (Emil): the Round 211 summary headline ("Black
   // hoodie" over "Back print · Hype Frame") is GONE with its
   // elements — it repeated the rows below it. The rows carry
   // every fact once now.
+  // Round 256: the colorway gets its OWN row (Step 4's choice,
+  // with its Edit link) — the size row below names the size
+  // alone now.
+  const hoodieEl = $("#hfReviewHoodie256");
+  if (hoodieEl) hoodieEl.textContent = `${hfState.colorway} hoodie`;
+  const styleEl = $("#hfReviewStyle256");
+  if (styleEl) { const t256 = (typeof HF_STYLES256 !== "undefined" && HF_STYLES256[hfState.style256]) || null; styleEl.textContent = t256 ? t256.label : "Brush"; }
+  const letterEl = $("#hfReviewLetter256");
+  if (letterEl) letterEl.textContent = hfState.letter256 || "Blue";
   const sizeEl = $("#hfReviewSize206");
-  if (sizeEl) { const s = hfState.size || ""; sizeEl.textContent = s ? `${hfState.colorway} hoodie · ${s.startsWith("Y") ? "Youth " + s.slice(1) : "Adult " + s}` : `${hfState.colorway} hoodie · Pick a size`; }
+  if (sizeEl) { const s = hfState.size || ""; sizeEl.textContent = s ? (s.startsWith("Y") ? "Youth " + s.slice(1) : "Adult " + s) : "Pick a size"; }
   // Round 250 (Emil): the placement row reads as the choice,
   // not the geometry — "Back print" / "Front print". The
   // placement data itself (hfState.placement, the payload,
@@ -6451,6 +6782,12 @@ function hfReviewSync206() {
     : "Frame — your frozen frame"; // →235: was "Real photo — …" — the artwork is a frozen video frame, not a photo (the imageStyle state value stays "photo")
   const backEl = $("#hfReviewBack206");
   if (backEl) { const words = hfGarmentBackText206(); backEl.textContent = words ? `In the design: “${words}”` : "No name in the design"; }
+  // Round 256: the quantity stepper's readout + the actual
+  // price — $110 a hoodie, multiplied honestly.
+  const qtyEl = $("#hfQtyVal256");
+  if (qtyEl) qtyEl.textContent = String(hfState.qty256 || 1);
+  const priceEl = $("#hfReviewPrice256");
+  if (priceEl) { const q256 = hfState.qty256 || 1; priceEl.textContent = q256 > 1 ? `$110 × ${q256} = $${110 * q256}` : "$110"; }
 }
 /* Round 211 → 215: the Round 206 review stage became the
    studio's Review screen — hfOpenReview206 / hfCloseReview206
@@ -6460,6 +6797,20 @@ function hfReviewSync206() {
 async function hfSubmitOrder206() {
   const msg = $("#hfReviewMsg206") || $("#hfMsg");
   const formMsg = $("#hfMsg");
+  // Round 256: the spelling confirmation is REQUIRED — the
+  // send holds until the parent ticks "I've checked the
+  // spelling, number, design, and size." The gate reads the
+  // checkbox only when it is a real checkbox (narrow VM slices
+  // that drive this send without the Review markup are
+  // unaffected — the gate is a Review-screen rule).
+  const confirm256 = $("#hfConfirm256");
+  if (confirm256 && typeof confirm256.checked === "boolean" && !confirm256.checked) {
+    const cm256 = $("#hfConfirmMsg256");
+    if (cm256) { cm256.textContent = "Tick the confirmation first — it is your check that the spelling, number, design and size are right."; cm256.hidden = false; }
+    if (msg) msg.textContent = "Tick the confirmation first — it is your check that the spelling, number, design and size are right.";
+    if (typeof confirm256.scrollIntoView === "function") confirm256.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
   const err206 = hfValidateOrder206();
   if (err206) { if (msg) msg.textContent = err206; return; }
   hfReviewSync206(); // the send always matches what the review shows now
@@ -6489,6 +6840,12 @@ async function hfSubmitOrder206() {
       // under its design name; the server stores both).
       nameMode: hfState.backText,
       designLabel: hfDesignLabel218(),
+      // Round 256 (Studio v2): the quantity, the Step 1 style
+      // and the Step 3 lettering color ride the order too —
+      // production sees exactly what the family picked.
+      quantity: hfState.qty256 || 1,
+      designStyle: hfState.style256 || "brush",
+      letteringColor: hfState.letter256 || "Blue",
     }) });
     // Round 200: when the server hands back a checkout URL, the
     // order is saved as awaiting payment and the end state is a
@@ -6613,6 +6970,15 @@ function hfShowThanks250(r, guardianEmail) {
       if (p) p.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    // Round 256: Review holds while the preview is unfinished —
+    // an avatar still being made is not a design yet.
+    if (hfState.avatarBusy206) {
+      const m = $("#hfPhotoMsg215");
+      if (m) { m.textContent = "Your avatar is still being made — give it a moment, then Review."; m.hidden = false; }
+      const card = $("#hfAvatarCard244");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     // Round 222: the size gate — no size is preselected, so
     // Review holds here with a clear prompt until one is tapped.
     if (!hfState.size) {
@@ -6650,6 +7016,164 @@ function hfShowThanks250(r, guardianEmail) {
   if (fenceAutoOrig229) fenceAutoOrig229.addEventListener("click", () => { hfFenceAutoRevert229(); });
   const fenceAutoCleanBtn229 = $("#hfFenceAutoCleaned229");
   if (fenceAutoCleanBtn229) fenceAutoCleanBtn229.addEventListener("click", () => { hfFenceAutoUseCleaned229(); });
+})();
+
+/* ============================================================
+   Round 256 (2026-11-28) — Studio v2 Phase 1: the 5-step shell.
+   The steps wrap the SAME controls, the SAME hfState and the
+   SAME order path the studio has always run (the preservation
+   rule) — what changes is the shape around them: Step 1 style
+   cards, Step 2 personalization (the Round 197 modes + the
+   number-only mode + the caption and its hide option), Step 3
+   lettering colors, Step 4 hoodie color, Step 5 size, each
+   with a summary in its head, around the one live layered
+   preview. ============================================================ */
+function hfPickStyle256(style) {
+  if (!HF_STYLES256[style]) return;
+  hfState.style256 = style;
+  // Switching style keeps every other selection (name, number,
+  // lettering, hoodie color, size) — only the treatment
+  // changes, and a frozen design recomposes in it. The
+  // artwork itself is regenerated only by the style's own
+  // pipeline (Phase 2 — hfArtworkForStyle256 is the seam).
+  if (hfState.frozen && typeof composeHfPrint === "function") composeHfPrint();
+  if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
+  hfStepsSync256();
+}
+function hfPickLetter256(name) {
+  if (!HF_LETTERS256.some((l) => l.name === name)) return;
+  hfState.letter256 = name;
+  // The lettering color recolors the TEXT layers only — the
+  // composed print re-draws its words over the same artwork
+  // and the preview's overlay follows; the athlete is never
+  // regenerated for a color change.
+  if (hfState.frozen && typeof composeHfPrint === "function") composeHfPrint();
+  if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
+  hfStepsSync256();
+}
+function hfStepsSync256() {
+  $$("#hfStyleCards256 [data-hf-style256]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.hfStyle256 === hfState.style256)));
+  $$("#hfLetters256 [data-hf-letter256]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.hfLetter256 === hfState.letter256)));
+  // The style cards all show the SAME athlete + moment (the
+  // current design, or the play's poster before a frame is
+  // frozen) — the treatments differ, the kid doesn't.
+  const thumbSrc = (hfState.frozen && hfState.printDataUrl) ? hfState.printDataUrl : (hfState.play && typeof hfPosterUrl211 === "function" ? hfPosterUrl211(hfState.play) : "");
+  if (thumbSrc) $$("#hfStyleCards256 [data-hf-style-thumb256]").forEach((img) => { if (img.getAttribute("src") !== thumbSrc) img.src = thumbSrc; });
+  const first = (typeof hfDesignFirstName218 === "function") ? hfDesignFirstName218() : "";
+  const letterHex = (typeof hfLetterHex256 === "function") ? hfLetterHex256() : "#0a63f0";
+  $$("#hfStyleCards256 [data-hf-style-name256]").forEach((el) => { el.textContent = (first || "Your name").toUpperCase(); el.style.color = letterHex; });
+  const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+  const treat = (typeof hfStyleTreat256 === "function") ? hfStyleTreat256() : { label: "Brush" };
+  set("#hfStepSumStyle256", treat.label);
+  const modeLabels256 = { name: "Name only", name_number: "Name + number", number: "Number only", none: "No personalization", custom: "Custom text" };
+  const words = (typeof hfGarmentBackText206 === "function") ? hfGarmentBackText206() : "";
+  set("#hfStepSumPers256", (modeLabels256[hfState.backText] || "Name only") + (words ? ` · ${words}` : ""));
+  set("#hfStepSumLetter256", hfState.letter256 || "Blue");
+  set("#hfStepSumHoodie256", hfState.colorway || "");
+  set("#hfStepSumSize256", hfState.size ? (hfState.size.startsWith("Y") ? "Youth " + hfState.size.slice(1) : "Adult " + hfState.size) : "Pick a size");
+  const done256 = { style: true, pers: true, letter: true, hoodie: true, size: !!hfState.size };
+  $$("#hfProduct215 [data-hf-step256]").forEach((sec) => { const k = sec.dataset.hfStep256; if (k in done256) sec.classList.toggle("done256", !!done256[k]); });
+}
+function hfStepOpen256(step, open) {
+  const sec = $(`[data-hf-step256="${step}"]`);
+  if (!sec) return;
+  sec.classList.toggle("open256", !!open);
+  const head = sec.querySelector("[data-hf-step-head256]");
+  if (head) head.setAttribute("aria-expanded", String(!!open));
+}
+function hfStepToggle256(step) {
+  const sec = $(`[data-hf-step256="${step}"]`);
+  if (!sec) return;
+  const willOpen = !sec.classList.contains("open256");
+  // One open at a time in the step flow — on desktop the CSS
+  // keeps every step body in view regardless of the classes.
+  $$("#hfProduct215 [data-hf-step256]").forEach((s) => {
+    const on = s === sec ? willOpen : false;
+    s.classList.toggle("open256", on);
+    const h = s.querySelector("[data-hf-step-head256]");
+    if (h) h.setAttribute("aria-expanded", String(on));
+  });
+}
+/* Review's Edit links: back to the product page, the step
+   open, the design exactly as it was — everything lives in
+   hfState, so an edit can never lose the design. */
+function hfEditGo256(step) {
+  hfShowScreen215("product");
+  if (step === "art") {
+    const g = $("#hfGarment206");
+    if (g) setTimeout(() => g.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+    return;
+  }
+  hfStepOpen256(step, true);
+  const sec = $(`[data-hf-step256="${step}"]`);
+  if (sec) setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+}
+/* Change highlight: the family's selections snapshot here and
+   restore in initHfStudio when the new play loads — switching
+   the moment never costs them their style, lettering, mode,
+   color or size. */
+function hfChangePlay256() {
+  hfState.keep256 = {
+    style: hfState.style256, letter: hfState.letter256, backText: hfState.backText,
+    custom: ($("#hfBackCustom197") ? $("#hfBackCustom197").value : ""),
+    colorway: hfState.colorway, size: hfState.size, side: hfState.side, captionHide: hfState.captionHide256,
+  };
+  if (typeof openHfChoice === "function") openHfChoice();
+}
+function hfSetQty256(q) {
+  hfState.qty256 = Math.min(5, Math.max(1, Math.round(Number(q) || 1)));
+  const v = $("#hfQtyVal256"); if (v) v.textContent = String(hfState.qty256);
+  const p = $("#hfReviewPrice256"); if (p) p.textContent = hfState.qty256 > 1 ? `$110 × ${hfState.qty256} = $${110 * hfState.qty256}` : "$110";
+}
+/* The send button follows the confirmation checkbox — the
+   send is available exactly when the parent has made the
+   check (hfSubmitOrder206 gates the send itself as well). */
+function hfConfirmSync256() {
+  const cf = $("#hfConfirm256");
+  if (!cf || typeof cf.checked !== "boolean") return;
+  const btn = $("#hfOrderForm button[type=submit]");
+  if (btn) btn.disabled = !cf.checked;
+  if (cf.checked) { const m = $("#hfConfirmMsg256"); if (m) m.hidden = true; }
+}
+function hfBuildLetters256() {
+  const wrap = $("#hfLetters256");
+  if (!wrap || wrap.childElementCount) return;
+  if (typeof HF_LETTERS256 === "undefined") return; // sliced harnesses
+  for (const l of HF_LETTERS256) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hf-letter256";
+    b.dataset.hfLetter256 = l.name;
+    b.setAttribute("aria-pressed", String(hfState.letter256 === l.name));
+    b.setAttribute("aria-label", `Lettering color ${l.name}`);
+    b.innerHTML = `<span class="hf-letter-swatch256" style="--sw:${l.hex}"><span class="hf-letter-check256" aria-hidden="true">✓</span></span><span class="hf-letter-name256">${l.name}</span>`;
+    b.addEventListener("click", () => hfPickLetter256(l.name));
+    wrap.appendChild(b);
+  }
+}
+(function wireHf256() {
+  hfBuildLetters256();
+  $$("#hfStyleCards256 [data-hf-style256]").forEach((b) => b.addEventListener("click", () => hfPickStyle256(b.dataset.hfStyle256)));
+  $$("#hfProduct215 [data-hf-step-head256]").forEach((h) => h.addEventListener("click", () => hfStepToggle256(h.dataset.hfStepHead256)));
+  const change256 = $("#hfChangePlay256");
+  if (change256) change256.addEventListener("click", () => hfChangePlay256());
+  const captionHide256 = $("#hfCaptionHide256");
+  if (captionHide256) captionHide256.addEventListener("change", () => {
+    hfState.captionHide256 = !!captionHide256.checked;
+    if (hfState.frozen && typeof composeHfPrint === "function") composeHfPrint();
+    if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
+  });
+  const confirm256 = $("#hfConfirm256");
+  if (confirm256) confirm256.addEventListener("change", () => hfConfirmSync256());
+  const qMinus256 = $("#hfQtyMinus256"), qPlus256 = $("#hfQtyPlus256");
+  if (qMinus256) qMinus256.addEventListener("click", () => hfSetQty256((hfState.qty256 || 1) - 1));
+  if (qPlus256) qPlus256.addEventListener("click", () => hfSetQty256((hfState.qty256 || 1) + 1));
+  $$("[data-hf-edit256]").forEach((b) => b.addEventListener("click", () => hfEditGo256(b.dataset.hfEdit256)));
+  // The step summaries track the personalization fields as
+  // they are typed (the recompose itself rides the existing
+  // input listeners).
+  ["hfName", "hfJersey", "hfBackCustom197"].forEach((id) => { const el = $("#" + id); if (el && el.addEventListener) el.addEventListener("input", () => hfStepsSync256()); });
+  hfConfirmSync256();
 })();
 
 /* Round 200 (2026-11-26): the payment return landing + owner

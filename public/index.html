@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=238" />
+<link rel="stylesheet" href="styles.css?v=239" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1547,6 +1547,21 @@
            the Round 229 pin-zone wrapper is retired with it.
            Everything else in this note stands. -->
       <div id="hfProduct215">
+        <!-- Round 256 (2026-11-28, Studio v2 Phase 1): the
+             product page is the 5-step studio now — ONE live
+             layered preview in the left column (sticky on
+             desktop; first on mobile), the steps in the right
+             column. Every control below is the same control,
+             with the same id, the same hfState wiring and the
+             same order path as before the rebuild (the
+             preservation rule); the steps wrap them in Emil's
+             order: Your moment (the artwork source) → 1 style
+             → 2 make it yours → 3 lettering color → print
+             placement → 4 hoodie color → 5 size (the last two
+             still ride the buy card, which now hosts the two
+             steps). -->
+        <div class="hf-v2-256">
+        <div class="hf-v2-prev256">
         <h3 class="hf-product-title215" id="hfProductTitle215">Your Hype Frame Hoodie</h3>
         <!-- Round 244 (2026-11-27, Emil): the "From the play …"
              sub-line is removed (it repeated the title), and the
@@ -1574,6 +1589,12 @@
                       <img class="hf-garment-img206" id="hfGarmentImg206" alt="Hoodie preview">
                       <div class="hf-garment-printarea206" id="hfGarmentPrintArea206">
                         <img id="hfGarmentPrint206" alt="">
+                        <!-- Round 256: the live TEXT layers of the
+                             layered preview — an SVG overlay the
+                             painter seats over the art layer's
+                             exact box (hfLayersSync256 fills it;
+                             hfGarmentPaint211 positions it). -->
+                        <div class="hf-layers256" id="hfLayers256" hidden></div>
                       </div>
                       <img class="hf-garment-shade211" id="hfGarmentShade211" alt="" aria-hidden="true" hidden>
                       <img class="hf-garment-crest211" id="hfGarmentCrest211" src="/crest-watermark.png" alt="" aria-hidden="true" hidden>
@@ -1634,6 +1655,12 @@
                       <button type="button" class="mini-btn hf-fence-auto-retry244" id="hfFenceAutoRetry244" hidden>Try the fence check again</button>
                     </div>
                   </div>
+        <!-- Round 256: Change highlight — a different moment,
+             the same choices (the snapshot restores in
+             initHfStudio; see hfChangePlay256). -->
+        <button type="button" class="hf-changeplay256" id="hfChangePlay256"><span aria-hidden="true">⇄</span> Change highlight — keep my choices</button>
+        </div>
+        <div class="hf-v2-steps256">
         <div class="hf-sec-head222" id="hfRowPhoto215">
           <span class="hf-sec-k222">Your moment</span>
           <!-- Round 254 (2026-11-28, Emil): the head's selected-value
@@ -1726,6 +1753,55 @@
                preview card's fence note. -->
           <p class="hf-photo-msg215" id="hfPhotoMsg215" aria-live="polite" hidden></p>
         </div>
+        <!-- Round 256: STEP 1 — Choose your style. Four cards,
+             the same athlete + moment in each (the thumbnails
+             ride the current design / poster); switching keeps
+             every other choice. Brush is the wired treatment;
+             the other styles' own artwork pipelines land in
+             Phase 2 behind hfArtworkForStyle256. -->
+        <div class="hf-step256 open256" data-hf-step256="style">
+          <button type="button" class="hf-step-head256" data-hf-step-head256="style" aria-expanded="true">
+            <span class="hf-step-num256">1</span>
+            <span class="hf-step-name256">Choose your style</span>
+            <span class="hf-step-sum256" id="hfStepSumStyle256"></span>
+            <span class="hf-step-check256" aria-hidden="true">✓</span>
+            <span class="hf-step-chev256" aria-hidden="true">›</span>
+          </button>
+          <div class="hf-step-body256">
+            <div class="hf-stylecards256" id="hfStyleCards256" role="group" aria-label="Design style">
+              <button type="button" class="hf-stylecard256" data-hf-style256="ombre" aria-pressed="false">
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 alt=""><span class="hf-style-mininame256" data-hf-style-name256 data-treat256="ombre"></span><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
+                <span class="hf-style-label256">Ombré</span>
+              </button>
+              <button type="button" class="hf-stylecard256" data-hf-style256="brush" aria-pressed="true">
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 alt=""><span class="hf-style-mininame256" data-hf-style-name256 data-treat256="brush"></span><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
+                <span class="hf-style-label256">Brush</span>
+              </button>
+              <button type="button" class="hf-stylecard256" data-hf-style256="vintage" aria-pressed="false">
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 alt=""><span class="hf-style-mininame256" data-hf-style-name256 data-treat256="vintage"></span><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
+                <span class="hf-style-label256">Vintage</span>
+              </button>
+              <button type="button" class="hf-stylecard256" data-hf-style256="varsity" aria-pressed="false">
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 alt=""><span class="hf-style-mininame256" data-hf-style-name256 data-treat256="varsity"></span><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
+                <span class="hf-style-label256">Varsity</span>
+              </button>
+            </div>
+            <p class="small">Same athlete, same moment — four treatments. Switching styles keeps your name, lettering, hoodie color and size.</p>
+          </div>
+        </div>
+        <!-- Round 256: STEP 2 — Make it yours. The Round 197
+             name modes (plus Number only) and the design label
+             live here now; the sections keep their heads, ids
+             and wiring. -->
+        <div class="hf-step256 open256" data-hf-step256="pers">
+          <button type="button" class="hf-step-head256" data-hf-step-head256="pers" aria-expanded="true">
+            <span class="hf-step-num256">2</span>
+            <span class="hf-step-name256">Make it yours</span>
+            <span class="hf-step-sum256" id="hfStepSumPers256"></span>
+            <span class="hf-step-check256" aria-hidden="true">✓</span>
+            <span class="hf-step-chev256" aria-hidden="true">›</span>
+          </button>
+          <div class="hf-step-body256">
         <!-- Round 244 (2026-11-27, Emil): Name on design rides HERE now —
              his studio order is: pick the image, pick Frame or avatar,
              decide the name, then the rest. It lived inside the Artwork
@@ -1735,12 +1811,13 @@
         </div>
         <div class="hf-optpanel215 hf-sec-body222" id="hfBackTextPanel215">
           <div class="seg hf-backtext197" id="hfBackText197" role="group" aria-label="Name on the design">
-                    <button type="button" data-hf-back-text="name" aria-pressed="true">Name</button>
                     <button type="button" data-hf-back-text="name_number" aria-pressed="false">Name + number</button>
-                    <button type="button" data-hf-back-text="none" aria-pressed="false">No name</button>
-                    <button type="button" data-hf-back-text="custom" aria-pressed="false">Your own words</button>
+                    <button type="button" data-hf-back-text="name" aria-pressed="true">Name only</button>
+                    <button type="button" data-hf-back-text="number" aria-pressed="false">Number only</button>
+                    <button type="button" data-hf-back-text="none" aria-pressed="false">No personalization</button>
+                    <button type="button" data-hf-back-text="custom" aria-pressed="false">Custom text</button>
                   </div>
-          <p class="small">What rides on the top line of the print design — the athlete's name in big brush lettering, the name with their number, no name line at all, or your own words instead.</p>
+          <p class="small">What rides on the top line of the print design — the athlete's name in big lettering with their number, the name alone, the number alone, no name line at all, or your own words instead. Only the fields your pick needs are shown.</p>
           <div id="hfBackCustomRow197" hidden>
                     <label>Your words for the top line <input type="text" id="hfBackCustom197" maxlength="16" placeholder="e.g. GO HAWKS!"></label>
                     <p class="small">Up to 16 characters — letters, numbers, spaces and basic punctuation. We read every custom line before it's made.</p>
@@ -1767,7 +1844,32 @@
                  machinery. -->
             <label style="display:block">Design label — the moment in a few words <input type="text" id="hfLabel218" maxlength="24" placeholder="e.g. HOME RUN"></label>
             <p class="small">Printed in small capitals under the name on the design. Up to 24 characters — letters, numbers and spaces.</p>
+            <!-- Round 256: the caption's hide option — the label
+                 is the family's words for the moment, and they
+                 can leave it off the design entirely. -->
+            <label class="hf-captionhide256"><input type="checkbox" id="hfCaptionHide256"> Hide the caption on the design</label>
         </div>
+          </div>
+        </div>
+        <!-- Round 256: STEP 3 — Lettering color. Free choice
+             for everyone (the Round 218 boys-blue / girls-pink
+             rule is retired): the color recolors the design's
+             text layers — the name and the HYPE FRAME words —
+             and never touches the artwork. -->
+        <div class="hf-step256 open256" data-hf-step256="letter">
+          <button type="button" class="hf-step-head256" data-hf-step-head256="letter" aria-expanded="true">
+            <span class="hf-step-num256">3</span>
+            <span class="hf-step-name256">Lettering color</span>
+            <span class="hf-step-sum256" id="hfStepSumLetter256"></span>
+            <span class="hf-step-check256" aria-hidden="true">✓</span>
+            <span class="hf-step-chev256" aria-hidden="true">›</span>
+          </button>
+          <div class="hf-step-body256">
+            <div class="hf-letters256" id="hfLetters256" role="group" aria-label="Lettering color"></div>
+            <p class="small">Colors the name and the HYPE FRAME words on the design. The crown and the HIGHLIGHTHYPE line stay as they are.</p>
+          </div>
+        </div>
+        <div class="hf-step256 open256" data-hf-step256="placement">
         <div class="hf-sec-head222" id="hfRowPlacement215">
             <span class="hf-sec-k222">Print placement</span>
           </div>
@@ -1778,18 +1880,39 @@
                     </div>
             <p class="small"><b>Front</b> — the classic chest print. <b>Back</b> — the big statement print, like the hoodie example above. This is where the print goes — the Front/Back flip on the preview just turns the hoodie around.</p>
           </div>
-        
+        </div>
+
+        <!-- Round 256: the buy card hosts STEP 4 (hoodie color)
+             and STEP 5 (size) — the card, its id and its place
+             in the page are unchanged; the two choices are
+             steps of their own now, each with its summary. -->
         <div class="hf-buycard215" id="hfBuyCard215">
-          <div class="hf-sec-head222 hf-sec-in-card222">
-            <span class="hf-sec-k222">Color &amp; size</span>
+          <div class="hf-step256 open256" data-hf-step256="hoodie">
+            <button type="button" class="hf-step-head256" data-hf-step-head256="hoodie" aria-expanded="true">
+              <span class="hf-step-num256">4</span>
+              <span class="hf-step-name256">Hoodie color</span>
+              <span class="hf-step-sum256" id="hfStepSumHoodie256"></span>
+              <span class="hf-step-check256" aria-hidden="true">✓</span>
+              <span class="hf-step-chev256" aria-hidden="true">›</span>
+            </button>
+            <div class="hf-step-body256">
+              <div class="hf-colors" id="hfColors" role="group" aria-label="Hoodie color"></div>
+            </div>
           </div>
-          <div class="hf-buyrow215">
-            <span class="hf-buylab215">Color</span>
-            <div class="hf-colors" id="hfColors" role="group" aria-label="Hoodie color"></div>
-          </div>
-          <div class="hf-buyrow215 hf-buyrow-size215">
-            <span class="hf-buylab215">Size <button type="button" class="hf-sizeguide-btn205" id="hfSizeGuideBtn205" aria-expanded="false" aria-controls="hfSizeGuide205">Size guide</button></span>
-            <div class="hf-sizes" id="hfSizes" role="group" aria-label="Size">
+          <div class="hf-step256 open256" data-hf-step256="size">
+            <button type="button" class="hf-step-head256" data-hf-step-head256="size" aria-expanded="true">
+              <span class="hf-step-num256">5</span>
+              <span class="hf-step-name256">Choose your size</span>
+              <span class="hf-step-sum256" id="hfStepSumSize256"></span>
+              <span class="hf-step-check256" aria-hidden="true">✓</span>
+              <span class="hf-step-chev256" aria-hidden="true">›</span>
+            </button>
+            <div class="hf-step-body256">
+              <div class="hf-size-top256">
+                <span class="small">Youth and adult sizes — a size is required before Review.</span>
+                <button type="button" class="hf-sizeguide-btn205" id="hfSizeGuideBtn205" aria-expanded="false" aria-controls="hfSizeGuide205">Size guide</button>
+              </div>
+              <div class="hf-sizes" id="hfSizes" role="group" aria-label="Size">
                       <span style="flex-basis:100%;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Youth</span>
                       <button type="button" class="hf-size" data-hf-size="YXS" aria-pressed="false">YXS</button>
                       <button type="button" class="hf-size" data-hf-size="YS" aria-pressed="false">YS</button>
@@ -1802,7 +1925,6 @@
                       <button type="button" class="hf-size" data-hf-size="L" aria-pressed="false">L</button>
                       <button type="button" class="hf-size" data-hf-size="XL" aria-pressed="false">XL</button>
                     </div>
-          </div>
           <div class="hf-sizeguide205" id="hfSizeGuide205" hidden>
                     <table>
                       <tr><th>Youth</th><th>Chest</th><th>Length</th></tr>
@@ -1820,9 +1942,14 @@
                     <p class="small">Chest is the garment's width across the chest; length is shoulder to hem. A general guide — between sizes, size up for a growing athlete.</p>
                   </div>
           <p class="hf-size-msg222" id="hfSizeMsg222" role="alert" hidden></p>
+            </div>
+          </div>
+        </div>
+        </div>
         </div>
         <div class="hf-stickybar215" id="hfStickyBar215">
-          <button type="button" class="hf-review-btn215" id="hfReviewBtn215">Review hoodie →</button>
+          <span class="hf-bar-price256" id="hfBarPrice256">$110</span>
+          <button type="button" class="hf-review-btn215" id="hfReviewBtn215">Review My Hoodie →</button>
           <p class="hf-stickybar-note215">No payment today — a parent or guardian confirms first</p>
         </div>
       </div>
@@ -1836,24 +1963,56 @@
         <p class="hf-review-backrow215"><button type="button" class="mini-btn" id="hfReviewBack215">← Back</button></p>
         <h3 class="hf-step-title211">Review your hoodie</h3>
         <div class="hf-review-head211">
-                  <div class="hf-garment-stage206 hf-review-stage206">
-                    <img class="hf-garment-img206" id="hfReviewImg206" alt="Your hoodie, as ordered">
-                    <div class="hf-garment-printarea206" id="hfReviewPrintArea206">
-                      <img id="hfReviewPrint206" alt="">
-                    </div>
-                    <img class="hf-garment-shade211" id="hfReviewShade211" alt="" aria-hidden="true" hidden>
-                    <img class="hf-garment-crest211" id="hfReviewCrest211" src="/crest-watermark.png" alt="" aria-hidden="true" hidden>
+                  <!-- Round 256: TWO proofs — the garment as
+                       ordered and its other face (the chest
+                       crest when the print rides the back) — so
+                       the parent approves both sides. -->
+                  <div class="hf-proofs256">
+                    <figure class="hf-proof256">
+                      <div class="hf-garment-stage206 hf-review-stage206">
+                        <img class="hf-garment-img206" id="hfReviewImg206" alt="Your hoodie, as ordered">
+                        <div class="hf-garment-printarea206" id="hfReviewPrintArea206">
+                          <img id="hfReviewPrint206" alt="">
+                          <div class="hf-layers256" id="hfLayersReview256" hidden></div>
+                        </div>
+                        <img class="hf-garment-shade211" id="hfReviewShade211" alt="" aria-hidden="true" hidden>
+                        <img class="hf-garment-crest211" id="hfReviewCrest211" src="/crest-watermark.png" alt="" aria-hidden="true" hidden>
+                      </div>
+                      <figcaption class="hf-proof-cap256" id="hfProofCapA256">Back — as ordered</figcaption>
+                    </figure>
+                    <figure class="hf-proof256">
+                      <div class="hf-garment-stage206 hf-review-stage206">
+                        <img class="hf-garment-img206" id="hfReviewImgB256" alt="The other side of your hoodie">
+                        <div class="hf-garment-printarea206" id="hfReviewPrintAreaB256">
+                          <img id="hfReviewPrintB256" alt="">
+                          <div class="hf-layers256" id="hfLayersReviewB256" hidden></div>
+                        </div>
+                        <img class="hf-garment-shade211" id="hfReviewShadeB256" alt="" aria-hidden="true" hidden>
+                        <img class="hf-garment-crest211" id="hfReviewCrestB256" src="/crest-watermark.png" alt="" aria-hidden="true" hidden>
+                      </div>
+                      <figcaption class="hf-proof-cap256" id="hfProofCapB256">Front</figcaption>
+                    </figure>
                   </div>
                   <div class="hf-review-side211">
                     <!-- Round 250 (2026-11-28, Emil): the title +
                          line that repeated the rows ("Black hoodie"
                          over "Back print · Hype Frame") are GONE —
                          the rows below carry every fact once. -->
+                    <!-- Round 256: every selection is listed —
+                         style, artwork, personalization, lettering
+                         color, hoodie color, size, placement —
+                         each with an Edit link back to its step,
+                         then quantity and the actual price. -->
                     <dl class="hf-review-rows206">
-                      <div><dt>Size</dt><dd id="hfReviewSize206"></dd></div>
-                      <div><dt>Print placement</dt><dd id="hfReviewPlacement206"></dd></div>
-                      <div><dt>Artwork</dt><dd id="hfReviewArt206"></dd></div>
-                      <div><dt>Name on design</dt><dd id="hfReviewBack206"></dd></div>
+                      <div><dt>Style</dt><dd id="hfReviewStyle256"></dd><button type="button" class="hf-edit256" data-hf-edit256="style">Edit</button></div>
+                      <div><dt>Artwork</dt><dd id="hfReviewArt206"></dd><button type="button" class="hf-edit256" data-hf-edit256="art">Edit</button></div>
+                      <div><dt>Personalization</dt><dd id="hfReviewBack206"></dd><button type="button" class="hf-edit256" data-hf-edit256="pers">Edit</button></div>
+                      <div><dt>Lettering color</dt><dd id="hfReviewLetter256"></dd><button type="button" class="hf-edit256" data-hf-edit256="letter">Edit</button></div>
+                      <div><dt>Hoodie color</dt><dd id="hfReviewHoodie256"></dd><button type="button" class="hf-edit256" data-hf-edit256="hoodie">Edit</button></div>
+                      <div><dt>Size</dt><dd id="hfReviewSize206"></dd><button type="button" class="hf-edit256" data-hf-edit256="size">Edit</button></div>
+                      <div><dt>Print placement</dt><dd id="hfReviewPlacement206"></dd><button type="button" class="hf-edit256" data-hf-edit256="placement">Edit</button></div>
+                      <div><dt>Quantity</dt><dd><span class="hf-qty256"><button type="button" class="hf-qty-btn256" id="hfQtyMinus256" aria-label="One fewer hoodie">−</button><span class="hf-qty-val256" id="hfQtyVal256">1</span><button type="button" class="hf-qty-btn256" id="hfQtyPlus256" aria-label="One more hoodie">+</button></span></dd></div>
+                      <div><dt>Price</dt><dd id="hfReviewPrice256">$110</dd></div>
                     </dl>
                   </div>
                 </div>
@@ -1879,6 +2038,13 @@
                        order REQUEST — the CTA says so, and the line
                        directly below it is his verbatim no-payment
                        line (supersedes the Round 205 label). -->
+                  <!-- Round 256: the REQUIRED confirmation —
+                       the parent's own check of the words and
+                       numbers on the design before the send
+                       (hfSubmitOrder206 gates on it, and the
+                       send button follows it). -->
+                  <label class="hf-confirm256"><input type="checkbox" id="hfConfirm256"> I've checked the spelling, number, design, and size.</label>
+                  <p class="hf-confirm-msg256" id="hfConfirmMsg256" role="alert" hidden></p>
                   <button type="submit" class="btn btn-lime submit-btn">Send order request</button>
                   <p class="small hf-review-sub206">No payment today. A parent or guardian confirms first.</p>
                   <p id="hfMsg"></p>
@@ -2740,6 +2906,6 @@
   </div>
 </div>
 
-<script src="app.js?v=249"></script>
+<script src="app.js?v=250"></script>
 </body>
 </html>

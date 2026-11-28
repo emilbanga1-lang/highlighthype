@@ -4613,3 +4613,108 @@ body.a2hs-steps161 #hfReview215{padding-bottom:232px}
 .hb255-name{position:absolute;left:0;right:0;bottom:0;padding:12px 9px 7px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78));font-weight:800;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hb255-vs{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);background:var(--card2);color:var(--gold);font-family:"Anton",sans-serif;font-style:italic;font-size:19px;display:grid;place-items:center}
 .hb255-cta{display:block;margin-top:12px;color:var(--gold);font-weight:800;font-size:14.5px}
+
+/* ================================================================
+   Round 256 (2026-11-28, Studio v2 Phase 1): the 5-step studio.
+   The product page is a two-column shell on desktop — the live
+   layered preview sticky at the left, the steps at the right —
+   and a single column on mobile (preview first, steps after,
+   one expandable at a time via the step heads, a completed
+   step's summary riding its head). The studio's internal
+   rhythm stays the Round 254 compact 20px. The buy card is a
+   plain stack now (Steps 4 + 5 carry their own card skin), and
+   the Review screen gains the second proof, the Edit rows, the
+   quantity stepper and the confirmation.
+   ================================================================ */
+.hf-v2-256{display:block}
+.hf-v2-steps256{min-width:0}
+@media (min-width:1024px){
+  .hf-v2-256{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:30px;align-items:start}
+  .hf-v2-prev256{position:sticky;top:84px}
+  .hf-v2-prev256 .hf-garment206{max-width:500px}
+  .hf-v2-prev256 .hf-garment-stage206{max-width:440px}
+}
+/* the step sections */
+.hf-step256{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:6px 16px 14px;margin-top:20px}
+.hf-v2-steps256 > .hf-step256:first-child{margin-top:20px}
+.hf-step-head256{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;padding:10px 0 4px;cursor:pointer;font-family:"Archivo",sans-serif;color:var(--white);text-align:left;-webkit-tap-highlight-color:transparent}
+.hf-step-num256{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#141414;font-weight:900;font-size:14px;display:grid;place-items:center}
+.hf-step-name256{font-weight:800;font-size:16.5px;letter-spacing:.01em}
+.hf-step-sum256{margin-left:auto;color:var(--muted);font-size:13px;font-weight:600;text-align:right}
+.hf-step-check256{flex:none;color:var(--gold);font-weight:900;font-size:15px;visibility:hidden}
+.hf-step256.done256 .hf-step-check256{visibility:visible}
+.hf-step-chev256{flex:none;color:var(--muted);font-size:19px;transform:rotate(90deg);transition:transform .18s}
+.hf-step256:not(.open256) .hf-step-chev256{transform:rotate(0deg)}
+.hf-step-body256{padding-top:6px}
+@media (max-width:1023.5px){
+  .hf-step256:not(.open256) .hf-step-body256{display:none}
+}
+@media (min-width:1024px){
+  .hf-step-head256{cursor:default}
+  .hf-step-chev256{display:none}
+}
+/* the placement step shell carries no number — its own section
+   head (hf-sec-head222) opens it, so its top margin stands down */
+.hf-step256[data-hf-step256="placement"] .hf-sec-head222{margin-top:2px}
+/* Step 1 — the style cards */
+.hf-stylecards256{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hf-stylecard256{display:flex;flex-direction:column;gap:8px;background:var(--card2);border:1.5px solid var(--line2);border-radius:14px;padding:10px;cursor:pointer;font-family:"Archivo",sans-serif;color:var(--white);text-align:left;-webkit-tap-highlight-color:transparent}
+.hf-stylecard256[aria-pressed="true"]{border-color:var(--gold)}
+.hf-style-thumbwrap256{position:relative;display:block;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:4/3.1}
+.hf-style-thumbwrap256 img{width:100%;height:100%;object-fit:cover;display:block}
+.hf-stylecard256[data-hf-style256="ombre"] .hf-style-thumbwrap256 img{filter:saturate(1.3) hue-rotate(-8deg)}
+.hf-stylecard256[data-hf-style256="vintage"] .hf-style-thumbwrap256 img{filter:sepia(.55) contrast(.92) brightness(1.06)}
+.hf-stylecard256[data-hf-style256="varsity"] .hf-style-thumbwrap256 img{filter:saturate(1.25) contrast(1.05)}
+.hf-style-mininame256{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-weight:900;font-style:italic;font-size:15px;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.hf-style-mininame256[data-treat256="vintage"],.hf-style-mininame256[data-treat256="varsity"]{font-style:normal}
+.hf-style-badge256{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#141414;font-size:13px;font-weight:900;display:none;place-items:center}
+.hf-stylecard256[aria-pressed="true"] .hf-style-badge256{display:grid}
+.hf-style-label256{font-weight:800;font-size:15px}
+/* Step 3 — the lettering swatches */
+.hf-letters256{display:flex;flex-wrap:wrap;gap:10px}
+.hf-letter256{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;cursor:pointer;font-family:"Archivo",sans-serif;color:var(--white);padding:2px;-webkit-tap-highlight-color:transparent}
+.hf-letter-swatch256{position:relative;width:40px;height:40px;border-radius:11px;background:var(--sw);border:1.5px solid var(--line2);display:grid;place-items:center}
+.hf-letter-check256{color:#141414;font-weight:900;font-size:16px;visibility:hidden;text-shadow:0 0 3px rgba(255,255,255,.7)}
+.hf-letter256[aria-pressed="true"] .hf-letter-swatch256{border-color:var(--gold);box-shadow:0 0 0 1.5px var(--gold)}
+.hf-letter256[aria-pressed="true"] .hf-letter-check256{visibility:visible}
+.hf-letter-name256{font-size:12px;font-weight:700;color:var(--muted)}
+.hf-letter256[aria-pressed="true"] .hf-letter-name256{color:var(--white)}
+/* selected size + hoodie color carry the check too (Step 4/5) */
+.hf-size{position:relative}
+.hf-size[aria-pressed="true"]::after{content:"✓";position:absolute;top:-7px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#141414;font-size:10.5px;font-weight:900;display:grid;place-items:center}
+.hf-color[aria-pressed="true"] .hf-color-dot{box-shadow:0 0 0 2px var(--gold)}
+/* Step 2 — the caption hide */
+.hf-captionhide256{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600;cursor:pointer}
+.hf-captionhide256 input{width:17px;height:17px;accent-color:var(--gold)}
+/* Step 5 — the size guide row */
+.hf-size-top256{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+/* the buy card is a stack of steps now, not a card of its own */
+#hfBuyCard215{background:transparent;border:none;border-radius:0;padding:0}
+#hfBuyCard215 .hf-step256:first-child{margin-top:0}
+/* Change highlight, under the preview */
+.hf-changeplay256{display:block;width:100%;margin-top:12px;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:11px 14px;font-family:"Archivo",sans-serif;font-weight:700;font-size:14.5px;color:var(--white);cursor:pointer;text-align:center}
+.hf-changeplay256 span{color:var(--gold);margin-right:6px}
+/* the layered preview's text overlay — the painter seats it
+   over the art layer (same center anchor as the print image) */
+.hf-layers256{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.hf-layers256 svg{display:block}
+/* the sticky bar's price */
+.hf-bar-price256{display:block;text-align:center;font-family:"Archivo",sans-serif;font-weight:900;font-size:19px;color:var(--gold);margin-bottom:8px}
+/* Review — the two proofs + Edit rows + quantity + confirm */
+.hf-proofs256{display:flex;flex-direction:column;gap:14px;flex:1 1 100%;width:100%}
+.hf-proof256{margin:0;display:flex;flex-direction:column;align-items:center}
+.hf-proof256 .hf-review-stage206{margin:0 auto}
+.hf-proof-cap256{margin-top:7px;text-align:center;color:var(--muted);font-size:13px;font-weight:700}
+@media (min-width:760px){
+  .hf-proofs256{flex-direction:row}
+  .hf-proof256{flex:1;min-width:0}
+}
+.hf-review-rows206 > div{align-items:center}
+.hf-edit256{margin-left:auto;flex:none;background:none;border:1px solid var(--line2);border-radius:999px;color:var(--gold);font-family:"Archivo",sans-serif;font-weight:700;font-size:12.5px;padding:4px 12px;cursor:pointer}
+.hf-qty256{display:inline-flex;align-items:center;gap:12px}
+.hf-qty-btn256{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--card2);color:var(--white);font-size:17px;font-weight:800;cursor:pointer;line-height:1}
+.hf-qty-val256{font-weight:800;min-width:16px;text-align:center}
+.hf-confirm256{display:flex;align-items:flex-start;gap:9px;margin:16px 0 4px;font-size:14.5px;font-weight:600;line-height:1.4;cursor:pointer}
+.hf-confirm256 input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--gold)}
+.hf-confirm-msg256{color:#ff9c9c;font-size:13.5px;margin:6px 0 0}
+#hfOrderForm button[type=submit][disabled]{opacity:.45;cursor:not-allowed}
