@@ -1352,10 +1352,30 @@ function fameThumbHtml(h, opts) {
      fetches no video bytes (and no below-fold posters) before
      anyone scrolls to them. The rest133 form and every other
      caller render exactly as before. */
+  /* Round 251 (2026-11-28, Emil — All Hypes "videos take a
+     while to load... loading as I scroll"): the gate kept the
+     POSTER hostage with the video — a tile rendered as a black
+     box, and its poster + rendition only started fetching
+     together when the tile entered the 400px band, racing each
+     other (and every neighbouring tile) on the one small
+     server, so the poster that could have painted instantly
+     landed late and the first frame later. The rendition
+     itself was never the problem (Round 192 faststart H.264,
+     ~1 MB, RFC-correct Range serving, immutable caching —
+     verified in the R251 diagnosis). Fix, part 1: the poster
+     now ships IN the gated markup as the video's poster
+     attribute, so it paints from first render — decoupled
+     from the gate and the video fetch — and native poster
+     semantics hold it on screen until the first frame renders
+     (no black flash, and an unloaded tile falls back to a
+     poster that is already there). data-poster233 stays for
+     the gate's reload path. Still zero video fetch state at
+     render: no src, preload="none", no autoplay — the only
+     new bytes are poster images, the board's own thumbnails. */
   if ((h.media_kind === "file" || h.media_kind === "link_video") && opts && opts.gate233 && !opts.rest133) {
     const src233 = esc((typeof playSrc192 === "function") ? playSrc192(h) : h.media_url);
     const poster233 = (typeof posterUrlFor134 === "function") ? posterUrlFor134(h) : "";
-    return `<video data-src233="${src233}"${poster233 ? ` data-poster233="${esc(poster233)}"` : ""} muted loop playsinline preload="none" class="tile-vid233"></video>`;
+    return `<video data-src233="${src233}"${poster233 ? ` data-poster233="${esc(poster233)}" poster="${esc(poster233)}"` : ""} muted loop playsinline preload="none" class="tile-vid233"></video>`;
   }
   if (h.media_kind === "file" || h.media_kind === "link_video") return `<video src="${esc((typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${(typeof posterAttr123 === "function") ? posterAttr123(h) : ""} muted loop playsinline${opts && opts.rest133 ? "" : " autoplay"} preload="metadata"></video>`;
   return `<span style="display:grid;place-items:center;height:100%;color:#fff;font-weight:800">${esc(cap(h.sport))}</span>`;
@@ -1375,13 +1395,22 @@ function posterUrlFor134(h) {
   return "";
 }
 /* Round 233 (2026-11-27): the board-tile gate. fameThumbHtml's
-   gate233 form renders a tile video with NO src and NO poster —
+   gate233 form renders a tile video with NO src —
    data-src233 / data-poster233 carry the URLs. One shared
-   IntersectionObserver (rootMargin 400px, so a tile is ready
-   just before it scrolls in) assigns poster + src and plays on
+   IntersectionObserver assigns src and plays on
    approach, and pauses + unloads (src removed, load()) when the
    tile leaves, returning it to its poster and freeing the
-   connection. bindTileGate233 runs after every render that
+   connection. Round 251 (2026-11-28): the poster attribute
+   itself has shipped in the markup since this round (see the
+   fameThumbHtml note) — the gate's poster assignment is now
+   just the reload-path backstop — and the observer's margin
+   grows from 400px to a full viewport (rootMargin 100%): at
+   phone scroll speeds 400px is about a third of a screen, so
+   a tile's ~1 MB rendition started fetching barely before the
+   tile was on screen and its first frame landed late; a
+   viewport of head start lets the fetch finish behind the
+   poster while the tile is still off screen. Off-screen tiles
+   beyond the margin still fetch zero video bytes. bindTileGate233 runs after every render that
    can produce gated tiles — Round 234: document-wide, from
    renderAll2 and renderHome230, so coverage never depends
    on the container a tile landed in. It disconnects the
@@ -1434,7 +1463,7 @@ function bindTileGate233(root) {
       if (!en || !en.target || (en.target.classList && en.target.classList.contains("vfill"))) return;
       if (en.isIntersecting) tileGateLoad233(en.target); else tileGateUnload233(en.target);
     });
-  }, { rootMargin: "400px 0px 400px 0px", threshold: 0 });
+  }, { rootMargin: "100% 0px 100% 0px", threshold: 0 });
   vids.forEach((v) => tileGateObs233.observe(v));
 }
 /* Round 134: one Hall of Fame row — rank, a POSTER thumbnail
