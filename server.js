@@ -1872,6 +1872,111 @@ function notifyHypeFrameRequest(order, play, opts = {}) {
     body: `${paid200 ? `PAYMENT CONFIRMED on Shopify — this Hype Frame order is PAID and cleared for production.\nShopify order: ${order.shopify_order_id || "—"} · Site order #${order.id}` : "A family just submitted a Hype Frame order request on highlighthype.com."}\n\nPlay: ${play.title} (Play ID: ${play.id})\nPrint name: ${order.custom_name || "—"}${order.jersey ? ` · #${order.jersey}` : ""}\nBack text: ${hfBackTextToEmbroider197(order) || "NO BACK TEXT"}${order.back_text === "custom" ? " (custom words — review before production)" : ""}\nDesign (Round 218 format): name mode ${order.name_mode || order.back_text || "name"} · label "${order.design_label || ""}" — the name rides IN the print artwork now, not as separate embroidery\nHYPE FRAME branding: ${order.branding ? "yes" : "no"}\nApparel: ${order.apparel} · ${order.colorway} · Size: ${order.size || "YM"} · Print side: ${order.side === "front" ? "Front" : "Back"} · Image: ${order.image_style === "avatar" ? (order.avatar_generated ? "AI avatar — generated in the studio (OpenAI); the print image on file IS the finished avatar, no illustration step needed. The design sits on a black background — production knocks the black out for the DTF print (transparent), the same as the shop's transparent test files" : "Avatar — illustrate the frame before printing") : "Real photo"}\n${(() => { try { const p = JSON.parse(order.placement || ""); return p ? `Placement: ${p.cx}% / ${p.cy}% · ${p.size}% size\n` : ""; } catch { return ""; } })()}Parent/guardian: ${order.guardian_name ? order.guardian_name + " — " : ""}${order.guardian_email}\nStatus: ${paid200 ? "PAID — payment confirmed via Shopify; cleared for production." : "pending-guardian — nothing is printed until you confirm with the parent/guardian."}\n${order.print_image ? "Print image: on file — use Download print image on the request in Owner view." : "Print image: NOT on file for this request — the order was saved without one."}\n\nSee the request in Owner view: https://highlighthype.com/#owner\n` })
     .catch((e) => console.error("notifyHypeFrameRequest failed:", e.message));
 }
+/* ================= Round 250 (2026-11-28, Emil): the order
+   summary email =================
+   When a Hype Frame order REQUEST lands (the parent-confirm
+   flow — the Shopify handoff stays exactly as it was, its
+   paid-confirmation email included), the parent/guardian gets
+   an order summary in the Round 188 welcome voice: the same
+   greeting + sign-off conventions, the same black/gold shell,
+   celebrate first, then the practical. It tells the SAME
+   story as the studio's Thank You screen — the same summary
+   facts (athlete, garment + color, size, print side, back
+   text), the $110 as the flow presents it (no payment today),
+   made to order 5–7 business days, final sale except defects
+   or damage, and the confirmation next step. A link-live
+   play's order keeps the Round 249 line: production starts
+   once the play clears its safety review. DISCIPLINE (the
+   house mail rules): silent no-op when SMTP is unconfigured;
+   fire-and-forget — a mail failure can never fail or delay
+   the order. */
+function r250SizeLabel250(size) {
+  const s = String(size || "").trim().toUpperCase();
+  return s.startsWith("Y") ? "Youth " + s.slice(1) : "Adult " + s;
+}
+function r250OrderFacts250(order, play) {
+  const athlete = String((play && play.player_name) || "").trim() || "Your athlete";
+  return {
+    athlete,
+    athleteFirst: athlete.split(/\s+/)[0],
+    title: String((play && play.title) || "").trim() || "Untitled play",
+    greeting: (String(order.guardian_name || "").trim().split(/\s+/)[0] || "there"),
+    garment: `${order.colorway} hoodie`,
+    size: r250SizeLabel250(order.size),
+    print: order.side === "front" ? "Front print" : "Back print",
+    back: hfBackTextToEmbroider197(order) || "No back text",
+    linkLive: linkLive249(play),
+  };
+}
+function r250OrderText250(f) {
+  let s = `Welcome to the HighlightHype family\n\nHi ${f.greeting},\n\n${f.athlete}'s "${f.title}" is becoming a HYPE FRAME™ — welcome to the family. Moments like this are exactly why HighlightHype exists: we believe every young athlete should be celebrated — and this one deserves more than a camera roll.\n\nHere's the order you requested:\n\nAthlete: ${f.athlete}\nGarment: ${f.garment}\nSize: ${f.size}\nPrint: ${f.print}\nBack text: ${f.back}\nPrice: $110 — no payment collected today\n\nWhat happens next:\n- A parent or guardian confirms first: we'll follow up at this email to confirm the design before anything is printed.\n- Every Hype Frame is made to order — once confirmed, it ships in 5–7 business days.\n- Final sale, except defects or damage — if anything arrives less than perfect, email hello@highlighthype.com and we'll make it right.\n`;
+  if (f.linkLive) s += `\nOne more thing: production starts once this play clears its safety review.\n`;
+  s += `\nThanks for trusting us with this memory.\n\nYour moment. Your hype.\n\n— The HighlightHype Family\nhighlighthype.com\n\nAthletes — Strength — Memories — Motivation\nYou're receiving this email because a Hype Frame order was requested for ${f.athlete}'s play on HighlightHype.\n`;
+  return s;
+}
+function r250OrderHtml250(f) {
+  const a = escHtml(f.athlete), t = escHtml(f.title), g = escHtml(f.greeting);
+  const row = (label, value) => `
+      <tr><td style="padding:7px 0;color:#B39B63;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:bold;white-space:nowrap;">${label}</td><td style="padding:7px 0 7px 18px;color:#ffffff;font-size:15px;">${escHtml(value)}</td></tr>`;
+  const reviewRow = f.linkLive ? `
+    <p style="margin:12px 0 0;">One more thing: production starts once this play clears its safety review.</p>` : "";
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HighlightHype — Your Hype Frame order</title></head>
+<body style="margin:0;padding:0;background:#0a0a0a;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#0a0a0a;">
+<tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:600px;max-width:600px;background:#0a0a0a;">
+  <tr><td style="background:#0a0a0a;padding:30px 40px 6px;text-align:center;">
+    <img src="https://highlighthype.com/logo-header-gold.png" width="340" alt="HighlightHype" style="display:block;margin:0 auto;width:340px;max-width:85%;height:auto;">
+    <div style="font-size:10.5px;letter-spacing:.3em;color:#B39B63;text-transform:uppercase;margin-top:7px;font-family:Arial,Helvetica,sans-serif;">Athletes — Strength — Memories — Motivation</div>
+  </td></tr>
+  <tr><td style="padding:18px 40px 0;"><div style="border-top:1px solid #2a2517;font-size:0;line-height:0;">&nbsp;</div></td></tr>
+  <tr><td style="padding:22px 40px 0;color:#e8e8e8;font-size:16px;line-height:1.6;font-family:Arial,Helvetica,sans-serif;">
+    <div style="font-family:'Arial Narrow',Arial,sans-serif;font-size:25px;font-weight:bold;text-transform:uppercase;letter-spacing:.03em;color:#ffffff;line-height:1.2;">Welcome to the family</div>
+    <p style="margin:14px 0 0;">Hi ${g},</p>
+    <p style="margin:12px 0 0;">${a}'s &ldquo;${t}&rdquo; is becoming a HYPE FRAME&trade; — welcome to the family. Moments like this are exactly why HighlightHype exists: <em style="color:#e8cf8f;">we believe every young athlete should be celebrated.</em></p>
+  </td></tr>
+  <tr><td style="padding:22px 40px 0;">
+    <div style="background:#141414;border:1px solid #2a2517;border-radius:10px;padding:16px 20px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;">
+      ${row("Athlete", f.athlete)}${row("Garment", f.garment)}${row("Size", f.size)}${row("Print", f.print)}${row("Back text", f.back)}${row("Price", "$110 — no payment collected today")}
+    </table>
+    </div>
+  </td></tr>
+  <tr><td style="padding:24px 40px 0;color:#e8e8e8;font-size:15.5px;line-height:1.6;font-family:Arial,Helvetica,sans-serif;">
+    <p style="margin:0;">What happens next:</p>
+    <p style="margin:10px 0 0;">A parent or guardian confirms first: we'll follow up at this email to confirm the design before anything is printed.</p>
+    <p style="margin:10px 0 0;">Every Hype Frame is made to order — once confirmed, it ships in 5–7 business days.</p>
+    <p style="margin:10px 0 0;">Final sale, except defects or damage — if anything arrives less than perfect, email <a href="mailto:hello@highlighthype.com" style="color:#e8cf8f;">hello@highlighthype.com</a> and we'll make it right.</p>${reviewRow}
+    <p style="margin:16px 0 0;">Thanks for trusting us with this memory.</p>
+    <p style="margin:14px 0 0;color:#e8cf8f;font-style:italic;">Your moment. Your hype.</p>
+    <p style="margin:14px 0 0;color:#ffffff;">— The HighlightHype Family<br><span style="font-size:13px;color:#9a958a;">highlighthype.com</span></p>
+  </td></tr>
+  <tr><td style="padding:26px 40px 30px;">
+    <div style="border-top:1px solid #2a2517;padding-top:16px;text-align:center;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:10.5px;letter-spacing:.26em;color:#B39B63;text-transform:uppercase;">Athletes — Strength — Memories — Motivation</div>
+      <div style="font-size:12px;color:#8a857a;line-height:1.6;margin-top:10px;">
+        You're receiving this email because a Hype Frame order was requested for ${a}'s play on HighlightHype.<br>
+        HighlightHype · hello@highlighthype.com · <a href="https://highlighthype.com" style="color:#8a857a;">highlighthype.com</a>
+      </div>
+    </div>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+function r250SendOrderSummary(order, play) {
+  const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
+  if (!user || !pass) return; // mailer unconfigured — silent no-op, the house rule
+  const f = r250OrderFacts250(order, play);
+  smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to: order.guardian_email,
+    subject: `Welcome to the family — ${f.athlete}'s Hype Frame order`,
+    body: r250OrderText250(f), html: r250OrderHtml250(f) })
+    .catch((e) => console.error("r250SendOrderSummary failed:", e.message));
+}
 // ---- Round 200: Shopify payment handoff helpers ----
 // The variant map for the Hype Frame product (Shopify product
 // 15536451584213, every variant $110 — the price lives ONLY in
@@ -7249,6 +7354,10 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 201, { ok: true, id: newId200, status: "awaiting_payment", paymentStatus: "awaiting_payment", checkoutUrl: hfCheckoutUrl200(saved200, play), imageSaved: !!imgName, backTextToEmbroider: hfBackTextToEmbroider197(order), message: "Your Hype Frame is saved — one step left: complete payment to send it to production." });
       }
       notifyHypeFrameRequest({ ...order, id: Number(info.lastInsertRowid) }, play);
+      // Round 250: the parent/guardian's own order summary, in
+      // the welcome voice — the email half of the Thank You
+      // screen's story (same facts, same next steps).
+      r250SendOrderSummary({ ...order, id: Number(info.lastInsertRowid) }, play);
       // Round 249: an order from a LINK-LIVE play carries the
       // review line in its confirmation copy — the request is
       // in, and production starts once the play clears its
