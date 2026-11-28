@@ -4572,3 +4572,44 @@ body.a2hs-steps161 #hfReview215{padding-bottom:232px}
 .hf-thanks-sign250{margin:22px 0 0;font-family:Archivo,"Arial Black",Arial,sans-serif;font-weight:900;font-style:italic;letter-spacing:.04em;font-size:17px;color:#e8cf8f}
 .hf-thanks-order250{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
 .hf-thanks-back250{margin-top:20px}
+
+/* ================================================================
+   Round 255 (2026-11-28, Emil): the homepage reorder — Hero →
+   Featured → Leaderboard → More Highlights → Today's Battle →
+   board → Hype Frame → CTA (the DOM order is index.html's;
+   see the Round 255 note in app.js). Three style jobs:
+   (1) The leaderboard's own section (.home-lb230) joins the
+   hidden-guard family and the --sec-gap rhythm: every
+   boundary in the new stack measures the R247 standard 40px
+   content-to-content. Featured now follows the hero (a
+   full-bleed band), so it takes the full token at its top;
+   the leaderboard and the battle take the token minus the
+   4px bottom pad of the section above them (at the battle
+   that lands the rail tiles → teaser gap on 40 — the rail's
+   in-box bottom pad is canceled by its −14px margin, R252);
+   More Highlights hands its old 30px bottom pad to the
+   battle section, which now stands directly before the
+   board's deck.
+   (2) Inside the leaderboard section the head's 28px top
+   margin (tuned for life under the rail) stands down — the
+   section's own top pad carries the rhythm.
+   (3) The VS teaser card (.hb255-*): one gold-edged card,
+   the pair's posters side by side under the "Today's Battle"
+   label, a circled VS between them, the tap line under.
+   ================================================================ */
+.home-lb230[hidden]{display:none}
+.home-feat230{padding-top:var(--sec-gap)}
+.home-lb230{padding-top:calc(var(--sec-gap) - 4px);padding-bottom:4px}
+.home-lb230 .hlb230-head{margin-top:0}
+.home-more230{padding-bottom:4px}
+.home-battle230{padding-top:calc(var(--sec-gap) - 4px);padding-bottom:30px}
+/* The compact VS teaser (Round 255) */
+.hb255-teaser{display:block;width:100%;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:14px 14px 12px;cursor:pointer;font-family:"Archivo",sans-serif;color:var(--white);text-align:center;-webkit-tap-highlight-color:transparent}
+.hb255-label{display:block;color:var(--gold);font-size:13px;font-weight:800;font-style:italic;letter-spacing:.16em;text-transform:uppercase}
+.hb255-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.hb255-side{position:relative;flex:1;display:block;border-radius:12px;overflow:hidden;background:#000}
+.hb255-side img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.hb255-side .home-poster-fallback232{aspect-ratio:4/3}
+.hb255-name{position:absolute;left:0;right:0;bottom:0;padding:12px 9px 7px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78));font-weight:800;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb255-vs{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);background:var(--card2);color:var(--gold);font-family:"Anton",sans-serif;font-style:italic;font-size:19px;display:grid;place-items:center}
+.hb255-cta{display:block;margin-top:12px;color:var(--gold);font-weight:800;font-size:14.5px}

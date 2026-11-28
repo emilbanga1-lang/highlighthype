@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=237" />
+<link rel="stylesheet" href="styles.css?v=238" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -669,28 +669,47 @@
      endpoints, no parallel data. Each starts hidden and is
      unhidden by its renderer only when it has something to
      show. Hype Stories is NOT here: it stays a menu page
-     (Round 108), unchanged. -->
-<!-- Round 230: Today's Battle — DIRECTLY under the hero,
-     nothing between. Rendered by renderHomeBattle230 from
-     d100.daily; its Vote buttons call the same dailyPick100
-     as the Battles view's, so the pick is one pick on both
-     surfaces. Hidden on a no-battle day. -->
-<section class="home-battle230 view-home" id="homeBattle230" hidden>
-  <div class="wrap">
-    <div class="hb230-eyebrow"><span class="hb230-rule"></span><span>Today's Battle</span><span class="hb230-rule"></span></div>
-    <h2 class="hb230-q">Which play wins?</h2>
-    <div id="homeBattleBody230"></div>
-  </div>
-</section>
-
+     (Round 108), unchanged.
+     →255 (2026-11-28): Emil, relaying visitor feedback — the
+     page opened with Battles and the sections competed for
+     focus — set a new order himself: Hero → Featured Play +
+     monthly standing → Leaderboard → More Highlights →
+     Today's Battle → the board → the Hype Frame card →
+     final CTA → trust → footer. The leaderboard is its OWN
+     section now (it sat inside More Highlights through
+     Round 252), and Today's Battle first renders as a
+     compact VS teaser — the full matchup opens in place on
+     tap (homeBattleOpen255 in app.js). -->
 <!-- Round 230: Featured Play + monthly standing — ONE combined
      card, rendered by renderHomeFeatured230 from
      CONTEST.entries[0] (the same #1 renderMonth features) with
      the standing folded into the card. Hidden when the month
-     has no entries. -->
+     has no entries.
+     →255: FIRST under the hero now (see the Round 230 block
+     note above for the new order). -->
 <section class="home-feat230 view-home" id="homeFeat230" hidden>
   <div class="wrap">
     <div id="homeFeatBody230"></div>
+  </div>
+</section>
+
+<!-- Round 255 (2026-11-28): the Leaderboard — its own section
+     in the home flow, directly under Featured. Through Round
+     252 it sat inside More Highlights; the head, the two tabs
+     and the rows host keep their Round 230 ids and classes,
+     renderHomeLb230 paints them here, and this section's
+     hidden state rides that renderer's return value. -->
+<section class="home-lb230 view-home" id="homeLb230" hidden>
+  <div class="wrap">
+    <div class="hlb230-head">
+      <h3 class="hlb230-title">Leaderboard</h3>
+      <div class="hlb230-tabs" role="group" aria-label="Leaderboard — this month or the Hall of Fame">
+        <button type="button" id="homeLbTabMonth230" aria-pressed="true">This Month</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" id="homeLbTabFame230" aria-pressed="false">Hall of Fame</button>
+      </div>
+    </div>
+    <div id="homeLbRows230"></div>
   </div>
 </section>
 
@@ -709,7 +728,10 @@
      →252: the tiles ride a horizontal SWIPE RAIL now (Emil
      approved 2026-11-28) — the host keeps its R230 id/class
      and gains .hm252-rail; renderHomeMore230 appends the
-     "See all plays" end card. Selection is unchanged. -->
+     "See all plays" end card. Selection is unchanged.
+     →255: the leaderboard no longer rides inside this
+     section — it has its own section above (homeLb230);
+     this section is the rail only. -->
 <section class="home-more230 view-home" id="homeMore230" hidden>
   <div class="wrap">
     <div class="hm230-head">
@@ -717,15 +739,22 @@
       <h2 class="hm230-title">More Highlights</h2>
     </div>
     <div class="hm230-grid hm252-rail" id="homeMoreGrid230"></div>
-    <div class="hlb230-head">
-      <h3 class="hlb230-title">Leaderboard</h3>
-      <div class="hlb230-tabs" role="group" aria-label="Leaderboard — this month or the Hall of Fame">
-        <button type="button" id="homeLbTabMonth230" aria-pressed="true">This Month</button>
-        <span aria-hidden="true">·</span>
-        <button type="button" id="homeLbTabFame230" aria-pressed="false">Hall of Fame</button>
-      </div>
-    </div>
-    <div id="homeLbRows230"></div>
+  </div>
+</section>
+
+<!-- Round 230: Today's Battle — rendered by renderHomeBattle230
+     from d100.daily; its Vote buttons call the same
+     dailyPick100 as the Battles view's, so the pick is one
+     pick on both surfaces. Hidden on a no-battle day.
+     →255: the section sits after More Highlights in the new
+     order, and the body first renders a compact VS TEASER
+     (the pair's posters, a VS, "Tap to play") — a tap opens
+     the full matchup in place (homeBattleOpen255), with the
+     eyebrow + "Which play wins?" riding the opened render.
+     The full card is no longer the section's first paint. -->
+<section class="home-battle230 view-home" id="homeBattle230" hidden>
+  <div class="wrap">
+    <div id="homeBattleBody230"></div>
   </div>
 </section>
 
@@ -2711,6 +2740,6 @@
   </div>
 </div>
 
-<script src="app.js?v=248"></script>
+<script src="app.js?v=249"></script>
 </body>
 </html>

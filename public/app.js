@@ -12722,6 +12722,24 @@ window.openHeroFeed223 = () => {
    the contest's own toggleVote, exactly as on the board.
    The sections are decoration-grade: the orchestrator swallows
    its own errors, so a hiccup here never breaks the board. */
+/* ---------------- Round 255 (2026-11-28): Emil's homepage
+   reorder (he relayed visitor feedback — the page opened with
+   Battles and the sections competed for focus — and set the
+   order himself): Hero → Featured → Leaderboard → More
+   Highlights → Today's Battle → board → Hype Frame → CTA.
+   The DOM order lives in index.html; the two code changes
+   here are (1) the leaderboard is its OWN section now
+   (#homeLb230 — renderHomeLb230 syncs its hidden state, and
+   homeLbLanding232 scrolls IT in), and (2) the battle
+   section's first paint is a compact VS TEASER
+   (homeBattleTeaser255: the pair's posters + VS + "Tap to
+   play"); tapping it opens the full matchup in place
+   (homeBattleOpen255 → homeBattleFull255 — the exact card
+   Rounds 230–254 rendered on arrival, eyebrow + question
+   now riding the opened render instead of the static
+   markup). Picks, the result state and the Round 248
+   rotation are untouched, and picks stay just-for-fun
+   (Round 179). */
 /* ---------------- Round 240 (2026-11-27): Emil's homepage
    review fixes — the layout he approved stands; four targeted
    fixes. (1) Battle labeling: the Today's Battle card names
@@ -12838,6 +12856,38 @@ function renderHomeBattle230() {
      is untouched — leaving fun mode re-renders it as-is). */
   if (typeof homeFun248 !== "undefined" && homeFun248.on && renderHomeFunBattle248(body)) { sec.hidden = false; return; }
   if (!avail) { sec.hidden = true; body.innerHTML = ""; return; }
+  /* Round 255: until the visitor opens it, the section paints
+     the compact VS teaser — the full matchup renders only
+     once homeBattleOpen255 has run (a tap on the teaser). */
+  if (typeof homeBattle255 === "undefined" || !homeBattle255.open) { body.innerHTML = homeBattleTeaser255(r); sec.hidden = false; return; }
+  body.innerHTML = homeBattleFull255(r);
+  sec.hidden = false;
+}
+/* ---------------- Round 255 (2026-11-28): the compact VS
+   teaser + the opened full matchup. The teaser is ONE card:
+   the daily pair's posters side by side (homePosterMedia230 —
+   stills only, never a <video>), a VS between them, the
+   "Today's Battle" label and the tap affordance. Its sides
+   carry data-play-id (the pair, readable without opening —
+   the rail's exclusion checks read them). The full matchup
+   below is the Rounds 230–254 card verbatim — official /
+   practice line, both cards, the split, the skip — with the
+   section's old static eyebrow + question riding the render
+   so the opened battle wears the same header it always did. */
+const homeBattle255 = { open: false };
+function homeBattleHead255() {
+  return `<div class="hb230-eyebrow"><span class="hb230-rule"></span><span>Today's Battle</span><span class="hb230-rule"></span></div>
+    <h2 class="hb230-q">Which play wins?</h2>`;
+}
+function homeBattleTeaser255(r) {
+  const side = (p) => `<span class="hb255-side" data-play-id="${p.id}">${homePosterMedia230(p, ' fetchpriority="high" decoding="async"')}<span class="hb255-name">${esc(homeAthleteLabel230(p))}</span></span>`;
+  return `<button type="button" class="hb255-teaser" onclick="homeBattleOpen255()" aria-label="Open today's battle — ${esc(homeAthleteLabel230(r.a))} versus ${esc(homeAthleteLabel230(r.b))}">
+    <span class="hb255-label">Today's Battle</span>
+    <span class="hb255-row">${side(r.a)}<span class="hb255-vs" aria-hidden="true">VS</span>${side(r.b)}</span>
+    <span class="hb255-cta">${r.yourPick ? "Your pick is in — tap to view" : "Tap to play"} <span aria-hidden="true">→</span></span>
+  </button>`;
+}
+function homeBattleFull255(r) {
   const split = r.yourPick && r.split && typeof splitHtml100 === "function"
     ? `<div class="hb230-split">${splitHtml100(r.split, r.a, r.b, r.yourPick, r.practice)}</div>` : "";
   /* Round 240 (2026-11-27, Emil's homepage review): on a real
@@ -12846,11 +12896,15 @@ function renderHomeBattle230() {
      so nobody wonders which vote counts; and the skip below is
      labeled for what it does (it leaves this matchup for Quick
      Battles — homeBattleSkip230's path is unchanged). */
-  body.innerHTML = `${r.practice ? `<p class="hb230-practice">Practice matchup · Picks are just for fun</p>` : `<p class="hb230-official240">Today's official matchup — votes here decide today's winner.</p>`}
+  return `${homeBattleHead255()}
+    ${r.practice ? `<p class="hb230-practice">Practice matchup · Picks are just for fun</p>` : `<p class="hb230-official240">Today's official matchup — votes here decide today's winner.</p>`}
     <div class="hb230-grid">${homeBattleCard230("A", r.a, r)}${homeBattleCard230("B", r.b, r)}</div>
     ${split}
     <button type="button" class="hb230-skip" onclick="homeBattleSkip230()">Try another battle →</button>`;
-  sec.hidden = false;
+}
+function homeBattleOpen255() {
+  homeBattle255.open = true;
+  renderHomeBattle230();
 }
 /* The home Vote buttons call the Battles view's own pick —
    one state (d100.daily), one locked pick, both surfaces
@@ -12920,7 +12974,8 @@ function renderHomeFunBattle248(body) {
   const d = (typeof d100 !== "undefined" && d100) ? d100.daily : null;
   const back = d && d.available && d.a && d.b
     ? `<button type="button" class="hb230-skip hb230-official248" onclick="homeBattleOfficial248()">${d.practice ? "Today's matchup ↑" : "Today's official matchup ↑"}</button>` : "";
-  body.innerHTML = `<p class="hb230-practice">Practice matchup · Picks are just for fun</p>
+  body.innerHTML = `${homeBattleHead255()}
+    <p class="hb230-practice">Practice matchup · Picks are just for fun</p>
     <div class="hb230-grid">${homeBattleCard230("A", a, r)}${homeBattleCard230("B", b, r)}</div>
     <button type="button" class="hb230-skip" onclick="homeBattleSkip230()">Try another battle →</button>${back}`;
   return true;
@@ -13116,6 +13171,15 @@ window.homeLbOpenPlay243 = (id) => {
   } catch (e) { /* the detail below is the fallback, exactly as in openPlay189 */ }
   if (typeof window.openPlayDetail === "function") window.openPlayDetail(id);
 };
+/* Round 255: the leaderboard's own section (#homeLb230) shows
+   exactly when its rows do — renderHomeLb230's return value,
+   mirrored onto the section at every paint. Guarded like
+   every cross-surface read in this block: a slice without the
+   section (older test sandboxes) simply skips the sync. */
+function homeLbSyncSection255(has) {
+  const sec = document.getElementById("homeLb230");
+  if (sec) sec.hidden = !has;
+}
 function renderHomeLb230() {
   const rows = document.getElementById("homeLbRows230");
   if (!rows) return false;
@@ -13134,6 +13198,7 @@ function renderHomeLb230() {
     const rankedAll = homeLbFameRanked243();
     const ranked = lbFull240 ? rankedAll : rankedAll.slice(0, 3);
     rows.innerHTML = ranked.length ? ranked.map((h, i) => fameRowHtml134(h, i, { home232: true })).join("") + homeLbTailHtml243(rankedAll.length, ranked.length) : `<p class="hlb230-empty">No plays yet — the Hall of Fame fills in as plays are posted and voted on.</p>`;
+    homeLbSyncSection255(rankedAll.length > 0);
     return rankedAll.length > 0;
   }
   const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
@@ -13145,6 +13210,7 @@ function renderHomeLb230() {
   const shown240 = lbFull240 ? entries : entries.slice(0, 3);
   rows.innerHTML = entries.length ? shown240.map((h, i) => fameRowHtml134(h, i, { home232: true })).join("") + homeLbTailHtml243(entries.length, shown240.length) : `<p class="hlb230-empty">No entries yet this month — post a play, and once it's approved and entered it competes here.</p>`;
   if (typeof hydrateDurPills === "function") hydrateDurPills();
+  homeLbSyncSection255(entries.length > 0);
   return entries.length > 0;
 }
 /* ---------------- Round 245 (2026-11-27): the homepage
@@ -13233,8 +13299,13 @@ function renderHomeMore230() {
      exactly as the grid did. */
   grid.innerHTML = tiles.map(homeMoreTile230).join("") + (tiles.length ? homeMoreAllCard252() : "");
   grid.hidden = tiles.length === 0;
-  const lbHas = renderHomeLb230();
-  sec.hidden = !(tiles.length || lbHas || plays.some((h) => !h.isSample));
+  /* Round 255: the leaderboard paints in its OWN section now
+     (#homeLb230 — renderHomeLb230 syncs that section itself);
+     this section's visibility is the rail's alone. The
+     leaderboard render still runs from here so the
+     orchestrator's single pass paints every home section. */
+  renderHomeLb230();
+  sec.hidden = !(tiles.length || plays.some((h) => !h.isSample));
 }
 /* The orchestrator — renderAll and loadDaily100 both land here.
    The first pass usually beats the Daily fetch, so it kicks the
@@ -13435,11 +13506,13 @@ window.homeOpenPlay232 = (id) => {
 };
 
 /* (5) Land on the homepage leaderboard: paint the named tab
-   and scroll the More Highlights section into view. Readers:
-   fameLink94 (?view=fame → "fame") and the feed's end-card /
-   Leaderboard landing (feedGo189('month') → "month"). Fully
-   guarded — a landing hiccup must never break the boot or the
-   feed close that precedes it. */
+   and scroll the leaderboard's section into view (Round 255:
+   #homeLb230, its own section — the pre-255 fallback to the
+   More Highlights section stands for slices without it).
+   Readers: fameLink94 (?view=fame → "fame") and the feed's
+   end-card / Leaderboard landing (feedGo189('month') →
+   "month"). Fully guarded — a landing hiccup must never
+   break the boot or the feed close that precedes it. */
 function homeLbLanding232(tab) {
   try { homeLbTab230 = tab === "fame" ? "fame" : "month"; } catch (e) { /* the R230 tab state is not initialized in this context — the default tab stands */ }
   /* Round 240: a landing is a FULL-board landing — the fame /
@@ -13450,7 +13523,7 @@ function homeLbLanding232(tab) {
   try { homeLbFull240 = true; } catch (e) { /* the R240 state is not initialized in this context — the short render stands until the next landing */ }
   try { if (typeof renderHomeLb230 === "function") renderHomeLb230(); } catch (e) { /* rows repaint on the next renderAll */ }
   try {
-    const go = () => { const s = document.getElementById("homeMore230"); if (s && !s.hidden && typeof s.scrollIntoView === "function") s.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    const go = () => { const s = document.getElementById("homeLb230") || document.getElementById("homeMore230"); if (s && !s.hidden && typeof s.scrollIntoView === "function") s.scrollIntoView({ behavior: "smooth", block: "start" }); };
     if (typeof setTimeout === "function") setTimeout(go, 60); else go();
   } catch (e) { /* scrolling is a courtesy — the tab is already painted */ }
 }
