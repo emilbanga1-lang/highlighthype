@@ -2518,52 +2518,30 @@ function showPanel(name) {
 }
 $$("[data-panel-btn]").forEach((b) => b.addEventListener("click", () => { showHome(); closeMenu(false); if (location.hash.startsWith("#hype-frame")) history.replaceState(history.state, "", "#top"); showPanel(b.dataset.panelBtn); document.getElementById("deck")?.scrollIntoView({ behavior: "smooth" }); }));
 
-/* ---------------- Round 246 (2026-11-27, Emil): the studio's
-   Back button returns to where the studio was opened FROM.
-   "When I click back to board it takes me here" — the Watch
-   board — after entering from the homepage: the studio's back
-   button rode the generic [data-panel-btn] handler, which
-   always lands on the plays panel's deck, whatever view the
-   visitor actually came from. openHypeFrame now records the
-   origin (panel, board view, scroll, and the feed / detail
-   overlays when the studio was opened through them), and the
-   studio's own Back button (it no longer carries
-   data-panel-btn) restores it. No recorded origin (a deep
-   link, a cold boot) keeps the old landing: the plays panel. */
-let hfOrigin246 = null;
-function hfCaptureOrigin246() {
-  try {
-    const active = document.querySelector(".panel[data-panel].active");
-    const feed = (typeof feed189 !== "undefined" && feed189 && feed189.open)
-      ? { ids: (feed189.ids || []).slice(), at: feed189.ids[feed189.index], battle: feed189.battle || null }
-      : null;
-    hfOrigin246 = {
-      panel: active ? (active.dataset.panel || "plays") : "plays",
-      view: (typeof currentView !== "undefined") ? currentView : "all",
-      monthSub: (typeof monthSub !== "undefined") ? monthSub : "month",
-      scrollY: (typeof window !== "undefined" && window.scrollY) || 0,
-      feed,
-      detail: (typeof detailPlayId !== "undefined" && detailPlayId != null) ? detailPlayId : null,
-    };
-  } catch { hfOrigin246 = null; }
-}
+/* ---------------- Round 253 (2026-11-28, Emil): the studio's
+   Back button goes to the BOARD — always. This supersedes
+   Round 246's return-to-origin: entering the studio from a
+   feed video and tapping "Back to board" landed back on the
+   VIDEO ("takes back to the video bs the board"), and the
+   button's label promises the board. hfBack246 (the name
+   stays — both exits ride it: the studio's Back button and
+   the Thank You screen's "← Back to the board") now mirrors
+   the Round 252 "See all plays" end card's landing exactly:
+   close the menu, drop the studio's deep link, home reset,
+   the plays panel, the All Hypes view, scroll to the board.
+   The feed overlay is closed first if it is somehow still
+   up, so the landing can never be the video it came from.
+   The R246 origin capture is gone with the behavior — no
+   code reads an origin anymore. */
 function hfBack246() {
-  const o = hfOrigin246; hfOrigin246 = null;
   closeMenu(false);
   if (location.hash.startsWith("#hype-frame")) history.replaceState(history.state, "", "#top");
+  if (typeof feed189 !== "undefined" && feed189 && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();
   showHome();
-  if (!o) { showPanel("plays"); document.getElementById("deck")?.scrollIntoView({ behavior: "smooth" }); return; }
-  showPanel(o.panel || "plays");
-  if ((o.panel || "plays") !== "plays") return;
-  if (o.feed && o.feed.ids && o.feed.ids.length && typeof window.openFeed189 === "function") {
-    window.openFeed189(o.feed.ids, o.feed.at, o.feed.battle); // the feed as it was left — same plays, same slide
-    return;
-  }
-  if (o.view === "month") { if (typeof setMonthSub === "function") setMonthSub(o.monthSub || "month"); }
-  else if (o.view && typeof switchView === "function") switchView(o.view);
-  if (o.detail != null && typeof window.openPlayDetail === "function") { window.openPlayDetail(o.detail); return; }
-  const y246 = o.scrollY || 0;
-  requestAnimationFrame(() => { window.scrollTo(0, y246); setTimeout(() => window.scrollTo(0, y246), 90); });
+  showPanel("plays");
+  if (typeof switchView === "function") switchView("all");
+  const p253 = document.getElementById("plays");
+  if (p253 && typeof p253.scrollIntoView === "function") p253.scrollIntoView({ behavior: "smooth" });
 }
 if (typeof window !== "undefined") window.hfBack246 = hfBack246;
 /* Round 51 (2026-11-08): #menuAllHypes is a real link (/?view=all)
@@ -2953,6 +2931,13 @@ function goHome() {
      /how-it-works, /store), "home" is a real navigation — a panel
      switch there would surface the board under the wrong URL. */
   if (location.pathname.replace(/\/+$/, "") !== "") { location.href = "/"; return; }
+  /* Round 253 (2026-11-28, Emil): home means home from EVERY
+     view — if the Watch feed overlay is up over the page, a
+     logo tap closes it too, so the homepage is what lands.
+     (The feed's own HH crest rides this same reset via
+     feedHome253; the header and footer logos were already
+     bound here, but the overlay covers them.) */
+  if (typeof feed189 !== "undefined" && feed189 && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();
   showHome();
   showPanel("plays");
   /* Round 132 (2026-11-13): the logo is the way back to the
@@ -3785,11 +3770,9 @@ window.openHypeFrame = (id) => {
      The server refuses sample-sourced orders too (defense in
      depth). Samples everywhere else are untouched. */
   if (play.isSample) { if (typeof openHfChoice === "function") openHfChoice(); return; }
-  /* Round 246: record where the studio is being opened FROM
-     (the studio's Back button returns there) — only on a
-     fresh entry: re-picking a play from inside the studio
-     keeps the original origin. */
-  if (typeof hfCaptureOrigin246 === "function" && !(document.body && document.body.classList && document.body.classList.contains("hf-studio-open205"))) hfCaptureOrigin246();
+  /* Round 253: no origin is recorded on entry — the studio's
+     Back button goes to the board from every entry point
+     (hfBack246; Round 246's return-to-origin is superseded). */
   showHome(); closeMenu(false); showPanel("hypeframe");
   /* Round 139: the studio gets its own history entry, pushed
      with its #hype-frame- hash as the URL (the play detail's
@@ -3829,9 +3812,10 @@ window.openHypeFrame = (id) => {
    supersedes an older guard. */
 let hfTopGuard248 = 0;
 /* Leaving the studio retires the guard at once — the studio's
-   own Back button restores the origin scroll (hfBack246), and
-   a still-armed re-assertion would yank the page back to the
-   studio top over it (the r246 E(f) catch). */
+   own Back button scrolls to the board (hfBack246; →253: the
+   board landing replaced the R246 origin-scroll restore),
+   and a still-armed re-assertion would yank the page back
+   to the studio top over it (the r246 E(f) catch). */
 function hfCancelStudioTop248() { hfTopGuard248++; }
 function hfScrollStudioTop248() {
   const el = document.getElementById("hypeframe");
@@ -6598,8 +6582,9 @@ function hfShowThanks250(r, guardianEmail) {
     }
     hfAvatarCardSync244();
   });
-  // Round 246: the studio's Back button returns to the view
-  // the studio was opened from (hfBack246).
+  // Round 253: the studio's Back button goes to the board —
+  // always, from every entry point (hfBack246; Round 246's
+  // return-to-origin is superseded).
   const back246 = $("#hfBackBtn246");
   if (back246) back246.addEventListener("click", () => { if (typeof hfBack246 === "function") hfBack246(); });
   // "Your moment": the Change frame action returns the parent
@@ -6649,9 +6634,11 @@ function hfShowThanks250(r, guardianEmail) {
   const back215 = $("#hfReviewBack215");
   if (back215) back215.addEventListener("click", () => hfShowScreen215("product"));
   // Round 250: the Thank You screen's way back is the studio's
-  // own exit — hfBack246 returns the parent to wherever they
-  // opened the studio from (the R246 origin behavior), the
-  // same landing as the studio's Back button.
+  // own exit — hfBack246, the same landing as the studio's
+  // Back button. Round 253: that landing is the board, which
+  // is what this button's label ("Back to the board") has
+  // always promised — verified: the click leaves the studio
+  // for the plays panel's All Hypes view.
   const thanksBack250 = $("#hfThanksBack250");
   if (thanksBack250) thanksBack250.addEventListener("click", () => { if (typeof hfBack246 === "function") hfBack246(); });
   const clipRow211 = $("#hfClipRow211");
@@ -12082,6 +12069,21 @@ window.feedGo189 = (view) => {
   else if (view === "month" && typeof setMonthSub === "function") setMonthSub("month");
   else if (typeof switchView === "function") switchView(view);
 };
+/* Round 253 (2026-11-28, Emil): the feed's HH crest is a
+   home button — "In the top level corner the HH is not
+   going back to the home page." Round 191's slimming left
+   the crest a bare <img> with no handler at all, and the
+   feed overlay (fixed, z-index 80) covers the header and
+   footer logos that already ride goHome — so in the feed
+   the crest is the only HH mark a viewer can tap, and it
+   did nothing. It now runs the same home reset as every
+   logo: the feed closes, the homepage lands at its top in
+   its default state. */
+function feedHome253() {
+  if (typeof window.closeFeed189 === "function") window.closeFeed189();
+  if (typeof goHome === "function") goHome();
+}
+if (typeof window !== "undefined") window.feedHome253 = feedHome253;
 /* A hype from the feed IS a hype: the same toggleVote (the real
    vote endpoint, the same voter token, the same in-flight
    guard and refresh) as the boards and the watch view. After
@@ -12096,11 +12098,11 @@ window.feedShare189 = (id, btn) => { if (typeof window.sharePlay === "function")
    Frame entry is restored — "when you click in a video we
    lost the ability to create a hype frame." The board cards
    kept their 📸 Frame chip; the feed slide's rail never had
-   one. The studio opens FOR THIS PLAY: openHypeFrame records
-   the still-open feed as the origin (so the studio's Back
-   returns to this feed, this slide), and only then does the
-   feed close — its state rides in the recorded origin, not
-   in the DOM closeFeed189 tears down. */
+   one. The studio opens FOR THIS PLAY, and only then does
+   the feed close.
+   Round 253 (2026-11-28, Emil): the origin recording this
+   entry used to feed is gone — the studio's Back button
+   goes to the board now, never back to this video. */
 window.feedFrame246 = (id) => {
   if (typeof window.openHypeFrame === "function") window.openHypeFrame(id);
   if (typeof feed189 !== "undefined" && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();

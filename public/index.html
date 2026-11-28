@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=235" />
+<link rel="stylesheet" href="styles.css?v=236" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1869,7 +1869,9 @@
            Nothing here says how the artwork is made. -->
       <div id="hfThanks250" hidden>
         <div class="hf-thanks-card250">
-          <img class="hf-thanks-lockup250" src="/logo-header-gold.png" alt="HighlightHype">
+          <!-- Round 253: the Thank You lockup is an HH logo —
+               it goes home like every other one (goHome). -->
+          <button type="button" class="hf-thanks-home253" aria-label="HighlightHype home" onclick="goHome()"><img class="hf-thanks-lockup250" src="/logo-header-gold.png" alt=""></button>
           <h3 class="hf-step-title211 hf-thanks-title250">Welcome to the family</h3>
           <p class="hf-thanks-credo250">We believe every young athlete should be celebrated.</p>
           <p class="hf-thanks-hero250" id="hfThanksHero250"></p>
@@ -2626,7 +2628,11 @@
      which still rides feedGo189('month')). -->
 <div class="feed189" id="feed189" hidden role="dialog" aria-modal="true" aria-label="Watch feed">
   <div class="feed189-top">
-    <img class="feed191-crest" src="/crest-watermark.png?v=174" alt="HighlightHype">
+    <!-- Round 253 (2026-11-28, Emil): the crest is the feed's
+         home button — the overlay covers the header logo, so
+         this mark has to do the going home (feedHome253 runs
+         the same reset as the header and footer logos). -->
+    <button type="button" class="feed253-home" aria-label="HighlightHype home" onclick="feedHome253()"><img class="feed191-crest" src="/crest-watermark.png?v=174" alt=""></button>
     <nav class="feed189-tabs" aria-label="Boards">
       <button type="button" data-feed-tab="all" onclick="feedGo189('all')">Watch</button>
       <button type="button" data-feed-tab="battles" onclick="feedGo189('battles')">Battles</button>
@@ -2705,6 +2711,6 @@
   </div>
 </div>
 
-<script src="app.js?v=246"></script>
+<script src="app.js?v=247"></script>
 </body>
 </html>

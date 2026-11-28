@@ -4144,6 +4144,11 @@ body.feed-open189{overflow:hidden}
    ================================================================ */
 .feed189-top{padding:8px 16px 12px 12px;gap:8px}
 .feed191-crest{height:30px;width:30px;object-fit:contain;flex:none}
+/* Round 253 (2026-11-28): the feed crest rides in a real
+   button (the feed's home button, feedHome253) — the reset
+   strips the button chrome so the mark renders exactly as
+   Round 191 left it, only tappable. */
+.feed253-home{flex:none;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .feed189-tabs button{padding:4px 10px;font-size:12px}
 .feed189-close{width:38px;height:38px;font-size:16px}
 /* Shape: portrait fills the viewer. */
@@ -4541,6 +4546,10 @@ body.a2hs-open161 #hfReview215{padding-bottom:150px}
 body.a2hs-steps161 #hfReview215{padding-bottom:232px}
 .hf-thanks-card250{max-width:560px;margin:0 auto;text-align:center;background:#0a0a0a;border:1px solid #2a2517;border-radius:18px;padding:30px 22px 26px}
 .hf-thanks-lockup250{display:block;margin:0 auto;width:300px;max-width:85%;height:auto}
+/* Round 253 (2026-11-28): the Thank You lockup rides in a
+   home button (goHome) — the reset keeps the card's layout
+   exactly as Round 250 left it, only tappable. */
+.hf-thanks-home253{display:block;width:100%;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hf-thanks-title250{margin-top:16px}
 .hf-thanks-credo250{margin:2px 0 0;font-size:16.5px;font-weight:700;font-style:italic;color:#e8cf8f}
 .hf-thanks-hero250{margin:16px 0 0;font-size:17px;font-weight:800;color:#fff}
