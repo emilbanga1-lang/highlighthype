@@ -34,9 +34,15 @@
 //       the view the studio was opened FROM (home / watch /
 //       feed / detail), restoring view + scroll; it no longer
 //       rides the generic panel handler to the Watch board.
+//       →253 SUPERSEDED (2026-11-28, Emil): Back now goes to
+//       the BOARD from every entry — from a feed video it
+//       "takes back to the video bs the board". §E below
+//       asserts the board landing for all four origins, and
+//       the origin capture is deleted (see §A).
 //   (g) FEED FRAME ENTRY — the playing video's rail gains a
 //       📸 Frame item (non-sample plays) opening the studio
-//       for that play; Back returns to the feed as left.
+//       for that play; →253: Back goes to the board, not back
+//       to the feed (§E4).
 // Layers: A. statics (pins, deletions, payload, copy). B. VM
 // scorer units (the real hfScoreStills205 on synthetic
 // pan-vs-subject frames; the real play-71 strip when the
@@ -70,8 +76,8 @@ const app = fs.readFileSync(path.join(PUB, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(PUB, "styles.css"), "utf8");
 
 // ---------- A. statics ----------
-assert(html.includes('src="app.js?v=246"'), "A: app.js pin v241");
-assert(html.includes('href="styles.css?v=235"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
+assert(html.includes('src="app.js?v=247"'), "A: app.js pin v241");
+assert(html.includes('href="styles.css?v=236"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
 for (const gone of ["hfRowArtwork215", "hfArtworkPanel215", "hfAvatarPanel206", "hfAvatarMake206", "hfAvatarUse206", "hfAvatarPhoto206", "hfAvatarCropStage221", "hfAvatarImg206", "hfFence222", "hfFenceBtn222", "hfFenceUse222", "hfFenceKeep222", "hfFenceImg222", "hfRowArtworkState215", "hfAvatarStatus206", "hfAvatarResult206", "hfFenceStatus222", "hfFenceResult222"]) {
   assert(!html.includes('id="' + gone + '"'), `A: index.html no longer carries #${gone} (d/e)`);
   assert(!app.includes('$("#' + gone + '")'), `A: app.js no longer queries #${gone} (d/e)`);
@@ -83,7 +89,7 @@ assert(!html.includes("OpenAI"), "A: index.html never names OpenAI (d/e — no g
 assert(!app.includes("how the image is being generated") && !app.includes("sent to OpenAI"), "A: app.js carries no generation-mechanics copy");
 const backBtnTag = (html.match(/<button[^>]*id="hfBackBtn246"[^>]*>/) || [""])[0];
 assert(backBtnTag && !backBtnTag.includes("data-panel-btn"), "A: the studio Back button does NOT ride the generic panel handler (f)");
-assert(app.includes("function hfCaptureOrigin246()") && app.includes("window.hfBack246"), "A: origin capture + hfBack246 exist (f)");
+assert(app.includes("window.hfBack246") && !app.includes("function hfCaptureOrigin246()"), "A: hfBack246 exists (f) — →253: the origin capture is GONE; hfBack246 lands on the board from every entry");
 assert(app.includes("window.feedFrame246") && app.includes("feed189-frame246"), "A: the feed Frame entry exists (g)");
 assert(app.includes('"We couldn\'t clean this frame — try another frame."') || app.includes("We couldn't clean this frame — try another frame."), "A: the ONE plain fence fallback line is the failure copy (b/e)");
 assert(!app.includes("or use the manual fence step below") && !app.includes("the manual fence step is below"), "A: no copy points at the deleted manual fence step (e)");
@@ -292,9 +298,9 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     // ---------- E. back navigation + the feed entry ----------
     // E1 homepage origin: the site menu's 📸 Hype Frame (the
     // global entry, offered on the homepage) → the play picker
-    // → the studio; Back returns to the homepage's month view
-    // (the generic handler used to dump every exit on the
-    // Watch board).
+    // → the studio; →253: Back lands on the BOARD (All Hypes)
+    // like every other entry — the R246 origin return sent it
+    // back to this month view.
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
     await page.waitForSelector("#menuBtn", { state: "visible", timeout: 30000 });
     await page.locator("#menuBtn").click();
@@ -313,10 +319,11 @@ const waitFor = async (page, fn, timeoutMs, label) => {
       viewAll: !document.querySelector("#viewAll").hidden,
       studioActive: document.querySelector('[data-panel="hypeframe"]').classList.contains("active"),
     }));
-    assert(homeBack.playsActive && homeBack.viewMonth && !homeBack.viewAll && !homeBack.studioActive, "E(f): Back from a homepage (menu) entry returns to the homepage month view (not the Watch board)");
+    assert(homeBack.playsActive && !homeBack.viewMonth && homeBack.viewAll && !homeBack.studioActive, "E(f)→253: Back from a homepage (menu) entry lands on the BOARD (All Hypes) — the R246 return to the homepage month view is superseded");
 
-    // E2 watch origin: the Watch (all) view + its scroll are
-    // restored (the deep tile's chip sets the scroll).
+    // E2 watch origin: Back lands on the Watch board — →253:
+    // at the board itself (the #plays scroll-into-view), not
+    // at the R246 origin scroll (the deep tile's chip set it).
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
     await page.waitForSelector("#seeAllRow a", { timeout: 30000 });
     await page.locator("#seeAllRow a").click();
@@ -329,11 +336,12 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     await page.locator("#hfBackBtn246").click();
     await settleScroll(page);
     await page.waitForTimeout(400);
-    const watchBack = await page.evaluate(() => ({ viewAll: !document.querySelector("#viewAll").hidden, viewMonth: !document.querySelector("#viewMonth").hidden, y: Math.round(window.scrollY) }));
+    const watchBack = await page.evaluate(() => ({ viewAll: !document.querySelector("#viewAll").hidden, viewMonth: !document.querySelector("#viewMonth").hidden, y: Math.round(window.scrollY), playsTop: Math.round(document.getElementById("plays").getBoundingClientRect().top) }));
     assert(watchBack.viewAll && !watchBack.viewMonth, "E(f): Back from a Watch-board entry returns to the Watch board");
-    assert(Math.abs(watchBack.y - watchY) <= 160, `E(f): …and restores the Watch scroll (${watchY} → ${watchBack.y}; the board's late-loading posters shift absolute Y, so the restore is approximate by nature)`);
+    assert(Math.abs(watchBack.playsTop) <= 160, `E(f)→253: …and lands AT the board (the #plays panel scrolled into view, top ${watchBack.playsTop}px) — the R246 origin-scroll restore (${watchY}) no longer applies`);
 
-    // E3 detail origin: the detail overlay reopens. (The
+    // E3 detail origin: →253: the detail does NOT reopen —
+    // Back lands on the board. (The
     // overlay is opened through its own entry — with the
     // fixture's plays it renders only inside other surfaces —
     // so it is opened directly here; the studio entry and the
@@ -345,12 +353,13 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     await page.waitForSelector("#hfBackBtn246", { state: "visible", timeout: 30000 });
     await page.locator("#hfBackBtn246").click();
     await page.waitForTimeout(900);
-    const detailBack = await page.evaluate(() => ({ detail: !document.querySelector("#playDetail").hidden }));
-    assert(detailBack.detail, "E(f): Back from a detail entry reopens the play detail");
+    const detailBack = await page.evaluate(() => ({ detail: !document.querySelector("#playDetail").hidden, viewAll: !document.querySelector("#viewAll").hidden }));
+    assert(!detailBack.detail && detailBack.viewAll, "E(f)→253: Back from a detail entry lands on the board — the play detail does NOT reopen");
 
     // E4 (g) the feed: a per-play Frame entry, studio for that
-    // play, Back returns to the feed as left. A Watch tile's
-    // tap area opens the feed on that play.
+    // play; →253: Back lands on the board — the feed does NOT
+    // come back (Emil's exact complaint). A Watch tile's tap
+    // area opens the feed on that play.
     await page.evaluate(() => window.closePlayDetail && window.closePlayDetail());
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
     await page.waitForSelector("#seeAllRow a", { timeout: 30000 });
@@ -367,11 +376,12 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     const studioPlay = await waitFor(page, () => (typeof hfState !== "undefined" && hfState.play ? { id: hfState.play.id } : null), 30000, "the studio to open from the feed");
     assert(studioPlay.id === feedState.id, `E(g): the studio opens FOR the feed's play (${feedState.id})`);
     await page.locator("#hfBackBtn246").click();
-    const feedBack = await waitFor(page, () => {
+    await page.waitForTimeout(1200);
+    const feedBack = await page.evaluate(() => {
       const f = document.querySelector("#feed189");
-      return (f && !f.hidden && typeof feed189 !== "undefined" && feed189.open) ? { index: feed189.index } : null;
-    }, 30000, "the feed to be restored");
-    assert(feedBack.index === feedState.index, "E(g/f): Back returns to the feed at the same slide");
+      return { feedOpen: typeof feed189 !== "undefined" && feed189.open, feedHidden: !f || f.hidden, viewAll: !document.querySelector("#viewAll").hidden, studioActive: document.querySelector('[data-panel="hypeframe"]').classList.contains("active") };
+    });
+    assert(!feedBack.feedOpen && feedBack.feedHidden && feedBack.viewAll && !feedBack.studioActive, "E(g/f)→253: Back from the feed lands on the BOARD — the feed does NOT come back (Emil: 'takes back to the video bs the board')");
   } finally {
     await browser.close();
     child.kill("SIGKILL");
@@ -461,8 +471,9 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     stubMode = "fail";
     await page.locator("#hfBackBtn246").click();
     await page.waitForTimeout(800);
-    // (Back returned to the Watch board — D1's origin — so the
-    // board's chips are already on screen.)
+    // (Back landed on the Watch board — →253: Back ALWAYS
+    // lands on the board — so the board's chips are already
+    // on screen.)
     await page.waitForSelector('button.tile-hf-btn[onclick*="openHypeFrame(75)"]', { state: "visible", timeout: 30000 });
     await page.locator('button.tile-hf-btn[onclick*="openHypeFrame(75)"]').first().click();
     const failed = await waitFor(page, () => {

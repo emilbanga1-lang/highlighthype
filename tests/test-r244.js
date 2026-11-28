@@ -73,11 +73,11 @@ const at = (id) => prod.indexOf(`id="${id}"`);
 
 // ---- A. pins + page-top / flip statics ----
 {
-  assert(home.includes('src="app.js?v=246"') && home.includes('href="styles.css?v=235"'), "A: asset pins — app.js v239 / styles v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=247"') && home.includes('href="styles.css?v=236"'), "A: asset pins — app.js v239 / styles v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
   // (5a) Back to the board is the first content of the studio view.
   const wrapOpen = studio.indexOf('<div class="wrap">');
   const firstBits = studio.slice(wrapOpen, wrapOpen + 220);
-  assert(firstBits.includes('id="hfBackBtn246"') && !firstBits.includes("data-panel-btn") && firstBits.includes("Back to the board"), "A: 'Back to the board' is the first content element of the studio view — →246: the button is #hfBackBtn246 and no longer carries data-panel-btn (hfBack246 returns to the entry view; the generic handler was the dump-to-Watch bug)");
+  assert(firstBits.includes('id="hfBackBtn246"') && !firstBits.includes("data-panel-btn") && firstBits.includes("Back to the board"), "A: 'Back to the board' is the first content element of the studio view — →246: the button is #hfBackBtn246 and no longer carries data-panel-btn (hfBack246 exits to the board itself, not through the generic handler — →253: from every entry point)");
   // (5b) the hero block is gone — eyebrow, headline, play line.
   assert(!studio.includes("sec-tag") && !studio.includes('<span class="lime">Your swag.</span>') && !studio.includes('id="hfPlayLine"'), "A: the studio hero block (eyebrow / 'Your moment. Your swag.' headline / #hfPlayLine) is removed");
   assert(!appJs.includes('$("#hfPlayLine")'), "A: app.js no longer writes to the removed #hfPlayLine");
@@ -364,7 +364,7 @@ function driveFence() {
     for (let i = 0; i < 50 && !up; i++) { try { const r = await fetch(`http://localhost:${port}/api/health`); up = r.ok; } catch { await wait(200); } }
     assert(up, "G: the server boots");
     const html = await (await fetch(`http://localhost:${port}/`)).text();
-    assert(html.includes("app.js?v=246") && html.includes("styles.css?v=235"), "G: the served page carries the Round 244 pins — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(html.includes("app.js?v=247") && html.includes("styles.css?v=236"), "G: the served page carries the Round 244 pins — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
     assert(html.includes('id="hfGarmentFlip206"') && html.includes('id="hfAvatarCard244"') && !html.includes('id="hfPlayLine"'), "G: …with the price-row flip + avatar card in, and the hero block out");
   } finally { child.kill("SIGKILL"); }
 }

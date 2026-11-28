@@ -70,7 +70,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=235"') && home.includes('src="app.js?v=246"'), "A: asset pins — app.js v245 / styles v234 (Round 251)");
+assert(home.includes('href="styles.css?v=236"') && home.includes('src="app.js?v=247"'), "A: asset pins — app.js v245 / styles v234 (Round 251)");
 assert(css.includes("Round 251"), "A: styles.css carries the Round 251 marker note at the tile-media rules");
 
 // ---- B. statics: the fix's shape ----

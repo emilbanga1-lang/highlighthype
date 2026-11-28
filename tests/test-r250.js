@@ -40,7 +40,7 @@ const appJs = read("public/app.js");
 const css = read("public/styles.css");
 const server = read("server.js");
 
-assert(home.includes('src="app.js?v=246"') && home.includes('href="styles.css?v=235"'), "A: index pins app.js v244 / styles v233 (Round 250)");
+assert(home.includes('src="app.js?v=247"') && home.includes('href="styles.css?v=236"'), "A: index pins app.js v244 / styles v233 (Round 250)");
 
 /* ---- items 2 + 4: the removals ---- */
 assert(!home.includes('id="hfReviewTitle211"') && !home.includes('id="hfReviewLine211"'), "A2: the duplicated headline elements are gone from the Review screen");
@@ -228,7 +228,7 @@ try {
   /* the way back: the studio's own exit */
   await page.locator("#hfThanksBack250").click();
   await page.waitForFunction(() => document.querySelector("#hfThanks250").hidden || document.querySelector("#hfThanks250").offsetParent === null, null, { timeout: 10000 });
-  assert(true, "C6: 'Back to the board' leaves the Thank You screen (hfBack246's origin landing)");
+  assert(true, "C6: 'Back to the board' leaves the Thank You screen (hfBack246 — →253: the board landing, verified for this button in test-r253)");
   await ctx.close();
 
   /* ---- item 5: the clearance, with the A2HS bar up ---- */
