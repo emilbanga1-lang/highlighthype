@@ -3922,9 +3922,11 @@ function initHfStudio(play) {
   hfState.frameCanvas206 = null;
   hfState.designAspect218 = 0;
   hfPickSide("back");
-  // Round 197: the back-text choice resets to the player's name
-  // for each new play, and any typed custom words are cleared.
-  hfPickBackText197("name");
+  // Round 197: the back-text choice resets for each new play,
+  // and any typed custom words are cleared. Round 260: the
+  // reset lands on Name + number — the default Emil's studio
+  // screen shows (both fields filled from the play).
+  hfPickBackText197("name_number");
   const hfBackCustomEl197 = $("#hfBackCustom197");
   if (hfBackCustomEl197) hfBackCustomEl197.value = "";
   // Round 218: the design label starts from the play's title
@@ -3957,15 +3959,23 @@ function initHfStudio(play) {
   hfGarmentSync206(); // provisional: the play's poster until the sample lands (moments)
   hfSampleSeed258();
 }
-/* Round 258: the configurator's art layer — ONE generic sample
-   scene (a shipped static asset, the same for everyone) drawn
+/* Round 258: the configurator's art layer — ONE sample scene
+   (a shipped static asset, the same for everyone) drawn
    into the studio canvas at the format's 4:3 and marked frozen,
    so the R256 composed path runs exactly as it did over a
    frozen frame: the art layer is the sample scene, the text
    layers carry the family's name / number / caption in the
    picked style's treatment and lettering color, and every edit
-   recomposes instantly with the art layer byte-identical. */
-const HF_SAMPLE_SCENE258 = "/hf-sample-scene258.jpg";
+   recomposes instantly with the art layer byte-identical.
+   Round 260 (2026-11-28, Emil — the exact-screen rebuild):
+   the scene is now the KAMERON walk-off moment — play 75's
+   fence-cleaned poster, cropped to the format's 4:3 (the
+   crop drops the scorer's watermark band at the poster's
+   top and anchors on the batter) — because the style
+   samples on Emil's screen ARE the Kameron design. The
+   four style cards carry the same scene composed with the
+   identity KAMERON / WALK-OFF WINNER / Blue. */
+const HF_SAMPLE_SCENE260 = "/hf-sample-scene260.jpg";
 let hfSampleImg258 = null;
 let hfSampleLoading258 = false;
 function hfSampleSeed258() {
@@ -3989,7 +3999,7 @@ function hfSampleSeed258() {
   const img = new Image();
   img.onload = () => { hfSampleImg258 = img; hfSampleLoading258 = false; draw(); };
   img.onerror = () => { hfSampleLoading258 = false; };
-  img.src = HF_SAMPLE_SCENE258;
+  img.src = HF_SAMPLE_SCENE260;
 }
 /* Frame filmstrip (2026-11-05): thumbnails captured client-side from
    the play's own video at ~1s intervals (coarser for long clips, max
@@ -5885,7 +5895,7 @@ function hfLayersSvg256() {
 function hfLayersSync256() {
   const has = !!(hfState.frozen && hfState.composedArt256 && hfState.artDataUrl256 && !hfState.avatarApplied206);
   const html = has ? hfLayersSvg256() : "";
-  for (const sel of ["#hfLayers256", "#hfLayersReview256", "#hfLayersReviewB256"]) {
+  for (const sel of ["#hfLayers256", "#hfLayersReview256", "#hfLayersReviewB256", "#hfLayersThumb260"]) {
     const el = $(sel);
     if (el && el.innerHTML !== html) el.innerHTML = html;
   }
@@ -5909,6 +5919,11 @@ function hfGarmentSync206() {
   // behind the same geometry when it lands.
   const show = !!(hfState.play || (hfState.frozen && hfState.printDataUrl));
   wrap.hidden = !show;
+  // Round 260: the preview's side column (the Front/Back flip
+  // + the other-side card) stands with the garment — hidden
+  // whenever it is.
+  const stageSide260 = $("#hfStageSide260");
+  if (stageSide260) stageSide260.hidden = !show;
   if (!show) return;
   // The garment shows what WILL print: while an avatar
   // preview waits for the family's call it is the preview
@@ -5939,6 +5954,21 @@ function hfGarmentSync206() {
     // design (previewing or approved), it composites with
     // screen blend so the design's black knocks out.
   }, { view, printSrc: paintSrc257, words: "", blendScreen: isAvatar256, layers256: layered256 });
+  // Round 260 (Emil's exact-screen rebuild): the side card
+  // shows the OTHER side of the same hoodie — the same
+  // painter, the opposite view, the same print and words —
+  // and its caption names the side it shows. Tapping the
+  // card flips the stage (wireHf260 below).
+  const thumbImg260 = $("#hfThumbImg260");
+  if (thumbImg260) {
+    const otherView260 = view === "back" ? "front" : "back";
+    hfGarmentPaint211({
+      img: thumbImg260, area: $("#hfThumbPrintArea260"), print: $("#hfThumbPrint260"),
+      shade: $("#hfThumbShade260"), crest: $("#hfThumbCrest260"), backText: null, layers: $("#hfLayersThumb260"),
+    }, { view: otherView260, printSrc: paintSrc257, words: "", blendScreen: isAvatar256, layers256: layered256 });
+    const cap260 = $("#hfThumbCap260");
+    if (cap260) cap260.textContent = otherView260 === "back" ? "Back" : "Front";
+  }
   if (typeof hfLayersSync256 === "function") hfLayersSync256();
   // Round 215: the wide-frame note that used to follow the
   // paint is gone with the dashed guide (see hfGarmentPaint211).
@@ -7310,6 +7340,7 @@ function hfChangePlay256() {
 function hfSetQty256(q) {
   hfState.qty256 = Math.min(5, Math.max(1, Math.round(Number(q) || 1)));
   const v = $("#hfQtyVal256"); if (v) v.textContent = String(hfState.qty256);
+  const v260 = $("#hfQtyVal260"); if (v260) v260.textContent = String(hfState.qty256); // Round 260: the Step 5 stepper mirrors the Review one
   const p = $("#hfReviewPrice256"); if (p) p.textContent = hfState.qty256 > 1 ? `$110 × ${hfState.qty256} = $${110 * hfState.qty256}` : "$110";
 }
 /* The send button follows the confirmation checkbox — the
@@ -7361,6 +7392,24 @@ function hfBuildLetters256() {
   // input listeners).
   ["hfName", "hfJersey", "hfBackCustom197"].forEach((id) => { const el = $("#" + id); if (el && el.addEventListener) el.addEventListener("input", () => hfStepsSync256()); });
   hfConfirmSync256();
+})();
+
+/* Round 260 (2026-11-28, Emil — the exact-screen rebuild):
+   the preview's side card flips the stage (tapping it trades
+   places with the stage — the Front/Back pills do the same),
+   and Step 5's compact quantity stepper drives the same
+   hfSetQty256 as the Review's stepper (one quantity, two
+   readouts, always in sync). */
+(function wireHf260() {
+  const sideCard260 = $("#hfSideCard260");
+  if (sideCard260 && sideCard260.addEventListener) {
+    const flip260 = () => { hfState.garmentView206 = hfState.garmentView206 === "back" ? "front" : "back"; hfGarmentSync206(); };
+    sideCard260.addEventListener("click", flip260);
+    sideCard260.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip260(); } });
+  }
+  const qMinus260 = $("#hfQtyMinus260"), qPlus260 = $("#hfQtyPlus260");
+  if (qMinus260) qMinus260.addEventListener("click", () => hfSetQty256((hfState.qty256 || 1) - 1));
+  if (qPlus260) qPlus260.addEventListener("click", () => hfSetQty256((hfState.qty256 || 1) + 1));
 })();
 
 /* Round 200 (2026-11-26): the payment return landing + owner
