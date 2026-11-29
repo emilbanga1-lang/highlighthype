@@ -38,7 +38,7 @@ const css = read("public/styles.css");
 const SENTENCE = "Watch youth sports highlights. Vote for your favorite plays.";
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v252 (unchanged this round), styles v242 (Round 259)");
+assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v252 (unchanged this round), styles v242 (Round 259)");
 assert((home.split(SENTENCE).length - 1) === 1, "A: the sentence appears exactly once in the served homepage — as the hero sub-line");
 assert(home.includes(`<p class="hero-sub hero-sub125">${SENTENCE}</p>`), "A: the hero sub-line element carries the sentence verbatim");
 assert(!home.includes("SHOW US YOURS"), "A: the retired three-word sub-line appears nowhere in the served homepage");
@@ -63,9 +63,9 @@ assert(!css.includes(".hero-explainer230{"), "A: the explainer style rule is gon
   assert(rule.includes('font-family:"Anton"') && rule.includes("color:var(--gold)") && rule.includes("font-size:clamp(20px,5vw,32px)") && rule.includes("max-width:15em") && !rule.includes("text-transform"), "A: the sub-line keeps the gold italic Anton voice, retuned for a sentence (sentence case, smaller clamp, 15em measure)");
 }
 {
-  const order = ['<div class="hero view-home"', 'id="homeFeat230"', 'id="homeLb230"', 'id="homeMore230"', 'id="homeBattle230"', 'id="plays"', 'id="merchTeaser125"', 'class="final view-home"', 'class="trust view-home"', "<footer"];
+  const order = ['<div class="hero view-home"', 'id="homeFeat230"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
-  assert(idx.every((i) => i > -1) && idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: section order unchanged — hero → Featured → Leaderboard → More Highlights → battle → board → Hype Frame → final CTA → trust → footer");
+  assert(idx.every((i) => i > -1) && idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: section order — →263 (Emil 2026-11-29): hero → Featured → Leaderboard → More Highlights → board → Hype Frame → battle → footer (was: hero → Featured → Leaderboard → More Highlights → battle → board → Hype Frame → final CTA → trust → footer)");
 }
 
 // ---- B. Chromium measurement vs the R258 baseline ----

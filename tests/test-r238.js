@@ -52,7 +52,7 @@ const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=244"') && home.includes('src="app.js?v=254"'), "A: asset pins — app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('href="styles.css?v=246"') && home.includes('src="app.js?v=256"'), "A: asset pins — app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 
 // ---- B. the unpin statics ----
 {
@@ -77,7 +77,7 @@ assert(home.includes('href="styles.css?v=244"') && home.includes('src="app.js?v=
   for (const id of ["hfGarmentStage206", "hfGarmentImg206", "hfGarmentPrintArea206", "hfGarmentPrint206", "hfGarmentShade211", "hfGarmentCrest211", "hfGarmentBackText206"]) {
     assert(card.includes('id="' + id + '"'), "C: the garment card still carries #" + id);
   }
-  assert(!prod.slice(at("hfGarmentStage206"), prod.indexOf('id="hfStageSide260"')).includes("data-hf-garment-view") && card.includes('id="hfGarmentFlip206"'), "C: the Front/Back flip buttons are still in the card — →244: they LEFT the card (Emil) and ride the price row as #hfGarmentFlip206 — →260 REMOVED-BY-SPEC: the price row is gone; the flip rides the preview pane's side column beside the stage (the mockup) — the stage itself carries no flip buttons");
+  assert(prod.slice(at("hfGarmentStage206"), at("hfStyleCards256")).includes("data-hf-garment-view") && card.includes('id="hfGarmentFlip206"') && card.includes('id="hfSideCard260"') && !prod.includes('id="hfStageSide260"'), "C: the Front/Back flip buttons are in the card — →244: they LEFT the card (Emil) and ride the price row as #hfGarmentFlip206 — →260: the flip rides the preview pane's side column beside the stage — →263 REMOVED-BY-SPEC (Emil 2026-11-29): the side column is gone; the flip + the other-side card OVERLAY the stage itself (the pill at its top-right, the card at its bottom-right), so the stage slice now carries the buttons");
   assert(!card.includes("Preview —"), "C: the preview caption is in the card — →258 (Studio v3): it honestly names the sample preview (was 'Preview — your design on the hoodie') — →260 REMOVED-BY-SPEC: the caption bar is gone (the mockup's stage + side card carry no caption); the honest naming stands in the Review proof captions");
   for (const id of ["hfFenceAuto229", "hfFenceAutoNote229", "hfFenceAutoActions229", "hfFenceAutoOriginal229", "hfFenceAutoCleaned229"]) {
     assert(!card.includes('id="' + id + '"'), "C: the fence status line's #" + id + " — →258 REMOVED-BY-SPEC from the card (the fence flow is gone from the customer studio)");
@@ -140,7 +140,7 @@ assert(home.includes('href="styles.css?v=244"') && home.includes('src="app.js?v=
       await wait(400);
     }
     assert(served.length > 0, "E: the server serves the homepage from a scratch DATA_DIR");
-    assert(served.includes('src="app.js?v=254"') && served.includes('href="styles.css?v=244"'), "E: the served homepage carries the v234/v225 pins — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(served.includes('src="app.js?v=256"') && served.includes('href="styles.css?v=246"'), "E: the served homepage carries the v234/v225 pins — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
     assert(!served.includes('id="hfPinZone229"') && served.includes('id="hfGarment206"') && !served.includes('id="hfFenceAuto229"'), "E: the served studio has no pin zone — and the garment card is served as ever — →258 REMOVED-BY-SPEC: the fence block is NOT served in the studio any more");
     const servedCss = await (await fetch(`http://127.0.0.1:${port}/styles.css`)).text();
     const sAt = servedCss.indexOf("#hfProduct215 .hf-garment206{background:#101012");

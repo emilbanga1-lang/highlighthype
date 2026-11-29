@@ -73,7 +73,7 @@ const at = (id) => prod.indexOf(`id="${id}"`);
 
 // ---- A. pins + page-top / flip statics ----
 {
-  assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v239 / styles v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v239 / styles v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
   // (5a) Back to the board is the first content of the studio view.
   const wrapOpen = studio.indexOf('<div class="wrap">');
   const firstBits = studio.slice(wrapOpen, wrapOpen + 220);
@@ -90,12 +90,17 @@ const at = (id) => prod.indexOf(`id="${id}"`);
   // card, as the mockup pictures it) and the price line rides
   // the controls pane's foot. The garment STAGE still carries
   // no Front/Back buttons.
-  const sideCol = prod.slice(prod.indexOf('id="hfStageSide260"'), prod.indexOf('class="hf-pane260"'));
-  assert(sideCol.includes('id="hfGarmentFlip206"') && sideCol.includes('data-hf-garment-view="front"') && sideCol.includes('data-hf-garment-view="back"'), "A: the side column carries the Front/Back toggles (#hfGarmentFlip206) — →260 (was: the price row)");
+  // →263 REMOVED-BY-SPEC (Emil 2026-11-29): the side column is
+  // gone too — the flip + the other-side card OVERLAY the
+  // stage (pill top-right, thumbnail bottom-right), so the
+  // stage slice now carries both, and no #hfStageSide260
+  // exists anywhere on the page.
+  const stage263 = prod.slice(prod.indexOf('id="hfGarmentStage206"'), prod.indexOf('class="hf-pane260"'));
+  assert(stage263.includes('id="hfGarmentFlip206"') && stage263.includes('data-hf-garment-view="front"') && stage263.includes('data-hf-garment-view="back"') && stage263.includes('id="hfSideCard260"') && !prod.includes('id="hfStageSide260"'), "A: the stage carries the Front/Back toggles + the other-side card as overlays (#hfGarmentFlip206) — →263 (was →260: the side column; was: the price row)");
   const foot = prod.slice(prod.indexOf('class="hf-pane-foot260"'));
   assert(foot.includes('id="hfPriceTop222"') && foot.includes("$110 · Made to order"), "A: the pane foot carries '$110 · Made to order' — →260 (was: the price row)");
-  const card = prod.slice(at("hfGarmentStage206"), prod.indexOf('id="hfStageSide260"'));
-  assert(!card.includes("data-hf-garment-view"), "A: the garment card no longer carries the Front/Back buttons");
+  const card = prod.slice(at("hfGarmentStage206"), prod.indexOf('class="hf-pane260"'));
+  assert(card.includes("data-hf-garment-view"), "A: →263 REMOVED-BY-SPEC (Emil 2026-11-29): the garment stage DOES carry the Front/Back buttons again — as a compact overlay pill, not the old in-card row (was: the garment card no longer carries the Front/Back buttons)");
   assert((home.match(/data-hf-garment-view=/g) || []).length === 2, "A: exactly two garment-view buttons on the page (the price-row pair)");
   assert(css.includes(".hf-price-row244{display:flex") && css.includes("#hfGarmentFlip206 button{font-size:12.5px;padding:4px 12px}"), "A: the price row is a flex row and the toggles wear the small (∼29px) sizing");
   assert(appJs.includes('$$("#hfGarmentFlip206 [data-hf-garment-view]")'), "A: the garment sync + click wiring select the flip by its new group id");
@@ -371,7 +376,7 @@ function driveFence() {
     for (let i = 0; i < 50 && !up; i++) { try { const r = await fetch(`http://localhost:${port}/api/health`); up = r.ok; } catch { await wait(200); } }
     assert(up, "G: the server boots");
     const html = await (await fetch(`http://localhost:${port}/`)).text();
-    assert(html.includes("app.js?v=254") && html.includes("styles.css?v=244"), "G: the served page carries the Round 244 pins — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(html.includes("app.js?v=256") && html.includes("styles.css?v=246"), "G: the served page carries the Round 244 pins — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
     assert(html.includes('id="hfGarmentFlip206"') && !html.includes('id="hfAvatarCard244"') && !html.includes('id="hfPlayLine"'), "G: …with the price-row flip in and the hero block out — →258 REMOVED-BY-SPEC: the avatar card is out of the served studio too");
   } finally { child.kill("SIGKILL"); }
 }

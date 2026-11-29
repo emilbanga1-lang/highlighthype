@@ -37,8 +37,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 {
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('href="styles.css?v=244"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
-  assert(home.includes('src="app.js?v=254"'), "A: app.js pin stays v241 (CSS-only round)");
+  assert(home.includes('href="styles.css?v=246"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=256"'), "A: app.js pin stays v241 (CSS-only round)");
   assert(css.includes(":root{--sec-gap:40px}"), "A: the --sec-gap:40px token ships on :root");
   const r247 = css.slice(css.indexOf("Round 247"));
   for (const rule of [
@@ -187,8 +187,8 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
           heroFeat: G.cTop("#homeFeat230") - G.box(".hero").bottom,
           featLb: G.cTop("#homeLb230") - G.cBottom("#homeFeat230"),
           lbMore: G.cTop("#homeMore230") - G.cBottom("#homeLb230"),
-          battleDeck: G.box("#plays").top - G.cBottom("#homeBattle230"),
           deckMerch: G.cTop("#merchTeaser125") - G.box("#plays").bottom,
+          hfBattle: G.cTop("#homeBattle230") - G.cBottom("#merchTeaser125"),
         };
       }, GAPFN.toString());
       // →255: the more→battle boundary is measured from the rail
@@ -197,20 +197,26 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
       // its −14px bottom margin (Round 252), so the section's
       // border box overhangs the visible content by exactly that
       // pad. Tiles → teaser is the gap a visitor sees.
-      const moreBattle = await page.evaluate(() => {
+      // →263 (Emil 2026-11-29): the battle moved below the Hype
+      // Frame card, so the rail's next neighbor is the BOARD —
+      // the same tiles'-edge measurement now runs tiles → board,
+      // and the battle boundary is measured at its new home
+      // (Hype Frame card → teaser).
+      const moreDeck = await page.evaluate(() => {
         const tile = document.querySelector("#homeMoreGrid230 .hm230-tile").getBoundingClientRect();
-        const teaser = document.querySelector("#homeBattleBody230 .hb255-teaser").getBoundingClientRect();
-        return Math.round((teaser.top + window.scrollY) - (tile.bottom + window.scrollY));
+        const plays = document.querySelector("#plays").getBoundingClientRect();
+        return Math.round((plays.top + window.scrollY) - (tile.bottom + window.scrollY));
       });
       near40("homepage hero→featured", r.heroFeat);
       near40("homepage featured→leaderboard", r.featLb);
       near40("homepage leaderboard→more", r.lbMore);
-      near40("homepage more→battle (rail tiles → teaser)", moreBattle);
-      near40("homepage battle→board", r.battleDeck);
+      near40("homepage more→board (rail tiles → board)", moreDeck);
       near40("homepage board→Hype Frame card", r.deckMerch);
+      near40("homepage Hype Frame→battle", r.hfBattle);
     }
     // WATCH board — the same merch rule carries the standard under the board
-    await page.locator("#seeAllRow a").click();
+    /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
+    await page.locator(".hm252-endcard").click();
     await page.waitForTimeout(1500);
     {
       const r = await page.evaluate((src) => {

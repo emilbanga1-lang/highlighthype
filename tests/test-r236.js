@@ -68,7 +68,7 @@ const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=244"') && home.includes('src="app.js?v=254"'), "A: asset pins — app.js now v232 (Round 236); styles now v223 (Round 236) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('href="styles.css?v=246"') && home.includes('src="app.js?v=256"'), "A: asset pins — app.js now v232 (Round 236); styles now v223 (Round 236) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 
 // ---- B. the tab control is gone from the homepage ----
 assert(!home.includes('class="viewseg"'), "B: no .viewseg tab control anywhere in the homepage markup");
@@ -86,9 +86,9 @@ assert(appJs.includes('const cs107 = $("#contestStrip"); if (cs107) cs107.hidden
 assert(appJs.includes('$("#contestStrip")?.addEventListener'), "C: the strip's click wiring remains on optional chaining — harmless without the element");
 
 // ---- D. the kept doors stay put ----
-assert(home.includes('id="seeAllRow"') && home.includes("See all plays →") && home.includes("seeAllPlays()"), "D: 'See all plays →' stays, wired to seeAllPlays()");
+assert(!home.includes('id="seeAllRow"') && !home.includes("See all plays →") && appJs.includes("See all plays") && appJs.includes("Every hype on the board"), "D: →263 REMOVED-BY-SPEC (Emil 2026-11-29): the second see-all strip is deleted with #boardUnder — the FIRST door stays: the More Highlights rail's end card ('See all plays / Every hype on the board', rendered by renderHomeMore252) (was: 'See all plays →' stays, wired to seeAllPlays())");
 assert(home.includes("Posting guidelines") && home.includes("openGuidelines()"), "D: 'Posting guidelines' stays, wired to openGuidelines()");
-assert(home.indexOf('id="viewAll"') < home.indexOf('id="seeAllRow"') && home.indexOf('id="viewBattles"') < home.indexOf('id="seeAllRow"'), "D: the see-all row still sits below the board views, in #boardUnder");
+assert(!home.includes('id="boardUnder"') && home.indexOf('id="viewAll"') < home.indexOf('class="foot-guidelines263"') && home.indexOf('id="viewBattles"') < home.indexOf('class="foot-guidelines263"'), "D: →263 REMOVED-BY-SPEC (Emil 2026-11-29): #boardUnder is gone; Posting guidelines now rides the FOOTER link row, below the board views (was: the see-all row sits below the board views, in #boardUnder)");
 
 // ---- E. the three board views + switchView machinery intact ----
 assert(home.includes('id="viewAll"') && home.includes('id="allBoard"') && home.includes('id="viewMonth"') && home.includes('id="viewBattles"') && home.includes('id="dailyCard"'), "E: the Watch, Month and Battles panels all remain in the markup with their core children");
@@ -194,9 +194,9 @@ assert(bootSrc.includes('const ap236 = document.querySelector(".panel.active")')
       await new Promise((r) => setTimeout(r, 400));
     }
     assert(served.length > 0, "H: the server serves the homepage from a scratch DATA_DIR");
-    assert(served.includes('src="app.js?v=254"') && served.includes('href="styles.css?v=244"'), "H: the served homepage carries the v232/v223 pins — →238: served pins now v234/v225 (Round 238) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(served.includes('src="app.js?v=256"') && served.includes('href="styles.css?v=246"'), "H: the served homepage carries the v232/v223 pins — →238: served pins now v234/v225 (Round 238) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
     assert(!served.includes('class="viewseg"') && !served.includes('id="contestStrip"'), "H: the served homepage has no tab control and no banner card");
-    assert(served.includes('id="seeAllRow"') && served.includes("See all plays →") && served.includes('id="homeLbRows230"'), "H: the served homepage keeps See all plays and the homepage leaderboard");
+    assert(!served.includes('id="seeAllRow"') && served.includes('class="foot-guidelines263"') && served.includes('id="homeLbRows230"'), "H: the served homepage keeps the homepage leaderboard — →263 REMOVED-BY-SPEC (Emil 2026-11-29): no see-all strip is served; Posting guidelines rides the footer instead (was: the served homepage keeps See all plays and the homepage leaderboard)");
   } finally {
     child.kill("SIGKILL");
     fs.rmSync(tmp, { recursive: true, force: true });

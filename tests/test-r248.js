@@ -40,8 +40,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const app = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('src="app.js?v=254"'), "A: index pins app.js v242 (Round 248) — →249: now v243 (pin sweep)");
-  assert(home.includes('href="styles.css?v=244"'), "A: index pins styles v231 (Round 248) — →249: now v232 (pin sweep)");
+  assert(home.includes('src="app.js?v=256"'), "A: index pins app.js v242 (Round 248) — →249: now v243 (pin sweep)");
+  assert(home.includes('href="styles.css?v=246"'), "A: index pins styles v231 (Round 248) — →249: now v232 (pin sweep)");
 
   // Fix 1 — the rotation exists and the skip tries it BEFORE the old path
   assert(app.includes("const homeFun248 = {"), "A1: the fun-rotation state ships");
@@ -234,7 +234,8 @@ const pairOf = () => [...document.querySelectorAll("#homeBattleBody230 .hb230-ca
     assert(await page.evaluate(() => document.querySelector("#homeBattleBody230").innerHTML.includes("hb230-official240")), "B1: the official clarifier is back with the daily card");
 
     // ===== B2. Fix 2 — Share on Watch-board cards =====
-    await page.locator("#seeAllRow a").click();
+    /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
+    await page.locator(".hm252-endcard").click();
     await page.waitForSelector(".tile .tile-share-btn248", { timeout: 20000 });
     await page.waitForTimeout(800);
     const tileInfo = await page.evaluate(() => ({
@@ -297,7 +298,8 @@ const pairOf = () => [...document.querySelectorAll("#homeBattleBody230 .hb230-ca
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
     await page.waitForSelector("#homeBattle230:not([hidden])", { timeout: 30000 });
     await page.waitForTimeout(1200);
-    await page.locator("#seeAllRow a").click();
+    /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
+    await page.locator(".hm252-endcard").click();
     await page.waitForSelector('.tile[data-tile-id="75"] .tile-hf-btn', { timeout: 20000 });
     await page.locator('.tile[data-tile-id="75"] .tile-hf-btn').click();
     await page.waitForTimeout(1800);

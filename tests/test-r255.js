@@ -38,17 +38,17 @@ const css = read("public/styles.css");
 const serverJs = read("server.js");
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v249 / styles v238 (Round 255)");
+assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v249 / styles v238 (Round 255)");
 {
-  const order = ['<div class="hero view-home"', 'id="homeFeat230"', 'id="homeLb230"', 'id="homeMore230"', 'id="homeBattle230"', 'id="plays"', 'id="merchTeaser125"', 'class="final view-home"', 'class="trust view-home"', "<footer"];
+  const order = ['<div class="hero view-home"', 'id="homeFeat230"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
   assert(idx.every((i) => i > -1), "A: every section marker of the new order is present");
-  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: DOM order is hero → featured → leaderboard → more → battle → board → Hype Frame → final CTA → trust → footer");
+  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: DOM order is hero → featured → leaderboard → more → board → Hype Frame → battle → footer — →263 (Emil 2026-11-29): the battle moved below the Hype Frame card and the final CTA + trust sections are deleted (was: hero → featured → leaderboard → more → battle → board → Hype Frame → final CTA → trust → footer)");
   const lbSec = home.slice(home.indexOf('id="homeLb230"'), home.indexOf('id="homeMore230"'));
   assert(lbSec.includes('class="hlb230-head"') && lbSec.includes('id="homeLbRows230"') && lbSec.includes('id="homeLbTabMonth230"') && lbSec.includes('id="homeLbTabFame230"'), "A: the leaderboard section carries the head, both tabs and the rows host");
-  const moreSec = home.slice(home.indexOf('id="homeMore230"'), home.indexOf('id="homeBattle230"'));
+  const moreSec = home.slice(home.indexOf('id="homeMore230"'), home.indexOf('id="plays"'));
   assert(moreSec.includes('id="homeMoreGrid230"') && !moreSec.includes("homeLbRows230") && !moreSec.includes("hlb230-head"), "A: More Highlights is the rail only — no leaderboard markup remains inside it");
-  const battleSec = home.slice(home.indexOf('id="homeBattle230"'), home.indexOf('id="plays"'));
+  const battleSec = home.slice(home.indexOf('id="homeBattle230"'), home.indexOf('id="shop"'));
   assert(battleSec.includes('id="homeBattleBody230"') && !battleSec.includes("hb230-eyebrow") && !battleSec.includes("Which play wins?"), "A: the battle section is a bare render host — the eyebrow + question ride the opened render, not the static markup");
   const featSec = home.slice(home.indexOf('id="homeFeat230"'), home.indexOf('id="homeLb230"'));
   assert(featSec.includes('id="homeFeatBody230"'), "A: the featured section stands first under the hero with its render host");
@@ -228,7 +228,7 @@ assert($id("homeLb230").hidden === true, "B: an empty month hides the leaderboar
 
     // C1: the rendered order + the teaser's contents.
     const S = await page.evaluate(() => {
-      const ids = ["top", "homeFeat230", "homeLb230", "homeMore230", "homeBattle230", "plays", "merchTeaser125"];
+      const ids = ["top", "homeFeat230", "homeLb230", "homeMore230", "plays", "merchTeaser125", "homeBattle230"];
       const els = ids.map((id) => document.getElementById(id));
       let inOrder = true;
       for (let i = 1; i < els.length; i++) {

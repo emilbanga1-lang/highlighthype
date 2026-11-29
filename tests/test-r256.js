@@ -53,7 +53,7 @@ const BACKUP = path.join(ROOT, "..", "highlighthype-backups", "nightly", "2026-1
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=255"') && home.includes('href="styles.css?v=245"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
+assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
 const studio = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="hfReview215"'));
 {
   const steps = [...studio.matchAll(/data-hf-step256="([a-z]+)"/g)].map((m) => m[1]);

@@ -78,7 +78,7 @@ function assert(cond, msg) { if (cond) { oks++; } else { failures++; console.log
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v254 / styles v244 (Round 261)");
+assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v254 / styles v244 (Round 261)");
 // (a) the guard exists and boot arms it only for a plain home load
 assert(appJs.includes("function hhArmTopGuard261()") && appJs.includes("function hhPlainHomeLoad261(") && appJs.includes("function hhNavType261()"), "A(a): the Round 261 top guard ships (arm + eligibility + nav-type read)");
 assert(appJs.includes('history.scrollRestoration = "manual"'), "A(a): the guard takes over scroll restoration explicitly (the root cause was the unmanaged 'auto')");
@@ -103,7 +103,7 @@ assert(!home.includes("heroBattleLink230"), "A(b): the served markup carries no 
   const bodyAt = home.indexOf('id="homeFeatBody230"');
   assert(featAt > -1 && bannerAt > featAt && bodyAt > bannerAt, "A(c): the prize banner sits inside the Featured Play section, directly above the card body");
   assert(appJs.includes("🏆 HYPE OF THE MONTH · ${monthName.toUpperCase()} — Enter to Win Free Swag"), "A(c): the banner line is Emil's, with the month rendered from the live contest period");
-  assert(appJs.includes("Win a homepage feature, a social shoutout and free swag."), "A(c): the Featured standing line names the full prize (feature + shoutout + free swag)");
+  assert(!appJs.includes("Win a homepage feature, a social shoutout and free swag."), "A(c): →263 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured standing line no longer restates the prize — the banner above the card (asserted just above) is the single prize announcement (was: the Featured standing line names the full prize — feature + shoutout + free swag)");
   assert(home.includes("free HighlightHype swag</b>, claimed by a parent/guardian"), "A(c): How it works states the swag prize, claimed by a parent/guardian");
   assert(home.includes("your play just can't win — be featured and claim the free swag — until we have one"), "A(c): the upload contact note names the full prize as the cost of no guardian contact");
   assert(appJs.includes("The winner is featured on the homepage and claims free HighlightHype swag — always through a parent/guardian."), "A(c): the enter-contest form states the prize + the guardian claim");
@@ -291,7 +291,7 @@ try {
       return { h: f.offsetHeight, src: img.getAttribute("src"), nw: img.naturalWidth, nh: img.naturalHeight, padB: cs.paddingBottom, handle: f.textContent.includes("@HighlightHype_Official"), links };
     });
     assert(ft.src === "/logo-lockup-gold.png?v=261" && ft.nw === 799 && ft.nh === 533, "D(d): the footer serves the transparent PNG at its true size");
-    assert(ft.h < 326 && ft.h > 250, `D(d): the footer is measurably shorter at phone width (${ft.h}px, was 326px in the R260 state)`);
+    assert(ft.h >= 326 && ft.h < 348, `D(d): →263 (removed-by-spec, Emil 2026-11-29): the footer grew back by one wrapped line (${ft.h}px) because the Posting guidelines entry joined the footer link row and wraps it at phone width — the R261 logo fix itself stands (the boxless lockup, asserted above) (was: the footer is measurably shorter at phone width, 326px in the R260 state)`);
     assert(ft.padB === "36px", "D(d): the Round 148 bottom floor (36px) is respected, not exceeded or cut");
     assert(ft.handle && ft.links.includes("mailto:hello@highlighthype.com") && ft.links.includes("/terms") && ft.links.includes("/privacy") && ft.links.includes("/about"), "D(d): the handle and the Contact / Terms / Privacy / Our Story links all survive");
     // (a) the refresh itself: scroll deep, reload, stay at top

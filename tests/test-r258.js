@@ -74,7 +74,7 @@ function solidPng(w, h, r, g, b) {
 const DESIGN_MAGENTA = solidPng(24, 30, 255, 0, 255).toString("base64");
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=255"') && home.includes('href="styles.css?v=245"'), "A: asset pins — app.js v253 / styles v243 (→260 pin bump; v252/v241 at Round 258)");
+assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v253 / styles v243 (→260 pin bump; v252/v241 at Round 258)");
 // Scope A removals: none of the v2 working surfaces render in
 // the customer studio any more (Emil's 19:15/19:17 direction).
 for (const gone of ['id="hfImageStyles"', 'id="hfAvatarCard244"', 'id="hfAvatarRetry244"', 'id="hfFenceAuto229"', 'id="hfRowPhoto215"', 'id="hfPhotoPanel215"', 'id="hfClipRow211"', 'id="hfClipArea211"', 'id="hfVideo"', 'id="hfStripWrap"', 'id="hfStrip"', 'id="hfFreeze"', 'id="hfScrub"', 'id="hfUploadBtn222"', 'id="hfChangePlay256"', 'id="hfFrozenWrap"'])

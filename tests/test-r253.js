@@ -61,7 +61,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins + markers ----
-assert(home.includes('href="styles.css?v=244"') && home.includes('src="app.js?v=254"'), "A: asset pins — app.js v247 / styles v236 (Round 253)");
+assert(home.includes('href="styles.css?v=246"') && home.includes('src="app.js?v=256"'), "A: asset pins — app.js v247 / styles v236 (Round 253)");
 assert(css.includes("Round 253") && appJs.includes("Round 253"), "A: the Round 253 markers ship in app.js + styles.css");
 assert(!serverJs.includes("Round 253"), "A: server.js carries no Round 253 code — both fixes are client-only");
 
@@ -219,8 +219,9 @@ const waitFor = async (page, fn, timeoutMs, label) => {
   throw new Error("FAIL: timed out waiting for " + label);
 };
 const openFeedOn71 = async (page) => {
-  await page.waitForSelector("#seeAllRow a", { timeout: 30000 });
-  await page.locator("#seeAllRow a").click();
+  await page.waitForSelector(".hm252-endcard", { timeout: 30000 });
+  /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
+    await page.locator(".hm252-endcard").click();
   await page.waitForSelector('.tile-tap[onclick*="openPlay189(71, this)"]', { state: "visible", timeout: 30000 });
   await page.locator('.tile-tap[onclick*="openPlay189(71, this)"]').first().click();
   return waitFor(page, () => {
@@ -271,8 +272,9 @@ const boardState = (page) => page.evaluate(() => ({
     // D2 (FIX 2): board tile → studio → Back to board → the board.
     {
       const { ctx, page } = await newPage(browser, PORT);
-      await page.waitForSelector("#seeAllRow a", { timeout: 30000 });
-      await page.locator("#seeAllRow a").click();
+      await page.waitForSelector(".hm252-endcard", { timeout: 30000 });
+      /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
+    await page.locator(".hm252-endcard").click();
       await page.waitForSelector('button.tile-hf-btn[onclick*="openHypeFrame(71)"]', { state: "visible", timeout: 30000 });
       await page.locator('button.tile-hf-btn[onclick*="openHypeFrame(71)"]').first().click();
       await page.waitForSelector("#hfBackBtn246", { state: "visible", timeout: 30000 });

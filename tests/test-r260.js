@@ -74,7 +74,7 @@ const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 const studio = home.slice(home.indexOf('id="hfStudio"'), home.indexOf('id="hfThanks250"'));
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=255"') && home.includes('href="styles.css?v=245"'), "A: asset pins — app.js v255 / styles v245 (Round 260, bumped →262)");
+assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v255 / styles v245 (Round 260, bumped →262)");
 // The header, as pictured.
 assert(studio.includes('class="hf-head260"') && studio.includes('<h3 class="hf-title260">Hype Frame Studio</h3>'), "A: the studio header carries 'Hype Frame Studio'");
 assert(studio.includes('<p class="hf-tag260"><span class="hf-rule260" aria-hidden="true"></span><span class="hf-tag-text260">Your moment. Your hoodie.</span><span class="hf-rule260" aria-hidden="true"></span></p>'), "A: the tagline 'Your moment. Your hoodie.' is flanked by gold rules");
@@ -108,7 +108,7 @@ for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   assert(appJs.includes('hfPickBackText197("name_number")'), "A: entry defaults the personalization to name + number (init picks the mode)");
 }
 // The left pane: toggle + other-side card.
-assert(studio.includes('id="hfStageSide260"') && studio.includes('id="hfGarmentFlip206"') && studio.includes('id="hfSideCard260"'), "A: the side column carries the Front/Back toggle + the other-side card");
+assert(!studio.includes('id="hfStageSide260"') && studio.includes('id="hfGarmentFlip206"') && studio.includes('id="hfSideCard260"') && studio.includes('class="seg hf-garment-flip206 hf-flip-overlay263"') && studio.includes('class="hf-sidecard260 hf-sidecard-overlay263"'), "A: →263 REMOVED-BY-SPEC (Emil 2026-11-29): the side column is gone — the Front/Back toggle + the other-side card ride the stage as overlays (was: the side column carries the Front/Back toggle + the other-side card)");
 assert(studio.includes('id="hfThumbImg260"') && studio.includes('id="hfThumbPrint260"') && studio.includes('id="hfThumbCrest260"') && studio.includes('id="hfThumbCap260"'), "A: the side card is a real miniature stage (garment, print, crest, caption)");
 {
   const flip = studio.slice(studio.indexOf('id="hfGarmentFlip206"'), studio.indexOf('id="hfGarmentFlip206"') + 600);
@@ -397,14 +397,14 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       await mob.waitForFunction(() => hfState.frozen && !!hfState.printDataUrl, null, { timeout: 30000 });
       await mob.waitForTimeout(500);
       const M = await mob.evaluate(() => {
-        const R = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), right: Math.round(r.right) }; };
+        const R = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), bottom: Math.round(r.bottom) }; };
         const pane = R(".hf-pane260");
         const cards = [...document.querySelectorAll("#hfStyleCards256 .hf-stylecard256")].map((c) => Math.round(c.getBoundingClientRect().right));
-        return { title: R(".hf-title260"), prev: R(".hf-prev260"), pane, side: R("#hfStageSide260"), stage: R("#hfGarmentStage206"), cardOverflow: cards.some((rt) => rt > pane.right + 1), scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth, reviewLabel: document.querySelector("#hfReviewBtn215").textContent.trim() };
+        return { title: R(".hf-title260"), prev: R(".hf-prev260"), pane, side: R("#hfStageSide260"), stage: R("#hfGarmentStage206"), flip: R("#hfGarmentFlip206"), card: R("#hfSideCard260"), cardOverflow: cards.some((rt) => rt > pane.right + 1), scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth, reviewLabel: document.querySelector("#hfReviewBtn215").textContent.trim() };
       });
       assert(M.title && M.title.w > 200, "D: the phone screen carries the studio header");
       assert(M.prev && M.pane && M.pane.y > M.prev.y && M.pane.x === M.prev.x, "D: the phone stacks the same screen in one column (preview, then controls)");
-      assert(M.stage && M.side && M.side.y >= M.stage.y, "D: the phone preview keeps the stage + side column together");
+      assert(M.side === null && M.stage && M.flip && M.card && M.flip.x >= M.stage.x && M.flip.right <= M.stage.right && M.flip.y >= M.stage.y && M.card.right <= M.stage.right && M.card.bottom <= M.stage.bottom + 2 && M.card.h >= 84 && M.card.h <= 96, "D: →263 REMOVED-BY-SPEC (Emil 2026-11-29): no side column on the phone — the flip pill + the small other-side card (84–96px) overlay the stage, inside its box (was: the phone preview keeps the stage + side column together)");
       assert(M.cardOverflow === false && M.scrollW <= M.innerW, "D: nothing overflows the phone's width");
       assert(M.reviewLabel === "Review My Hoodie ›", "D: the phone's Review button carries the exact label");
       await mob.close();
