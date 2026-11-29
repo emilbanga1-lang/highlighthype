@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=246" />
+<link rel="stylesheet" href="styles.css?v=247" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -543,6 +543,13 @@
          every width now (wired at the end of app.js to the same
          goSubmit the FAB uses). -->
     <button type="button" class="post-play-btn" id="postPlayBtn">+ Post a Play</button>
+    <!-- Round 265 (2026-11-29, Emil's C3 concept): the brand
+         film now lives in the first-visit intro overlay; this
+         header control replays it on demand at any time. On
+         phone widths the bar has no room for it, so the menu
+         carries the same control instead (styles.css gates
+         each by width). -->
+    <button type="button" class="brand-film265" id="brandFilmBtn265"><span aria-hidden="true">▶</span> Brand film</button>
     <!-- Round 12 (2026-11-05): the header store control (Round 9's
          button, Round 10's muted pill, Round 11's plain "Swag"
          link) is GONE — the owner found it weirdly floating in
@@ -588,6 +595,9 @@
            entry instead — wired to the same goSubmit as the
            pill and the floating button. -->
       <button type="button" id="menuPost222">+ Post a Play</button>
+      <!-- Round 265: the phone-width home of the Brand film
+           replay (the header bar carries it on wider screens). -->
+      <button type="button" id="menuBrandFilm265">▶ Brand film</button>
       <button type="button" id="menuHf125">📸 Hype Frame</button>
       <a class="nav-swag" href="/store">Swag Shop — Rep The Hype</a>
     </nav>
@@ -619,47 +629,35 @@
   </div>
 </div>
 
-<!-- ============ HERO ============ -->
-<div class="hero view-home" id="top">
-  <div class="hero-media">
-    <!-- Round 233 (2026-11-27): the hero carries BOTH film URLs
-         and no src — app.js's heroFilmUrl233 picks full vs lite
-         by connection class before anything is fetched, and on
-         the slowest class (2g / save-data) nothing is fetched
-         until #heroPlay233 is tapped.
-         Round 239 (2026-11-27): a third URL rides along —
-         data-src-mobile is the ~1.27 Mbps mid tier. A reported
-         3g and the no-API phone fallback start there (an iPhone
-         on WiFi was getting the 368 kbps lite film and looked
-         blurry), and a fallback-started hero upgrades itself
-         to the full film once playback runs smoothly. -->
-    <video id="heroVideo" data-src="/hero-film.mp4" data-src-lite="/hero-film-lite.mp4" data-src-mobile="/hero-film-mobile.mp4" poster="/hero-poster.jpg" autoplay loop playsinline preload="auto" aria-label="HighlightHype commercial — six sports, one movement"></video>
+<!-- ============ INTRO (Round 265) ============ -->
+<!-- Round 265 (2026-11-29, Emil's C3 concept, approved after
+     the intro/C3 mocks): the brand film leaves the homepage
+     flow and becomes a first-visit INTRO — a full-screen
+     overlay that plays the film once per device and is then
+     dismissed (Skip, the film ending, or the Watch highlights
+     button). The header's Brand film control replays it on
+     demand. The film element below is the SAME asset the hero
+     carried (hero-film.mp4 + its connection-picked renditions,
+     the same poster) — no new video file; the Round 233/239
+     pick and upgrade helpers in app.js drive it unchanged.
+     The overlay starts hidden; app.js (the Round 265 block)
+     shows it only on a plain first homepage landing and sets
+     the device flag the moment it shows. It never appears on
+     deep links or sub-pages. -->
+<div class="intro265" id="homeIntro265" hidden role="dialog" aria-modal="true" aria-label="HighlightHype — the brand film">
+  <video id="introVideo265" data-src="/hero-film.mp4" data-src-lite="/hero-film-lite.mp4" data-src-mobile="/hero-film-mobile.mp4" poster="/hero-poster.jpg" playsinline preload="auto" aria-label="HighlightHype commercial — six sports, one movement"></video>
+  <div class="intro265-scrim" aria-hidden="true"></div>
+  <div class="intro265-top">
+    <img class="intro265-mark" src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" />
+    <button type="button" class="intro265-skip" id="introSkip265">Skip intro ✕</button>
   </div>
-  <div class="hero-scrim"></div>
-  <div class="wrap hero-content">
-    <h1>Every athlete deserves the <span class="lime">hype.</span></h1>
-    <p class="hero-sub hero-sub125">Watch youth sports highlights. Vote for your favorite plays.</p>
-    <div class="hero-ctas">
-      <a class="btn btn-lime btn-hero" href="#deck" data-tablink="plays"><svg width="13" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Watch Highlights</a>
-    </div>
-    <!-- Round 230 (2026-11-27, Emil's B2 homepage): an explainer
-         line rode under the hero CTAs here, replacing the old
-         "Opens the full-screen feed" caption idea. Round 259
-         (2026-11-28, Emil): that line is gone — its sentence
-         moved up into the hero sub-line, and the hero is shorter
-         by the line's footprint so the Featured Play starts
-         higher. The second hero path — the "Vote in Today's
-         Battle" anchor that renderHomeBattle230 used to insert
-         into .hero-ctas on battle days — is gone (Round
-         261, 2026-11-28, Emil: it "looks odd here now"); the
-         hero carries the one Watch Highlights path again. -->
+  <div class="intro265-bottom">
+    <p class="intro265-kicker">Youth sports highlights</p>
+    <h1 class="intro265-title">Your moment.<br /><span class="gold">Your hype.</span></h1>
+    <button type="button" class="intro265-sound" id="introSound265" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor"/><path class="intro265-snd-x" d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path class="intro265-snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.8a9.2 9.2 0 0 1 0 12.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" hidden/></svg><span id="introSoundLabel265">Sound off</span></button>
+    <button type="button" class="intro265-play" id="introPlay265" hidden><svg width="13" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Watch the film</button>
+    <button type="button" class="intro265-watch" id="introWatch265">Watch highlights</button>
   </div>
-  <button type="button" class="hero-mute is-muted" id="heroMute" aria-label="Unmute the film"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="hm-waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="hm-waves" d="M18.4 5.8a9.2 9.2 0 0 1 0 12.4"/><line class="hm-slash" x1="3" y1="3" x2="21" y2="21"/></svg><span>Sound</span></button>
-  <!-- Round 233: the tap-to-play affordance for the slowest
-       connections — hidden unless the hero controller holds
-       the film back (heroHeld233); its tap loads the lite
-       film and starts it. -->
-  <button type="button" class="hero-play233" id="heroPlay233" hidden><svg width="13" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Watch the film</button>
 </div>
 
 <!-- Round 230 (2026-11-27): the B2 homepage sections — Emil
@@ -691,29 +689,46 @@
      board-under strip, the closing upload section and the
      trust strip are deleted, and the Featured card's
      standing shrank to one line (the banner carries the
-     prize). -->
-<!-- Round 230: Featured Play + monthly standing — ONE combined
-     card, rendered by renderHomeFeatured230 from
-     CONTEST.entries[0] (the same #1 renderMonth features) with
-     the standing folded into the card. Hidden when the month
-     has no entries.
-     →255: FIRST under the hero now (see the Round 230 block
-     note above for the new order). -->
-<section class="home-feat230 view-home" id="homeFeat230" hidden>
-  <div class="wrap">
-    <!-- Round 261 (2026-11-28, Emil): the prize banner sits
-         DIRECTLY above the Featured Play card, inside the
-         section, so it shares the card's life — it paints only
-         when a #1 entry exists, and renderHomeFeatured230
-         fills its line from the live contest period (the
-         banner rolls into the next month on its own). Emil's
-         words: "🏆 HYPE OF THE MONTH · NOVEMBER 2026 — Enter
-         to Win Free Swag" — free swag is BACK as part of the
-         prize (his 2026-11-28 reversal of the 2026-11-04
-         removal; Terms §6 and the contest copy flipped back
-         in the same round). -->
+     prize).
+     →265 (2026-11-29): Emil's C3 concept — the film hero
+     leaves the homepage for the first-visit intro overlay
+     (the INTRO block above), and the Swipe Feed takes the
+     top: Swipe Feed → banner → Leaderboard → More
+     Highlights → the board → the Hype Frame card → Today's
+     Battle → footer. -->
+<!-- Round 265 (2026-11-29, Emil's C3 concept): the SWIPE FEED
+     is the homepage's top section now — one big contest play
+     at a time, in leaderboard order, the leader first. It
+     replaces the Featured Play card outright (the feed's
+     first card IS the leader). Cards render from
+     CONTEST.entries via renderHomeFeed265 in app.js; a drag
+     or swipe never casts a vote (the Round 252 rule), the
+     Vote button rides the same toggleVote mechanics as every
+     other surface, and a media tap opens the play in Watch
+     through the leaderboard's own feed list. The Round 261
+     prize banner rides directly under the feed, inside this
+     section, painted by the same renderer under the same
+     condition as before (a #1 entry exists). -->
+<section class="home-feed265 view-home" id="homeFeed265" hidden>
+  <!-- Round 265: the wrap carries the page's #top anchor
+       (the hero carried it through Round 264; the brand
+       mark's href="#top" and goHome's clean hash land at
+       the top of the home flow here now). -->
+  <div class="wrap" id="top">
+    <div class="hfeed265-head">
+      <span class="sec-tag">Watch highlights</span>
+      <h2 class="hfeed265-title">Swipe Feed</h2>
+    </div>
+    <div class="hfeed265-track" id="homeFeedTrack265"></div>
+    <p class="hfeed265-hint" id="homeFeedHint265">‹&nbsp; Swipe for next &nbsp;›</p>
+    <div class="hfeed265-dots" id="homeFeedDots265" aria-hidden="true"></div>
+    <!-- Round 261 (2026-11-28, Emil): the prize banner —
+         "🏆 HYPE OF THE MONTH · NOVEMBER 2026 — Enter to Win
+         Free Swag", the month taken from the live contest
+         period so it rolls forward on its own. →265: it sits
+         directly below the Swipe Feed now (it rode above the
+         Featured Play card through Round 264). -->
     <div class="home-prize-banner261" id="homePrizeBanner261" hidden></div>
-    <div id="homeFeatBody230"></div>
   </div>
 </section>
 
@@ -2798,6 +2813,6 @@
   </div>
 </div>
 
-<script src="app.js?v=257"></script>
+<script src="app.js?v=258"></script>
 </body>
 </html>

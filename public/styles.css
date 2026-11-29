@@ -4324,7 +4324,7 @@ body.feed-open189{overflow:hidden}
    the store / page-sub / studio home-stack rules treat them
    exactly like the hero and the merch card.
    ================================================================ */
-.home-battle230[hidden],.home-feat230[hidden],.home-more230[hidden]{display:none}
+.home-battle230[hidden],.home-feed265[hidden],.home-more230[hidden]{display:none}
 /* Round 261 (2026-11-28, Emil): the prize banner directly
    above the Featured Play card — free swag is back in the
    prize (see the banner note in index.html). Gold strip in
@@ -4451,6 +4451,73 @@ body.feed-open189{overflow:hidden}
 .hlb230-more240{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);font-weight:700;font-size:14px;cursor:pointer;font-family:"Archivo",sans-serif}
 
 /* ================================================================
+   Round 265 (2026-11-29, Emil's C3 concept): the first-visit
+   film INTRO overlay, the header's Brand film replay control,
+   and the SWIPE FEED that replaces the Featured Play card at
+   the top of the homepage. Palette and type are the site's
+   own; the intro follows Emil's approved intro mock (full-
+   screen film, Skip top-right, tagline + sound row + gold
+   Watch highlights at the bottom). The feed's top padding
+   (22px, set in the Round 247 block above where the featured
+   card's rule stood) is a PAGE-TOP offset — the feed is the
+   first section now — not a section separation; every
+   boundary below it keeps the 40px rhythm.
+   ================================================================ */
+/* header replay control — the bar carries it on wide screens;
+   on phones the menu carries it instead (see the menu rule). */
+.brand-film265{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--line2);color:var(--white);font:inherit;font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.brand-film265 span{color:var(--gold);font-size:11px}
+.brand-film265:hover{background:rgba(255,255,255,.07)}
+@media(max-width:760px){ .brand-film265{display:none} }
+@media(min-width:761px){ #menuBrandFilm265{display:none} }
+/* the intro overlay */
+body.intro-open265{overflow:hidden}
+.intro265{position:fixed;inset:0;z-index:120;background:#000;overflow:hidden}
+.intro265[hidden]{display:none}
+.intro265 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.intro265-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.18) 26%,rgba(0,0,0,0) 45%,rgba(0,0,0,.45) 66%,rgba(0,0,0,.9) 88%,rgba(0,0,0,.97) 100%)}
+.intro265-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:9px;padding:16px}
+.intro265-mark{height:30px;width:auto}
+.intro265-skip{margin-left:auto;color:#fff;font:inherit;font-size:13.5px;font-weight:700;background:rgba(10,10,10,.42);border:1px solid rgba(255,255,255,.35);padding:7px 13px;border-radius:999px;cursor:pointer}
+.intro265-bottom{position:absolute;left:0;right:0;bottom:0;padding:0 20px calc(26px + env(safe-area-inset-bottom,0px))}
+.intro265-kicker{font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.intro265-title{font-family:"Anton",sans-serif;font-style:italic;font-size:43px;line-height:1;text-transform:uppercase;color:#fff;margin:0}
+.intro265-title .gold{color:var(--gold)}
+.intro265-sound{display:flex;align-items:center;gap:7px;margin-top:20px;background:none;border:0;color:rgba(255,255,255,.85);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0}
+.intro265-play{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:14px;background:rgba(10,10,10,.5);border:1.5px solid rgba(255,255,255,.6);color:#fff;font:inherit;font-size:15.5px;font-weight:800;border-radius:999px;cursor:pointer}
+.intro265-play[hidden]{display:none}
+.intro265-watch{display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;padding:16px;background:var(--gold);color:#191300;border:0;font:inherit;font-size:16.5px;font-weight:800;border-radius:999px;cursor:pointer}
+/* the swipe feed */
+.home-feed265{padding-bottom:4px}
+.hfeed265-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:clamp(30px,5vw,44px);margin:0;line-height:1.05}
+.hfeed265-track{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:18px -20px 0;padding:0 20px;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.hfeed265-track::-webkit-scrollbar{display:none}
+@media(min-width:860px){ .hfeed265-track{max-width:820px;margin-left:auto;margin-right:auto;padding:0} }
+.hfeed265-card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.hfeed265-media{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer}
+.hfeed265-media img,.hfeed265-media video{width:100%;height:100%;object-fit:cover;display:block}
+.hfeed265-body{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
+.hfeed265-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hfeed265-chip{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);display:inline-flex;align-items:center;gap:.4em}
+.hfeed265-chip.gold{border-color:var(--gold);color:var(--gold)}
+.hfeed265-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:21px;line-height:1.15;margin:0}
+.hfeed265-title .who{color:var(--gold)}
+.hfeed265-vote{margin-top:auto;padding-top:12px}
+.hfeed265-vote .feat-vote134{margin-top:0}
+.hfeed265-hint{text-align:center;color:var(--muted);font-weight:700;font-size:14px;margin:14px 0 0}
+.hfeed265-hint[hidden]{display:none}
+.hfeed265-dots{display:flex;justify-content:center;gap:7px;margin-top:9px}
+.hfeed265-dots i{width:7px;height:7px;border-radius:50%;background:#3a3a34}
+.hfeed265-dots i.on{background:var(--gold);width:9px;height:9px;margin-top:-1px}
+.home-feed265 .home-prize-banner261{margin:18px 0 0}
+.hfeed265-end{align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#171307,var(--card2));border-color:var(--gold)}
+.hfeed265-end-inner{padding:34px 22px}
+.hfeed265-end-big{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:24px;line-height:1.15;margin:0}
+.hfeed265-end-sub{color:var(--muted);font-weight:600;font-size:14px;margin:8px 0 0}
+.hfeed265-end-btn{margin-top:16px;background:var(--gold);color:#171200;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+@media(prefers-reduced-motion:reduce){ .hfeed265-track{scroll-snap-type:x proximity} }
+
+/* ================================================================
    Round 232 (2026-11-27): Emil's phone-review fixes.
    - .crown-ic227 is hardened in place in the Round 227 block
      above (the giant-crown cause + fix are documented there).
@@ -4531,7 +4598,7 @@ body.plays-view236 .float-submit{display:none}
 :root{--sec-gap:40px}
 /* Homepage stacked sections */
 .home-battle230{padding-top:var(--sec-gap)}
-.home-feat230{padding-top:calc(var(--sec-gap) - 4px)}
+.home-feed265{padding-top:22px}
 .home-more230{padding-top:calc(var(--sec-gap) - 4px);padding-bottom:30px}
 .merch-teaser125{padding-top:var(--sec-gap)}
 /* Athlete page blocks */

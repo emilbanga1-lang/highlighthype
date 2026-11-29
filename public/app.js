@@ -7970,6 +7970,126 @@ function heroMusicWanted125() { return hhStorageGet("hh_music") !== "off"; }
   });
 })();
 
+/* ---------------- Round 265 (2026-11-29, Emil's C3
+   concept): the first-visit film INTRO. The brand film left
+   the homepage flow (the hero section is gone from the
+   markup) and now plays as a full-screen intro overlay —
+   ONCE per device: the hhIntroSeen265 localStorage flag is
+   set the moment the intro is shown, so a mid-load abandon
+   never loops it and no later load on that device auto-shows
+   it again. Dismissal: the Skip intro control (always
+   visible), the film ending (the intro's copy does not
+   loop), or the gold Watch highlights button. The film
+   starts MUTED — autoplay rules — with a visible sound
+   toggle that is the visitor's to flip; the standing
+   hh_music preference is not consulted here (Emil's intro
+   spec: muted start, sound offered). While the overlay is
+   up, body.intro-open265 locks the page behind it (styles).
+   The film element is the hero's own asset set — the Round
+   233 connection pick (heroFilmUrl233) and its tap-class
+   hold (heroHeld233, answered by the overlay's own Watch
+   the film button) and the Round 239 self-upgrade all drive
+   it unchanged; nothing new is fetched. The intro can only
+   auto-show on a PLAIN homepage landing — the Round 261
+   plain-load test decides (deep links, play/studio/private
+   links, approval pages and every explicit target fail it),
+   and it is evaluated once, here at script run: in-app view
+   changes later in the session never re-open it. The
+   header's Brand film control (bar on wide screens, menu on
+   phones) replays it on demand regardless of the flag. The
+   Round 261 top guard arms on these same loads; its leaps
+   target the page top, which the scroll lock holds still —
+   the guard and the overlay never fight. */
+let introOpen265 = false;
+function introSeen265() {
+  /* The flag rides the house storage helper (Round 1: the
+     guarded wrapper with its cookie fallback — raw storage
+     is touched nowhere else in this file). */
+  try { return typeof hhStorageGet === "function" && hhStorageGet("hhIntroSeen265") === "1"; } catch (e) { return false; }
+}
+function introMarkSeen265() {
+  try { if (typeof hhStorageSet === "function") hhStorageSet("hhIntroSeen265", "1"); } catch (e) { /* storage denied — the intro simply may greet again next visit */ }
+}
+function introShouldShow265() {
+  try {
+    if (introSeen265()) return false;
+    if (typeof hhPlainHomeLoad261 !== "function" || typeof location === "undefined" || !location) return false;
+    const path = String(location.pathname || "/").replace(/\/+$/, "") || "/";
+    let target = false;
+    try { const sp = new URLSearchParams(location.search || ""); if (sp.has("view") || sp.has("hf_order")) target = true; } catch (e) { /* the hash checks inside the plain-load test still stand */ }
+    return hhPlainHomeLoad261(path, target);
+  } catch (e) { return false; }
+}
+function introSyncSound265() {
+  const v = $("#introVideo265"), btn = $("#introSound265"), lbl = $("#introSoundLabel265");
+  if (!v || !btn) return;
+  const muted = !!v.muted;
+  btn.setAttribute("aria-pressed", String(!muted));
+  btn.classList.toggle("is-on", !muted);
+  if (lbl) lbl.textContent = muted ? "Sound off" : "Sound on";
+  const x = btn.querySelector(".intro265-snd-x"), w = btn.querySelector(".intro265-snd-waves");
+  if (x) x.hidden = !muted;
+  if (w) w.hidden = muted;
+}
+function openIntro265() {
+  const ov = $("#homeIntro265"), v = $("#introVideo265");
+  if (!ov || !v || introOpen265) return;
+  introOpen265 = true;
+  introMarkSeen265();
+  ov.hidden = false;
+  try { if (typeof document !== "undefined" && document.body) document.body.classList.add("intro-open265"); } catch (e) { /* the overlay still covers the screen */ }
+  const pb = $("#introPlay265");
+  const held = (typeof heroHeld233 === "function") && heroHeld233(v);
+  if (held) {
+    /* Tap-class connection: nothing is fetched until the
+       visitor asks — the poster carries the intro and the
+       Watch the film button is the door (the heroPlay233
+       pattern, on the overlay's own button). */
+    if (pb) pb.hidden = false;
+    return;
+  }
+  if (pb) pb.hidden = true;
+  if (v.dataset && !v.getAttribute("src")) { const u = (typeof heroFilmUrl233 === "function") ? heroFilmUrl233(v) : v.dataset.src; if (u) v.src = u; }
+  v.muted = true;
+  introSyncSound265();
+  const p = v.play(); if (p && p.catch) p.catch(() => {});
+  if (typeof heroArmUpgrade239 === "function") heroArmUpgrade239(v);
+}
+function closeIntro265() {
+  const ov = $("#homeIntro265"), v = $("#introVideo265");
+  if (!ov) return;
+  introOpen265 = false;
+  try { if (v) v.pause(); } catch (e) { /* already still */ }
+  ov.hidden = true;
+  try { if (typeof document !== "undefined" && document.body) document.body.classList.remove("intro-open265"); } catch (e) { /* the overlay is hidden either way */ }
+}
+window.openIntro265 = openIntro265;
+window.closeIntro265 = closeIntro265;
+(function initIntro265() {
+  try {
+    if (typeof document === "undefined" || !document || typeof document.getElementById !== "function") return;
+    const ov = document.getElementById("homeIntro265"); if (!ov) return;
+    const v = document.getElementById("introVideo265");
+    const skip = document.getElementById("introSkip265"); if (skip) skip.addEventListener("click", () => closeIntro265());
+    const watch = document.getElementById("introWatch265"); if (watch) watch.addEventListener("click", () => closeIntro265());
+    if (v) v.addEventListener("ended", () => closeIntro265());
+    const snd = document.getElementById("introSound265");
+    if (snd && v) snd.addEventListener("click", () => { v.muted = !v.muted; if (!v.muted) { const q = v.play(); if (q && q.catch) q.catch(() => {}); } introSyncSound265(); });
+    const pb = document.getElementById("introPlay265");
+    if (pb && v) pb.addEventListener("click", () => {
+      try { v.dataset.hh233started = "1"; } catch (e) { /* a stub dataset cannot hold the flag — the src below still starts this once */ }
+      pb.hidden = true;
+      if (!v.getAttribute("src")) { const u = (typeof heroFilmUrl233 === "function") ? heroFilmUrl233(v) : (v.dataset && v.dataset.srcLite); if (u) v.src = u; }
+      v.muted = true;
+      introSyncSound265();
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+    });
+    const bf = document.getElementById("brandFilmBtn265"); if (bf) bf.addEventListener("click", () => openIntro265());
+    const mf = document.getElementById("menuBrandFilm265"); if (mf) mf.addEventListener("click", () => { if (typeof closeMenu === "function") closeMenu(false); openIntro265(); });
+    if (introShouldShow265()) openIntro265();
+  } catch (e) { /* the intro is a welcome mat — a hiccup here never breaks the page */ }
+})();
+
 /* ---------------- countdown ---------------- */
 (function () {
   const cd = $("#countdown"); if (!cd) return;
@@ -14043,50 +14163,169 @@ function homeBattleSkip230() {
   else if (typeof scrollBoardIntoView122 === "function") scrollBoardIntoView122();
 }
 
-function renderHomeFeatured230() {
-  const sec = document.getElementById("homeFeat230");
-  const body = document.getElementById("homeFeatBody230");
-  if (!sec || !body) return;
-  const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
-  const h = entries.length ? entries[0] : null;
-  if (!h) { sec.hidden = true; body.innerHTML = ""; return; }
+/* ---------------- Round 265 (2026-11-29, Emil's C3
+   concept): the SWIPE FEED — the homepage's top section.
+   One big contest play at a time, in the contest's own
+   leaderboard order (CONTEST.entries, votes desc — the same
+   list renderHomeLb230 paints below), the leader first, and
+   every approved contest play in the feed. It replaces the
+   Round 230 Featured Play card outright: the feed's first
+   card IS the leader, so the athlete still appears exactly
+   once in the upper half (renderHomeMore230's exclusion of
+   entries[0] stands untouched).
+   A card's media tap opens the play in Watch through the
+   leaderboard's own opener (homeLbOpenPlay243), so swiping
+   onward inside Watch moves through the same rankings. The
+   Vote button is the featured card's own button — same
+   toggleVote mechanics, same eligibility and voted state,
+   and toggleVote's loadData refresh repaints this feed (and
+   the leaderboard under it) through renderHome230, with the
+   visitor's place in the feed preserved (homeFeedIdx265).
+   The drag guard follows the Round 252 rail pattern exactly:
+   pointer travel past 8px marks the gesture a drag and the
+   click it ends with is swallowed at document capture — a
+   swipe can never cast a vote or open a play on release.
+   The track does not loop: after the last play sits an end
+   card pointing at the leaderboard. */
+let homeFeedIdx265 = 0;
+let homeFeedDrag265 = null;
+let homeFeedSwallow265 = 0;
+function homeFeedCard265(h, i) {
   const label = homeAthleteLabel230(h);
   const votes = h.voteCount;
-  const [y, m] = String(CONTEST.period || "").split("-").map(Number);
-  const monthName = y && m && typeof MONTHS !== "undefined" ? `${MONTHS[m - 1]} ${y}` : "";
-  /* Round 261: the prize banner directly above this card —
+  const views = Number(h.viewCount) >= 1 ? `<span class="hm230-watches">▶ ${fmtCount151(h.viewCount)}</span>` : "";
+  const rankChip = i === 0 ? `<span class="hfeed265-chip gold">${CROWN227} Currently #1</span>` : "";
+  const voteBtn = h.isSample
+    ? `<span class="feat-vote134 is-static">${CROWN227} <b>${votes}</b> this month vote${votes === 1 ? "" : "s"}</span>`
+    : `<button type="button" class="feat-vote134${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)"><span class="feat-vote-label134">${h.hasVoted ? "✓ Voted for this play" : "Vote for this play"}</span><span class="feat-vote-count134">${votes} vote${votes === 1 ? "" : "s"}</span></button>`;
+  return `<article class="hfeed265-card">
+    <div class="hfeed265-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(shortTitle(h.title))}" onclick="homeLbOpenPlay243(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeLbOpenPlay243(${h.id})}">${homePosterMedia230(h, i === 0 ? ' fetchpriority="high" decoding="async"' : ' decoding="async"')}<span class="feat230-disc"><svg width="24" height="27" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>${views}</div>
+    <div class="hfeed265-body">
+      <div class="hfeed265-chips">${rankChip}<span class="hfeed265-chip">${esc(cap(h.sport))}</span></div>
+      <h3 class="hfeed265-title"><span class="who">${esc(label)}</span> · ${esc(shortTitle(h.title))}</h3>
+      <div class="hfeed265-vote">${voteBtn}</div>
+    </div>
+  </article>`;
+}
+function homeFeedEndCard265() {
+  return `<article class="hfeed265-card hfeed265-end">
+    <div class="hfeed265-end-inner">
+      <p class="hfeed265-end-big">That’s every play in the race</p>
+      <p class="hfeed265-end-sub">The standings move with every vote.</p>
+      <button type="button" class="hfeed265-end-btn" onclick="homeFeedSeeLb265()">See the leaderboard ↓</button>
+    </div>
+  </article>`;
+}
+/* The end card's door: the site's established leaderboard
+   landing (tab + full board + scroll), unchanged. */
+window.homeFeedSeeLb265 = () => { if (typeof homeLbLanding232 === "function") homeLbLanding232("month"); };
+function homeFeedDots265(count) {
+  const dots = document.getElementById("homeFeedDots265");
+  if (!dots) return;
+  dots.innerHTML = Array.from({ length: count }, () => "<i></i>").join("");
+  homeFeedSyncDots265();
+}
+function homeFeedSyncDots265() {
+  const dots = document.getElementById("homeFeedDots265");
+  if (!dots || !dots.children) return;
+  for (let i = 0; i < dots.children.length; i++) { const d = dots.children[i]; if (d && d.classList) d.classList.toggle("on", i === homeFeedIdx265); }
+}
+function renderHomeFeed265() {
+  const sec = document.getElementById("homeFeed265");
+  const track = document.getElementById("homeFeedTrack265");
+  if (!sec || !track) return;
+  const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
+  const banner261 = document.getElementById("homePrizeBanner261");
+  if (!entries.length) {
+    sec.hidden = true;
+    track.innerHTML = "";
+    if (banner261) banner261.hidden = true;
+    const dots0 = document.getElementById("homeFeedDots265"); if (dots0) dots0.innerHTML = "";
+    const hint0 = document.getElementById("homeFeedHint265"); if (hint0) hint0.hidden = true;
+    return;
+  }
+  /* Round 261: the prize banner directly below the feed —
      Emil's line, with the month taken from the live contest
      period so the banner rolls forward on its own each month
-     ("🏆 HYPE OF THE MONTH · NOVEMBER 2026 — Enter to Win
-     Free Swag" in November). It lives inside the section, so
-     the section's hidden state (set below / in the no-entry
-     return above) is the banner's too. */
-  const banner261 = document.getElementById("homePrizeBanner261");
+     ("🏆 HYPE OF THE MONTH · NOVEMBER 2026 —
+     Enter to Win Free Swag" in November). It lives inside
+     this section, so the section's hidden state is the
+     banner's too. */
+  const [y, m] = String(CONTEST.period || "").split("-").map(Number);
+  const monthName = y && m && typeof MONTHS !== "undefined" ? `${MONTHS[m - 1]} ${y}` : "";
   if (banner261) {
     banner261.textContent = monthName ? `🏆 HYPE OF THE MONTH · ${monthName.toUpperCase()} — Enter to Win Free Swag` : "🏆 HYPE OF THE MONTH — Enter to Win Free Swag";
     banner261.hidden = false;
   }
-  const chip = typeof momentChipInline162 === "function" ? momentChipInline162(h) : "";
-  const views = Number(h.viewCount) >= 1 ? `<span class="feat-views151">▶ ${watchesText151(h.viewCount)}</span>` : "";
-  const meta = chip || views ? `<div class="feat230-meta">${chip}${views}</div>` : "";
-  const voteBtn = h.isSample
-    ? `<span class="feat-vote134 is-static">${CROWN227} <b>${votes}</b> this month vote${votes === 1 ? "" : "s"}</span>`
-    : `<button type="button" class="feat-vote134${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)"><span class="feat-vote-label134">${h.hasVoted ? "✓ Voted for this play" : "Vote for this play"}</span><span class="feat-vote-count134">${votes} vote${votes === 1 ? "" : "s"}</span></button>`;
-  body.innerHTML = `<article class="feat230">
-    <div class="feat230-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${homePosterMedia230(h, ' fetchpriority="high" decoding="async"')}<span class="feat230-disc"><svg width="24" height="27" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
-    <div class="feat230-side">
-      ${meta}
-      <div class="feat230-body">
-        <span class="feat230-eyebrow">Featured Play · ${CROWN227} Currently #1</span>
-        <h3 class="feat230-title"><span class="who">${esc(label)}</span> · ${esc(shortTitle(h.title))}</h3>
-        <p class="feat230-sub">${esc(cap(h.sport))}</p>
-        <div class="feat230-standing"><b>${esc(label)} leads with ${votes} vote${votes === 1 ? "" : "s"}</b></div>
-        <div class="feat230-vote">${voteBtn}</div>
-      </div>
-    </div>
-  </article>`;
+  if (homeFeedIdx265 > entries.length) homeFeedIdx265 = entries.length;
+  if (homeFeedIdx265 < 0) homeFeedIdx265 = 0;
+  track.innerHTML = entries.map((h, i) => homeFeedCard265(h, i)).join("") + homeFeedEndCard265();
+  homeFeedDots265(entries.length + 1);
+  const hint = document.getElementById("homeFeedHint265"); if (hint) hint.hidden = false;
+  homeFeedBind265();
   sec.hidden = false;
+  /* Restore the visitor's place (a vote's refresh repaints
+     the feed; the swipe position must survive it). The snap
+     corrects any sub-pixel miss from the gap math. */
+  const restore265 = () => {
+    try {
+      const card = track.querySelector(".hfeed265-card");
+      const step = card ? card.offsetWidth + 12 : track.clientWidth;
+      if (step) track.scrollLeft = homeFeedIdx265 * step;
+    } catch (e) { /* the feed still reads from the top */ }
+    homeFeedSyncDots265();
+  };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(restore265); else restore265();
 }
+/* The feed's one-time bindings, following homeRailBind252:
+   the host element persists across renders, its innerHTML
+   does not. The scroll listener keeps homeFeedIdx265 (and
+   the dots) honest however the visitor moves — touch swipe,
+   wheel, trackpad, scrollbar. */
+function homeFeedBind265() {
+  try {
+    const track = document.getElementById("homeFeedTrack265");
+    if (!track || track.dataset.feed265 === "1" || typeof track.addEventListener !== "function") return;
+    track.dataset.feed265 = "1";
+    track.addEventListener("pointerdown", (e) => {
+      if (e.button != null && e.button !== 0) return;
+      homeFeedDrag265 = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false };
+    });
+    track.addEventListener("pointermove", (e) => {
+      const d = homeFeedDrag265; if (!d || e.pointerId !== d.id) return;
+      if (Math.abs(e.clientX - d.x0) > 8 || Math.abs(e.clientY - d.y0) > 8) d.moved = true;
+    });
+    const end265 = (e) => {
+      const d = homeFeedDrag265; if (!d || (e && e.pointerId !== d.id)) return;
+      homeFeedDrag265 = null;
+      if (d.moved) homeFeedSwallow265 = Date.now() + 350;
+    };
+    track.addEventListener("pointerup", end265);
+    track.addEventListener("pointercancel", end265);
+    track.addEventListener("scroll", () => {
+      const card = track.querySelector(".hfeed265-card");
+      if (!card) return;
+      const step = card.offsetWidth + 12;
+      if (!step) return;
+      const max = track.children ? track.children.length - 1 : 0;
+      const idx = Math.max(0, Math.min(max, Math.round(track.scrollLeft / step)));
+      if (idx !== homeFeedIdx265) { homeFeedIdx265 = idx; homeFeedSyncDots265(); }
+    }, { passive: true });
+  } catch (e) { /* the feed still scrolls — taps keep the browser's own discrimination */ }
+}
+try {
+  if (typeof document !== "undefined" && document && typeof document.addEventListener === "function") {
+    document.addEventListener("click", (e) => {
+      if (Date.now() >= homeFeedSwallow265) return;
+      const t = e && e.target;
+      if (!t || typeof t.closest !== "function") return;
+      if (!t.closest("#homeFeedTrack265")) return;
+      try { e.preventDefault(); } catch (err) { /* the swallow stands */ }
+      try { e.stopPropagation(); } catch (err) { /* the swallow stands */ }
+      try { if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation(); } catch (err) { /* the swallow stands */ }
+    }, { capture: true });
+  }
+} catch (e) { /* no DOM in this context — the feed guard simply stays unwired */ }
 
 function homeMoreTile230(h) {
   /* Round 234 (2026-11-27, Emil — "Still some load issues",
@@ -14365,7 +14604,7 @@ function renderHomeMore230() {
    Highlights' exclusion set) settles from the real state. */
 function renderHome230() {
   try {
-    renderHomeFeatured230();
+    renderHomeFeed265();
     renderHomeMore230();
     let daily = null;
     try { daily = (typeof d100 !== "undefined" && d100) ? d100.daily : null; } catch (e) { /* battles block not initialized in this slice */ }
