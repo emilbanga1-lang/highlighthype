@@ -73,7 +73,7 @@ const at = (id) => prod.indexOf(`id="${id}"`);
 
 // ---- A. pins + page-top / flip statics ----
 {
-  assert(home.includes('src="app.js?v=252"') && home.includes('href="styles.css?v=242"'), "A: asset pins — app.js v239 / styles v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=253"') && home.includes('href="styles.css?v=243"'), "A: asset pins — app.js v239 / styles v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
   // (5a) Back to the board is the first content of the studio view.
   const wrapOpen = studio.indexOf('<div class="wrap">');
   const firstBits = studio.slice(wrapOpen, wrapOpen + 220);
@@ -85,9 +85,16 @@ const at = (id) => prod.indexOf(`id="${id}"`);
   // (5c) the product card sub-line is gone.
   assert(!studio.includes('id="hfProductSub215"') && !appJs.includes("hfProductSub215"), "A: the 'From the play … frame is already on the hoodie' sub-line is removed (markup + writer)");
   // (3) the flip rides the price row, out of the garment card.
-  const priceRow = prod.slice(prod.indexOf('class="hf-price-row244"'), prod.indexOf('id="hfGarment206"'));
-  assert(priceRow.includes('id="hfPriceTop222"') && priceRow.includes('id="hfGarmentFlip206"') && priceRow.includes('data-hf-garment-view="front"') && priceRow.includes('data-hf-garment-view="back"'), "A: the price row carries '$110 · Made to order' + the Front/Back toggles (#hfGarmentFlip206)");
-  const card = prod.slice(at("hfGarment206"), at("hfStyleCards256"));
+  // →260 REMOVED-BY-SPEC: the price row is gone — the flip
+  // rides the preview pane's side column (above the other-side
+  // card, as the mockup pictures it) and the price line rides
+  // the controls pane's foot. The garment STAGE still carries
+  // no Front/Back buttons.
+  const sideCol = prod.slice(prod.indexOf('id="hfStageSide260"'), prod.indexOf('class="hf-pane260"'));
+  assert(sideCol.includes('id="hfGarmentFlip206"') && sideCol.includes('data-hf-garment-view="front"') && sideCol.includes('data-hf-garment-view="back"'), "A: the side column carries the Front/Back toggles (#hfGarmentFlip206) — →260 (was: the price row)");
+  const foot = prod.slice(prod.indexOf('class="hf-pane-foot260"'));
+  assert(foot.includes('id="hfPriceTop222"') && foot.includes("$110 · Made to order"), "A: the pane foot carries '$110 · Made to order' — →260 (was: the price row)");
+  const card = prod.slice(at("hfGarmentStage206"), prod.indexOf('id="hfStageSide260"'));
   assert(!card.includes("data-hf-garment-view"), "A: the garment card no longer carries the Front/Back buttons");
   assert((home.match(/data-hf-garment-view=/g) || []).length === 2, "A: exactly two garment-view buttons on the page (the price-row pair)");
   assert(css.includes(".hf-price-row244{display:flex") && css.includes("#hfGarmentFlip206 button{font-size:12.5px;padding:4px 12px}"), "A: the price row is a flex row and the toggles wear the small (∼29px) sizing");
@@ -101,11 +108,11 @@ const at = (id) => prod.indexOf(`id="${id}"`);
 
 // ---- B. section order statics (Emil's flow order) ----
 {
-  assert(at("hfStyleCards256") > -1 && at("hfRowBackText215") > at("hfStyleCards256") && at("hfBackTextPanel215") > at("hfRowBackText215") && at("hfRowDesign246") > at("hfBackTextPanel215") && at("hfDesignPanel246") > at("hfRowDesign246") && at("hfBuyCard215") > at("hfDesignPanel246"), "B: sections run — →258 (Studio v3): style cards → Name on design → Design label → Color & size (was →246: Your moment → Name on design → Design label → Color & size)");
-  const art = prod.slice(at("hfDesignPanel246"), at("hfBuyCard215")); // →246: the slice runs from the Design panel (the Artwork panel is deleted)
-  assert(!art.includes('id="hfBackText197"') && !art.includes('id="hfName"'), "B: Name on design is OUT of the Artwork section");
-  assert(!art.includes('id="hfAvatarPanel206"') && art.includes('id="hfLabel218"'), "B: the Artwork section keeps the avatar maker, the design label and print placement — →246: the Artwork section is DELETED — the avatar maker is gone (the lifecycle lives in the preview card), the design label is its own section, and print placement follows as its own section");
-  const name = prod.slice(at("hfRowBackText215"), at("hfRowDesign246")); // →246: the Name block now runs to the Design row
+  assert(at("hfStyleCards256") > -1 && prod.indexOf('data-hf-step256="pers"') > at("hfStyleCards256") && prod.indexOf('data-hf-step256="letter"') > prod.indexOf('data-hf-step256="pers"') && prod.indexOf('data-hf-step256="hoodie"') > prod.indexOf('data-hf-step256="letter"') && prod.indexOf('data-hf-step256="size"') > prod.indexOf('data-hf-step256="hoodie"'), "B: sections run — →258 (Studio v3): style cards → Name on design → Design label → Color & size (was →246: Your moment → Name on design → Design label → Color & size) — →260: the pane's steps run style → Make it yours → lettering → hoodie color → size");
+  const art = prod.slice(prod.indexOf('data-hf-step256="pers"'), prod.indexOf('data-hf-step256="letter"')); // →246: the slice runs from the Design panel (the Artwork panel is deleted) — →260: the Make it yours step
+  assert(art.includes('id="hfBackText197"') && art.includes('id="hfName"'), "B: Name on design is OUT of the Artwork section — →260: the personalization lives in the Make it yours step (there is no Artwork section)");
+  assert(!art.includes('id="hfAvatarPanel206"') && art.includes('id="hfLabel218"'), "B: the Artwork section keeps the avatar maker, the design label and print placement — →246: the Artwork section is DELETED — the avatar maker is gone (the lifecycle lives in the preview card), the design label is its own section, and print placement follows as its own section — →260: the design label rides in the same step; print placement is gone");
+  const name = prod.slice(at("hfBackText197"), prod.indexOf('data-hf-step256="letter"')); // →246: the Name block now runs to the Design row — →260: to the lettering step
   assert(name.includes('id="hfBackText197"') && name.includes('id="hfName"') && name.includes('id="hfJerseyRow205"') && !name.includes('id="hfRowBackTextState215"'), "B: the moved Name block is whole (modes, name field, jersey row, state line) — →254: the state-line echo is DELETED (Emil: the pill already shows the pick); modes, name field and jersey row stand");
 }
 
@@ -364,7 +371,7 @@ function driveFence() {
     for (let i = 0; i < 50 && !up; i++) { try { const r = await fetch(`http://localhost:${port}/api/health`); up = r.ok; } catch { await wait(200); } }
     assert(up, "G: the server boots");
     const html = await (await fetch(`http://localhost:${port}/`)).text();
-    assert(html.includes("app.js?v=252") && html.includes("styles.css?v=242"), "G: the served page carries the Round 244 pins — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(html.includes("app.js?v=253") && html.includes("styles.css?v=243"), "G: the served page carries the Round 244 pins — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
     assert(html.includes('id="hfGarmentFlip206"') && !html.includes('id="hfAvatarCard244"') && !html.includes('id="hfPlayLine"'), "G: …with the price-row flip in and the hero block out — →258 REMOVED-BY-SPEC: the avatar card is out of the served studio too");
   } finally { child.kill("SIGKILL"); }
 }

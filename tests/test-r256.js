@@ -53,11 +53,11 @@ const BACKUP = path.join(ROOT, "..", "highlighthype-backups", "nightly", "2026-1
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=252"') && home.includes('href="styles.css?v=242"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
+assert(home.includes('src="app.js?v=253"') && home.includes('href="styles.css?v=243"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
 const studio = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="hfReview215"'));
 {
   const steps = [...studio.matchAll(/data-hf-step256="([a-z]+)"/g)].map((m) => m[1]);
-  assert(JSON.stringify(steps) === JSON.stringify(["style", "pers", "letter", "placement", "hoodie", "size"]), `A: the step sections run style → pers → letter → placement → hoodie → size (${steps.join(",")})`);
+  assert(JSON.stringify(steps) === JSON.stringify(["style", "pers", "letter", "hoodie", "size"]), `A: the step sections run style → pers → letter → hoodie → size (${steps.join(",")}) — →260 REMOVED-BY-SPEC: the placement step is gone (the mockup has none; the front is the crest view)`);
   assert(!studio.includes('id="hfRowPhoto215"') && !studio.includes('id="hfPhotoPanel215"'), "A: Round 258 REMOVED-BY-SPEC (Emil 2026-11-28 19:15/19:17) — the Your moment working step is gone from the configurator; Step 1 (style) opens the steps column");
   for (const n of ["1", "2", "3", "4", "5"]) assert(studio.includes(`<span class="hf-step-num256">${n}</span>`), `A: step number ${n} ships`);
   for (const s of ["Choose your style", "Make it yours", "Lettering color", "Hoodie color", "Choose your size"]) assert(studio.includes(s), `A: the step name ships — ${s}`);
@@ -68,7 +68,7 @@ const studio = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="h
   assert(studio.includes('id="hfCaptionHide256"') && studio.includes("Hide the caption on the design"), "A: the caption hide option ships");
   assert(!studio.includes('id="hfChangePlay256"'), "A: Round 258 REMOVED-BY-SPEC — no Change highlight in the configurator (the order is for the play the family came in from)");
   assert(studio.includes('id="hfLayers256"'), "A: the preview's text-layer overlay ships inside the garment print area");
-  assert(studio.includes('id="hfBarPrice256"') && studio.includes("$110") && studio.includes("Review My Hoodie"), "A: the action bar carries the price + Review My Hoodie");
+  assert(studio.includes('id="hfPriceTop222"') && studio.includes("$110 · Made to order") && studio.includes("Review My Hoodie ›") && !studio.includes('id="hfBarPrice256"'), "A: →260 REMOVED-BY-SPEC: the action bar is retired — the pane foot carries the price line + Review My Hoodie › (the mockup's bottom of pane)");
 }
 {
   const review = home.slice(home.indexOf('id="hfReview215"'), home.indexOf('id="hfThanks250"'));
@@ -98,7 +98,7 @@ assert(!studio.includes('id="hfClipRow211"') && !studio.includes('id="hfUploadBt
 assert(home.includes('id="hfBackBtn246"') && appJs.includes("function hfBack246"), "A: preservation — Back to the board stands");
 assert(appJs.includes("play.isSample") || appJs.includes("is_sample"), "A: preservation — the sample-play refusal stands in app.js");
 {
-  const stepText = studio.slice(studio.indexOf('data-hf-step256="style"'), studio.indexOf('id="hfStickyBar215"')).replace(/<!--[\s\S]*?-->/g, "");
+  const stepText = studio.slice(studio.indexOf('data-hf-step256="style"'), studio.indexOf('id="hfPriceTop222"')).replace(/<!--[\s\S]*?-->/g, "");
   assert(!/generat|AI |artificial/i.test(stepText.replace(/data-hf-style-thumb256/g, "")), "A: no step copy describes how the artwork is made");
 }
 // Server statics.
@@ -189,14 +189,14 @@ assert(css.includes("@media (min-width:1024px)") && css.includes(".hf-v2-prev256
   sb.hfPickLetter256("Green");
   assert(S.letter256 === "Green" && S.artDataUrl256 === artBefore, "B3: the lettering pick leaves the artwork layer byte-identical");
   assert(fillsOf(created[created.length - 1]).includes("#12b76a"), "B3: the name recolors to Green in the text layers");
-  assert(els["#hfStepSumLetter256"].textContent === "Green", "B3: the Step 3 summary follows the pick");
+  // →260 REMOVED-BY-SPEC: the Step 3 summary element is gone; the pick is asserted above.
 
   // B4. A style switch keeps every other selection; only the treatment changes.
   S.size = "YL"; S.colorway = "Heather Gray";
   sb.hfPickStyle256("varsity");
   assert(S.style256 === "varsity" && S.size === "YL" && S.colorway === "Heather Gray" && S.backText === "name" && els["#hfName"].value === "Alexander B.", "B4: switching style keeps name / mode / hoodie color / size");
   assert(S.artDataUrl256 !== artBefore && created[created.length - 2]._calls.some((c) => c.m === "strokeRect"), "B4: the Varsity treatment re-frames the art layer (clean double frame) — the artwork SOURCE is the same frame, the treatment is the style's");
-  assert(els["#hfStepSumStyle256"].textContent === "Varsity", "B4: the Step 1 summary follows the pick");
+  // →260 REMOVED-BY-SPEC: the Step 1 summary element is gone; the pick is asserted above.
 
   // B5. The garment stage wears the split: art image + SVG text overlay.
   sb.hfGarmentSync206();
@@ -354,37 +354,33 @@ function buildFixtureD(dir) {
       const d1 = await page.evaluate(() => ({
         steps: [...document.querySelectorAll("#hfProduct215 [data-hf-step256]")].map((s) => s.dataset.hfStep256),
         momentGone: !document.querySelector("#hfRowPhoto215"),
-        sums: { style: document.querySelector("#hfStepSumStyle256").textContent, letter: document.querySelector("#hfStepSumLetter256").textContent, hoodie: document.querySelector("#hfStepSumHoodie256").textContent, size: document.querySelector("#hfStepSumSize256").textContent },
+        sums: { style: (document.querySelector('#hfStyleCards256 [aria-pressed="true"]') || {}).dataset?.hfStyle256 ?? null, letter: (document.querySelector('#hfLetters256 [aria-pressed="true"]') || {}).dataset?.hfLetter256 ?? null, hoodie: (document.querySelector('#hfColors [aria-pressed="true"]') || {}).dataset?.hfColor ?? null, size: (document.querySelector('#hfSizes [aria-pressed="true"]') || {}).dataset?.hfSize ?? null },
         layers: document.querySelector("#hfLayers256").innerHTML,
         artSrc: document.querySelector("#hfGarmentPrint206").getAttribute("src"),
       }));
-      assert(JSON.stringify(d1.steps) === JSON.stringify(["style", "pers", "letter", "placement", "hoodie", "size"]), `D1: the steps render in the v2 order (${d1.steps.join(",")})`);
+      assert(JSON.stringify(d1.steps) === JSON.stringify(["style", "pers", "letter", "hoodie", "size"]), `D1: the steps render in the mockup order (${d1.steps.join(",")}) — →260: no placement step`);
       assert(d1.momentGone, "D1: Round 258 REMOVED-BY-SPEC — no Your moment section; Step 1 (style) opens the steps");
-      assert(d1.sums.style === "Brush" && d1.sums.letter === "Blue" && d1.sums.hoodie === "Black" && d1.sums.size === "Pick a size", `D1: the opening summaries read Brush / Blue / Black / Pick a size (${JSON.stringify(d1.sums)})`);
+      assert(d1.sums.style === "brush" && d1.sums.letter === "Blue" && d1.sums.hoodie === "Black" && d1.sums.size === null, `D1: the opening picks read Brush / Blue / Black / no size yet (${JSON.stringify(d1.sums)}) — →260: pressed states replace the deleted summaries`);
       assert(d1.layers.includes("NICHOLAS") && d1.layers.includes("DOUBLE"), "D1: the live text layers carry the name + caption over the art layer");
       assert(d1.artSrc && d1.artSrc.startsWith("data:image/png"), "D1: the garment's print image is the composed art layer");
 
-      // D2. The mobile accordion: one step open at a time.
-      // (Steps ship expanded; a tap on an open head closes it,
-      // a tap on a closed head opens it alone.)
-      await page.locator('[data-hf-step-head256="letter"]').click();
-      await page.locator('[data-hf-step-head256="letter"]').click();
+      // D2. →260 REMOVED-BY-SPEC: the mobile accordion is gone —
+      // the mockup's steps are static numbered sections, all
+      // open at once, with no head toggles.
       const d2 = await page.evaluate(() => ({
-        styleOpen: document.querySelector('[data-hf-step256="style"]').classList.contains("open256"),
-        letterOpen: document.querySelector('[data-hf-step256="letter"]').classList.contains("open256"),
-        letterBodyVisible: document.querySelector('[data-hf-step256="letter"] .hf-step-body256').offsetParent !== null,
+        heads: document.querySelectorAll("[data-hf-step-head256]").length,
+        bodies: [...document.querySelectorAll(".hf-sec260 .hf-sec-body260")].map((b) => b.offsetParent !== null),
       }));
-      assert(d2.letterOpen && !d2.styleOpen && d2.letterBodyVisible, "D2: tapping a step head opens that step and closes the others (one at a time)");
-      await page.evaluate(() => document.querySelectorAll("[data-hf-step256]").forEach((s) => s.classList.add("open256")));
+      assert(d2.heads === 0 && d2.bodies.length === 5 && d2.bodies.every(Boolean), "D2: no step-head toggles exist and all five step bodies stand open (the mockup's numbered sections)");
 
       // D3. Style switch — a real tap on the Varsity card.
       const printBefore = await page.evaluate(() => hfState.printDataUrl);
       await page.locator('#hfStyleCards256 [data-hf-style256="varsity"]').click();
       const d3 = await page.evaluate(() => ({
         style: hfState.style256, pressed: document.querySelector('#hfStyleCards256 [data-hf-style256="varsity"]').getAttribute("aria-pressed"),
-        sum: document.querySelector("#hfStepSumStyle256").textContent, print: hfState.printDataUrl, name: document.querySelector("#hfName").value,
+        print: hfState.printDataUrl, name: document.querySelector("#hfName").value,
       }));
-      assert(d3.style === "varsity" && d3.pressed === "true" && d3.sum === "Varsity" && d3.print !== printBefore && d3.name.length > 0, "D3: the Varsity tap selects the style, marks the card, updates the summary and recomposes — the name rides along");
+      assert(d3.style === "varsity" && d3.pressed === "true" && d3.print !== printBefore && d3.name.length > 0, "D3: the Varsity tap selects the style, marks the card and recomposes — the name rides along (→260: the summary read is gone with the summaries)");
 
       // D4. Name typing updates the text layers; the art image never moves.
       const artBefore = await page.evaluate(() => document.querySelector("#hfGarmentPrint206").getAttribute("src"));
@@ -395,8 +391,8 @@ function buildFixtureD(dir) {
 
       // D5. Lettering color — recolor the words only.
       await page.locator('#hfLetters256 [data-hf-letter256="Green"]').click();
-      const d5 = await page.evaluate(() => ({ layers: document.querySelector("#hfLayers256").innerHTML, art: document.querySelector("#hfGarmentPrint206").getAttribute("src"), sum: document.querySelector("#hfStepSumLetter256").textContent }));
-      assert(d5.layers.includes("#12b76a") && d5.sum === "Green", "D5: the Green tap recolors the text layers (the name rides in #12b76a)");
+      const d5 = await page.evaluate(() => ({ layers: document.querySelector("#hfLayers256").innerHTML, art: document.querySelector("#hfGarmentPrint206").getAttribute("src"), pressed: document.querySelector('#hfLetters256 [data-hf-letter256="Green"]').getAttribute("aria-pressed") }));
+      assert(d5.layers.includes("#12b76a") && d5.pressed === "true", "D5: the Green tap recolors the text layers (the name rides in #12b76a) — →260: the card's pressed state replaces the summary");
       assert(d5.art === artBefore, "D5: the artwork image is untouched by the lettering pick");
 
       // D6. The caption hide option.
@@ -418,8 +414,8 @@ function buildFixtureD(dir) {
       // D8. Hoodie color + size.
       await page.locator('#hfColors [data-hf-color="Heather Gray"]').click();
       await page.locator('#hfSizes [data-hf-size="YM"]').click();
-      const d8 = await page.evaluate(() => ({ hoodie: document.querySelector("#hfStepSumHoodie256").textContent, size: document.querySelector("#hfStepSumSize256").textContent, colorway: hfState.colorway, sizeState: hfState.size }));
-      assert(d8.hoodie === "Heather Gray" && d8.size === "Youth M" && d8.colorway === "Heather Gray" && d8.sizeState === "YM", "D8: hoodie color + size land with their summaries");
+      const d8 = await page.evaluate(() => ({ hoodie: document.querySelector('#hfColors [data-hf-color="Heather Gray"]').getAttribute("aria-pressed"), size: document.querySelector('#hfSizes [data-hf-size="YM"]').getAttribute("aria-pressed"), colorway: hfState.colorway, sizeState: hfState.size }));
+      assert(d8.hoodie === "true" && d8.size === "true" && d8.colorway === "Heather Gray" && d8.sizeState === "YM", "D8: hoodie color + size land (→260: pressed states replace the deleted summaries)");
 
       // D9. Review: both proofs, every row, the Edit round-trip.
       await page.locator("#hfReviewBtn215").click();

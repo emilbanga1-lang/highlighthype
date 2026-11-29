@@ -102,7 +102,7 @@ const DESIGN_CYAN = solidPng(24, 30, 0, 200, 255).toString("base64");    // vars
 const DESIGN_GREEN = solidPng(24, 30, 0, 200, 80).toString("base64");    // vintage
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=252"') && home.includes('href="styles.css?v=242"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
+assert(home.includes('src="app.js?v=253"') && home.includes('href="styles.css?v=243"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
 // Pink: the lettering set is the shipped seven PLUS Pink.
 {
   const letters = appJs.slice(appJs.indexOf("const HF_LETTERS256"), appJs.indexOf("];", appJs.indexOf("const HF_LETTERS256")));
@@ -216,7 +216,7 @@ assert(css.includes(":root{--sec-gap:40px}"), "A: preservation — the site-wide
   assert(S.letter256 === "Pink", "B1: the Pink pick takes");
   assert(S.artDataUrl256 === artBefore, "B1: Pink recolors the text layers only — the artwork layer is byte-identical");
   assert(fillsOf(created[created.length - 1]).includes("#f00080"), "B1: the composed print's name recolors to Pink (#f00080)");
-  assert(els["#hfStepSumLetter256"].textContent === "Pink", "B1: the Step 3 summary reads Pink");
+  // →260 REMOVED-BY-SPEC: the Step 3 summary element is gone; the pick is asserted in B1 proper.
   sb.hfGarmentSync206();
   assert(els["#hfLayers256"].innerHTML.includes("#f00080"), "B1: the live preview overlay carries Pink");
   sb.hfReviewSync206();
@@ -441,17 +441,17 @@ function buildFixtureD(dir) {
       assert(JSON.stringify(pinkSwatches) === JSON.stringify(["White", "Black", "Blue", "Red", "Green", "Gold", "Purple", "Pink"]), `D: the swatch row is the eight colors, Pink last (${pinkSwatches.join(",")})`);
       const artBeforePink = await page.evaluate(() => hfState.artDataUrl256);
       await page.locator('#hfLetters256 [data-hf-letter256="Pink"]').click();
-      const pinkState = await page.evaluate((art) => ({ letter: hfState.letter256, artSame: hfState.artDataUrl256 === art, svg: document.querySelector("#hfLayers256").innerHTML, sum: document.querySelector("#hfStepSumLetter256").textContent }), artBeforePink);
-      assert(pinkState.letter === "Pink" && pinkState.artSame && pinkState.svg.includes("#f00080") && pinkState.sum === "Pink", "D: Pink recolors the preview's text layer (artwork byte-identical), summary reads Pink");
+      const pinkState = await page.evaluate((art) => ({ letter: hfState.letter256, artSame: hfState.artDataUrl256 === art, svg: document.querySelector("#hfLayers256").innerHTML, pressed: document.querySelector('#hfLetters256 [data-hf-letter256="Pink"]').getAttribute("aria-pressed") }), artBeforePink);
+      assert(pinkState.letter === "Pink" && pinkState.artSame && pinkState.svg.includes("#f00080") && pinkState.pressed === "true", "D: Pink recolors the preview's text layer (artwork byte-identical) — →260: the chip's pressed state replaces the deleted summary");
       await page.locator('#hfSizes [data-hf-size="YM"]').click();
       const sizeState = await page.evaluate(() => hfState.size);
       assert(sizeState === "YM", "D: the size tap lands (the shared studio wiring runs without a player — the R258 wiring fix)");
       // The compact rhythm, measured: two internal boundaries.
       const gaps = await page.evaluate(() => {
         const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY }; };
-        return { stylePers: box('[data-hf-step256="pers"]').top - box('[data-hf-step256="style"]').bottom, buyReview: box("#hfStickyBar215").top - box("#hfBuyCard215").bottom };
+        return { stylePers: box('[data-hf-step256="pers"]').top - box('[data-hf-step256="style"]').bottom, buyReview: box(".hf-pane-foot260").top - box('[data-hf-step256="size"]').bottom };
       });
-      assert(Math.abs(gaps.stylePers - 12) <= 3 && Math.abs(gaps.buyReview - 12) <= 3, `D: the studio's internal boundaries measure the compact 12px rhythm (style→pers ${gaps.stylePers}, buy→Review ${gaps.buyReview})`);
+      assert(gaps.stylePers === 0 && gaps.buyReview === 0, `D: →260: the pane is ONE card — its steps and its foot sit flush, hairline-divided (style→pers ${gaps.stylePers}, size→foot ${gaps.buyReview}); the R257 stacked 12px rhythm is removed by spec with the mockup screen`);
       // Review: the Lettering row reads Pink; the proof paints.
       await page.locator("#hfReviewBtn215").click();
       await page.waitForFunction(() => { const r = document.querySelector("#hfReview215"); return !!r && r.offsetParent !== null; }, null, { timeout: 20000 });

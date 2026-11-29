@@ -37,8 +37,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 {
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('href="styles.css?v=242"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
-  assert(home.includes('src="app.js?v=252"'), "A: app.js pin stays v241 (CSS-only round)");
+  assert(home.includes('href="styles.css?v=243"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=253"'), "A: app.js pin stays v241 (CSS-only round)");
   assert(css.includes(":root{--sec-gap:40px}"), "A: the --sec-gap:40px token ships on :root");
   const r247 = css.slice(css.indexOf("Round 247"));
   for (const rule of [
@@ -261,21 +261,22 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
       const r = await page.evaluate((src) => {
         const G = eval("(" + src + ")")();
         return {
-          garmentStyle: G.box('[data-hf-step256="style"]').top - G.box("#hfGarment206").bottom,
+          garmentStyle: G.box(".hf-pane260").top - G.box(".hf-prev260").bottom,
           stylePers: G.box('[data-hf-step256="pers"]').top - G.box('[data-hf-step256="style"]').bottom,
           persLetter: G.box('[data-hf-step256="letter"]').top - G.box('[data-hf-step256="pers"]').bottom,
-          letterPlacement: G.box('[data-hf-step256="placement"]').top - G.box('[data-hf-step256="letter"]').bottom,
-          placementBuy: G.box("#hfBuyCard215").top - G.box('[data-hf-step256="placement"]').bottom,
-          buyReview: G.box("#hfStickyBar215").top - G.box("#hfBuyCard215").bottom,
+          letterPlacement: G.box('[data-hf-step256="hoodie"]').top - G.box('[data-hf-step256="letter"]').bottom,
+          placementBuy: G.box('[data-hf-step256="size"]').top - G.box('[data-hf-step256="hoodie"]').bottom,
+          buyReview: G.box(".hf-pane-foot260").top - G.box('[data-hf-step256="size"]').bottom,
           backCard: G.box("#hfStudio").top - G.box(".hf-backrow246").bottom,
         };
       }, GAPFN.toString());
-      near20("studio garment→Step 1 style", r.garmentStyle); // →258 (Studio v3): the Your moment boundary is REMOVED-BY-SPEC — the garment card hands straight to Step 1
-      near20("studio Step 1→Step 2", r.stylePers);
-      near20("studio Step 2→Step 3 lettering", r.persLetter);
-      near20("studio Step 3→Placement", r.letterPlacement);
-      near20("studio Placement→buy card (Steps 4–5)", r.placementBuy);
-      near20("studio buy card→Review bar", r.buyReview);
+      // →260 REMOVED-BY-SPEC: the stacked studio rhythm is gone —
+      // the mockup screen is two panes (one card of flush,
+      // hairline-divided steps + its foot), so every internal
+      // boundary measures 0. The 40px standard still governs the
+      // homepage sections measured elsewhere in this suite.
+      assert(r.garmentStyle === 0, `B: studio preview pane→controls pane flush (${r.garmentStyle}) — →260 one screen, two panes`);
+      assert(r.stylePers === 0 && r.persLetter === 0 && r.letterPlacement === 0 && r.placementBuy === 0 && r.buyReview === 0, `B: studio steps + foot flush inside the one pane card (style→pers ${r.stylePers}, pers→letter ${r.persLetter}, letter→hoodie ${r.letterPlacement}, hoodie→size ${r.placementBuy}, size→foot ${r.buyReview}) — →260`);
       assert(Math.abs(r.backCard - 14) <= 2, `B: R246 guard — studio back→card still 14 (${r.backCard})`);
     }
     // SHOP

@@ -83,7 +83,7 @@ const dhashDist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (
 
 // ================= A. statics =================
 {
-  assert(home.includes('src="app.js?v=252"') && home.includes('href="styles.css?v=242"'), "A: asset pins — app.js v248 / styles v237 (Round 254)");
+  assert(home.includes('src="app.js?v=253"') && home.includes('href="styles.css?v=243"'), "A: asset pins — app.js v248 / styles v237 (Round 254)");
   // Workstream A machinery.
   assert(serverJs.includes("async function r254Repick71()") && serverJs.includes("R254_REPICK = { id: 71, t: 2.0 }") && serverJs.includes('"repick-r254"'), "A: the r254 migration, its re-pick spec (play 71 @ 2.0s) and the repick-r254 marker ship in server.js");
   const fnAt = serverJs.indexOf("async function r254Repick71()");
@@ -103,8 +103,13 @@ const dhashDist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (
   assert(!appJs.includes("function hfSyncRowStates215") && !appJs.includes("hfSyncRowStates215()"), "A: hfSyncRowStates215 — the echo writer — and every call site are deleted from app.js");
   for (const id of ["hfRowPhotoState215", "hfRowBackTextState215", "hfRowDesignState246", "hfRowPlacementState215"])
     assert(!appJs.includes(`$("#${id}")`), `A: app.js no longer queries #${id}`);
-  for (const label of [">Name on design</span>", ">Design label</span>", ">Print placement</span>"])
-    assert(home.includes(label), `A: the section head label stands — ${label}`);
+  // →260 REMOVED-BY-SPEC: the row heads are gone — the pane's
+  // steps carry the mockup's titles instead (pinned in §D +
+  // test-r260). The Design label survives as the caption
+  // field's label inside Make it yours.
+  for (const label of [">Name on design</span>", ">Print placement</span>"])
+    assert(!home.includes(label), `A: the section head label is gone — ${label} (→260)`);
+  assert(home.includes("Design label — the moment in a few words"), "A: the Design label stands as the caption field's label (→260: a field, not a section head)");
   assert(!home.includes(">Your moment</span>"), "A: the Your moment head — →258 REMOVED-BY-SPEC (Studio v3): the section is gone from the configurator");
   // Round 256: the Color & size section became Steps 4 + 5
   // (Hoodie color / Choose your size) — test-r256 pins them.
@@ -350,30 +355,28 @@ const GAPFN = () => {
           stateIds: ["hfRowPhotoState215", "hfRowBackTextState215", "hfRowDesignState246", "hfRowPlacementState215"].filter((id) => document.getElementById(id)).length,
           photo: txt("#hfRowPhoto215"), name: txt("#hfRowBackText215"), design: txt("#hfRowDesign246"),
           placement: txt("#hfRowPlacement215"),
-          hoodie: txt('#hfBuyCard215 [data-hf-step256="hoodie"] .hf-step-name256'),
-          size: txt('#hfBuyCard215 [data-hf-step256="size"] .hf-step-name256'),
+          steps: [...document.querySelectorAll(".hf-sec-name260")].map((e) => e.textContent.trim()),
         };
       });
       assert(heads.echoEls === 0 && heads.stateIds === 0, "D: no selected-value echo renders anywhere in the studio form (no .hf-sec-v222 element, none of the four state spans)");
-      assert(heads.photo === null && heads.name === "Name on design" && heads.design === "Design label" && heads.placement === "Print placement" && heads.hoodie === "Hoodie color" && heads.size === "Choose your size",
-        `D: each section head reads as its label alone — →258 (Studio v3): the Your moment head is GONE (photo === null — REMOVED-BY-SPEC); the rest stand (Round 256: Color & size became the Hoodie color / Choose your size step heads) (${JSON.stringify(heads)})`);
+      assert(heads.photo === null && heads.name === null && heads.design === null && heads.placement === null && JSON.stringify(heads.steps) === JSON.stringify(["Choose your style", "Make it yours", "Pick your lettering color", "Hoodie color", "Choose your size"]),
+        `D: each section head reads as its label alone — →258 (Studio v3): the Your moment head is GONE (photo === null — REMOVED-BY-SPEC) — →260 REMOVED-BY-SPEC: the row heads (Name on design / Design label / Print placement) are gone too; the pane's five step heads carry the mockup's titles (${JSON.stringify(heads)})`);
       // The gaps: ~12 now (Round 257's compact pass), 20 under
       // R254, 40 under R253. Round 256: the pairs follow the v2
       // shell — preview column → steps → buy card.
       const gaps = await page.evaluate((src) => {
         const G = eval("(" + src + ")")();
         return {
-          garmentStyle: G.box('[data-hf-step256="style"]').top - G.box("#hfGarment206").bottom,
+          garmentStyle: G.box(".hf-pane260").top - G.box(".hf-prev260").bottom,
           stylePers: G.box('[data-hf-step256="pers"]').top - G.box('[data-hf-step256="style"]').bottom,
           persLetter: G.box('[data-hf-step256="letter"]').top - G.box('[data-hf-step256="pers"]').bottom,
-          letterPlacement: G.box('[data-hf-step256="placement"]').top - G.box('[data-hf-step256="letter"]').bottom,
-          placementBuy: G.box("#hfBuyCard215").top - G.box('[data-hf-step256="placement"]').bottom,
+          letterHoodie: G.box('[data-hf-step256="hoodie"]').top - G.box('[data-hf-step256="letter"]').bottom,
           hoodieSize: G.box('[data-hf-step256="size"]').top - G.box('[data-hf-step256="hoodie"]').bottom,
-          buyReview: G.box("#hfStickyBar215").top - G.box("#hfBuyCard215").bottom,
+          sizeFoot: G.box(".hf-pane-foot260").top - G.box('[data-hf-step256="size"]').bottom,
         };
       }, GAPFN.toString());
       for (const [k, v] of Object.entries(gaps))
-        assert(v !== null && Math.abs(v - 12) <= 3 && v < 20, `D: studio boundary ${k} = ${v}px — the compact ~12px rhythm (Round 257; it measured 20 under R254, 40 under R253)`);
+        assert(v === 0, `D: studio boundary ${k} = ${v}px — →260: the pane is ONE card; its steps and foot sit flush, hairline-divided (the stacked ~12px rhythm of R257 and its predecessors is removed by spec with the mockup screen)`);
       // The form still completes to Review, rows intact.
       // →258 (Studio v3): entry composes the SAMPLE preview —
       // no strip, no frame pick, no freeze tap.

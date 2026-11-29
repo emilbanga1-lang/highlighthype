@@ -76,14 +76,17 @@ const app = fs.readFileSync(path.join(PUB, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(PUB, "styles.css"), "utf8");
 
 // ---------- A. statics ----------
-assert(html.includes('src="app.js?v=252"'), "A: app.js pin v241");
-assert(html.includes('href="styles.css?v=242"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
+assert(html.includes('src="app.js?v=253"'), "A: app.js pin v241");
+assert(html.includes('href="styles.css?v=243"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
 for (const gone of ["hfRowArtwork215", "hfArtworkPanel215", "hfAvatarPanel206", "hfAvatarMake206", "hfAvatarUse206", "hfAvatarPhoto206", "hfAvatarCropStage221", "hfAvatarImg206", "hfFence222", "hfFenceBtn222", "hfFenceUse222", "hfFenceKeep222", "hfFenceImg222", "hfRowArtworkState215", "hfAvatarStatus206", "hfAvatarResult206", "hfFenceStatus222", "hfFenceResult222", "hfRowDesignState246"]) {
   assert(!html.includes('id="' + gone + '"'), `A: index.html no longer carries #${gone} (d/e)`);
   assert(!app.includes('$("#' + gone + '")'), `A: app.js no longer queries #${gone} (d/e)`);
 }
-for (const here of ["hfRowDesign246", "hfDesignPanel246", "hfBackBtn246", "hfLabel218"]) {
+for (const here of ["hfBackBtn246", "hfLabel218"]) {
   assert(html.includes('id="' + here + '"'), `A: index.html carries #${here}`);
+}
+for (const gone260 of ["hfRowDesign246", "hfDesignPanel246"]) {
+  assert(!html.includes('id="' + gone260 + '"'), `A: index.html no longer carries #${gone260} — →260 REMOVED-BY-SPEC: the Design row/panel are gone; the design label is a step-2 field in the mockup pane`);
 }
 for (const gone258 of ["hfAvatarAgain246", "hfAvatarCard244", "hfFenceAutoNote229", "hfFenceAutoRetry244"]) {
   assert(!html.includes('id="' + gone258 + '"'), `A: index.html carries #${gone258} — →258 REMOVED-BY-SPEC (Studio v3): out of the customer studio markup (the app.js machinery stays, backstage)`);
@@ -295,13 +298,13 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     // kept controls are present.
     const dom = await page.evaluate(() => ({
       artwork: !!document.querySelector("#hfRowArtwork215, #hfArtworkPanel215, #hfAvatarPanel206, #hfFence222"),
-      design: !!document.querySelector("#hfDesignPanel246"),
+      design: !!document.querySelector("#hfLabel218"),
       again: !!document.querySelector("#hfAvatarAgain246"), // →258: must now be false (asserted below)
       back: !!document.querySelector("#hfBackBtn246"),
       studioText: (document.querySelector("#hypeframe") || {}).textContent || "",
     }));
     assert(!dom.artwork, "C(d/e): no Artwork section, avatar maker panel, or manual fence section in the live studio DOM");
-    assert(dom.design && !dom.again && dom.back, "C(d/f): the Design section and the Back button are present — →258 REMOVED-BY-SPEC: the card's Make-it-again is GONE (no avatar lifecycle in the studio)");
+    assert(dom.design && !dom.again && dom.back, "C(d/f): the Design label control and the Back button are present — →258 REMOVED-BY-SPEC: the card's Make-it-again is GONE (no avatar lifecycle in the studio) — →260: the Design panel is gone; the label itself stands as a step-2 field (#hfLabel218)");
     assert(!dom.studioText.includes("OpenAI"), "C(d): the rendered studio never names OpenAI");
 
     // ---------- E. back navigation + the feed entry ----------
