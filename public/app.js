@@ -4075,7 +4075,8 @@ function initHfStudio(play) {
   if (title215) { const who215 = (play.athlete_label || play.player_name || "").trim(); title215.textContent = who215 ? `${who215}'s Hype Frame Hoodie` : "Your Hype Frame Hoodie"; }
   hfShowScreen215("product", true);
   if (typeof hfStepsSync256 === "function") hfStepsSync256();
-  hfGarmentSync206(); // Round 262: paints the fixed mockup samples (stage + side card)
+  hfGarmentSync206(); // Round 262: paints the mockup samples (stage + side card) — Round 264: the back sample follows the preselected style (Brush on entry)
+  if (typeof hfPreloadSamples264 === "function") hfPreloadSamples264(); // Round 264: warm the four back samples so the first style swap doesn't flash
   hfSampleSeed258();
 }
 /* Round 258: the configurator's art layer — ONE sample scene
@@ -6033,12 +6034,42 @@ function hfLayersSync256() {
    crest (hf-sample-front262.jpg). Everything the layered
    garment painter used to lay over the garment (print area,
    shade, crest, text layers, back words) stands down here:
-   on this screen those images ARE the whole picture. */
+   on this screen those images ARE the whole picture.
+   Round 264 (2026-11-29, Emil): the stage now FOLLOWS the
+   style pick — "when they click on one the large hoodie
+   image changes to that one." Emil supplied on-hoodie
+   images for the other three styles and confirmed the
+   mapping himself: Varsity = collegiate block KAMERON,
+   Brush = blue brush KAMERON with cream brush HYPE FRAME,
+   Ombré = blue gradient bubble KAMERON with drips. Vintage
+   keeps the R262 mockup stage. The three new assets are
+   cropped to the stage's exact 492×694 frame, so a swap
+   never moves the layout. The FRONT stays the mockup's
+   crest front for every style (the crest front doesn't
+   vary). Name / number / lettering / hoodie color / size
+   edits still never repaint the stage — only the style
+   pick does. */
 const HF_SAMPLE_STAGE262 = "/hf-sample-stage262.jpg";
 const HF_SAMPLE_FRONT262 = "/hf-sample-front262.jpg";
+const HF_SAMPLE_BACK264 = {
+  ombre: "/hf-sample-hoodie-ombre264.jpg",
+  brush: "/hf-sample-hoodie-brush264.jpg",
+  vintage: HF_SAMPLE_STAGE262,
+  varsity: "/hf-sample-hoodie-varsity264.jpg",
+};
+function hfSampleBack264() {
+  const st = (typeof hfState !== "undefined" && hfState && hfState.style256) || "brush";
+  return HF_SAMPLE_BACK264[st] || HF_SAMPLE_BACK264.brush;
+}
+let hfPreloaded264 = false;
+function hfPreloadSamples264() {
+  if (hfPreloaded264) return;
+  hfPreloaded264 = true;
+  for (const src of Object.values(HF_SAMPLE_BACK264)) { const im = new Image(); im.src = src; }
+}
 function hfSamplePaint262(refs, view) {
   if (!refs || !refs.img) return;
-  const src = view === "front" ? HF_SAMPLE_FRONT262 : HF_SAMPLE_STAGE262;
+  const src = view === "front" ? HF_SAMPLE_FRONT262 : hfSampleBack264();
   if (refs.img.getAttribute("src") !== src) refs.img.src = src;
   if (refs.area) refs.area.hidden = true;
   if (refs.print) refs.print.hidden = true;
@@ -6072,12 +6103,16 @@ function hfGarmentSync206() {
   // separate to sync here anymore.
   if (!show) return;
   // Round 262 (2026-11-28, Emil): the configurator's stage
-  // and side card wear FIXED SAMPLES cropped from his mockup
-  // — the big Kameron illustrated hoodie (Back) and the
-  // mockup's front hoodie (Front). They do not repaint when
-  // the visitor picks a style, edits the name / number, or
-  // changes the lettering color, the hoodie color or the
-  // size (Emil chose the fixed stage over a switching one).
+  // and side card wear SAMPLES from his own images — the
+  // Kameron illustrated hoodie (Back) and the mockup's front
+  // hoodie (Front). Round 264 (2026-11-29, Emil): the BACK
+  // sample follows the style pick (hfSampleBack264 — his
+  // supplied on-hoodie image per style; Vintage keeps the
+  // R262 stage), so the studio opens on the preselected
+  // Brush hoodie and a style tap swaps the stage. The front
+  // sample is the same for every style. Name / number edits
+  // and lettering / hoodie color / size changes still never
+  // repaint the stage or the card.
   // The layered machinery still composes the order's print
   // and the Review proofs — hfReviewSync206 paints those
   // itself through hfGarmentPaint211; only this screen's
