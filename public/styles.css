@@ -2762,7 +2762,11 @@ header.nav{position:sticky;top:0;background:rgba(10,10,10,.94);backdrop-filter:b
 #hfExamplesHome .hf-steps{margin-top:12px;margin-bottom:2px}
 #hfExamplesHome .hf-create-row{margin-top:12px}
 .final{padding-top:20px;padding-bottom:26px}
-footer{padding-top:12px;padding-bottom:44px}
+/* Round 261: the footer top pad halves (12px → 6px) as part of
+   the "just black" fix — the bottom stays on the Round 148
+   36px floor (the later footer rule), which is a floor, not a
+   target. */
+footer{padding-top:6px;padding-bottom:44px}
 
 /* ---- Watch view: close the dead bands ---- */
 .play-detail{padding-bottom:32px}
@@ -4313,10 +4317,18 @@ body.feed-open189{overflow:hidden}
    exactly like the hero and the merch card.
    ================================================================ */
 .home-battle230[hidden],.home-feat230[hidden],.home-more230[hidden]{display:none}
+/* Round 261 (2026-11-28, Emil): the prize banner directly
+   above the Featured Play card — free swag is back in the
+   prize (see the banner note in index.html). Gold strip in
+   the contest-slim123 voice; the [hidden] rule keeps the
+   attribute honest against the display below. */
+.home-prize-banner261{display:block;text-align:center;background:linear-gradient(135deg,#241b04,#171204);border:1px solid #6b5410;border-radius:12px;padding:11px 14px;margin:0 0 14px;color:var(--gold);font-weight:800;font-size:15px;letter-spacing:.04em}
+.home-prize-banner261[hidden]{display:none}
 #homeBattle230{scroll-margin-top:76px}
 /* hero additions (Round 230) */
-.hero-battle-link230{color:var(--white);font-weight:800;font-size:15.5px;text-decoration:none;border-bottom:2px solid var(--gold);padding-bottom:2px}
-.hero-battle-link230:hover{color:var(--gold)}
+/* Round 261 (2026-11-28, Emil): the .hero-battle-link230 rules
+   are gone with the anchor itself — the "Vote in Today's
+   Battle ↓" hero link is removed ("looks odd here now"). */
 /* Round 259 (2026-11-28, Emil): the .hero-explainer230 rule is
    gone with its element — the explainer line left the hero and
    its sentence became the sub-line (see .hero-sub125). The hero

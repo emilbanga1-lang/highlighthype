@@ -366,7 +366,7 @@ function cardHtml(h, opts = {}) {
       ${typeof crownsHtml105 === "function" ? crownsHtml105(h, true) : ""}
       ${opts.numbers && typeof numbersHtml105 === "function" ? numbersHtml105(h) : ""}
       ${h.story ? `<p class="meta">${esc(h.story)}</p>` : ""}
-      ${opts.prizeEligible === false ? `<p><span class="tagchip warn">Can't be featured — no parent/guardian contact on file</span></p>` : ""}
+      ${opts.prizeEligible === false ? `<p><span class="tagchip warn">Can't win — no parent/guardian contact on file</span></p>` : ""}
       <div class="votes">
         ${h.isSample ? `<span class="tile-demo-tag" title="Sample play — a demo, not in the contest">Demo</span>` : `<button type="button" class="votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : "Vote"}</button>`}
         <span class="votecount"><b>${votes}</b> ${voteLabel} vote${votes === 1 ? "" : "s"}</span>
@@ -896,7 +896,7 @@ window.enterContest = (id) => {
     return;
   }
   setEnterMsg(id, `<form class="enter-form" onsubmit="submitContestEntry(${id}, this); return false">
-    <p class="card-msg-text">Parents/guardians: enter the email you posted this play with to enter it.</p>
+    <p class="card-msg-text">Parents/guardians: enter the email you posted this play with to enter it. The winner is featured on the homepage and claims free HighlightHype swag — always through a parent/guardian.</p>
     <input type="email" name="guardianEmail" required placeholder="Email used to post this play" autocomplete="email" aria-label="Email used to post this play">
     <div class="card-msg-btns">
       <button type="submit" class="mini-btn">🏆 Enter this play</button>
@@ -1987,7 +1987,7 @@ function watchHtml107(h, entry) {
       ${typeof crownsHtml105 === "function" ? crownsHtml105(h, true) : ""}
       ${h.isSample ? `<p class="sample-line"><span class="sample-badge">⭐ SAMPLE PLAY</span> <span class="watch-demo">Demo</span></p><p class="meta sample-note">Sample play — posted by HighlightHype to show how it works.</p>` : ""}
       ${h.story ? `<p class="meta">${esc(h.story)}</p>` : ""}
-      ${entry && entry.prizeEligible === false ? `<p><span class="tagchip warn">Can't be featured — no parent/guardian contact on file</span></p>` : ""}
+      ${entry && entry.prizeEligible === false ? `<p><span class="tagchip warn">Can't win — no parent/guardian contact on file</span></p>` : ""}
     </div>
     <div class="watch-vote">
       ${h.isSample ? "" : `<button type="button" class="votebtn watch-votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : `${CROWN227} Vote for Hype of the Month`}</button>`}
@@ -2792,6 +2792,125 @@ if (typeof window !== "undefined" && window && typeof window.addEventListener ==
     setTimeout(() => { hhRestoring139 = false; hhSuppressHash139 = false; }, 0);
     hhRecord139();
   });
+}
+/* ================= Round 261 (2026-11-28, Emil): a plain
+   homepage load starts at the TOP =================
+   Emil, on his phone: "When I refresh the page it auto scrolls
+   down to here" — the refresh landed beside Today's Battle /
+   the Hype Frame card. Root cause, reproduced in the test
+   harness before this fix: the browser's own scroll
+   restoration (history.scrollRestoration defaults to "auto"
+   and nothing here ever managed it) restores the pre-refresh
+   scroll depth on reload, and no boot path re-asserts the top
+   for a plain homepage landing — so the restored position
+   simply survives the boot repaint storm (hero film, section
+   renders landing in stages). The Round 139 place snapshots
+   are NOT the mechanism (a place carries no scroll depth);
+   they only made the restored landing look deliberate.
+   The contract: a cold load or refresh of the homepage
+   (navigation type navigate / reload, no deep-link target)
+   starts at scrollY 0 and STAYS there through the storm.
+   Deep links are exempt and keep their landings (#play-N,
+   #watch-N, #hype-frame-N, #athlete-, #stories, #shop /
+   #hype-girls / #hype-boys, #owner, #post, the ?hf_order=
+   return, and every page-sub route); the hhGotoBoard86 flag
+   is explicit in-site intent and keeps its board landing;
+   in-session Back/Forward restoration rides popstate →
+   hhApply139 exactly as before (this guard stands down the
+   moment a popstate fires). The guard itself is the Round
+   248 idiom: instant jumps (the stylesheet's smooth behavior
+   suspended for the leap), re-asserted on the next frame and
+   at 300 / 800 / 1600 / 2800ms, cancelled at once by a user
+   touch or wheel, retired at 3400ms. Two more stand-downs,
+   added the same day after the first full regression: a
+   keydown (a keyboard scroll is user intent with no touch or
+   wheel event), and a scroll that lands FAR from the top
+   (> 240px) — the storm's own anchoring drift from a top
+   landing is tens of pixels, while any deliberate scroll
+   (a flick the touch didn't precede, a board/battle jump, a
+   page-down) lands hundreds away; the guard exists to mop
+   up the drift, never to fight a chosen landing. */
+let hhTopGuard261 = 0;
+function hhCancelTopGuard261() { hhTopGuard261++; }
+function hhNavType261() {
+  try {
+    if (typeof performance !== "undefined" && performance && typeof performance.getEntriesByType === "function") {
+      const nav = performance.getEntriesByType("navigation")[0];
+      if (nav && nav.type) return String(nav.type);
+    }
+    if (typeof performance !== "undefined" && performance && performance.navigation && typeof performance.navigation.type === "number")
+      return ["navigate", "reload", "back_forward", "prerender"][performance.navigation.type] || "";
+  } catch (e) { /* no navigation timing — treat as a plain load */ }
+  return "";
+}
+/* Decides whether THIS load is a plain homepage landing that
+   must start at the top. boot() calls it with its own route
+   reads; anything the boot router treats as an explicit
+   target disqualifies the load. */
+function hhPlainHomeLoad261(bootPath, bootPathTarget) {
+  try {
+    if (bootPathTarget) return false;
+    if (bootPath !== "/" && bootPath !== "") return false;
+    const hash = typeof location !== "undefined" && location ? String(location.hash || "") : "";
+    if (hash && hash !== "#top") return false;
+    if (typeof location !== "undefined" && location && location.search && new URLSearchParams(location.search).has("hf_order")) return false;
+    try { if (typeof sessionStorage !== "undefined" && sessionStorage && sessionStorage.getItem("hhGotoBoard86")) return false; } catch (e) { /* storage denied — the flag path no-ops too */ }
+    const navType = hhNavType261();
+    if (navType === "back_forward") return false;
+    return true;
+  } catch (e) { return false; }
+}
+function hhArmTopGuard261() {
+  try { if (typeof history !== "undefined" && history && "scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) { /* the guard below still lands the top */ }
+  const token = ++hhTopGuard261;
+  const leap261 = () => {
+    const rootEl = typeof document !== "undefined" ? document.documentElement : null;
+    const style = rootEl && rootEl.style ? rootEl.style : null;
+    const prev = style ? style.scrollBehavior : "";
+    if (style) style.scrollBehavior = "auto";
+    if (typeof window !== "undefined" && window && typeof window.scrollTo === "function") window.scrollTo(0, 0);
+    if (style) style.scrollBehavior = prev;
+  };
+  leap261();
+  const off261 = () => {
+    if (typeof window !== "undefined" && window && typeof window.removeEventListener === "function") {
+      window.removeEventListener("touchstart", cancel261);
+      window.removeEventListener("wheel", cancel261);
+      window.removeEventListener("keydown", cancel261);
+      window.removeEventListener("scroll", drift261);
+      window.removeEventListener("popstate", cancel261);
+    }
+  };
+  const cancel261 = () => { if (token === hhTopGuard261) { hhTopGuard261++; off261(); } };
+  /* A scroll that lands far from the top is a chosen landing,
+     not storm drift — stand down (see the block comment). The
+     guard's own leaps land at 0 and never trip this. */
+  const drift261 = () => {
+    if (token !== hhTopGuard261) return;
+    let y = 0;
+    try {
+      if (typeof window !== "undefined" && window && typeof window.scrollY === "number") y = window.scrollY;
+      else if (typeof document !== "undefined" && document && document.documentElement) y = document.documentElement.scrollTop || 0;
+    } catch (e) { /* unreadable — keep guarding */ }
+    if (y > 240) cancel261();
+  };
+  if (typeof window !== "undefined" && window && typeof window.addEventListener === "function") {
+    window.addEventListener("touchstart", cancel261, { passive: true });
+    window.addEventListener("wheel", cancel261, { passive: true });
+    window.addEventListener("keydown", cancel261);
+    window.addEventListener("scroll", drift261, { passive: true });
+    /* A traversal hands the scroll to the Round 139 restore —
+       the guard must never fight a Back/Forward landing. */
+    window.addEventListener("popstate", cancel261);
+  }
+  const reassert261 = () => { if (token === hhTopGuard261) leap261(); };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(reassert261);
+  const later261 = (fn, ms) => { if (typeof setTimeout === "function") setTimeout(fn, ms); };
+  later261(reassert261, 300);
+  later261(reassert261, 800);
+  later261(reassert261, 1600);
+  later261(reassert261, 2800);
+  later261(cancel261, 3400);
 }
 /* Round 137 (2026-11-13): an msub tap re-parks the board,
    exactly like a board tab tap (Round 122 wiring, above).
@@ -8317,7 +8436,7 @@ function renderOwnerQueue157() {
       ${(() => { const bits = [];
         if (h.guardian_email) bits.push(`${esc(h.guardian_email)} <a class="mini-btn" style="text-decoration:none" href="mailto:${esc(h.guardian_email)}?subject=${encodeURIComponent("HighlightHype — " + h.title)}">✉️ Contact guardian</a>`);
         if (h.guardian_phone) bits.push(`${esc(h.guardian_phone)} <a class="mini-btn" style="text-decoration:none" href="tel:${esc(h.guardian_phone.replace(/[^+\d]/g, ""))}">📞 Call</a> <a class="mini-btn" style="text-decoration:none" href="sms:${esc(h.guardian_phone.replace(/[^+\d]/g, ""))}">💬 Text</a> ${h.text_consent ? `<span class="tagchip">Text opt-in: YES</span>` : `<span class="tagchip warn">No text opt-in — do not text</span>`}`);
-        return bits.length ? `<br>Parent/guardian (owner only): ${bits.join("<br>")}` : `<br><span style="color:var(--muted)">No parent/guardian contact on file — can't be featured as a winner.</span>`; })()}
+        return bits.length ? `<br>Parent/guardian (owner only): ${bits.join("<br>")}` : `<br><span style="color:var(--muted)">No parent/guardian contact on file — can't be crowned a winner or claim the free swag.</span>`; })()}
       ${h.guardian_consent_at ? `<br>Guardian consent ✓ ${esc(new Date(h.guardian_consent_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}` : ""}
       ${h.story_consent ? `<br><span class="tagchip">⭐ Story OK — may feature as a Hype Story</span>${h.story_text ? `<br>“What made this moment matter?” ${esc(h.story_text)}` : ""}` : (h.story_text ? `<br><span style="color:var(--muted)">Story note (no story permission given):</span> ${esc(h.story_text)}` : "")}
       <br><label class="moment-set162">Moment tag: <select class="moment-select162" aria-label="Milestone tag for this play" onchange="setMomentKind162(${h.id}, this.value)"><option value="">None</option>${Object.entries(typeof MOMENT_LABELS162 !== "undefined" ? MOMENT_LABELS162 : {}).map(([k, l]) => `<option value="${k}"${h.moment_kind === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>${h.moment_kind && typeof momentChipInline162 === "function" ? ` ${momentChipInline162(h)}` : ""}
@@ -9135,6 +9254,12 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
   // Explicit hash targets (Round 8): any of these wins over the
   // default landing-view rule in applyDefaultView.
   if (am || hm || /^#(?:play|watch)-\d+$/.test(location.hash)) bootHashTarget = true;
+  /* Round 261: a plain homepage load/refresh starts at the
+     top and stays there (see the Round 261 block at the Round
+     139 history section for the root cause and the contract).
+     Armed here, before loadData's renders begin the repaint
+     storm; every explicit target above disqualifies the load. */
+  if (typeof hhPlainHomeLoad261 === "function" && hhPlainHomeLoad261(bootPath, bootPathTarget)) hhArmTopGuard261();
   syncFilterUI();
   loadData().then(() => { if (am) openAthlete(am[1]); if (hm) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); });
   if (location.hash === "#shop") { bootHashTarget = true; showStore(); }
@@ -13674,22 +13799,14 @@ function homePosterMedia230(h, imgAttrs) {
   return `<span class="home-poster-fallback232">${esc(cap(h && h.sport ? h.sport : "Hype"))}</span>`;
 }
 
-/* The hero's battle anchor exists only while a battle does —
-   created on the first available day, removed when none is. */
-function homeSyncHeroAnchor230(avail) {
-  let link = document.getElementById("heroBattleLink230");
-  if (avail) {
-    if (link) return;
-    const ctas = document.querySelector(".hero-ctas");
-    if (!ctas || typeof document.createElement !== "function") return;
-    link = document.createElement("a");
-    link.id = "heroBattleLink230";
-    link.className = "hero-battle-link230";
-    link.href = "#homeBattle230";
-    link.textContent = "Vote in Today's Battle ↓";
-    ctas.appendChild(link);
-  } else if (link && typeof link.remove === "function") link.remove();
-}
+/* Round 261 (2026-11-28, Emil): the hero's "Vote in Today's
+   Battle ↓" anchor is REMOVED — "The vote in today's place
+   looks odd here now. Let's remove it for now." The function
+   that created/synced it (homeSyncHeroAnchor230, Round 230)
+   and its two call sites are gone with it, and the
+   .hero-battle-link230 rules left styles.css. The Today's
+   Battle teaser further down the page is untouched, as is
+   the Featured Play's own vote button. */
 
 function homeBattleCard230(slot, p, r) {
   const picked = !!r.yourPick;
@@ -13726,7 +13843,6 @@ function renderHomeBattle230() {
   let r = null;
   try { r = (typeof d100 !== "undefined" && d100) ? d100.daily : null; } catch (e) { /* battles block not initialized in this slice */ }
   const avail = !!(r && r.available && r.a && r.b);
-  homeSyncHeroAnchor230(avail);
   if (!sec || !body) return;
   /* Round 248: while the just-for-fun rotation owns the card, it
      renders instead of the daily matchup (the daily state itself
@@ -13892,6 +14008,18 @@ function renderHomeFeatured230() {
   const votes = h.voteCount;
   const [y, m] = String(CONTEST.period || "").split("-").map(Number);
   const monthName = y && m && typeof MONTHS !== "undefined" ? `${MONTHS[m - 1]} ${y}` : "";
+  /* Round 261: the prize banner directly above this card —
+     Emil's line, with the month taken from the live contest
+     period so the banner rolls forward on its own each month
+     ("🏆 HYPE OF THE MONTH · NOVEMBER 2026 — Enter to Win
+     Free Swag" in November). It lives inside the section, so
+     the section's hidden state (set below / in the no-entry
+     return above) is the banner's too. */
+  const banner261 = document.getElementById("homePrizeBanner261");
+  if (banner261) {
+    banner261.textContent = monthName ? `🏆 HYPE OF THE MONTH · ${monthName.toUpperCase()} — Enter to Win Free Swag` : "🏆 HYPE OF THE MONTH — Enter to Win Free Swag";
+    banner261.hidden = false;
+  }
   const chip = typeof momentChipInline162 === "function" ? momentChipInline162(h) : "";
   const views = Number(h.viewCount) >= 1 ? `<span class="feat-views151">▶ ${watchesText151(h.viewCount)}</span>` : "";
   const meta = chip || views ? `<div class="feat230-meta">${chip}${views}</div>` : "";
@@ -13906,7 +14034,7 @@ function renderHomeFeatured230() {
         <span class="feat230-eyebrow">Featured Play · ${CROWN227} Currently #1</span>
         <h3 class="feat230-title"><span class="who">${esc(label)}</span> · ${esc(shortTitle(h.title))}</h3>
         <p class="feat230-sub">${esc(cap(h.sport))}</p>
-        <div class="feat230-standing"><span class="race">🏆 Hype of the Month${monthName ? ` · ${monthName}` : ""}</span><br><b>${esc(label)} leads with ${votes} vote${votes === 1 ? "" : "s"}</b> · Win a homepage feature and a social shoutout.</div>
+        <div class="feat230-standing"><span class="race">🏆 Hype of the Month${monthName ? ` · ${monthName}` : ""}</span><br><b>${esc(label)} leads with ${votes} vote${votes === 1 ? "" : "s"}</b> · Win a homepage feature, a social shoutout and free swag.</div>
         <div class="feat230-vote">${voteBtn}</div>
       </div>
     </div>
@@ -14197,7 +14325,6 @@ function renderHome230() {
     try { daily = (typeof d100 !== "undefined" && d100) ? d100.daily : null; } catch (e) { /* battles block not initialized in this slice */ }
     if (daily) renderHomeBattle230();
     else {
-      homeSyncHeroAnchor230(false);
       const sec = document.getElementById("homeBattle230"); if (sec) sec.hidden = true;
       if (!homeDailyKicked230 && typeof loadDaily100 === "function") { homeDailyKicked230 = true; loadDaily100(); }
     }
