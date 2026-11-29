@@ -4660,11 +4660,13 @@ body.a2hs-steps161 #hfReview215{padding-bottom:232px}
 .hf-stylecards256{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hf-stylecard256{display:flex;flex-direction:column;gap:8px;background:var(--card2);border:1.5px solid var(--line2);border-radius:14px;padding:10px;cursor:pointer;font-family:"Archivo",sans-serif;color:var(--white);text-align:left;-webkit-tap-highlight-color:transparent}
 .hf-stylecard256[aria-pressed="true"]{border-color:var(--gold)}
-.hf-style-thumbwrap256{position:relative;display:block;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:4/3.1}
-.hf-style-thumbwrap256 img{width:100%;height:100%;object-fit:cover;display:block}
-.hf-stylecard256[data-hf-style256="ombre"] .hf-style-thumbwrap256 img{filter:saturate(1.3) hue-rotate(-8deg)}
-.hf-stylecard256[data-hf-style256="vintage"] .hf-style-thumbwrap256 img{filter:sepia(.55) contrast(.92) brightness(1.06)}
-.hf-stylecard256[data-hf-style256="varsity"] .hf-style-thumbwrap256 img{filter:saturate(1.25) contrast(1.05)}
+.hf-style-thumbwrap256{position:relative;display:block;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:23/25}
+/* Round 258 (Studio v3): the cards carry finished generic sample
+   designs — the WHOLE design shows (fit, never cropped: the R257
+   live check found cover-cropping cut the name / HYPE FRAME), and
+   the Phase 1 per-style filter tricks are gone because the four
+   samples are genuinely different designs now. */
+.hf-style-thumbwrap256 img{width:100%;height:100%;object-fit:contain;display:block}
 .hf-style-mininame256{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-weight:900;font-style:italic;font-size:15px;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
 .hf-style-mininame256[data-treat256="vintage"],.hf-style-mininame256[data-treat256="varsity"]{font-style:normal}
 .hf-style-badge256{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#141414;font-size:13px;font-weight:900;display:none;place-items:center}
@@ -4744,7 +4746,7 @@ body.a2hs-steps161 #hfReview215{padding-bottom:232px}
 .hf-step-body256{padding-top:3px}
 .hf-stylecards256{gap:10px}
 .hf-stylecard256{gap:6px;padding:8px;border-radius:12px}
-.hf-style-thumbwrap256{aspect-ratio:4/2.6;border-radius:8px}
+.hf-style-thumbwrap256{aspect-ratio:23/25;border-radius:8px}
 .hf-style-label256{font-size:14px}
 .hf-style-mininame256{font-size:13.5px;bottom:4px}
 .hf-letters256{gap:8px}
@@ -4778,3 +4780,13 @@ body.a2hs-steps161 #hfReview215{padding-bottom:232px}
 /* a style card whose design is being made (Round 257) */
 .hf-stylecard256.busy257{border-color:var(--gold);animation:hfBusyPulse257 1.6s ease-in-out infinite}
 @keyframes hfBusyPulse257{0%,100%{box-shadow:0 0 0 0 rgba(240,180,0,0)}50%{box-shadow:0 0 0 2px rgba(240,180,0,.45)}}
+
+/* Round 258 (Studio v3): the approval next-step line on Review —
+   the same honest service-level line the Thank You page carries. */
+.hf-approve-next258{font-weight:600}
+/* Round 258: Owner view design-approval block (proof thumbnail,
+   status chip, actions) inside each Hype Frame request card. */
+.hf-proof258{margin-top:8px;border-top:1px solid var(--line,#2a2a2a);padding-top:8px}
+.hf-proof258 img.hf-proof-thumb258{width:110px;height:auto;border-radius:8px;display:block;margin:6px 0}
+.hf-proof258 .hf-proof-actions258{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.hf-proof258 .hf-proof-note258{color:#ffb3c8}

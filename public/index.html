@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=240" />
+<link rel="stylesheet" href="styles.css?v=241" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1548,18 +1548,19 @@
            Everything else in this note stands. -->
       <div id="hfProduct215">
         <!-- Round 256 (2026-11-28, Studio v2 Phase 1): the
-             product page is the 5-step studio now — ONE live
-             layered preview in the left column (sticky on
-             desktop; first on mobile), the steps in the right
-             column. Every control below is the same control,
-             with the same id, the same hfState wiring and the
-             same order path as before the rebuild (the
-             preservation rule); the steps wrap them in Emil's
-             order: Your moment (the artwork source) → 1 style
-             → 2 make it yours → 3 lettering color → print
-             placement → 4 hoodie color → 5 size (the last two
-             still ride the buy card, which now hosts the two
-             steps). -->
+             product page is the 5-step studio — ONE live layered
+             preview in the left column (sticky on desktop; first
+             on mobile), the steps in the right column.
+             Round 258 (Studio v3, Emil 2026-11-28): the studio is
+             a CONFIGURATOR — Step 1 style cards carry generic
+             sample designs, the preview layers the family's words
+             over the picked style's sample scene, and the custom
+             design itself is built from their highlight after
+             the order and approved by email. Steps: 1 style →
+             2 make it yours → 3 lettering color → print placement
+             → 4 hoodie color → 5 size (the last two ride the buy
+             card). Same ids, same hfState wiring, same order
+             path as the rounds before. -->
         <div class="hf-v2-256">
         <div class="hf-v2-prev256">
         <h3 class="hf-product-title215" id="hfProductTitle215">Your Hype Frame Hoodie</h3>
@@ -1603,162 +1604,42 @@
                     <div class="hf-garment-bar206">
                       <!-- →244: the Front/Back flip moved up to the
                            price row (see #hfGarmentFlip206) — the
-                           bar keeps only the preview caption. -->
-                      <span class="hf-garment-cap206">Preview — your design on the hoodie</span>
+                           bar keeps only the preview caption.
+                           Round 258 (Studio v3): the caption says
+                           what the preview honestly is — the picked
+                           style's sample design wearing the family's
+                           own words; their custom design is built
+                           from their highlight after the order and
+                           emailed for approval before printing. -->
+                      <span class="hf-garment-cap206">Preview — the style sample with your words on it</span>
                     </div>
-                    <!-- Round 242 (2026-11-27, Emil): the artwork choice
-                         rides in the garment card now, directly under
-                         the Front/Back flip — pick Frame or the
-                         illustrated avatar where you can see it land
-                         on the hoodie. It lived in the Artwork section
-                         before; same control, same wiring, one only. -->
-                    <div class="seg hf-image-styles" id="hfImageStyles" role="group" aria-label="Artwork">
-                      <button type="button" data-hf-image-style="photo" aria-pressed="true">Frame</button>
-                      <button type="button" data-hf-image-style="avatar" aria-pressed="false">Illustrated avatar</button>
-                    </div>
-                    <!-- Round 244 (2026-11-27, Emil): picking
-                         Illustrated avatar STARTS the generation
-                         right here — this block carries its
-                         progress where the parent is looking (the
-                         preview card), plus the failure + retry.
-                         →246 (2026-11-27, Emil): the maker panel
-                         in the Artwork section is GONE — the card
-                         is the avatar's whole lifecycle now:
-                         progress, ready, failure + retry, and
-                         "Make it again". -->
-                    <div class="hf-avatar-card244" id="hfAvatarCard244" hidden>
-                      <p class="hf-avatar-card-note244" id="hfAvatarCardNote244" aria-live="polite"></p>
-                      <button type="button" class="mini-btn" id="hfAvatarRetry244" hidden>Try the avatar again</button>
-                      <button type="button" class="mini-btn" id="hfAvatarAgain246" hidden>Make it again</button>
-                    </div>
-                    <!-- Round 229 (2026-11-27, Emil): auto fence-clean —
-                         entering the studio checks the frame and cleans
-                         a fence automatically (detection first). The
-                         live note + revert ride this block, under the
-                         preview. Hidden unless the server says
-                         auto-clean is on.
-                         →235 (2026-11-27, Emil: "Let's remove this —
-                         it takes too much room"): the standing
-                         disclosure paragraph that opened this block is
-                         gone; only the dynamic parts stay — the
-                         status line and the Use original / Use cleaned
-                         revert. -->
-                    <div class="hf-fence-auto229" id="hfFenceAuto229" hidden>
-                      <p class="hf-fence-auto-note229" id="hfFenceAutoNote229" aria-live="polite" hidden></p>
-                      <div class="seg hf-fence-auto-actions229" id="hfFenceAutoActions229" role="group" aria-label="Cleaned photo or original photo" hidden>
-                        <button type="button" id="hfFenceAutoOriginal229">Use original</button>
-                        <button type="button" id="hfFenceAutoCleaned229">Use cleaned photo</button>
-                      </div>
-                      <!-- Round 244: a failed auto check offers its
-                           own retry here (the manual step below is
-                           the other fallback). -->
-                      <button type="button" class="mini-btn hf-fence-auto-retry244" id="hfFenceAutoRetry244" hidden>Try the fence check again</button>
-                    </div>
+                    <!-- Round 258 (Studio v3, Emil 2026-11-28): the
+                         artwork pills, the maker card and the fence
+                         auto-clean block are gone from the customer
+                         studio — the configurator shows generic
+                         style samples only, and the custom design
+                         is built after the order and approved by
+                         email (see the spec:
+                         studio-v3-configurator-approval-2026-11-28). -->
                   </div>
-        <!-- Round 256: Change highlight — a different moment,
-             the same choices (the snapshot restores in
-             initHfStudio; see hfChangePlay256). -->
-        <button type="button" class="hf-changeplay256" id="hfChangePlay256"><span aria-hidden="true">⇄</span> Change highlight — keep my choices</button>
+        <!-- Round 258 (Studio v3): no Change highlight in the
+             configurator — the order is for the play the family
+             came in from; a different moment starts from that
+             play's own Frame button. -->
         </div>
         <div class="hf-v2-steps256">
-        <div class="hf-sec-head222" id="hfRowPhoto215">
-          <span class="hf-sec-k222">Your moment</span>
-          <!-- Round 254 (2026-11-28, Emil): the head's selected-value
-               echo (the span that named the picked frame) is GONE —
-               the frozen frame in the preview already shows the
-               pick. Same for the three heads below. -->
-        </div>
-        <div class="hf-optpanel215 hf-sec-body222" id="hfPhotoPanel215">
-          <div class="hf-strip-wrap" id="hfStripWrap" hidden>
-                      <p class="hf-strip-label">Tap a frame to pick it — that frame becomes your print</p>
-                      <div class="hf-strip" id="hfStrip" role="group" aria-label="Frame thumbnails — tap one to pick that frame as your print"></div>
-                      <!-- Round 205: the one-tap selection, named — set by
-                           hfSetSelected205 on a thumbnail tap, a Freeze, or
-                           the still recommendation's pre-select. -->
-                      <p class="hf-selected205" id="hfSelected205" hidden></p>
-                    </div>
-          <button type="button" class="hf-cliprow211" id="hfClipRow211" aria-expanded="false" aria-controls="hfClipArea211">
-                      <img id="hfClipRowThumb211" alt="" hidden>
-                      <span class="hf-cliprow-label211" id="hfClipRowLabel211">Open the clip</span>
-                      <span class="hf-cliprow-chev211" aria-hidden="true">›</span>
-                    </button>
-            <div id="hfClipArea211" hidden>
-                      <h4 class="form-sec-title">Your moment</h4>
-                      <!-- Round 127 (2026-11-13, Emil): NO native controls on
-                           the studio player — iOS parks its big center play
-                           button over the paused frame, hiding the very frame
-                           being judged. A custom overlay starts the first
-                           play only; after that the video surface toggles
-                           play/pause and the persistent controls live in the
-                           scrub row below, so a paused frame shows clean. -->
-                      <div class="hf-videowrap127" id="hfVideoWrap127">
-                        <video id="hfVideo" playsinline preload="metadata"></video>
-                        <!-- Round 205 (2026-11-26, Emil): the instant still
-                             preview — tapping a strip thumbnail puts THAT
-                             thumbnail's own frame in the player box at once
-                             (this img, over the video); the seek + full-res
-                             capture compose behind it and the overlay clears
-                             when the real frame lands. -->
-                        <img id="hfInstant205" class="hf-instant205" alt="" hidden>
-                        <button type="button" class="hf-bigplay127" id="hfBigPlay127" aria-label="Play the clip">▶</button>
-                        <span class="hf-tapflash127" id="hfTapFlash127" aria-hidden="true"></span>
-                      </div>
-                      <img id="hfPhoto" alt="The play's photo" hidden>
-                      <div class="hf-scrubrow" id="hfScrubRow">
-                        <button type="button" class="hf-playbtn127" id="hfPlayBtn127" aria-label="Play">▶</button>
-                        <input type="range" id="hfScrub" min="0" max="0" step="0.01" value="0" aria-label="Video timeline — scrub to your favorite moment">
-                        <span id="hfTime">0:00 / 0:00</span>
-                      </div>
-                      <div class="hf-freezerow">
-                        <button type="button" class="btn btn-ghost" id="hfStepBack" aria-label="Back one second">◀ 1s</button>
-                        <button type="button" class="btn btn-lime" id="hfFreeze">📸 Freeze this frame</button>
-                        <button type="button" class="btn btn-ghost" id="hfStepFwd" aria-label="Forward one second">1s ▶</button>
-                      </div>
-                      <!-- Round 206 (2026-11-26, Emil): fine scrubbing — the
-                           1-second strip lands near the moment; these steppers
-                           nudge the picked frame a tenth of a second at a time
-                           and the print capture follows the nudged time. -->
-                      <div class="hf-finerow206" id="hfFineRow206" hidden>
-                        <span class="hf-fine-label206">Fine tune</span>
-                        <button type="button" class="btn btn-ghost hf-fine-btn206" id="hfFineBack206" aria-label="Nudge the frame back a tenth of a second">−0.1s</button>
-                        <span class="hf-fine-time206" id="hfFineTime206" aria-live="polite"></span>
-                        <button type="button" class="btn btn-ghost hf-fine-btn206" id="hfFineFwd206" aria-label="Nudge the frame forward a tenth of a second">+0.1s</button>
-                      </div>
-                      <!-- Freeze confirmation (Fixes batch, 2026-11-05): NOT the
-                           removed apparel preview — just the composed print itself,
-                           small, so a freeze visibly lands. Hidden until a freeze
-                           succeeds; synced from composeHfPrint in app.js. -->
-                      <div class="hf-frozen" id="hfFrozenWrap" hidden role="button" tabindex="0" aria-label="See your print bigger">
-                        <img id="hfFrozenImg" alt="Your frozen frame — the print composed from the moment you froze">
-                        <p class="hf-frozen-cap">Your frozen frame — this is the print. <span class="hf-frozen-zoom128">⤢ Tap to see it bigger</span> — freeze again any time to change it.</p>
-                      </div>
-                      <!-- Round 206 scope update: the Change frame action —
-                           returns the parent to the strip / player above to
-                           pick a different moment. -->
-                      <button type="button" class="btn btn-ghost hf-changeframe206" id="hfChangeFrame206" hidden>Change frame</button>
-                      <p class="small">Play or scrub to the moment — Freeze works while the video plays, and the ◀ ▶ buttons nudge it a second at a time. Not the one? Freeze again — as many times as you like, until it's the shot. Your frozen frame becomes the print.</p>
-                      <div id="hfLinkNote" hidden>
-                        <p class="small" style="color:#fff;font-size:14px">This play was posted as a link, so we can't freeze a frame from it here — Hype Frame works from an uploaded video file. Post the clip as a file upload and it can be framed.</p>
-                      </div>
-                    </div>
-          <div class="hf-upload-row222">
-            <button type="button" class="btn btn-ghost" id="hfUploadBtn222">📷 Upload a photo</button>
-            <input type="file" id="hfUploadInput222" accept="image/*" hidden>
-            <span class="small">No strong frame in the clip? Upload a photo instead — it becomes the print.</span>
-          </div>
-          <!-- Round 246 (2026-11-27, Emil): the manual "Shot
-               through a fence?" section is GONE — the automatic
-               check on frame pick is the only fence surface now,
-               and its failure fallback is one plain line in the
-               preview card's fence note. -->
-          <p class="hf-photo-msg215" id="hfPhotoMsg215" aria-live="polite" hidden></p>
-        </div>
-        <!-- Round 256: STEP 1 — Choose your style. Four cards,
-             the same athlete + moment in each (the thumbnails
-             ride the current design / poster); switching keeps
-             every other choice. Brush is the wired treatment;
-             the other styles' own artwork pipelines land in
-             Phase 2 behind hfArtworkForStyle256. -->
+        <!-- Round 258 (Studio v3): the "Your moment" working
+             step is gone from the customer studio — no frame
+             picker, clip row, scrubbing or photo upload. The
+             preview wears the picked style's generic sample;
+             the family's own highlight is what their custom
+             design is built from after the order. -->
+        <!-- Round 256: STEP 1 — Choose your style.
+             Round 258 (Studio v3): the four cards carry GENERIC
+             sample designs — static shipped assets, the same for
+             everyone; nothing is generated live in the studio.
+             The live preview layers the family's own words over
+             the picked style's sample scene. -->
         <div class="hf-step256 open256" data-hf-step256="style">
           <button type="button" class="hf-step-head256" data-hf-step-head256="style" aria-expanded="true">
             <span class="hf-step-num256">1</span>
@@ -1770,23 +1651,23 @@
           <div class="hf-step-body256">
             <div class="hf-stylecards256" id="hfStyleCards256" role="group" aria-label="Design style">
               <button type="button" class="hf-stylecard256" data-hf-style256="ombre" aria-pressed="false">
-                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 alt=""><span class="hf-style-mininame256" data-hf-style-name256 data-treat256="ombre"></span><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-ombre258.jpg" alt="Ombré style — sample design"><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
                 <span class="hf-style-label256">Ombré</span>
               </button>
               <button type="button" class="hf-stylecard256" data-hf-style256="brush" aria-pressed="true">
-                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 alt=""><span class="hf-style-mininame256" data-hf-style-name256 data-treat256="brush"></span><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-brush258.jpg" alt="Brush style — sample design"><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
                 <span class="hf-style-label256">Brush</span>
               </button>
               <button type="button" class="hf-stylecard256" data-hf-style256="vintage" aria-pressed="false">
-                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 alt=""><span class="hf-style-mininame256" data-hf-style-name256 data-treat256="vintage"></span><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-vintage258.jpg" alt="Vintage style — sample design"><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
                 <span class="hf-style-label256">Vintage</span>
               </button>
               <button type="button" class="hf-stylecard256" data-hf-style256="varsity" aria-pressed="false">
-                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 alt=""><span class="hf-style-mininame256" data-hf-style-name256 data-treat256="varsity"></span><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-varsity258.jpg" alt="Varsity style — sample design"><span class="hf-style-badge256" aria-hidden="true">✓</span></span>
                 <span class="hf-style-label256">Varsity</span>
               </button>
             </div>
-            <p class="small">Same athlete, same moment — four treatments. Switching styles keeps your name, lettering, hoodie color and size.</p>
+            <p class="small">Four sample designs — pick the style you love. After you order, we build your custom design from your highlight in this style and email it to you for approval before anything is printed. Switching styles keeps your name, lettering, hoodie color and size.</p>
           </div>
         </div>
         <!-- Round 256: STEP 2 — Make it yours. The Round 197
@@ -2005,7 +1886,7 @@
                          then quantity and the actual price. -->
                     <dl class="hf-review-rows206">
                       <div><dt>Style</dt><dd id="hfReviewStyle256"></dd><button type="button" class="hf-edit256" data-hf-edit256="style">Edit</button></div>
-                      <div><dt>Artwork</dt><dd id="hfReviewArt206"></dd><button type="button" class="hf-edit256" data-hf-edit256="art">Edit</button></div>
+                      <div><dt>Design</dt><dd id="hfReviewArt206"></dd><button type="button" class="hf-edit256" data-hf-edit256="art">Edit</button></div>
                       <div><dt>Personalization</dt><dd id="hfReviewBack206"></dd><button type="button" class="hf-edit256" data-hf-edit256="pers">Edit</button></div>
                       <div><dt>Lettering color</dt><dd id="hfReviewLetter256"></dd><button type="button" class="hf-edit256" data-hf-edit256="letter">Edit</button></div>
                       <div><dt>Hoodie color</dt><dd id="hfReviewHoodie256"></dd><button type="button" class="hf-edit256" data-hf-edit256="hoodie">Edit</button></div>
@@ -2031,6 +1912,12 @@
                        doesn't — when the request is sent, while the
                        Round 200 Shopify handoff stays dark. -->
                   <p class="small" id="hfNoPay205">No payment is collected today. We'll email your parent or guardian to confirm the design before we print.</p>
+                  <!-- Round 258 (Studio v3): the honest next step —
+                       the proofs above show the style sample with
+                       the family's words; their own custom design
+                       is built from their highlight after the
+                       order and approved by email before print. -->
+                  <p class="small hf-approve-next258" id="hfApproveNext258">After you order, we create your custom design from this highlight and email it to you for approval — nothing is printed until you approve it.</p>
                   <!-- Round 211: the form lives ON the Review step now, so
                        its submit IS the send (hfSubmitOrder206 — the exact
                        pre-R206 order path) under the Round 205 label. -->
@@ -2078,6 +1965,7 @@
             <div><dt>Back text</dt><dd id="hfThanksBackText250"></dd></div>
           </dl>
           <p class="hf-thanks-line250" id="hfThanksNext250"></p>
+          <p class="hf-thanks-line250" id="hfThanksApprove258">Next, we create your custom design from this highlight and email it for your approval — nothing is printed until you approve it.</p>
           <p class="hf-thanks-line250">Made to order — ships in 5–7 business days.</p>
           <p class="hf-thanks-line250" id="hfThanksReview250" hidden>One more thing: production starts once this play clears its safety review.</p>
           <p class="hf-thanks-sign250">Your moment. Your hype.</p>
@@ -2906,6 +2794,6 @@
   </div>
 </div>
 
-<script src="app.js?v=251"></script>
+<script src="app.js?v=252"></script>
 </body>
 </html>

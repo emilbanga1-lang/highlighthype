@@ -3886,50 +3886,53 @@ function hfScrollStudioTop248() {
   later248(reassert, 2800);
   later248(cancel, 3400);
 }
+/* Round 258 (Studio v3, Emil 2026-11-28): the studio is a
+   CONFIGURATOR. Entry is unchanged (a play's Frame action →
+   openHypeFrame → here) and the order is still for THIS play —
+   but the studio no longer picks a frame, scrubs a clip, or
+   generates artwork: the preview wears the picked style's
+   generic sample scene with the family's own words layered over
+   it (the R256 layered machinery, its art source swapped from
+   the frozen frame to the static sample — hfSampleSeed258), and
+   the custom design is built from this play after the order and
+   approved by email before printing. The resets below are the
+   R256 ones: name/jersey/label from the play, Brush style, Blue
+   lettering, caption shown, Black hoodie, no preselected size,
+   one hoodie, the Review confirmation unticked. */
 function initHfStudio(play) {
   hfState.play = play;
   hfState.frozen = false;
   hfState.printDataUrl = "";
   hfState.printAspect = 0;
   hfState.placement = { ...HF_PLACEMENT_DEFAULT };
-  // →244: the studio hero block (with #hfPlayLine) is removed
-  // from the page — nothing writes to it any more.
   $("#hfName").value = play.athlete_label || play.player_name || "";
   $("#hfJersey").value = play.jersey || "";
-  hfState.preset = "hypeframe"; // Round 229: fixed — the Print style picker is gone
+  hfState.preset = "hypeframe"; // fixed — there is no print-style picker
   $("#hfMsg").textContent = "";
-  // The garment stays fixed (hoodie); color, size AND print side are
-  // the family's choice — the side picker returned in Round 35
-  // (2026-11-07, Emil). Reset all three pickers for the new play.
   hfState.apparel = "hoodie";
+  // v3: the composed sample path is the studio's only artwork
+  // path — the avatar state stands down and stays down (the
+  // generation pipeline itself is backstage now, driven from
+  // the Owner view after an order; see Scope B in the notes).
+  hfState.imageStyle = "photo";
+  hfState.avatarDataUrl206 = "";
+  hfState.avatarApplied206 = false;
+  hfState.avatarPreview206 = false;
+  hfState.avatarBusy206 = false;
+  hfState.frameCanvas206 = null;
+  hfState.designAspect218 = 0;
   hfPickSide("back");
-  // Round 257 (Emil): the studio opens on the AVATAR — "most
-  // people are going to do the avatar… make it the default —
-  // as soon as they come to the page the avatar is there."
-  // The pick runs the auto-start, which waits for the frame
-  // (the seed / ★ pick below starts the make for real through
-  // the same hooks a frame change uses); the Frame pill stays
-  // one tap away and brings the photo back. This supersedes
-  // Round 244's tap-to-generate at Emil's direct instruction.
-  hfPickImageStyle("avatar");
-  // Round 197: the back-text choice resets to the player's name for
-  // each new play, and any typed custom words are cleared.
+  // Round 197: the back-text choice resets to the player's name
+  // for each new play, and any typed custom words are cleared.
   hfPickBackText197("name");
   const hfBackCustomEl197 = $("#hfBackCustom197");
   if (hfBackCustomEl197) hfBackCustomEl197.value = "";
   // Round 218: the design label starts from the play's title
-  // (uppercased, sanitized, capped) — the parent shortens it in
-  // the Artwork row if it runs long.
+  // (uppercased, sanitized, capped).
   const hfLabelEl218 = $("#hfLabel218");
   if (hfLabelEl218) hfLabelEl218.value = hfLabelDefault218(play);
   hfPickColor((HF_COLORWAYS.hoodie[0] || {}).name || "Black");
   hfClearSize222(); // Round 222: no preselected size — the parent taps one (the Review gate holds until then)
-  // Round 256: the v2 shell starts fresh for a new play —
-  // Brush, Blue lettering, the caption shown, one hoodie, the
-  // Review confirmation unticked — UNLESS the parent arrived
-  // via Change highlight, whose snapshot restores over these
-  // defaults once the play is loaded (see the keep256 block
-  // below, just before the poster seed).
   hfState.style256 = "brush";
   hfState.letter256 = "Blue";
   hfState.captionHide256 = false;
@@ -3945,137 +3948,48 @@ function initHfStudio(play) {
   const confirmMsgEl256 = $("#hfConfirmMsg256");
   if (confirmMsgEl256) { confirmMsgEl256.hidden = true; confirmMsgEl256.textContent = ""; }
   if (typeof hfConfirmSync256 === "function") hfConfirmSync256();
-  const v = $("#hfVideo"), photo = $("#hfPhoto"), scrubRow = $("#hfScrubRow"), freezeBtn = $("#hfFreeze"), linkNote = $("#hfLinkNote");
-  v.pause(); v.removeAttribute("src"); v.removeAttribute("poster"); v.load();
-  photo.removeAttribute("src");
-  if (play.media_kind === "file" && (play.mime || "").startsWith("image/")) {
-    hfState.mediaType = "image";
-    photo.src = play.media_url; photo.hidden = false;
-    v.hidden = true; scrubRow.style.display = "none"; linkNote.hidden = true; freezeBtn.disabled = false;
-  } else if (play.media_kind === "file") {
-    hfState.mediaType = "video";
-    v.src = play.media_url; v.hidden = false;
-    // Round 124: the studio player never opens on a black box —
-    // it wears the play's poster (the server's poster_url first,
-    // else the banked frame / branded placeholder) while the
-    // clip loads and before the first frame is frozen.
-    try { const hp = play.poster_url || (typeof btlPosterFor118 === "function" ? btlPosterFor118(play.media_url || "", play.sport || "", play.title || "") : ""); if (hp) v.poster = hp; } catch (e) { /* the poster is a bonus */ }
-    photo.hidden = true; scrubRow.style.display = ""; linkNote.hidden = true; freezeBtn.disabled = false;
-  } else {
-    hfState.mediaType = "link";
-    v.hidden = true; photo.hidden = true; scrubRow.style.display = "none";
-    linkNote.hidden = false; freezeBtn.disabled = true;
-  }
-  // Round 127: the video wrap (player + overlay chrome) follows
-  // the video's own visibility, and the player chrome resets —
-  // a fresh play starts behind the first-play overlay again.
-  const vWrap127 = $("#hfVideoWrap127"); if (vWrap127) vWrap127.hidden = v.hidden;
-  hfResetPlayer127();
-  hfSetSelected205(null); // Round 205: a new play starts with no frame picked
-  hfBuildStrip();
-  hfSyncFrozenThumb(); // new play: no print yet — confirmation hidden, Freeze label restored
-  // Round 206: a new play resets the whole round — garment
-  // preview back to the front view, the avatar maker cleared
-  // (a generated avatar belongs to the previous play's frame),
-  // the fine-scrub row follows the media kind, the style minis
-  // re-render from the new play's poster, and the one-time
-  // avatar configured check kicks off.
-  hfState.garmentView206 = "back"; // Round 206 scope update: the preview opens on the back (Emil's mockup starting look), Black by the color reset above
-  hfState.avatarDataUrl206 = "";
-  hfState.avatarApplied206 = false;
-  hfState.avatarPreview206 = false;
-  hfState.avatarBusy206 = false;
-  hfState.avatarFailed244 = false; // Round 244: the card retry belongs to the previous play too
-  hfState.avatarStale244 = false;
-  // Round 257: the per-play avatar bookkeeping resets too —
-  // the style the (cleared) design wore, the make in flight's
-  // style, the fence-settle deferral, a pending "again" force,
-  // and the display object URL (revoked with its design). The
-  // session caches (avatarCache257 / avatarThumb257) are NOT
-  // reset — reuse across plays is their whole point.
-  hfState.avatarStyle257 = "brush";
-  hfState.avatarMakingStyle257 = "";
-  hfState.avatarFenceWait257 = 0;
-  hfState.avatarForce257 = false;
-  if (hfState.avatarDisplayUrl257) { try { URL.revokeObjectURL(hfState.avatarDisplayUrl257); } catch {} }
-  hfState.avatarDisplayUrl257 = "";
-  hfState.avatarDisplayFor257 = "";
-  hfState.frameCanvas206 = null;
-  hfState.designAspect218 = 0;
-  hfState.avatarFocus221 = null;
-  // Round 222: a new play resets the fence step too (a cleaned
-  // photo belongs to the previous play's frame) and the seed
-  // marker (this play has not seeded yet).
-  hfState.fenceClean222 = "";
-  hfState.fenceBusy222 = false;
-  // Round 229: a new play resets the auto-clean too — verdict
-  // cache, applied tracking, the session fallback, and any
-  // in-flight run (token bump) all belong to the previous play.
-  hfState.fenceAutoCache229 = {};
-  hfState.fenceAutoKey229 = "";
-  hfState.fenceAutoClean229 = "";
-  hfState.fenceAutoOriginal229 = null;
-  hfState.fenceAutoBusy229 = false;
-  hfState.fenceAutoFailed229 = false;
-  hfState.fenceAutoToken229 = (hfState.fenceAutoToken229 || 0) + 1;
-  hfState.seedFrame215 = false;
-  const fineRow206 = $("#hfFineRow206");
-  if (fineRow206) fineRow206.hidden = hfState.mediaType !== "video";
-  const fineTime206 = $("#hfFineTime206");
-  if (fineTime206) fineTime206.textContent = "";
-  hfGarmentSync206();
-  hfSyncAvatar206();
-  hfAvatarStatus206();
-  // Round 215: a new play restarts the one-page studio on the
-  // product page — the title names the athlete, the clip area
-  // is labeled for this play and starts collapsed (photo and
-  // link plays open it instead: their content IS the moment
-  // picker), and the poster seed puts the play's frame on the
-  // hoodie (hfSeedPoster215 — the garment already wears the
-  // poster provisionally from the hfGarmentSync206 above, so
-  // the seed swaps it for the composed print behind the same
-  // geometry when it lands).
-  // Round 222: the R215 option rows are gone — the sections
-  // stand open in working order — and the seed is only the
-  // provisional opener: when the filmstrip lands, the ★
-  // recommended frame takes over as the default print
-  // (hfRecommend205 reads seedFrame215).
+  hfState.garmentView206 = "back"; // the preview opens on the back (Emil's mockup starting look)
+  hfState.mediaType = play.media_kind === "file" ? ((play.mime || "").startsWith("image/") ? "image" : "video") : "link";
   const title215 = $("#hfProductTitle215");
   if (title215) { const who215 = (play.athlete_label || play.player_name || "").trim(); title215.textContent = who215 ? `${who215}'s Hype Frame Hoodie` : "Your Hype Frame Hoodie"; }
-  // →244: the product card's "From the play …" sub-line is
-  // removed from the page (Emil) — the title + price row carry
-  // the card now.
   hfShowScreen215("product", true);
-  hfSyncClipRow211();
-  hfSetClipOpen211(hfState.mediaType !== "video");
-  const photoMsg215 = $("#hfPhotoMsg215");
-  if (photoMsg215) { photoMsg215.hidden = true; photoMsg215.textContent = ""; }
-  // Round 256: Change highlight keeps the family's selections
-  // across the play switch — the style, the lettering color,
-  // the personalization mode + their custom words, the hoodie
-  // color, the size, the print side and the caption choice
-  // restore over the fresh-play defaults above. The name, the
-  // jersey number and the design label stay the NEW play's
-  // own — they name the athlete and the moment.
-  if (hfState.keep256) {
-    const k256 = hfState.keep256;
-    hfState.keep256 = null;
-    hfPickStyle256(k256.style);
-    hfPickLetter256(k256.letter);
-    const customEl256 = $("#hfBackCustom197");
-    if (customEl256) customEl256.value = k256.custom || "";
-    hfPickBackText197(k256.backText);
-    hfPickColor(k256.colorway);
-    if (k256.size) hfPickSize(k256.size);
-    hfPickSide(k256.side);
-    hfState.captionHide256 = !!k256.captionHide;
-    const chEl256 = $("#hfCaptionHide256");
-    if (chEl256) chEl256.checked = hfState.captionHide256;
-  }
   if (typeof hfStepsSync256 === "function") hfStepsSync256();
-  hfSeedPoster215(play);
-  if (typeof hfFenceStatus222 === "function") hfFenceStatus222(); // Round 222: the fence step's one-time configured check
-  if (typeof hfSyncFence222 === "function") hfSyncFence222();
+  hfGarmentSync206(); // provisional: the play's poster until the sample lands (moments)
+  hfSampleSeed258();
+}
+/* Round 258: the configurator's art layer — ONE generic sample
+   scene (a shipped static asset, the same for everyone) drawn
+   into the studio canvas at the format's 4:3 and marked frozen,
+   so the R256 composed path runs exactly as it did over a
+   frozen frame: the art layer is the sample scene, the text
+   layers carry the family's name / number / caption in the
+   picked style's treatment and lettering color, and every edit
+   recomposes instantly with the art layer byte-identical. */
+const HF_SAMPLE_SCENE258 = "/hf-sample-scene258.jpg";
+let hfSampleImg258 = null;
+let hfSampleLoading258 = false;
+function hfSampleSeed258() {
+  const draw = () => {
+    if (!hfSampleImg258 || !hfState.play) return;
+    const c = $("#hfCanvas"); if (!c) return;
+    c.width = 720; c.height = 540;
+    c.getContext("2d").drawImage(hfSampleImg258, 0, 0, 720, 540);
+    try {
+      if (!hfState.frameCanvas206) hfState.frameCanvas206 = document.createElement("canvas");
+      hfState.frameCanvas206.width = 720; hfState.frameCanvas206.height = 540;
+      hfState.frameCanvas206.getContext("2d").drawImage(c, 0, 0);
+    } catch { hfState.frameCanvas206 = null; }
+    hfState.frozen = true;
+    if (typeof composeHfPrint === "function") composeHfPrint();
+    if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
+  };
+  if (hfSampleImg258) { draw(); return; }
+  if (hfSampleLoading258) return;
+  hfSampleLoading258 = true;
+  const img = new Image();
+  img.onload = () => { hfSampleImg258 = img; hfSampleLoading258 = false; draw(); };
+  img.onerror = () => { hfSampleLoading258 = false; };
+  img.src = HF_SAMPLE_SCENE258;
 }
 /* Frame filmstrip (2026-11-05): thumbnails captured client-side from
    the play's own video at ~1s intervals (coarser for long clips, max
@@ -5447,7 +5361,14 @@ function hfBuildColorButtons() {
 }
 (function () {
   const v = $("#hfVideo");
-  if (!v) return;
+  /* Round 258 (Studio v3): the player wiring below is the ONLY
+     part of this block that needs the video element — the
+     configurator has no player, so it stands down on its own,
+     and the shared wiring after it (the name fields, the
+     pickers, the order form) runs either way. Before v3 this
+     block returned early without a video, which was safe only
+     because the studio always had one. */
+  if (v) {
   v.addEventListener("loadedmetadata", () => { $("#hfScrub").max = v.duration || 0; hfUpdateTime(); });
   v.addEventListener("timeupdate", () => { $("#hfScrub").value = v.currentTime || 0; hfUpdateTime(); });
   /* Round 127: custom player chrome — overlay starts the first
@@ -5467,6 +5388,7 @@ function hfBuildColorButtons() {
   const hfSeek = (d) => { if (v.duration) { v.pause(); v.currentTime = Math.min(Math.max(0, (v.currentTime || 0) + d), Math.max(0, v.duration - 0.05)); hfUpdateTime(); } };
   $("#hfStepBack").addEventListener("click", () => hfSeek(-1));
   $("#hfStepFwd").addEventListener("click", () => hfSeek(1));
+  }
   ["hfName", "hfJersey", "hfLabel218"].forEach((id) => { const el218 = $("#" + id); if (el218) el218.addEventListener("input", () => { if (hfState.frozen) composeHfPrint(); if (typeof hfGarmentSync206 === "function") hfGarmentSync206(); }); });
   // Round 206: the custom back words feed the garment preview's
   // back treatment live, like the name fields above.
@@ -6883,7 +6805,7 @@ function hfFenceAutoUseCleaned229() {
    view over the order, never a second order path. */
 function hfValidateOrder206() {
   if (!hfState.play) return "Pick a play on the board first — Hype Frame starts from an approved play.";
-  if (!hfState.frozen || !hfState.printDataUrl) return "Freeze a frame first — the print starts from your frozen still.";
+  if (!hfState.frozen || !hfState.printDataUrl) return "Your design preview is still loading — give it a second and try again.";
   // Round 222: no preselected size — an order can never ride
   // on a size nobody picked (the Review gate holds first;
   // this is the same rule at the send itself).
@@ -6935,7 +6857,11 @@ function hfReviewSync206() {
     shade: $("#hfReviewShadeB256"), crest: $("#hfReviewCrestB256"), backText: null, layers: $("#hfLayersReviewB256"),
   }, { view: view === "back" ? "front" : "back", printSrc: printSrc256, words: "", blendScreen: hfState.avatarApplied206 === true, layers256: layered256 });
   const capA256 = $("#hfProofCapA256");
-  if (capA256) capA256.textContent = (view === "back" ? "Back" : "Front") + " — as ordered";
+  // Round 258 (Studio v3): the proofs wear the style SAMPLE with
+  // the family's personalization — the caption says exactly
+  // that; their custom design (from their own highlight) is
+  // what gets emailed for approval after the order.
+  if (capA256) capA256.textContent = (view === "back" ? "Back" : "Front") + " — the style sample with your personalization";
   const capB256 = $("#hfProofCapB256");
   if (capB256) capB256.textContent = view === "back" ? "Front" : "Back";
   if (typeof hfLayersSync256 === "function") hfLayersSync256();
@@ -6961,9 +6887,11 @@ function hfReviewSync206() {
   const placeEl = $("#hfReviewPlacement206");
   if (placeEl) placeEl.textContent = hfState.side === "back" ? "Back print" : "Front print";
   const artEl = $("#hfReviewArt206");
-  if (artEl) artEl.textContent = hfState.imageStyle === "avatar"
-    ? (hfState.avatarApplied206 ? "Illustrated avatar — the avatar you approved in the studio" : "Illustrated avatar — illustrated from your frame before printing")
-    : "Frame — your frozen frame"; // →235: was "Real photo — …" — the artwork is a frozen video frame, not a photo (the imageStyle state value stays "photo")
+  // Round 258 (Studio v3): there is no in-studio artwork choice
+  // to name — the row states the v3 deal in service-level words:
+  // a custom design in the picked style, made from this play's
+  // highlight after the order, approved by email before print.
+  if (artEl) { const t258 = (typeof HF_STYLES256 !== "undefined" && HF_STYLES256[hfState.style256]) || null; artEl.textContent = `Custom design in the ${t258 ? t258.label : "Brush"} style — made from this highlight after you order, emailed to you for approval before printing`; }
   const backEl = $("#hfReviewBack206");
   if (backEl) { const words = hfGarmentBackText206(); backEl.textContent = words ? `In the design: “${words}”` : "No name in the design"; }
   // Round 256: the quantity stepper's readout + the actual
@@ -7077,7 +7005,7 @@ function hfShowThanks250(r, guardianEmail) {
   set("#hfThanksSize250", s ? (s.startsWith("Y") ? "Youth " + s.slice(1) : "Adult " + s) : "");
   set("#hfThanksPrint250", hfState.side === "back" ? "Back print" : "Front print");
   set("#hfThanksBackText250", r && r.backTextToEmbroider ? `“${r.backTextToEmbroider}”` : "No back text");
-  set("#hfThanksNext250", `Next step: we emailed ${guardianEmail} — a parent or guardian confirms the design before anything is printed. No payment was collected today.`);
+  set("#hfThanksNext250", `Next step: we emailed ${guardianEmail} your order summary. We create your custom design from this highlight and email it for your approval — nothing is printed until you approve it. No payment was collected today.`);
   const rev250 = $("#hfThanksReview250");
   if (rev250) rev250.hidden = !(r && String(r.message || "").includes("safety review"));
   set("#hfThanksOrder250", r && r.id ? `Order request #${r.id} · HYPE FRAME™ by HIGHLIGHTHYPE™` : "HYPE FRAME™ by HIGHLIGHTHYPE™");
@@ -7296,15 +7224,11 @@ function hfPickStyle256(style) {
   hfState.style256 = style;
   // Switching style keeps every other selection (name, number,
   // lettering, hoodie color, size) — only the treatment
-  // changes, and a frozen design recomposes in it. Round 257:
-  // with the avatar as the artwork, the pick also remakes the
-  // design in the new style on the avatar path (the styles'
-  // one generation path — hfAvatarStyleSync257); on the Frame
-  // path the recompose above already restyled the treatments.
+  // changes: the sample scene stays the art layer and the text
+  // layers recompose in the picked style's treatment, instantly.
   if (hfState.frozen && typeof composeHfPrint === "function") composeHfPrint();
   if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
   hfStepsSync256();
-  if (typeof hfAvatarStyleSync257 === "function") hfAvatarStyleSync257();
 }
 function hfPickLetter256(name) {
   if (!HF_LETTERS256.some((l) => l.name === name)) return;
@@ -7320,29 +7244,11 @@ function hfPickLetter256(name) {
 function hfStepsSync256() {
   $$("#hfStyleCards256 [data-hf-style256]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.hfStyle256 === hfState.style256)));
   $$("#hfLetters256 [data-hf-letter256]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.hfLetter256 === hfState.letter256)));
-  // The style cards all show the SAME athlete + moment (the
-  // current design, or the play's poster before a frame is
-  // frozen) — the treatments differ, the kid doesn't.
-  // Round 257: once an avatar design has been made for this
-  // frame in a style, THAT style's card wears the design
-  // itself (hfState.avatarThumb257 — the current moment in
-  // that style, never a generic sample); until then the card
-  // rides the shared design / poster, exactly as Phase 1
-  // shipped. The picked card carries the busy class while its
-  // design is being made (a make in flight is always for the
-  // picked style).
-  const thumbSrc = (hfState.frozen && hfState.printDataUrl) ? hfState.printDataUrl : (hfState.play && typeof hfPosterUrl211 === "function" ? hfPosterUrl211(hfState.play) : "");
-  $$("#hfStyleCards256 [data-hf-style256]").forEach((card) => {
-    const st = card.dataset ? card.dataset.hfStyle256 : "";
-    const styled257 = (st && hfState.avatarThumb257) ? hfState.avatarThumb257[(hfState.avatarThumbKey257 || "") + "|" + st] : "";
-    const src = styled257 || thumbSrc;
-    const img = typeof card.querySelector === "function" ? card.querySelector("[data-hf-style-thumb256]") : null;
-    if (img && src && img.getAttribute("src") !== src) img.src = src;
-    if (card.classList && typeof card.classList.toggle === "function") card.classList.toggle("busy257", !!(st && hfState.avatarBusy206 && st === hfState.style256));
-  });
-  const first = (typeof hfDesignFirstName218 === "function") ? hfDesignFirstName218() : "";
-  const letterHex = (typeof hfLetterHex256 === "function") ? hfLetterHex256() : "#0a63f0";
-  $$("#hfStyleCards256 [data-hf-style-name256]").forEach((el) => { el.textContent = (first || "Your name").toUpperCase(); el.style.color = letterHex; });
+  // Round 258 (Studio v3): the style cards carry STATIC generic
+  // sample designs (shipped assets, set in the markup) — this
+  // sync never touches their images or overlays any name on
+  // them. The cards are the same four samples for everyone; the
+  // family's own words live on the live preview, not the cards.
   const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
   const treat = (typeof hfStyleTreat256 === "function") ? hfStyleTreat256() : { label: "Brush" };
   set("#hfStepSumStyle256", treat.label);
@@ -8439,11 +8345,13 @@ async function loadOwner() {
             ${(() => { try { const p = JSON.parse(o.placement || ""); return p && p.cx != null ? `Placement: ${p.cx}% / ${p.cy}% · ${p.size}% size<br>` : ""; } catch { return ""; } })()}
             ${src ? `<a class="mini-btn" style="text-decoration:none" href="${src}" download="hypeframe-order-${o.id}.png">⬇ Download print image</a><br>` : ""}
             Parent/guardian (owner only): ${o.guardian_name ? `${esc(o.guardian_name)} — ` : ""}${esc(o.guardian_email)} <a class="mini-btn" style="text-decoration:none" href="mailto:${esc(o.guardian_email)}?subject=${encodeURIComponent("HighlightHype — your Hype Frame request")}">✉️ Contact guardian</a><br>
+            ${typeof hfProofBlock258 === "function" ? hfProofBlock258(o) : ""}
             <span style="color:var(--muted)">${esc(o.created_at)} — confirm with the guardian before printing anything.</span>
           </div>
         </div>`;
       }
       $("#hfRequests").innerHTML = hfHtml || "<p>No Hype Frame requests yet.</p>";
+      if (typeof hfProofThumbs258 === "function") hfProofThumbs258(); // Round 258: proof thumbnails ride the owner blob fetch
     } catch { $("#hfRequests").innerHTML = "<p>Could not load Hype Frame requests.</p>"; }
     // Drop notifications (owner only, Round 106): per-key counts
     // plus the signup emails — the emails live ONLY in this owner
@@ -8755,6 +8663,121 @@ $("#deleteLiveConfirm145")?.addEventListener("click", async () => {
 window.hfMarkBackTextReviewed197 = async (id) => {
   try { await api(`/api/owner/hype-frames/${id}/back-text-reviewed`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }); }
   catch (e) { alert(e.message); }
+  loadOwner();
+};
+/* Round 258 (Studio v3, Scope B): DESIGN APPROVAL in the Owner
+   view. Under v3 the customer orders from a style sample; the
+   custom design is built HERE, after the order: generate it with
+   the existing server-side maker for the order's play + choices
+   (or attach a design image made through that same maker),
+   review the hoodie proof render, then Send proof — the family
+   gets an email with Approve / Request changes links (tokenized,
+   no login), and their decision lands back on this card. The
+   status vocabulary mirrors the server's design_status column;
+   a blank status is a legacy order from before this flow. */
+const HF_DESIGN_STATUS258 = {
+  awaiting_design: "⏳ Awaiting design — build the custom design, then send the proof",
+  proof_sent: "✉️ Proof sent — waiting for the family's decision",
+  approved: "✅ APPROVED by the family — cleared to print",
+  changes_requested: "✏️ CHANGES REQUESTED — read the note, rebuild, resend",
+};
+function hfProofBlock258(o) {
+  const st = o.design_status || "";
+  const head = st
+    ? `Design approval: <b>${esc(HF_DESIGN_STATUS258[st] || st)}</b>${o.proof_decision_at ? ` <span style="color:var(--muted)">(${esc(o.proof_decision_at)})</span>` : ""}`
+    : `Design approval: <span style="color:var(--muted)">legacy order — placed before the approval flow; use the proof tools below if the family still needs one</span>`;
+  const note = (st === "changes_requested" && o.proof_note)
+    ? `<br><span class="hf-proof-note258">Family's note: “${esc(o.proof_note)}”</span>` : "";
+  const thumb = o.hasProof258
+    ? `<img class="hf-proof-thumb258" data-hf-proof-thumb258="${o.id}" alt="Design proof — the custom design on the hoodie">` : "";
+  return `<div class="hf-proof258">
+    ${head}${note}${thumb}
+    <div class="hf-proof-actions258">
+      <button type="button" class="mini-btn" onclick="hfProofGenerate258(${o.id}, this)">✨ Generate proof</button>
+      <label class="mini-btn" style="cursor:pointer">📎 Attach proof image<input type="file" accept="image/*" hidden onchange="hfProofAttach258(${o.id}, this)"></label>
+      <button type="button" class="mini-btn" onclick="hfProofSend258(${o.id}, this)"${o.hasProof258 ? "" : " disabled title=\"Attach or generate a proof first\""}>✉️ Send proof to family</button>
+    </div>
+    <span style="color:var(--muted)">Generate builds the custom design from the order's play + style + lettering + personalization with the house maker and renders it on the hoodie. Attach takes a design image produced by that same maker instead. Send proof emails the family their approval links.</span>
+  </div>`;
+}
+/* After the requests render: the proof thumbnails ride the same
+   owner-authorized blob fetch as the print images — the proof
+   files are never publicly served under their own URL. */
+function hfProofThumbs258() {
+  $$("[data-hf-proof-thumb258]").forEach(async (img) => {
+    const id = img.getAttribute("data-hf-proof-thumb258");
+    try {
+      const r = await fetch(`/api/owner/hype-frames/${id}/proof-hoodie`, { headers: { "x-owner-token": ownerToken() } });
+      if (r.ok) { img.src = URL.createObjectURL(await r.blob()); return; }
+      const r2 = await fetch(`/api/owner/hype-frames/${id}/proof-image`, { headers: { "x-owner-token": ownerToken() } });
+      if (r2.ok) img.src = URL.createObjectURL(await r2.blob());
+    } catch {}
+  });
+}
+/* The hoodie proof render: the design seated on the order's
+   blank (its colorway + print side) with the screen blend the
+   garment painter uses — an honest proof render for approval,
+   composed here from the design image + the shipped blanks. */
+async function hfProofHoodieRender258(o, designDataUrl) {
+  const art = (typeof HF_GARMENT_ART206 !== "undefined" && HF_GARMENT_ART206[o.colorway]) || HF_GARMENT_ART206.Black;
+  const blankUrl = o.side === "front" ? art.front : art.back;
+  const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const [blank, design] = await Promise.all([load(blankUrl), load(designDataUrl)]);
+  const c = document.createElement("canvas");
+  c.width = blank.naturalWidth; c.height = blank.naturalHeight;
+  const x = c.getContext("2d");
+  x.drawImage(blank, 0, 0);
+  const front = o.side === "front";
+  const dw = c.width * (front ? 0.34 : 0.62);
+  const dh = dw * (design.naturalHeight / design.naturalWidth);
+  const dx = (c.width - dw) / 2;
+  const dy = c.height * (front ? 0.30 : 0.15);
+  x.globalCompositeOperation = "screen";
+  x.drawImage(design, dx, dy, dw, dh);
+  x.globalCompositeOperation = "source-over";
+  return c.toDataURL("image/png");
+}
+window.hfProofGenerate258 = async (id, btn) => {
+  const label = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "Building the design… (up to a couple of minutes)"; }
+  try {
+    const r = await api(`/api/owner/hype-frames/${id}/generate-proof`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    // The server stored the design on the order; the hoodie
+    // proof render is composed here and stored back alongside.
+    if (r && r.designImage) {
+      const hf = await api("/api/owner/hype-frames");
+      const o = (hf.requests || []).find((q) => q.id === id);
+      if (o) {
+        const hoodieImage = await hfProofHoodieRender258(o, r.designImage);
+        await api(`/api/owner/hype-frames/${id}/proof`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ hoodieImage }) });
+      }
+    }
+  } catch (e) { alert(e.message); if (btn) { btn.disabled = false; btn.textContent = label; } }
+  loadOwner();
+};
+window.hfProofAttach258 = async (id, input) => {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  try {
+    const raw = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(file); });
+    // Normalize to a PNG data URL through a canvas (the stored
+    // proof follows the print-image convention: PNG on file).
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = raw; });
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    c.getContext("2d").drawImage(img, 0, 0);
+    const designImage = c.toDataURL("image/png");
+    const hf = await api("/api/owner/hype-frames");
+    const o = (hf.requests || []).find((q) => q.id === id);
+    const hoodieImage = o ? await hfProofHoodieRender258(o, designImage) : "";
+    await api(`/api/owner/hype-frames/${id}/proof`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ designImage, hoodieImage }) });
+  } catch (e) { alert(e.message); }
+  loadOwner();
+};
+window.hfProofSend258 = async (id, btn) => {
+  if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
+  try { await api(`/api/owner/hype-frames/${id}/send-proof`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }); }
+  catch (e) { alert(e.message); if (btn) { btn.disabled = false; btn.textContent = "✉️ Send proof to family"; } }
   loadOwner();
 };
 window.restorePlay146 = async (id) => {
