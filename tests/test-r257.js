@@ -55,6 +55,16 @@
 //   upstream — the full avatar lifecycle end-to-end.
 // Pins: app.js v251 / styles v240. server.js CHANGED (the
 // avatar style slot + the Pink lettering choice).
+// Round 258 update (2026-11-28, Studio v3 — REMOVED-BY-SPEC,
+// Emil 19:15/19:17): the in-studio avatar lifecycle this round
+// shipped (the default, the auto-start, the card) is OUT of the
+// customer studio — §A's entry assertions and §D now pin the
+// v3 configurator on this fixture instead (no generation in
+// the studio, ever). The maker machinery itself (the awaited
+// apply, the display URL, the style sync, §C's prompts) stays
+// pinned here: it is the backstage pipeline the v3 owner
+// generate-proof path drives. Pins now app.js v252 / styles
+// v241 (the per-round bump).
 // Run: node test-r257.js — exits non-zero on failure.
 import fs from "node:fs";
 import http from "node:http";
@@ -92,7 +102,7 @@ const DESIGN_CYAN = solidPng(24, 30, 0, 200, 255).toString("base64");    // vars
 const DESIGN_GREEN = solidPng(24, 30, 0, 200, 80).toString("base64");    // vintage
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=251"') && home.includes('href="styles.css?v=240"'), "A: asset pins — app.js v251 / styles v240 (Round 257)");
+assert(home.includes('src="app.js?v=252"') && home.includes('href="styles.css?v=241"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
 // Pink: the lettering set is the shipped seven PLUS Pink.
 {
   const letters = appJs.slice(appJs.indexOf("const HF_LETTERS256"), appJs.indexOf("];", appJs.indexOf("const HF_LETTERS256")));
@@ -108,8 +118,8 @@ for (const fn of ["function hfAvatarDisplayUrl257", "function hfAvatarStyleSync2
   assert(appJs.includes(fn), `A: app.js ships ${fn}`);
 {
   const init = appJs.slice(appJs.indexOf("function initHfStudio"), appJs.indexOf("function hfSeedPoster215"));
-  assert(init.includes('hfPickImageStyle("avatar")'), "A: the studio opens on the AVATAR (Item 2 — the default artwork)");
-  assert(!init.includes('hfPickImageStyle("photo")'), "A: the studio no longer opens on the Frame");
+  assert(!init.includes('hfPickImageStyle("avatar")') && !init.includes('hfPickImageStyle("photo")'), "A: Round 258 REMOVED-BY-SPEC (Emil 2026-11-28 19:15/19:17) — the studio picks NO artwork style on entry: the configurator opens on the composed sample (v3 supersedes R257's avatar default)");
+  assert(init.includes("hfSampleSeed258()") && init.includes('hfState.imageStyle = "photo"'), "A: Round 258 — entry seeds the generic sample on the composed path");
 }
 {
   const apply = appJs.slice(appJs.indexOf("function hfApplyAvatar206"), appJs.indexOf("function hfUsePhoto206"));
@@ -124,7 +134,7 @@ assert(appJs.includes("style: design218.style") && appJs.includes("avatarCache25
 assert(serverJs.includes('style: ["ombre", "vintage", "varsity"].includes(b.style) ? b.style : "brush"'), "A: the server validates the avatar style slot (anything else reads as brush)");
 assert(!appJs.includes("styleArt") && !serverJs.includes("style-art") && !serverJs.includes("StyleArt"), "A: no second generation path — the Phase 2 draft's style-art pipeline is gone");
 // Item 1: the compact pass.
-for (const rule of [".hf-sec-head222:not(.hf-sec-in-card222){margin-top:12px}", "#hfBuyCard215{margin-top:12px}", "#hfStickyBar215{margin-top:12px}", ".hf-step256{padding:2px 14px 10px;margin-top:12px}", ".hf-letter-swatch256{width:32px;height:32px", ".hf-style-thumbwrap256{aspect-ratio:4/2.6", ".hf-v2-prev256 .hf-garment-stage206{max-width:248px}", ".hf-v2-prev256 .hf-garment-stage206{max-width:400px}", "#hfProduct215{max-width:none}"])
+for (const rule of [".hf-sec-head222:not(.hf-sec-in-card222){margin-top:12px}", "#hfBuyCard215{margin-top:12px}", "#hfStickyBar215{margin-top:12px}", ".hf-step256{padding:2px 14px 10px;margin-top:12px}", ".hf-letter-swatch256{width:32px;height:32px", ".hf-style-thumbwrap256{aspect-ratio:23/25", ".hf-v2-prev256 .hf-garment-stage206{max-width:248px}", ".hf-v2-prev256 .hf-garment-stage206{max-width:400px}", "#hfProduct215{max-width:none}"])
   assert(css.includes(rule), "A: compact rule ships — " + rule);
 assert(css.indexOf("#hfProduct215{max-width:none}") > css.indexOf("#hfProduct215{max-width:560px"), "A: the desktop width release lands after the R215 single-column cap it overrides (the 76px steps column find)");
 assert(css.includes(".hf-v2-prev256{position:sticky"), "A: preservation — the desktop preview stays sticky (R256)");
@@ -404,30 +414,29 @@ function buildFixtureD(dir) {
       await page.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
       await page.evaluate(() => window.openHypeFrame(71));
       await page.waitForFunction(() => { const s = document.querySelector("#hfStudio"); return !!s && s.offsetParent !== null; }, null, { timeout: 20000 });
-      // Item 2: the studio OPENS on the avatar — no tap.
+      // Round 258 REMOVED-BY-SPEC (Emil 2026-11-28 19:15/19:17):
+      // R257's §D drove the in-studio avatar lifecycle end to
+      // end (the default, the auto-start, the paint, the cache,
+      // the style remakes, the failure + retry). Studio v3
+      // removes ALL of it from the customer studio — the studio
+      // is a configurator over generic samples, and generation
+      // happens backstage after an order (covered by test-r258
+      // §C/§D through the owner generate-proof path; the maker
+      // itself stays pinned by §C above). What §D still proves
+      // on this fixture: the v3 entry, the no-generation rule,
+      // Pink's layered contract, the compact rhythm, Review.
       const entryStyle = await page.evaluate(() => hfState.imageStyle);
-      assert(entryStyle === "avatar", `D: the studio opens on the avatar by default (imageStyle = ${entryStyle})`);
-      // The make auto-starts and lands; progress was visible en route.
-      let sawBusy = false;
-      const t0 = Date.now();
-      while (Date.now() - t0 < 30000) { if (await page.evaluate(() => hfState.avatarBusy206)) { sawBusy = true; break; } await page.waitForTimeout(250); }
-      assert(sawBusy, "D: the avatar make auto-starts on entry — progress state in place, no tap");
-      assert(await settled(page), "D: the entry avatar lands and becomes the design");
-      // ITEM 3's assertion: the preview's artwork IS the avatar
-      // image — the garment print element wears it, decoded.
-      const paint = await page.evaluate(() => { const img = document.querySelector("#hfGarmentPrint206"); return { src: img.getAttribute("src") || "", nat: img.naturalWidth, printIsAvatar: hfState.printDataUrl === hfState.avatarDataUrl206, display: hfState.avatarDisplayUrl257 || "", note: hfState.avatarNote246 }; });
-      assert(paint.printIsAvatar && paint.src.startsWith("blob:") && paint.src === paint.display && paint.nat > 0, `D: THE PAINT — the garment print actually wears the avatar (blob object URL, decoded ${paint.nat}px wide), not just a 'ready' status`);
-      assert(paint.note.includes("Your avatar is ready"), "D: the ready line follows the landed design");
-      const brushDesign = await page.evaluate(() => hfState.avatarDataUrl206);
-      assert(brushDesign.includes(DESIGN_MAGENTA.slice(0, 40)), "D: the entry design is the stub's brush design");
-      // Frame and back — the photo returns, then the SAME
-      // design returns with no new generation (session cache /
-      // the design already made for this frame).
-      await page.locator('#hfImageStyles [data-hf-image-style="photo"]').click();
-      const photoState = await page.evaluate(() => ({ style: hfState.imageStyle, photo: hfState.printDataUrl === hfState.composedPrint256 && hfState.printDataUrl !== hfState.avatarDataUrl206 }));
-      assert(photoState.style === "photo" && photoState.photo, "D: the Frame pill brings the photo design back");
-      // Pink on the Frame path: swatch present, recolors the
-      // overlay, the art layer byte-identical.
+      assert(entryStyle === "photo", `D: Round 258 — the studio opens on the composed/sample path (imageStyle = ${entryStyle}); the R257 avatar default is removed by spec`);
+      await page.waitForFunction(() => hfState.frozen && !!hfState.printDataUrl, null, { timeout: 30000 });
+      await page.waitForTimeout(3000);
+      const noGen = await page.evaluate(() => ({ busy: hfState.avatarBusy206, applied: hfState.avatarApplied206, pills: !!document.querySelector("#hfImageStyles"), avatarCard: !!document.querySelector("#hfAvatarCard244") }));
+      assert(stubD.calls === 0 && !noGen.busy && !noGen.applied, "D: NO generation runs in the v3 studio — the upstream is never called on entry");
+      assert(!noGen.pills && !noGen.avatarCard, "D: the artwork pills + maker card are not in the studio's DOM");
+      const paint = await page.evaluate(() => { const img = document.querySelector("#hfGarmentPrint206"); return { src: img.getAttribute("src") || "", nat: img.naturalWidth, composed: hfState.printDataUrl === hfState.composedPrint256 && !!hfState.composedPrint256 }; });
+      assert(paint.composed && paint.nat > 0, "D: the garment preview paints the composed sample design (the layered path), decoded");
+      // Pink on the composed path: swatch present, recolors the
+      // overlay, the art layer byte-identical. (R257's Item 3
+      // paint contract, carried on the path v3 keeps.)
       const pinkSwatches = await page.evaluate(() => [...document.querySelectorAll("#hfLetters256 [data-hf-letter256]")].map((b) => b.dataset.hfLetter256));
       assert(JSON.stringify(pinkSwatches) === JSON.stringify(["White", "Black", "Blue", "Red", "Green", "Gold", "Purple", "Pink"]), `D: the swatch row is the eight colors, Pink last (${pinkSwatches.join(",")})`);
       const artBeforePink = await page.evaluate(() => hfState.artDataUrl256);
@@ -435,55 +444,26 @@ function buildFixtureD(dir) {
       const pinkState = await page.evaluate((art) => ({ letter: hfState.letter256, artSame: hfState.artDataUrl256 === art, svg: document.querySelector("#hfLayers256").innerHTML, sum: document.querySelector("#hfStepSumLetter256").textContent }), artBeforePink);
       assert(pinkState.letter === "Pink" && pinkState.artSame && pinkState.svg.includes("#f00080") && pinkState.sum === "Pink", "D: Pink recolors the preview's text layer (artwork byte-identical), summary reads Pink");
       await page.locator('#hfSizes [data-hf-size="YM"]').click();
-      const callsBeforeReturn = stubD.calls;
-      await page.locator('#hfImageStyles [data-hf-image-style="avatar"]').click();
-      await page.waitForFunction(() => hfState.avatarApplied206 === true, null, { timeout: 30000 });
-      const backState = await page.evaluate(() => ({ same: hfState.avatarDataUrl206, applied: hfState.avatarApplied206 }));
-      assert(backState.applied && backState.same === brushDesign && stubD.calls === callsBeforeReturn, "D: switching back to the avatar restores the SAME design — no regeneration");
-      // Style switch on the avatar path: a new make, in the new
-      // style, selections kept.
-      await page.locator('#hfStyleCards256 [data-hf-style256="varsity"]').click();
-      assert(await settled(page), "D: the Varsity make lands and applies");
-      const varsity = await page.evaluate(() => ({ design: hfState.avatarDataUrl206, style: hfState.avatarStyle257, picked: hfState.style256, letter: hfState.letter256, size: hfState.size, sum: document.querySelector("#hfStepSumStyle256").textContent, thumb: (document.querySelector('#hfStyleCards256 [data-hf-style256="varsity"] [data-hf-style-thumb256]') || {}).getAttribute ? document.querySelector('#hfStyleCards256 [data-hf-style256="varsity"] [data-hf-style-thumb256]').getAttribute("src") : null }));
-      assert(varsity.design !== brushDesign && varsity.design.includes(DESIGN_CYAN.slice(0, 40)), "D: the Varsity design is a DIFFERENT artwork — the same moment restyled (the stub answers per prompt)");
-      assert(varsity.style === "varsity" && varsity.picked === "varsity" && varsity.sum === "Varsity", "D: the design wears the picked style; the Step 1 summary follows");
-      assert(varsity.letter === "Pink" && varsity.size === "YM", "D: the style switch keeps lettering (Pink) and size (YM)");
-      assert(varsity.thumb === varsity.design, "D: the Varsity card's thumbnail IS the current moment in Varsity (not a generic sample)");
-      // Back to Brush: served from the session cache.
-      const callsBeforeBrush = stubD.calls;
-      await page.locator('#hfStyleCards256 [data-hf-style256="brush"]').click();
-      assert(await settled(page), "D: the Brush design re-applies");
-      const brushBack = await page.evaluate(() => hfState.avatarDataUrl206);
-      assert(brushBack === brushDesign && stubD.calls === callsBeforeBrush, "D: the Brush design came from the session cache — no new generation");
-      // Failure honesty: the next make fails upstream — the
-      // preview keeps a design (the photo), the failure shows,
-      // the retry is offered. Never a blank preview.
-      stubD.failNext = 1;
-      await page.locator('#hfStyleCards256 [data-hf-style256="vintage"]').click();
-      await page.waitForFunction(() => hfState.avatarFailed244 === true, null, { timeout: 90000 });
-      const failState = await page.evaluate(() => { const img = document.querySelector("#hfGarmentPrint206"); return { print: (hfState.printDataUrl || "").length, nat: img.naturalWidth, retry: !document.querySelector("#hfAvatarRetry244").hidden, busy: hfState.avatarBusy206 }; });
-      assert(failState.print > 0 && failState.nat > 0 && !failState.busy, "D: a failed make leaves a painted design in the preview (the photo) — never blank");
-      assert(failState.retry, "D: the failure offers the retry on the avatar card");
+      const sizeState = await page.evaluate(() => hfState.size);
+      assert(sizeState === "YM", "D: the size tap lands (the shared studio wiring runs without a player — the R258 wiring fix)");
       // The compact rhythm, measured: two internal boundaries.
       const gaps = await page.evaluate(() => {
         const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY }; };
         return { stylePers: box('[data-hf-step256="pers"]').top - box('[data-hf-step256="style"]').bottom, buyReview: box("#hfStickyBar215").top - box("#hfBuyCard215").bottom };
       });
       assert(Math.abs(gaps.stylePers - 12) <= 3 && Math.abs(gaps.buyReview - 12) <= 3, `D: the studio's internal boundaries measure the compact 12px rhythm (style→pers ${gaps.stylePers}, buy→Review ${gaps.buyReview})`);
-      // Review: the Lettering row reads Pink; the proof paints
-      // a design. (Style is Vintage in state after the failed
-      // switch — the row names the pick; the design on the
-      // proofs is the photo fallback, as the UI promised.)
+      // Review: the Lettering row reads Pink; the proof paints.
       await page.locator("#hfReviewBtn215").click();
       await page.waitForFunction(() => { const r = document.querySelector("#hfReview215"); return !!r && r.offsetParent !== null; }, null, { timeout: 20000 });
       const review = await page.evaluate(() => ({ letter: document.querySelector("#hfReviewLetter256").textContent, proofNat: document.querySelector("#hfReviewPrint206").naturalWidth }));
       assert(review.letter === "Pink", "D: the Review 'Lettering' row reads Pink");
       assert(review.proofNat > 0, "D: the Review proof paints the design");
-      // A second play makes its own avatar (no cross-play reuse).
-      const callsBefore75 = stubD.calls;
+      // A second play opens the same configurator — still no
+      // generation anywhere.
       await page.evaluate(() => window.openHypeFrame(75));
-      assert(await settled(page), "D: play 75's studio makes and applies its own avatar");
-      assert(stubD.calls > callsBefore75, "D: a different play/frame generates fresh (the cache is keyed by play + frame + style + slots)");
+      await page.waitForFunction(() => hfState.frozen && !!hfState.printDataUrl, null, { timeout: 30000 });
+      await page.waitForTimeout(1500);
+      assert(stubD.calls === 0, "D: a second play's studio also generates nothing — the configurator is samples all the way down");
     } finally { await browser.close(); }
   } finally { child.kill("SIGKILL"); stubDServer.close(); fs.rmSync(dirD, { recursive: true, force: true }); }
 }

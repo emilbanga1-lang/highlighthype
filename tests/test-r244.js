@@ -73,7 +73,7 @@ const at = (id) => prod.indexOf(`id="${id}"`);
 
 // ---- A. pins + page-top / flip statics ----
 {
-  assert(home.includes('src="app.js?v=251"') && home.includes('href="styles.css?v=240"'), "A: asset pins — app.js v239 / styles v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=252"') && home.includes('href="styles.css?v=241"'), "A: asset pins — app.js v239 / styles v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
   // (5a) Back to the board is the first content of the studio view.
   const wrapOpen = studio.indexOf('<div class="wrap">');
   const firstBits = studio.slice(wrapOpen, wrapOpen + 220);
@@ -87,21 +87,21 @@ const at = (id) => prod.indexOf(`id="${id}"`);
   // (3) the flip rides the price row, out of the garment card.
   const priceRow = prod.slice(prod.indexOf('class="hf-price-row244"'), prod.indexOf('id="hfGarment206"'));
   assert(priceRow.includes('id="hfPriceTop222"') && priceRow.includes('id="hfGarmentFlip206"') && priceRow.includes('data-hf-garment-view="front"') && priceRow.includes('data-hf-garment-view="back"'), "A: the price row carries '$110 · Made to order' + the Front/Back toggles (#hfGarmentFlip206)");
-  const card = prod.slice(at("hfGarment206"), at("hfRowPhoto215"));
+  const card = prod.slice(at("hfGarment206"), at("hfStyleCards256"));
   assert(!card.includes("data-hf-garment-view"), "A: the garment card no longer carries the Front/Back buttons");
   assert((home.match(/data-hf-garment-view=/g) || []).length === 2, "A: exactly two garment-view buttons on the page (the price-row pair)");
   assert(css.includes(".hf-price-row244{display:flex") && css.includes("#hfGarmentFlip206 button{font-size:12.5px;padding:4px 12px}"), "A: the price row is a flex row and the toggles wear the small (∼29px) sizing");
   assert(appJs.includes('$$("#hfGarmentFlip206 [data-hf-garment-view]")'), "A: the garment sync + click wiring select the flip by its new group id");
   // (1) the avatar's in-card status block rides in the garment card.
-  assert(card.includes('id="hfAvatarCard244"') && card.includes('id="hfAvatarCardNote244"') && card.includes('id="hfAvatarRetry244"'), "A: the preview card carries the avatar status block (note + retry)");
-  assert(card.indexOf('id="hfImageStyles"') < card.indexOf('id="hfAvatarCard244"'), "A: …directly under the Frame | Illustrated avatar selector");
+  assert(!card.includes('id="hfAvatarCard244"') && !card.includes('id="hfAvatarCardNote244"') && !card.includes('id="hfAvatarRetry244"'), "A: the avatar status block — →258 REMOVED-BY-SPEC (Studio v3): the preview card carries no avatar block (note + retry gone with in-studio generation)");
+  assert(!card.includes('id="hfImageStyles"'), "A: the Frame | Illustrated avatar selector — →258 REMOVED-BY-SPEC from the card");
   // (4) the fence retry rides the auto block.
-  assert(card.includes('id="hfFenceAutoRetry244"'), "A: the auto fence block carries its retry button");
+  assert(!card.includes('id="hfFenceAutoRetry244"'), "A: the fence retry — →258 REMOVED-BY-SPEC with the whole fence block");
 }
 
 // ---- B. section order statics (Emil's flow order) ----
 {
-  assert(at("hfPhotoPanel215") > -1 && at("hfRowBackText215") > at("hfPhotoPanel215") && at("hfBackTextPanel215") > at("hfRowBackText215") && at("hfRowDesign246") > at("hfBackTextPanel215") && at("hfDesignPanel246") > at("hfRowDesign246") && at("hfBuyCard215") > at("hfDesignPanel246"), "B: sections run Your moment → Name on design → Artwork → Color & size — →246: the Artwork section is DELETED; the Design label section stands in its slot");
+  assert(at("hfStyleCards256") > -1 && at("hfRowBackText215") > at("hfStyleCards256") && at("hfBackTextPanel215") > at("hfRowBackText215") && at("hfRowDesign246") > at("hfBackTextPanel215") && at("hfDesignPanel246") > at("hfRowDesign246") && at("hfBuyCard215") > at("hfDesignPanel246"), "B: sections run — →258 (Studio v3): style cards → Name on design → Design label → Color & size (was →246: Your moment → Name on design → Design label → Color & size)");
   const art = prod.slice(at("hfDesignPanel246"), at("hfBuyCard215")); // →246: the slice runs from the Design panel (the Artwork panel is deleted)
   assert(!art.includes('id="hfBackText197"') && !art.includes('id="hfName"'), "B: Name on design is OUT of the Artwork section");
   assert(!art.includes('id="hfAvatarPanel206"') && art.includes('id="hfLabel218"'), "B: the Artwork section keeps the avatar maker, the design label and print placement — →246: the Artwork section is DELETED — the avatar maker is gone (the lifecycle lives in the preview card), the design label is its own section, and print placement follows as its own section");
@@ -364,8 +364,8 @@ function driveFence() {
     for (let i = 0; i < 50 && !up; i++) { try { const r = await fetch(`http://localhost:${port}/api/health`); up = r.ok; } catch { await wait(200); } }
     assert(up, "G: the server boots");
     const html = await (await fetch(`http://localhost:${port}/`)).text();
-    assert(html.includes("app.js?v=251") && html.includes("styles.css?v=240"), "G: the served page carries the Round 244 pins — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
-    assert(html.includes('id="hfGarmentFlip206"') && html.includes('id="hfAvatarCard244"') && !html.includes('id="hfPlayLine"'), "G: …with the price-row flip + avatar card in, and the hero block out");
+    assert(html.includes("app.js?v=252") && html.includes("styles.css?v=241"), "G: the served page carries the Round 244 pins — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(html.includes('id="hfGarmentFlip206"') && !html.includes('id="hfAvatarCard244"') && !html.includes('id="hfPlayLine"'), "G: …with the price-row flip in and the hero block out — →258 REMOVED-BY-SPEC: the avatar card is out of the served studio too");
   } finally { child.kill("SIGKILL"); }
 }
 

@@ -37,8 +37,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 {
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('href="styles.css?v=240"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
-  assert(home.includes('src="app.js?v=251"'), "A: app.js pin stays v241 (CSS-only round)");
+  assert(home.includes('href="styles.css?v=241"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=252"'), "A: app.js pin stays v241 (CSS-only round)");
   assert(css.includes(":root{--sec-gap:40px}"), "A: the --sec-gap:40px token ships on :root");
   const r247 = css.slice(css.indexOf("Round 247"));
   for (const rule of [
@@ -261,8 +261,7 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
       const r = await page.evaluate((src) => {
         const G = eval("(" + src + ")")();
         return {
-          garmentMoment: G.box("#hfRowPhoto215").top - G.box("#hfChangePlay256").bottom,
-          momentStyle: G.box('[data-hf-step256="style"]').top - G.box("#hfPhotoPanel215").bottom,
+          garmentStyle: G.box('[data-hf-step256="style"]').top - G.box("#hfGarment206").bottom,
           stylePers: G.box('[data-hf-step256="pers"]').top - G.box('[data-hf-step256="style"]').bottom,
           persLetter: G.box('[data-hf-step256="letter"]').top - G.box('[data-hf-step256="pers"]').bottom,
           letterPlacement: G.box('[data-hf-step256="placement"]').top - G.box('[data-hf-step256="letter"]').bottom,
@@ -271,8 +270,7 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
           backCard: G.box("#hfStudio").top - G.box(".hf-backrow246").bottom,
         };
       }, GAPFN.toString());
-      near20("studio garment→Your moment", r.garmentMoment);
-      near20("studio moment→Step 1 style", r.momentStyle);
+      near20("studio garment→Step 1 style", r.garmentStyle); // →258 (Studio v3): the Your moment boundary is REMOVED-BY-SPEC — the garment card hands straight to Step 1
       near20("studio Step 1→Step 2", r.stylePers);
       near20("studio Step 2→Step 3 lettering", r.persLetter);
       near20("studio Step 3→Placement", r.letterPlacement);

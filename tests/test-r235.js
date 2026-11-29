@@ -96,7 +96,7 @@ const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=240"') && home.includes('src="app.js?v=251"'), "A: asset pins — app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('href="styles.css?v=241"') && home.includes('src="app.js?v=252"'), "A: asset pins — app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 
 // ---- B. Item A statics ----
 const captureBlock = appJs.slice(appJs.indexOf("function hfCapturePrint()"), appJs.indexOf("function freezeHfFrame()"));
@@ -230,14 +230,14 @@ assert(appJs.includes("That frame didn't come through — it may still be loadin
   const prod = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="hfReview215"'));
   const mom = prod.slice(prod.indexOf('id="hfPhotoPanel215"'), prod.indexOf('id="hfRowArtwork215"'));
   const at = (id) => mom.indexOf('id="' + id + '"');
-  assert(at("hfStripWrap") > -1 && at("hfClipRow211") > at("hfStripWrap") && at("hfClipArea211") > at("hfClipRow211") && at("hfUploadBtn222") > at("hfClipArea211") && at("hfPhotoMsg215") > at("hfUploadBtn222") && at("hfFence222") === -1, "D: the moment section renders filmstrip → Pick from video → Upload a photo → fence step → message (Emil, verbatim: 'Pick from video should be above upload from a photo') — →246: the manual fence step is DELETED; the section runs filmstrip → Pick from video → Upload a photo → message (the auto-clean lives under the garment)");
-  assert(mom.includes('aria-controls="hfClipArea211"') && mom.includes('id="hfUploadInput222" accept="image/*"') && mom.includes("📷 Upload a photo"), "D: pure ordering — the clip row's wiring, the upload input and the upload label are byte-identical");
+  assert(at("hfStripWrap") === -1 && at("hfClipRow211") === -1 && at("hfClipArea211") === -1 && at("hfUploadBtn222") === -1 && at("hfPhotoMsg215") === -1 && at("hfFence222") === -1, "D: the moment section — →258 REMOVED-BY-SPEC (Studio v3): none of it renders in the configurator (was: filmstrip → Pick from video → Upload a photo → message)");
+  assert(!prod.includes('aria-controls="hfClipArea211"') && !prod.includes('id="hfUploadInput222"') && !prod.includes("📷 Upload a photo"), "D: pure ordering — →258 REMOVED-BY-SPEC: the clip row, upload input and upload label are all gone from the studio");
 }
 
 // ---- E. Item E: the disclosure paragraph is gone, the dynamic parts stay ----
 assert(!home.includes('id="hfFenceAutoDisclosure229"') && !home.includes("remove the fence automatically") && !home.includes("Your original photo is always one tap away"), "E: the standing fence disclosure paragraph is REMOVED from the studio (Emil: 'it takes too much room')");
-assert(home.includes('id="hfFenceAutoNote229"') && home.includes('id="hfFenceAutoOriginal229"') && home.includes(">Use original</button>") && home.includes('id="hfFenceAutoCleaned229"'), "E: the dynamic parts stay — the live status line and the Use original / Use cleaned revert controls");
-assert(appJs.includes("Checking your frame for a fence…"), "E: the live fence status line still ships in the auto-clean flow");
+assert(!home.includes('id="hfFenceAutoNote229"') && !home.includes('id="hfFenceAutoOriginal229"') && !home.includes('id="hfFenceAutoCleaned229"'), "E: the dynamic fence parts — →258 REMOVED-BY-SPEC (Studio v3): the whole fence block is out of the customer studio (was: the live status line and the Use original / Use cleaned revert controls stay)");
+assert(appJs.includes("Checking your frame for a fence…"), "E: the fence status wording still ships in app.js — backstage machinery now (the studio never runs it)");
 
 // ---- F. Item F: the spacing math ----
 {
@@ -252,11 +252,11 @@ assert(appJs.includes("Checking your frame for a fence…"), "E: the live fence 
 }
 
 // ---- G. Item D: the copy mapping (display only) ----
-assert(home.includes('data-hf-image-style="photo" aria-pressed="true">Frame</button>'), "G: the Artwork toggle reads 'Frame' — its data-hf-image-style state value stays 'photo'");
+assert(!home.includes('data-hf-image-style="photo"'), "G: the Artwork toggle — →258 REMOVED-BY-SPEC (Studio v3): no Frame/avatar toggle in the studio (was: reads 'Frame', state value 'photo')");
 assert(!home.includes("<b>Frame</b> — your frozen frame, printed just as it is.") && !home.includes("printed as the photo it is"), "G: the explainer reads 'Frame — your frozen frame, printed just as it is.' — →246: the Frame/Avatar explainer is DELETED with the Artwork section (Emil: customers must not know how the image is generated)");
 assert(!appJs.includes('? "Avatar" : "Frame"') && !appJs.includes('$("#hfRowDesignState246")') && appJs.includes("hfDesignLabel218()"), "G: the Artwork section state line renders 'Frame · Hype Frame' — →246: the Artwork row + its state line are DELETED; the Design row's state line (#hfRowDesignState246) names the current design label (hfDesignLabel218) — →254: that state line is DELETED too — hfSyncRowStates215 and every echo writer are gone (Emil: the highlighted pill already shows the selection); hfDesignLabel218 itself still names the label for the print");
-assert(appJs.includes('"Frame — your frozen frame"') && !appJs.includes('"Real photo — your frozen frame"'), "G: the Review art line reads 'Frame — your frozen frame'");
-assert(home.includes("📷 Upload a photo") && home.includes("Upload a photo instead — it becomes the print.") && appJs.includes('imageStyle: "photo"'), "G: 'photo' survives ONLY where a real uploaded photograph is meant — the Upload a photo control + helper are untouched, and the state default is unchanged");
+assert(!appJs.includes('"Frame — your frozen frame"') && appJs.includes("Custom design in the"), "G: the Review art line — →258 (Studio v3): the Design row names the v3 deal (was 'Frame — your frozen frame' — REMOVED-BY-SPEC, there is no frozen frame)");
+assert(!home.includes("📷 Upload a photo") && appJs.includes('imageStyle: "photo"'), "G: 'photo' — →258 REMOVED-BY-SPEC: the Upload a photo control + helper are gone from the studio; the state default 'photo' is unchanged (it now names the sample-art treatment the offline build starts from)");
 
 // ---- H. The ★ badge fits its thumb ----
 {

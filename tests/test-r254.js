@@ -83,7 +83,7 @@ const dhashDist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (
 
 // ================= A. statics =================
 {
-  assert(home.includes('src="app.js?v=251"') && home.includes('href="styles.css?v=240"'), "A: asset pins — app.js v248 / styles v237 (Round 254)");
+  assert(home.includes('src="app.js?v=252"') && home.includes('href="styles.css?v=241"'), "A: asset pins — app.js v248 / styles v237 (Round 254)");
   // Workstream A machinery.
   assert(serverJs.includes("async function r254Repick71()") && serverJs.includes("R254_REPICK = { id: 71, t: 2.0 }") && serverJs.includes('"repick-r254"'), "A: the r254 migration, its re-pick spec (play 71 @ 2.0s) and the repick-r254 marker ship in server.js");
   const fnAt = serverJs.indexOf("async function r254Repick71()");
@@ -103,8 +103,9 @@ const dhashDist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (
   assert(!appJs.includes("function hfSyncRowStates215") && !appJs.includes("hfSyncRowStates215()"), "A: hfSyncRowStates215 — the echo writer — and every call site are deleted from app.js");
   for (const id of ["hfRowPhotoState215", "hfRowBackTextState215", "hfRowDesignState246", "hfRowPlacementState215"])
     assert(!appJs.includes(`$("#${id}")`), `A: app.js no longer queries #${id}`);
-  for (const label of [">Your moment</span>", ">Name on design</span>", ">Design label</span>", ">Print placement</span>"])
+  for (const label of [">Name on design</span>", ">Design label</span>", ">Print placement</span>"])
     assert(home.includes(label), `A: the section head label stands — ${label}`);
+  assert(!home.includes(">Your moment</span>"), "A: the Your moment head — →258 REMOVED-BY-SPEC (Studio v3): the section is gone from the configurator");
   // Round 256: the Color & size section became Steps 4 + 5
   // (Hoodie color / Choose your size) — test-r256 pins them.
   // Review is out of scope and intact.
@@ -354,16 +355,15 @@ const GAPFN = () => {
         };
       });
       assert(heads.echoEls === 0 && heads.stateIds === 0, "D: no selected-value echo renders anywhere in the studio form (no .hf-sec-v222 element, none of the four state spans)");
-      assert(heads.photo === "Your moment" && heads.name === "Name on design" && heads.design === "Design label" && heads.placement === "Print placement" && heads.hoodie === "Hoodie color" && heads.size === "Choose your size",
-        `D: each section head reads as its label alone — Round 256: Color & size became the Hoodie color / Choose your size step heads (${JSON.stringify(heads)})`);
+      assert(heads.photo === null && heads.name === "Name on design" && heads.design === "Design label" && heads.placement === "Print placement" && heads.hoodie === "Hoodie color" && heads.size === "Choose your size",
+        `D: each section head reads as its label alone — →258 (Studio v3): the Your moment head is GONE (photo === null — REMOVED-BY-SPEC); the rest stand (Round 256: Color & size became the Hoodie color / Choose your size step heads) (${JSON.stringify(heads)})`);
       // The gaps: ~12 now (Round 257's compact pass), 20 under
       // R254, 40 under R253. Round 256: the pairs follow the v2
       // shell — preview column → steps → buy card.
       const gaps = await page.evaluate((src) => {
         const G = eval("(" + src + ")")();
         return {
-          garmentMoment: G.box("#hfRowPhoto215").top - G.box("#hfChangePlay256").bottom,
-          momentStyle: G.box('[data-hf-step256="style"]').top - G.box("#hfPhotoPanel215").bottom,
+          garmentStyle: G.box('[data-hf-step256="style"]').top - G.box("#hfGarment206").bottom,
           stylePers: G.box('[data-hf-step256="pers"]').top - G.box('[data-hf-step256="style"]').bottom,
           persLetter: G.box('[data-hf-step256="letter"]').top - G.box('[data-hf-step256="pers"]').bottom,
           letterPlacement: G.box('[data-hf-step256="placement"]').top - G.box('[data-hf-step256="letter"]').bottom,
@@ -374,22 +374,13 @@ const GAPFN = () => {
       }, GAPFN.toString());
       for (const [k, v] of Object.entries(gaps))
         assert(v !== null && Math.abs(v - 12) <= 3 && v < 20, `D: studio boundary ${k} = ${v}px — the compact ~12px rhythm (Round 257; it measured 20 under R254, 40 under R253)`);
-      // The form still completes to Review, rows intact. The
-      // frame pick is the real one: the strip's committed
-      // default (the at-bat, per R246), tapped, composed.
-      const pick = await (async () => {
-        const t0 = Date.now();
-        for (;;) {
-          const v = await page.evaluate(() => (typeof hfState !== "undefined" && hfState.frameTime205 != null) ? { t: hfState.frameTime205 } : null);
-          if (v) return v;
-          if (Date.now() - t0 > 90000) throw new Error("FAIL: the studio strip never committed its default frame pick");
-          await page.waitForTimeout(400);
-        }
-      })();
-      assert(pick.t === 2, `D: the studio entry commits the at-bat frame for play 71 (0:0${pick.t}) — the same pick the R254 poster migration ships`);
-      await page.locator(`#hfStrip button[data-hf-t="${pick.t}"]`).first().click();
+      // The form still completes to Review, rows intact.
+      // →258 (Studio v3): entry composes the SAMPLE preview —
+      // no strip, no frame pick, no freeze tap.
       await page.waitForFunction(() => typeof hfState !== "undefined" && hfState.frozen === true && !!hfState.printDataUrl, null, { timeout: 30000 });
-      assert(true, "D: tapping the frame freezes it and composes the print (the fence check is unconfigured in the fixture — the original frame stands, per the honest fallback)");
+      const frameTime = await page.evaluate(() => hfState.frameTime205);
+      assert(frameTime === null || frameTime === undefined, "D: →258: no frame was ever picked in the configurator (frameTime205 stays null — the R254 strip pick is REMOVED-BY-SPEC)");
+      assert(true, "D: →258: the sample preview composes on entry (frozen + print ready without any frame interaction)");
       await page.locator('#hfSizes [data-hf-size="YM"]').click();
       await page.locator("#hfReviewBtn215").click();
       await page.waitForFunction(() => !document.querySelector("#hfReview215").hidden, null, { timeout: 15000 });

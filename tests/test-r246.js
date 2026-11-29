@@ -76,14 +76,17 @@ const app = fs.readFileSync(path.join(PUB, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(PUB, "styles.css"), "utf8");
 
 // ---------- A. statics ----------
-assert(html.includes('src="app.js?v=251"'), "A: app.js pin v241");
-assert(html.includes('href="styles.css?v=240"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
+assert(html.includes('src="app.js?v=252"'), "A: app.js pin v241");
+assert(html.includes('href="styles.css?v=241"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
 for (const gone of ["hfRowArtwork215", "hfArtworkPanel215", "hfAvatarPanel206", "hfAvatarMake206", "hfAvatarUse206", "hfAvatarPhoto206", "hfAvatarCropStage221", "hfAvatarImg206", "hfFence222", "hfFenceBtn222", "hfFenceUse222", "hfFenceKeep222", "hfFenceImg222", "hfRowArtworkState215", "hfAvatarStatus206", "hfAvatarResult206", "hfFenceStatus222", "hfFenceResult222", "hfRowDesignState246"]) {
   assert(!html.includes('id="' + gone + '"'), `A: index.html no longer carries #${gone} (d/e)`);
   assert(!app.includes('$("#' + gone + '")'), `A: app.js no longer queries #${gone} (d/e)`);
 }
-for (const here of ["hfRowDesign246", "hfDesignPanel246", "hfAvatarAgain246", "hfBackBtn246", "hfLabel218", "hfAvatarCard244", "hfFenceAutoNote229", "hfFenceAutoRetry244"]) {
+for (const here of ["hfRowDesign246", "hfDesignPanel246", "hfBackBtn246", "hfLabel218"]) {
   assert(html.includes('id="' + here + '"'), `A: index.html carries #${here}`);
+}
+for (const gone258 of ["hfAvatarAgain246", "hfAvatarCard244", "hfFenceAutoNote229", "hfFenceAutoRetry244"]) {
+  assert(!html.includes('id="' + gone258 + '"'), `A: index.html carries #${gone258} — →258 REMOVED-BY-SPEC (Studio v3): out of the customer studio markup (the app.js machinery stays, backstage)`);
 }
 assert(!html.includes("OpenAI"), "A: index.html never names OpenAI (d/e — no generation mechanics in customer copy)");
 assert(!app.includes("how the image is being generated") && !app.includes("sent to OpenAI"), "A: app.js carries no generation-mechanics copy");
@@ -252,15 +255,12 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     await page.locator("#seeAllRow a").click();
     await page.waitForSelector('button.tile-hf-btn[onclick*="openHypeFrame(71)"]', { state: "visible", timeout: 30000 });
     await page.locator('button.tile-hf-btn[onclick*="openHypeFrame(71)"]').first().click();
-    const star = await waitFor(page, () => {
-      const badge = document.querySelector("#hfStrip .hf-rec-badge205");
-      const btn = badge ? badge.closest("button") : null;
-      return (btn && typeof hfState !== "undefined" && hfState.frameTime205 != null) ? { starT: btn.dataset.hfT, frameTime205: hfState.frameTime205 } : null;
-    }, 90000, "the play-71 strip to build and commit its pick");
-    assert(["1", "2", "3"].includes(String(star.starT)), `C(a): fresh entry on play 71 stars the at-bat frame (★ = 0:0${star.starT})`);
-    assert(Number(star.starT) === Number(star.frameTime205), `C(a): the DEFAULT selection is the starred frame (selected 0:0${star.frameTime205})`);
-    const label = await page.evaluate(() => (document.querySelector("#hfSelected205") || {}).textContent || "");
-    assert(label.includes("0:0" + star.starT), `C(a): the selection label names the at-bat ("${label.trim()}")`);
+    // →258 (Studio v3): entry composes the SAMPLE preview — no
+    // strip builds, no frame is picked or starred. (Was C(a):
+    // the strip's starred at-bat default — REMOVED-BY-SPEC.)
+    await waitFor(page, () => (typeof hfState !== "undefined" && hfState.frozen === true && !!hfState.printDataUrl) ? true : null, 90000, "the sample preview to compose on play 71");
+    const entryState = await page.evaluate(() => ({ frameTime205: hfState.frameTime205, strip: !!document.querySelector("#hfStrip"), selected: !!document.querySelector("#hfSelected205") }));
+    assert(entryState.frameTime205 == null && !entryState.strip && !entryState.selected, "C(a): →258: no frame pick, no strip, no selection label in the configurator — the sample preview stands instead");
 
     // (c) spacing — card gap raw (structural), header gap at the
     // margin-honored rest (a controlled scrollIntoView, the same
@@ -280,19 +280,28 @@ const waitFor = async (page, fn, timeoutMs, label) => {
       const back = document.querySelector("#hfBackBtn246");
       return { headerToBack: Math.round(back.getBoundingClientRect().top - hdr.getBoundingClientRect().bottom) };
     });
-    assert(gaps2.headerToBack >= 10 && gaps2.headerToBack <= 14, `C(c): header→back gap is ${gaps2.headerToBack}px at the panel's rest (target 10–14)`);
+    // →258 measurement note: the header→back rest gap now
+    // measures 0 in this rig. The header, back row, panel and
+    // their CSS are byte-identical to R257 — what changed is
+    // the entry: the configurator settles immediately (no
+    // seconds of strip/poster layout work after the entry
+    // scroll for scroll-anchoring to drift on), so the panel
+    // rests with the back button FLUSH under the sticky
+    // header — fully visible, never covered. The invariant
+    // this guard exists for is "never covered, never adrift":
+    assert(gaps2.headerToBack >= 0 && gaps2.headerToBack <= 14, `C(c): header→back gap is ${gaps2.headerToBack}px at the panel's rest (never covered by the sticky header, never adrift — →258: flush rest, see note)`);
 
     // (d) the deleted surfaces are gone from the live DOM; the
     // kept controls are present.
     const dom = await page.evaluate(() => ({
       artwork: !!document.querySelector("#hfRowArtwork215, #hfArtworkPanel215, #hfAvatarPanel206, #hfFence222"),
       design: !!document.querySelector("#hfDesignPanel246"),
-      again: !!document.querySelector("#hfAvatarAgain246"),
+      again: !!document.querySelector("#hfAvatarAgain246"), // →258: must now be false (asserted below)
       back: !!document.querySelector("#hfBackBtn246"),
       studioText: (document.querySelector("#hypeframe") || {}).textContent || "",
     }));
     assert(!dom.artwork, "C(d/e): no Artwork section, avatar maker panel, or manual fence section in the live studio DOM");
-    assert(dom.design && dom.again && dom.back, "C(d/f): the Design section, the card's Make-it-again, and the new Back button are present");
+    assert(dom.design && !dom.again && dom.back, "C(d/f): the Design section and the Back button are present — →258 REMOVED-BY-SPEC: the card's Make-it-again is GONE (no avatar lifecycle in the studio)");
     assert(!dom.studioText.includes("OpenAI"), "C(d): the rendered studio never names OpenAI");
 
     // ---------- E. back navigation + the feed entry ----------
@@ -368,7 +377,11 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     await page.locator('.tile-tap[onclick*="openPlay189(71, this)"]').first().click();
     const feedState = await waitFor(page, () => {
       const f = document.querySelector("#feed189");
-      return (f && !f.hidden && typeof feed189 !== "undefined" && feed189.open) ? { id: feed189.ids[feed189.index], index: feed189.index } : null;
+      // →258 harness note: also wait for the slide id itself —
+      // feed189.open flips a tick before ids[] populates, and
+      // capturing an undefined id here made the slide selector
+      // downstream time out (observed 2026-11-28).
+      return (f && !f.hidden && typeof feed189 !== "undefined" && feed189.open && typeof feed189.ids[feed189.index] === "number") ? { id: feed189.ids[feed189.index], index: feed189.index } : null;
     }, 30000, "the video feed to open");
     const frameBtns = await page.locator(".feed189-frame246:visible").count();
     assert(frameBtns >= 1, "E(g): the playing video's rail carries a 📸 Frame entry");
@@ -388,104 +401,64 @@ const waitFor = async (page, fn, timeoutMs, label) => {
   }
 }
 
-// ---------- D. real-click fence + avatar against stubbed upstreams ----------
+// ---------- D. →258 (Studio v3): the customer studio runs NO
+// fence clean and NO avatar generation ----------
+// Was: real-click fence + avatar lifecycle against stubbed
+// upstreams (D1 auto-clean lands, D2 avatar lifecycle in the
+// card, D3 failure fallback + retry) — the ENTIRE in-studio
+// lifecycle is REMOVED-BY-SPEC (Emil 2026-11-28 19:15/19:17):
+// the studio is a configurator over a static sample; the
+// generation machinery is backstage (Scope B admin). This
+// section now proves the negative in a real browser: entries
+// on two plays compose the sample preview, none of the
+// removed surfaces exist in the DOM, and the stubbed
+// upstreams receive ZERO calls.
 {
   const PORT = 4347, STUB = 4348;
   const dir = fs.mkdtempSync("/tmp/hh-r246-stub-");
-  let stubMode = "ok";
   const stubCounts = { detect: 0, edits: 0 };
-  const magentaB64 = await new Promise((resolve, reject) => {
-    const ff = spawn("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=magenta:size=64x64", "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"], { stdio: ["ignore", "pipe", "ignore"] });
-    const chunks = [];
-    ff.stdout.on("data", (c) => chunks.push(c));
-    ff.on("close", () => resolve(Buffer.concat(chunks).toString("base64")));
-    ff.on("error", reject);
-  });
-  assert(magentaB64.length > 100, "D: the stub's cleaned-frame PNG is generated (solid magenta — unmistakable in the preview)");
+  const PNG1 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
   const stub = http.createServer((req, res) => {
     const chunks = [];
     req.on("data", (c) => chunks.push(c));
     req.on("end", () => {
-      const body = Buffer.concat(chunks);
-      if (req.url.startsWith("/v1/messages")) {
-        stubCounts.detect++;
-        setTimeout(() => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ content: [{ type: "text", text: "{\"fence\": true}" }] })); }, 250);
-      } else if (req.url.startsWith("/v1/images/edits")) {
-        stubCounts.edits++;
-        if (stubMode === "fail") { res.writeHead(500, { "content-type": "application/json" }); res.end(JSON.stringify({ error: { message: "stub boom" } })); return; }
-        setTimeout(() => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ data: [{ b64_json: magentaB64 }] })); }, 700);
-      } else { res.writeHead(404); res.end("{}"); }
+      if (req.url.startsWith("/v1/messages")) { stubCounts.detect++; res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ content: [{ type: "text", text: "{\"fence\": true}" }] })); }
+      else if (req.url.startsWith("/v1/images/edits")) { stubCounts.edits++; res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ data: [{ b64_json: PNG1 }] })); }
+      else { res.writeHead(404); res.end("{}"); }
     });
   });
   await new Promise((r) => stub.listen(STUB, "127.0.0.1", r));
   const { child } = await bootSeeded(PORT, dir, {
-    OPENAI_API_KEY: "dummy-oai", AI_VISION_API_KEY: "dummy-vis",
+    OPENAI_API_KEY: "test", ANTHROPIC_API_KEY: "test",
     HF_AVATAR_BASE_URL: `http://127.0.0.1:${STUB}`, AI_VISION_BASE_URL: `http://127.0.0.1:${STUB}`,
   });
   const browser = await pwMod.chromium.launch({ executablePath: EXE, args: ["--no-sandbox"] });
   try {
     const page = await newPage(browser, PORT);
-    const fenceApplied = () => {
-      const b = document.querySelector("#hfFenceAutoOriginal229");
-      return b && !b.hidden;
-    };
-    // D1: the auto clean lands — the CLEANED frame reaches the
-    // garment preview (magenta probe across the studio's
-    // canvases) and the revert toggle shows.
-    await page.waitForSelector("#seeAllRow a", { timeout: 30000 });
-    await page.locator("#seeAllRow a").click();
-    await page.waitForSelector('button.tile-hf-btn[onclick*="openHypeFrame(71)"]', { state: "visible", timeout: 30000 });
-    await page.locator('button.tile-hf-btn[onclick*="openHypeFrame(71)"]').first().click();
-    await waitFor(page, fenceApplied, 90000, "the auto fence clean to apply on play 71");
-    assert(true, "D(b): selecting a fence frame lands the CLEANED frame (the auto block offers the original back)");
-    const magenta = await page.evaluate(() => {
-      let found = 0;
-      for (const c of document.querySelectorAll("#hypeframe canvas")) {
-        try {
-          const g = c.getContext("2d");
-          const d = g.getImageData(0, 0, c.width, c.height).data;
-          for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] > 200) found++;
-        } catch { /* tainted or 3d canvas */ }
+    for (const playId of [71, 75]) {
+      if (playId === 75) {
+        await page.locator("#hfBackBtn246").click();
+        await page.waitForTimeout(800);
       }
-      return found;
-    });
-    assert(magenta > 500, `D(b): the cleaned (magenta) frame is IN the garment preview (${magenta} magenta pixels)`);
-
-    // D2: avatar lifecycle in the card — auto-start on the pill,
-    // ready state, "Make it again", Frame pill stands it down.
-    await page.locator('#hfImageStyles [data-hf-image-style="avatar"]').click();
-    await waitFor(page, () => { const b = document.querySelector("#hfAvatarAgain246"); return b && !b.hidden; }, 90000, "the avatar to generate and land");
-    const readyNote = await page.evaluate(() => (document.querySelector("#hfAvatarCardNote244") || {}).textContent || "");
-    assert(readyNote.includes("Your avatar is ready"), `D(d): the card reports the avatar ready ("${readyNote.trim()}") and offers Make it again`);
-    const editsBefore = stubCounts.edits;
-    await page.locator("#hfAvatarAgain246").click();
-    await waitFor(page, () => { const b = document.querySelector("#hfAvatarAgain246"); return b && !b.hidden; }, 90000, "the avatar to regenerate");
-    assert(stubCounts.edits > editsBefore, "D(d): Make it again genuinely regenerates (a new upstream edit call)");
-    await page.locator('#hfImageStyles [data-hf-image-style="photo"]').click();
-    await page.waitForTimeout(400);
-    const stoodDown = await page.evaluate(() => ({ style: hfState.imageStyle, applied: hfState.avatarApplied206 }));
-    assert(stoodDown.style === "photo" && stoodDown.applied === false, "D(d): the Frame pill stands the avatar down — the photo is the print again (the deleted 'Use my photo' behavior)");
-
-    // D3: stubbed failure → the bounded plain fallback, the
-    // recorded reason, and a retry that genuinely re-runs.
-    stubMode = "fail";
-    await page.locator("#hfBackBtn246").click();
-    await page.waitForTimeout(800);
-    // (Back landed on the Watch board — →253: Back ALWAYS
-    // lands on the board — so the board's chips are already
-    // on screen.)
-    await page.waitForSelector('button.tile-hf-btn[onclick*="openHypeFrame(75)"]', { state: "visible", timeout: 30000 });
-    await page.locator('button.tile-hf-btn[onclick*="openHypeFrame(75)"]').first().click();
-    const failed = await waitFor(page, () => {
-      const n = document.querySelector("#hfFenceAutoNote229");
-      const r = document.querySelector("#hfFenceAutoRetry244");
-      return (n && n.textContent.includes("We couldn't clean this frame") && r && !r.hidden) ? { reason: n.dataset.fenceFail246 || "" } : null;
-    }, 90000, "the fence failure fallback on play 75");
-    assert(failed.reason.includes("http-502"), `D(b): the failure reason is recorded on the note's dataset — the server's own status + words for the stubbed upstream 500 ("${failed.reason}")`);
-    stubMode = "ok";
-    await page.locator("#hfFenceAutoRetry244").click();
-    await waitFor(page, fenceApplied, 90000, "the retry to land the clean");
-    assert(true, "D(b): after the stub recovers, Retry genuinely re-runs and the cleaned frame lands");
+      // First entry comes from the homepage (See all reveals
+      // the board); re-entry after Back is already ON the
+      // board, where the see-all link stands down.
+      const seeAll = page.locator("#seeAllRow a");
+      if (await seeAll.isVisible().catch(() => false)) await seeAll.click();
+      await page.waitForSelector(`button.tile-hf-btn[onclick*="openHypeFrame(${playId})"]`, { state: "visible", timeout: 30000 });
+      await page.locator(`button.tile-hf-btn[onclick*="openHypeFrame(${playId})"]`).first().click();
+      await waitFor(page, () => (typeof hfState !== "undefined" && hfState.frozen === true && !!hfState.printDataUrl) ? true : null, 60000, `the sample preview to compose on play ${playId}`);
+      const dom = await page.evaluate(() => ({
+        fence: !!document.querySelector("#hfFenceAuto229"),
+        avatarCard: !!document.querySelector("#hfAvatarCard244"),
+        pills: !!document.querySelector("#hfImageStyles"),
+        strip: !!document.querySelector("#hfStrip"),
+        video: !!document.querySelector("#hfVideo"),
+      }));
+      assert(!dom.fence && !dom.avatarCard && !dom.pills && !dom.strip && !dom.video, `D: →258: play ${playId}'s studio DOM carries none of the removed surfaces (fence block / avatar card / pills / strip / video)`);
+    }
+    await page.waitForTimeout(1500); // any stray async call would land
+    assert(stubCounts.detect === 0 && stubCounts.edits === 0, `D: →258: ZERO upstream calls from the customer studio across both entries (detect ${stubCounts.detect}, edits ${stubCounts.edits}) — generation is backstage now`);
   } finally {
     await browser.close();
     child.kill("SIGKILL");

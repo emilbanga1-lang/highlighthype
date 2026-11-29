@@ -53,12 +53,12 @@ const BACKUP = path.join(ROOT, "..", "highlighthype-backups", "nightly", "2026-1
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=251"') && home.includes('href="styles.css?v=240"'), "A: asset pins — app.js v250 / styles v239 (Round 256)");
+assert(home.includes('src="app.js?v=252"') && home.includes('href="styles.css?v=241"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
 const studio = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="hfReview215"'));
 {
   const steps = [...studio.matchAll(/data-hf-step256="([a-z]+)"/g)].map((m) => m[1]);
   assert(JSON.stringify(steps) === JSON.stringify(["style", "pers", "letter", "placement", "hoodie", "size"]), `A: the step sections run style → pers → letter → placement → hoodie → size (${steps.join(",")})`);
-  assert(studio.indexOf('id="hfRowPhoto215"') > -1 && studio.indexOf('id="hfRowPhoto215"') < studio.indexOf('data-hf-step256="style"'), "A: Your moment (the artwork source) stands before Step 1");
+  assert(!studio.includes('id="hfRowPhoto215"') && !studio.includes('id="hfPhotoPanel215"'), "A: Round 258 REMOVED-BY-SPEC (Emil 2026-11-28 19:15/19:17) — the Your moment working step is gone from the configurator; Step 1 (style) opens the steps column");
   for (const n of ["1", "2", "3", "4", "5"]) assert(studio.includes(`<span class="hf-step-num256">${n}</span>`), `A: step number ${n} ships`);
   for (const s of ["Choose your style", "Make it yours", "Lettering color", "Hoodie color", "Choose your size"]) assert(studio.includes(s), `A: the step name ships — ${s}`);
   for (const v of ["ombre", "brush", "vintage", "varsity"]) assert(studio.includes(`data-hf-style256="${v}"`), `A: the style card ships — ${v}`);
@@ -66,7 +66,7 @@ const studio = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="h
   assert(studio.includes('id="hfStyleCards256"') && studio.includes('id="hfLetters256"'), "A: the style cards host + the lettering swatches host ship");
   for (const v of ["name_number", "name", "number", "none", "custom"]) assert(studio.includes(`data-hf-back-text="${v}"`), `A: the personalization mode ships — ${v}`);
   assert(studio.includes('id="hfCaptionHide256"') && studio.includes("Hide the caption on the design"), "A: the caption hide option ships");
-  assert(studio.includes('id="hfChangePlay256"') && studio.includes("Change highlight"), "A: Change highlight ships in the preview column");
+  assert(!studio.includes('id="hfChangePlay256"'), "A: Round 258 REMOVED-BY-SPEC — no Change highlight in the configurator (the order is for the play the family came in from)");
   assert(studio.includes('id="hfLayers256"'), "A: the preview's text-layer overlay ships inside the garment print area");
   assert(studio.includes('id="hfBarPrice256"') && studio.includes("$110") && studio.includes("Review My Hoodie"), "A: the action bar carries the price + Review My Hoodie");
 }
@@ -92,9 +92,9 @@ assert(appJs.includes("hfState.avatarBusy206") && appJs.includes("still being ma
   assert(seam.includes("return frameCanvas"), "A: the artwork seam returns the frozen frame for the composed path (Round 257: per-style generation rides the avatar path instead — the seam stays the composed path's one artwork source)");
 }
 // Preservation statics.
-assert(home.includes('id="hfImageStyles"') && home.includes('data-hf-image-style="avatar"') && home.includes('id="hfAvatarCard244"'), "A: preservation — the Frame/Avatar pills + the avatar's preview-card lifecycle stand");
-assert(home.includes('id="hfFenceAuto229"') && appJs.includes("function hfAutoFence229"), "A: preservation — the fence auto-clean stands");
-assert(studio.indexOf('id="hfClipRow211"') > -1 && studio.indexOf('id="hfClipRow211"') < studio.indexOf('id="hfUploadBtn222"'), "A: preservation — Pick from video stands above Upload a photo");
+assert(!home.includes('id="hfImageStyles"') && !home.includes('id="hfAvatarCard244"'), "A: Round 258 REMOVED-BY-SPEC — the Frame/Avatar pills + the avatar's preview-card lifecycle are gone from the customer studio (the generation pipeline itself stays server-side, backstage)");
+assert(!home.includes('id="hfFenceAuto229"') && appJs.includes("function hfAutoFence229"), "A: Round 258 REMOVED-BY-SPEC — the fence auto-clean UI is gone from the customer studio (the fence endpoints/functions stay backstage, unpinned from the studio)");
+assert(!studio.includes('id="hfClipRow211"') && !studio.includes('id="hfUploadBtn222"'), "A: Round 258 REMOVED-BY-SPEC — no Pick from video and no Upload a photo in the configurator");
 assert(home.includes('id="hfBackBtn246"') && appJs.includes("function hfBack246"), "A: preservation — Back to the board stands");
 assert(appJs.includes("play.isSample") || appJs.includes("is_sample"), "A: preservation — the sample-play refusal stands in app.js");
 {
@@ -216,7 +216,7 @@ assert(css.includes("@media (min-width:1024px)") && css.includes(".hf-v2-prev256
   // B7. Review sync: both proofs painted, every row named.
   sb.hfReviewSync206();
   assert(els["#hfReviewImg206"].src && els["#hfReviewImgB256"].src && els["#hfReviewImg206"].src !== els["#hfReviewImgB256"].src, "B7: Review paints BOTH proofs (the ordered face + the other face)");
-  assert(els["#hfProofCapA256"].textContent === "Back — as ordered" && els["#hfProofCapB256"].textContent === "Front", "B7: the proofs are captioned by face");
+  assert(els["#hfProofCapA256"].textContent === "Back — the style sample with your personalization" && els["#hfProofCapB256"].textContent === "Front", "B7: the proofs are captioned by face — Round 258: the as-ordered caption honestly names the style sample with their personalization");
   assert(els["#hfReviewStyle256"].textContent === "Varsity" && els["#hfReviewLetter256"].textContent === "Green" && els["#hfReviewHoodie256"].textContent === "Heather Gray hoodie" && els["#hfReviewSize206"].textContent === "Youth L", "B7: the rows name style / lettering / hoodie color / size");
   sb.hfSetQty256(3);
   assert(S.qty256 === 3 && els["#hfReviewPrice256"].textContent === "$110 × 3 = $330", "B7: quantity drives the actual price");
@@ -341,33 +341,25 @@ function buildFixtureD(dir) {
       await page.evaluate(() => window.openHypeFrame(71));
       await page.waitForFunction(() => { const s = document.querySelector("#hfStudio"); return !!s && s.offsetParent !== null; }, null, { timeout: 20000 });
       await page.waitForFunction(() => !!document.querySelector("#hfName").value, null, { timeout: 20000 });
-      // The entry path is the strip's committed default pick
-      // (the R222/R246 flow), tapped for real — the same entry
-      // test-r254 drives.
-      const pick = await (async () => {
-        const t0 = Date.now();
-        for (;;) {
-          const v = await page.evaluate(() => (typeof hfState !== "undefined" && hfState.frameTime205 != null) ? { t: hfState.frameTime205 } : null);
-          if (v) return v;
-          if (Date.now() - t0 > 90000) throw new Error("FAIL: the studio strip never committed its default frame pick");
-          await page.waitForTimeout(400);
-        }
-      })();
-      assert(pick.t === 2, `D: the studio entry commits the at-bat frame for play 71 (0:0${pick.t})`);
-      await page.locator(`#hfStrip button[data-hf-t="${pick.t}"]`).first().click();
+      // Round 258 REMOVED-BY-SPEC: the entry path was the
+      // strip's committed default pick (the R222/R246 flow) —
+      // the configurator has no strip and no frame pick; entry
+      // commits the generic SAMPLE seed instead.
       await page.waitForFunction(() => typeof hfState !== "undefined" && hfState.frozen === true && !!hfState.printDataUrl && !!hfState.artDataUrl256, null, { timeout: 60000 });
-      assert(true, "D: the frame pick composes the layered design (print + its own art layer)");
+      const entrySeed = await page.evaluate(() => ({ frameTime: hfState.frameTime205 ?? null, strip: !!document.querySelector("#hfStrip") }));
+      assert(entrySeed.frameTime === null && !entrySeed.strip, "D: the studio entry commits the sample seed — no frame pick exists in the configurator");
+      assert(true, "D: the sample seed composes the layered design (print + its own art layer)");
 
       // D1. The step shell's order + opening summaries.
       const d1 = await page.evaluate(() => ({
         steps: [...document.querySelectorAll("#hfProduct215 [data-hf-step256]")].map((s) => s.dataset.hfStep256),
-        momentFirst: document.querySelector("#hfProduct215").innerHTML.indexOf("hfRowPhoto215") < document.querySelector("#hfProduct215").innerHTML.indexOf("hfStepSumStyle256"),
+        momentGone: !document.querySelector("#hfRowPhoto215"),
         sums: { style: document.querySelector("#hfStepSumStyle256").textContent, letter: document.querySelector("#hfStepSumLetter256").textContent, hoodie: document.querySelector("#hfStepSumHoodie256").textContent, size: document.querySelector("#hfStepSumSize256").textContent },
         layers: document.querySelector("#hfLayers256").innerHTML,
         artSrc: document.querySelector("#hfGarmentPrint206").getAttribute("src"),
       }));
       assert(JSON.stringify(d1.steps) === JSON.stringify(["style", "pers", "letter", "placement", "hoodie", "size"]), `D1: the steps render in the v2 order (${d1.steps.join(",")})`);
-      assert(d1.momentFirst, "D1: Your moment stands before Step 1");
+      assert(d1.momentGone, "D1: Round 258 REMOVED-BY-SPEC — no Your moment section; Step 1 (style) opens the steps");
       assert(d1.sums.style === "Brush" && d1.sums.letter === "Blue" && d1.sums.hoodie === "Black" && d1.sums.size === "Pick a size", `D1: the opening summaries read Brush / Blue / Black / Pick a size (${JSON.stringify(d1.sums)})`);
       assert(d1.layers.includes("NICHOLAS") && d1.layers.includes("DOUBLE"), "D1: the live text layers carry the name + caption over the art layer");
       assert(d1.artSrc && d1.artSrc.startsWith("data:image/png"), "D1: the garment's print image is the composed art layer");
@@ -440,7 +432,7 @@ function buildFixtureD(dir) {
         placement: document.querySelector("#hfReviewPlacement206").textContent,
       }));
       assert(!!d9.imgA && !!d9.imgB && d9.imgA !== d9.imgB, "D9: Review paints both proofs");
-      assert(d9.capA === "Back — as ordered" && d9.capB === "Front", `D9: the proofs are captioned (${d9.capA} / ${d9.capB})`);
+      assert(d9.capA === "Back — the style sample with your personalization" && d9.capB === "Front", `D9: the proofs are captioned honestly (Round 258: the as-ordered proof IS the style sample with their personalization) (${d9.capA} / ${d9.capB})`);
       assert(d9.style === "Varsity" && d9.letter === "Green" && d9.hoodie === "Heather Gray hoodie" && d9.size === "Youth M" && d9.placement === "Back print", `D9: the rows name every selection (${JSON.stringify(d9)})`);
       await page.locator('[data-hf-edit256="size"]').click();
       await page.waitForFunction(() => !document.querySelector("#hfProduct215").hidden && document.querySelector("#hfReview215").hidden, null, { timeout: 10000 });
@@ -468,10 +460,10 @@ function buildFixtureD(dir) {
       // D11. Preservation spot-checks on the live page.
       const d11 = await page.evaluate(() => ({
         pills: document.querySelectorAll("#hfImageStyles [data-hf-image-style]").length,
-        clipBeforeUpload: document.querySelector("#hfProduct215").innerHTML.indexOf("hfClipRow211") < document.querySelector("#hfProduct215").innerHTML.indexOf("hfUploadBtn222"),
+        clip: !!document.querySelector("#hfClipRow211"), upload: !!document.querySelector("#hfUploadBtn222"),
         fence: !!document.querySelector("#hfFenceAuto229"), back: !!document.querySelector("#hfBackBtn246"), change: !!document.querySelector("#hfChangePlay256"),
       }));
-      assert(d11.pills === 2 && d11.clipBeforeUpload && d11.fence && d11.back && d11.change, "D11: preservation — Frame/Avatar pills, Pick from video above Upload a photo, the fence block, Back to the board, Change highlight");
+      assert(d11.pills === 0 && !d11.clip && !d11.upload && !d11.fence && !d11.change && d11.back, "D11: Round 258 REMOVED-BY-SPEC — the live studio carries no pills, clip row, upload, fence block or Change highlight; Back to the board stands");
       await ctx.close();
     } finally { await browser.close(); }
   } finally {
