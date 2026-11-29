@@ -14190,6 +14190,10 @@ function homeBattleSkip230() {
 let homeFeedIdx265 = 0;
 let homeFeedDrag265 = null;
 let homeFeedSwallow265 = 0;
+/* Round 266 (2026-11-29): the desktop navigation state —
+   a mouse press currently driving the track (see the
+   Round 266 block below homeFeedBind265). */
+let homeFeedMouse266 = null;
 function homeFeedCard265(h, i) {
   const label = homeAthleteLabel230(h);
   const votes = h.voteCount;
@@ -14219,16 +14223,21 @@ function homeFeedEndCard265() {
 /* The end card's door: the site's established leaderboard
    landing (tab + full board + scroll), unchanged. */
 window.homeFeedSeeLb265 = () => { if (typeof homeLbLanding232 === "function") homeLbLanding232("month"); };
-function homeFeedDots265(count) {
+function homeFeedDots265(count, plays) {
   const dots = document.getElementById("homeFeedDots265");
   if (!dots) return;
-  dots.innerHTML = Array.from({ length: count }, () => "<i></i>").join("");
+  /* Round 266: the dots are real buttons now (a desktop
+     visitor's jump-to-card door) — same 7px/9px look, same
+     gold current state, painted by the .hfeed265-dot rules.
+     The end card's dot carries its own label. */
+  dots.innerHTML = Array.from({ length: count }, (_, i) => `<button type="button" class="hfeed265-dot" data-feed-dot266="${i}" aria-label="${plays != null && i >= plays ? "Go to the end of the feed" : `Go to play ${i + 1}`}"></button>`).join("");
   homeFeedSyncDots265();
 }
 function homeFeedSyncDots265() {
   const dots = document.getElementById("homeFeedDots265");
   if (!dots || !dots.children) return;
   for (let i = 0; i < dots.children.length; i++) { const d = dots.children[i]; if (d && d.classList) d.classList.toggle("on", i === homeFeedIdx265); }
+  homeFeedSyncArrows266();
 }
 function renderHomeFeed265() {
   const sec = document.getElementById("homeFeed265");
@@ -14260,7 +14269,7 @@ function renderHomeFeed265() {
   if (homeFeedIdx265 > entries.length) homeFeedIdx265 = entries.length;
   if (homeFeedIdx265 < 0) homeFeedIdx265 = 0;
   track.innerHTML = entries.map((h, i) => homeFeedCard265(h, i)).join("") + homeFeedEndCard265();
-  homeFeedDots265(entries.length + 1);
+  homeFeedDots265(entries.length + 1, entries.length);
   const hint = document.getElementById("homeFeedHint265"); if (hint) hint.hidden = false;
   homeFeedBind265();
   sec.hidden = false;
@@ -14290,7 +14299,54 @@ function homeFeedBind265() {
     track.addEventListener("pointerdown", (e) => {
       if (e.button != null && e.button !== 0) return;
       homeFeedDrag265 = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false };
+      /* Round 266: a MOUSE press also arms the drag-scroll
+         (the window move listener below drives the track).
+         Touch and pen keep the native path exactly as
+         Round 265 left it — this branch never sees them.
+         The dragging class stands the snap down while the
+         mouse drives, so the track follows the pointer 1:1;
+         on release the class comes off and the mandatory
+         snap settles the track on the nearest card. */
+      if (e.pointerType === "mouse") {
+        homeFeedMouse266 = { id: e.pointerId, x0: e.clientX, sl0: track.scrollLeft };
+        try { track.classList.add("hfeed265-dragging266"); } catch (err) { /* the drag still drives — snap may tug */ }
+      }
     });
+    /* Round 266: a poster <img> inside the track must never
+       start a native HTML5 drag mid-gesture. */
+    track.addEventListener("dragstart", (e) => { try { e.preventDefault(); } catch (err) { /* no native drag in the feed either way */ } });
+    if (typeof window !== "undefined" && window && typeof window.addEventListener === "function") {
+      window.addEventListener("pointermove", (e) => {
+        const m = homeFeedMouse266; if (!m || e.pointerId !== m.id) return;
+        try { track.scrollLeft = m.sl0 - (e.clientX - m.x0); } catch (err) { /* the snap still settles the card */ }
+      });
+      const mend266 = (e) => {
+        const m = homeFeedMouse266; if (!m) return;
+        if (e && e.pointerId != null && e.pointerId !== m.id) return;
+        homeFeedMouse266 = null;
+        try { track.classList.remove("hfeed265-dragging266"); } catch (err) { /* the class is cosmetic */ }
+      };
+      window.addEventListener("pointerup", mend266);
+      window.addEventListener("pointercancel", mend266);
+      window.addEventListener("blur", () => mend266(null));
+    }
+    /* Round 266: the desktop doors — dot jumps (delegated;
+       the dots re-render with the feed, this host does not)
+       and the prev/next arrows flanking the track. */
+    const dotsEl = document.getElementById("homeFeedDots265");
+    if (dotsEl && typeof dotsEl.addEventListener === "function") {
+      dotsEl.addEventListener("click", (e) => {
+        const t = e && e.target;
+        const b = t && typeof t.closest === "function" ? t.closest("[data-feed-dot266]") : null;
+        if (!b || typeof b.getAttribute !== "function") return;
+        const i = Number(b.getAttribute("data-feed-dot266"));
+        if (Number.isFinite(i)) homeFeedGoTo266(i);
+      });
+    }
+    const prevB = document.getElementById("homeFeedPrev266");
+    if (prevB && typeof prevB.addEventListener === "function") prevB.addEventListener("click", () => homeFeedStep266(-1));
+    const nextB = document.getElementById("homeFeedNext266");
+    if (nextB && typeof nextB.addEventListener === "function") nextB.addEventListener("click", () => homeFeedStep266(1));
     track.addEventListener("pointermove", (e) => {
       const d = homeFeedDrag265; if (!d || e.pointerId !== d.id) return;
       if (Math.abs(e.clientX - d.x0) > 8 || Math.abs(e.clientY - d.y0) > 8) d.moved = true;
@@ -14326,6 +14382,61 @@ try {
     }, { capture: true });
   }
 } catch (e) { /* no DOM in this context — the feed guard simply stays unwired */ }
+
+/* ---------------- Round 266 (2026-11-29): the Swipe
+   Feed's DESKTOP navigation. Verified live after the
+   Round 265 deploy: the feed advanced by touch swipe,
+   but a mouse could not move it at all — a native
+   overflow track pans for touch, not for a mouse press,
+   so desktop visitors only ever saw the leader's card.
+   Three doors, one road (the track's own scroll, which
+   the Round 265 scroll listener already syncs the dots
+   and homeFeedIdx265 from):
+   1. MOUSE DRAG — wired in homeFeedBind265 above: a
+      mouse press-move drives track.scrollLeft directly
+      (window-level move/up, so no pointer capture ever
+      retargets a click — a clean Vote click still lands
+      on the button, a clean media click still opens
+      Watch). The Round 265 drag guard already keys off
+      the same pointer travel (>8px), so a mouse drag's
+      trailing click is swallowed exactly like a touch
+      swipe's: a drag never votes and never opens a play.
+      Touch input is untouched — the mouse branch keys on
+      pointerType === "mouse" only.
+   2. CLICKABLE DOTS — homeFeedDots265 paints real
+      buttons; the delegated listener in homeFeedBind265
+      routes a dot tap here.
+   3. PREV/NEXT ARROWS — static buttons flanking the
+      track (index.html), visible at ≥720px only
+      (styles); phones keep the native swipe.
+   The arrows dim at the feed's ends — it does not loop,
+   so a dead direction should say so. */
+function homeFeedGoTo266(i) {
+  const track = document.getElementById("homeFeedTrack265");
+  if (!track) return;
+  const card = typeof track.querySelector === "function" ? track.querySelector(".hfeed265-card") : null;
+  const step = card ? card.offsetWidth + 12 : track.clientWidth;
+  if (!step) return;
+  const max = track.children ? track.children.length - 1 : 0;
+  const idx = Math.max(0, Math.min(max, i));
+  homeFeedIdx265 = idx;
+  homeFeedSyncDots265();
+  const rm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try { track.scrollTo({ left: idx * step, behavior: rm ? "auto" : "smooth" }); }
+  catch (e) { try { track.scrollLeft = idx * step; } catch (err) { /* the dots still name the place */ } }
+}
+function homeFeedStep266(dir) { homeFeedGoTo266(homeFeedIdx265 + (dir < 0 ? -1 : 1)); }
+function homeFeedSyncArrows266() {
+  try {
+    const prev = document.getElementById("homeFeedPrev266");
+    const next = document.getElementById("homeFeedNext266");
+    if (!prev && !next) return;
+    const dots = document.getElementById("homeFeedDots265");
+    const total = dots && dots.children ? dots.children.length : 0;
+    if (prev) prev.disabled = homeFeedIdx265 <= 0;
+    if (next) next.disabled = total > 0 ? homeFeedIdx265 >= total - 1 : false;
+  } catch (e) { /* the arrows are an enhancement — the dots still sync */ }
+}
 
 function homeMoreTile230(h) {
   /* Round 234 (2026-11-27, Emil — "Still some load issues",

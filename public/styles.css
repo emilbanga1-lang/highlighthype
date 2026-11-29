@@ -4507,8 +4507,25 @@ body.intro-open265{overflow:hidden}
 .hfeed265-hint{text-align:center;color:var(--muted);font-weight:700;font-size:14px;margin:14px 0 0}
 .hfeed265-hint[hidden]{display:none}
 .hfeed265-dots{display:flex;justify-content:center;gap:7px;margin-top:9px}
-.hfeed265-dots i{width:7px;height:7px;border-radius:50%;background:#3a3a34}
-.hfeed265-dots i.on{background:var(--gold);width:9px;height:9px;margin-top:-1px}
+/* Round 266: the dots are real buttons (a desktop jump-to-card door) —
+   the same 7px/9px circles, the same gold current state. */
+.hfeed265-dot{width:7px;height:7px;border-radius:50%;background:#3a3a34;border:0;padding:0;cursor:pointer;flex:0 0 auto;-webkit-appearance:none;appearance:none}
+.hfeed265-dot.on{background:var(--gold);width:9px;height:9px;margin-top:-1px}
+.hfeed265-dot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* Round 266: the stage carries the prev/next arrows flanking the
+   track. They overlay the track's edges (never the Vote button in
+   the card body, never the dots below) and stand down under
+   720px — phones keep the native swipe. While a mouse drag
+   drives the track, the snap stands down so it follows 1:1. */
+.hfeed265-stage266{position:relative}
+.hfeed265-arrow266{display:none;position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:46px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,10,10,.55);color:var(--gold);font-size:28px;font-weight:800;line-height:1;cursor:pointer;align-items:center;justify-content:center;padding:0 0 4px}
+.hfeed265-prev266{left:max(10px,calc(50% - 466px))}
+.hfeed265-next266{right:max(10px,calc(50% - 466px))}
+.hfeed265-arrow266:hover{background:rgba(10,10,10,.82)}
+.hfeed265-arrow266[disabled]{opacity:.32;cursor:default}
+.hfeed265-arrow266[disabled]:hover{background:rgba(10,10,10,.55)}
+@media(min-width:720px){ .hfeed265-arrow266{display:flex} }
+.hfeed265-track.hfeed265-dragging266{scroll-snap-type:none;user-select:none;-webkit-user-select:none;cursor:grabbing}
 .home-feed265 .home-prize-banner261{margin:18px 0 0}
 .hfeed265-end{align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#171307,var(--card2));border-color:var(--gold)}
 .hfeed265-end-inner{padding:34px 22px}

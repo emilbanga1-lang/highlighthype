@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=247" />
+<link rel="stylesheet" href="styles.css?v=248" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -719,9 +719,18 @@
       <span class="sec-tag">Watch highlights</span>
       <h2 class="hfeed265-title">Swipe Feed</h2>
     </div>
-    <div class="hfeed265-track" id="homeFeedTrack265"></div>
+    <!-- Round 266: the stage wraps the track so the prev/next
+         arrows can flank it (desktop only, ≥720px — phones keep
+         the swipe). The dots under the hint are real buttons
+         since Round 266, so the dots host is no longer
+         aria-hidden. -->
+    <div class="hfeed265-stage266">
+      <button type="button" class="hfeed265-arrow266 hfeed265-prev266" id="homeFeedPrev266" aria-label="Previous play">‹</button>
+      <div class="hfeed265-track" id="homeFeedTrack265"></div>
+      <button type="button" class="hfeed265-arrow266 hfeed265-next266" id="homeFeedNext266" aria-label="Next play">›</button>
+    </div>
     <p class="hfeed265-hint" id="homeFeedHint265">‹&nbsp; Swipe for next &nbsp;›</p>
-    <div class="hfeed265-dots" id="homeFeedDots265" aria-hidden="true"></div>
+    <div class="hfeed265-dots" id="homeFeedDots265"></div>
     <!-- Round 261 (2026-11-28, Emil): the prize banner —
          "🏆 HYPE OF THE MONTH · NOVEMBER 2026 — Enter to Win
          Free Swag", the month taken from the live contest
@@ -2813,6 +2822,6 @@
   </div>
 </div>
 
-<script src="app.js?v=258"></script>
+<script src="app.js?v=259"></script>
 </body>
 </html>
