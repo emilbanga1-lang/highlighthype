@@ -87,7 +87,7 @@
   .dur{position:absolute;bottom:12px;right:12px;z-index:3;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;padding:3px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
 
   /* ---------- hero ---------- */
-  .hero{position:relative;min-height:min(80vh,680px);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#000}
+  .hero{position:relative;min-height:min(calc(80vh - 36px),644px);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#000}
   .hero-media{position:absolute;inset:0;overflow:hidden}
   .hero-media img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
   .hero-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.28) 16%,rgba(0,0,0,0) 38%,rgba(0,0,0,.18) 58%,rgba(0,0,0,.82) 88%,var(--bg) 100%)}
@@ -1544,7 +1544,7 @@
   @media (min-width:761px){
     body:not(.store-open) .nav{position:relative;background:var(--bg);border-bottom:1px solid var(--line)}
     body:not(.store-open) .nav .brand-logo{height:76px}
-    .hero{min-height:min(calc(80vh + 40px),720px)}
+    .hero{min-height:min(calc(80vh + 4px),684px)}
   }
 
   /* ===== Round 17 (2026-11-06): DESKTOP upload-form width =====
@@ -2098,7 +2098,7 @@
      desktop everything a little tighter). Desktop only — phone
      keeps the Round 70 rhythm exactly. ===== */
   @media (min-width:1024px){
-    .hero{min-height:min(80vh,580px)}
+    .hero{min-height:min(calc(80vh - 36px),544px)}
     .hero h1{font-size:clamp(46px,6.2vw,88px)}
     section{padding:30px 0}
     .sec-head h2{font-size:clamp(38px,4.5vw,54px)}
@@ -2974,7 +2974,13 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 
 /* The hero's second line is a call now, not a tagline — Anton,
    uppercase, gold, sized like a headline's second stroke. */
-.hero-sub125{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(24px,3.6vw,38px);line-height:1.05;color:var(--gold);margin-top:12px;font-weight:400}
+/* Round 259 (2026-11-28, Emil): the sub-line is now a full
+   sentence (it was a three-word display call through Round 258),
+   so the Anton display treatment retunes for prose: sentence
+   case (no uppercase transform), tighter tracking, a smaller
+   clamp and a measure that wraps it as two balanced lines. The
+   gold italic Anton voice is unchanged. */
+.hero-sub125{font-family:"Anton",sans-serif;font-style:italic;letter-spacing:.015em;font-size:clamp(20px,5vw,32px);line-height:1.14;color:var(--gold);margin-top:12px;font-weight:400;max-width:15em}
 
 /* The sport dropdown takes the pill bar's old slot in the
    filters row: flexible on desktop (one row with the division
@@ -3675,7 +3681,7 @@ body.hf-studio-open205 #postPlayBtn{display:none}
    vote button sits directly under the title line (the Sport ·
    Division sub-line left the featured card in app.js). ---- */
 @media (max-width:560px){
-  .hero{min-height:min(calc(80vh - 70px),610px)}
+  .hero{min-height:min(calc(80vh - 129px),551px)}
 }
 #viewMonth .feat-media134.feat-tall142{aspect-ratio:4/5;width:100%;max-height:640px}
 .feat-body134{padding:12px 16px 14px}
@@ -4311,7 +4317,14 @@ body.feed-open189{overflow:hidden}
 /* hero additions (Round 230) */
 .hero-battle-link230{color:var(--white);font-weight:800;font-size:15.5px;text-decoration:none;border-bottom:2px solid var(--gold);padding-bottom:2px}
 .hero-battle-link230:hover{color:var(--gold)}
-.hero-explainer230{margin:14px 0 0;font-size:14.5px;color:rgba(255,255,255,.82);font-weight:600}
+/* Round 259 (2026-11-28, Emil): the .hero-explainer230 rule is
+   gone with its element — the explainer line left the hero and
+   its sentence became the sub-line (see .hero-sub125). The hero
+   min-height rules are trimmed by the line's footprint so the
+   Featured Play starts higher: 36px at the base / ≥761px /
+   ≥1024px rules (one line + its 14px margin) and 59px on the
+   ≤560px rule (the line wrapped to two lines on phones:
+   45px + 14px), whose trim is now calc(80vh - 129px). */
 /* Today's Battle (Round 230) */
 .home-battle230{padding:30px 0 4px}
 .hb230-eyebrow{display:flex;align-items:center;gap:14px;color:var(--gold)}

@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=241" />
+<link rel="stylesheet" href="styles.css?v=242" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -488,7 +488,8 @@
      homepage is preserved in .bak-r125-pre125 and this round is
      built to revert cleanly): the hero music is ON by default with a mute choice
      (browser policy still gates the first audible start); the
-     hero sub-line is "SHOW US YOURS"; the board's big heading
+     hero sub-line is the watch-and-vote sentence (Round 259);
+     the board's big heading
      band (the old .sec-head) is gone — the board IS the page;
      the contest lines render the live leader ("Charlotte leads
      with N votes"); the sport pill bar is ONE dropdown; Hockey
@@ -637,18 +638,20 @@
   <div class="hero-scrim"></div>
   <div class="wrap hero-content">
     <h1>Every athlete deserves the <span class="lime">hype.</span></h1>
-    <p class="hero-sub hero-sub125">SHOW US YOURS</p>
+    <p class="hero-sub hero-sub125">Watch youth sports highlights. Vote for your favorite plays.</p>
     <div class="hero-ctas">
       <a class="btn btn-lime btn-hero" href="#deck" data-tablink="plays"><svg width="13" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Watch Highlights</a>
     </div>
-    <!-- Round 230 (2026-11-27, Emil's B2 homepage): his explainer
-         line rides under the hero CTAs, replacing the old
-         "Opens the full-screen feed" caption idea. The second
-         hero path — the "Vote in Today's Battle" anchor — is
-         inserted into .hero-ctas by renderHomeBattle230 (app.js)
-         ONLY when a Daily Battle is available, so a no-battle
-         day renders no anchor at all. -->
-    <p class="hero-explainer230">Watch youth sports highlights. Vote for your favorite plays.</p>
+    <!-- Round 230 (2026-11-27, Emil's B2 homepage): an explainer
+         line rode under the hero CTAs here, replacing the old
+         "Opens the full-screen feed" caption idea. Round 259
+         (2026-11-28, Emil): that line is gone — its sentence
+         moved up into the hero sub-line, and the hero is shorter
+         by the line's footprint so the Featured Play starts
+         higher. The second hero path — the "Vote in Today's
+         Battle" anchor — is inserted into .hero-ctas by
+         renderHomeBattle230 (app.js) ONLY when a Daily Battle
+         is available, so a no-battle day renders no anchor. -->
   </div>
   <button type="button" class="hero-mute is-muted" id="heroMute" aria-label="Unmute the film"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="hm-waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="hm-waves" d="M18.4 5.8a9.2 9.2 0 0 1 0 12.4"/><line class="hm-slash" x1="3" y1="3" x2="21" y2="21"/></svg><span>Sound</span></button>
   <!-- Round 233: the tap-to-play affordance for the slowest
