@@ -43,11 +43,11 @@
      black for seconds — preload it at top priority so the first
      paint has the still. Layout, autoplay and the Round 125 mute
      behavior are untouched. -->
-<link rel="preload" as="image" href="/hero-poster.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="/hero-poster.jpg?v=268" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=248" />
+<link rel="stylesheet" href="styles.css?v=249" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -544,7 +544,8 @@
          goSubmit the FAB uses). -->
     <button type="button" class="post-play-btn" id="postPlayBtn">+ Post a Play</button>
     <!-- Round 265 (2026-11-29, Emil's C3 concept): the brand
-         film now lives in the first-visit intro overlay; this
+         film now lives in the intro overlay (Round 267: it
+         greets every visit); this
          header control replays it on demand at any time. On
          phone widths the bar has no room for it, so the menu
          carries the same control instead (styles.css gates
@@ -632,8 +633,8 @@
 <!-- ============ INTRO (Round 265) ============ -->
 <!-- Round 265 (2026-11-29, Emil's C3 concept, approved after
      the intro/C3 mocks): the brand film leaves the homepage
-     flow and becomes a first-visit INTRO — a full-screen
-     overlay that plays the film once per device and is then
+     flow and becomes an INTRO — a full-screen
+     overlay that plays the film and is then
      dismissed (Skip, the film ending, or the Watch highlights
      button). The header's Brand film control replays it on
      demand. The film element below is the SAME asset the hero
@@ -641,11 +642,26 @@
      the same poster) — no new video file; the Round 233/239
      pick and upgrade helpers in app.js drive it unchanged.
      The overlay starts hidden; app.js (the Round 265 block)
-     shows it only on a plain first homepage landing and sets
-     the device flag the moment it shows. It never appears on
-     deep links or sub-pages. -->
+     shows it on every plain homepage landing (Round 267,
+     2026-11-29, Emil: always show the hero video on arrival —
+     the once-per-device gating is reversed; the device flag
+     is still set the moment it shows but no longer gates
+     anything). It never appears on
+     deep links or sub-pages.
+     Round 268 (2026-11-29, Emil): the film itself is NEW —
+     Emil's recut montage (the site's real plays + free stock
+     hockey/gymnastics/soccer, the old hero music re-laid,
+     cleaned) replaces the B15-era commercial in all three
+     tiers + the poster. The new film is PORTRAIT 720x1280
+     and 50.9s (was landscape 1280x720, 32.1s). The film and
+     poster URLs carry ?v=268: the server's standing rule
+     (Round 84) caches ?v= URLs for a week BECAUSE the
+     version is the invalidation — without it, returning
+     browsers would keep serving the old film from their
+     day-long media cache. The app.js pick/upgrade fallbacks
+     carry the same version. -->
 <div class="intro265" id="homeIntro265" hidden role="dialog" aria-modal="true" aria-label="HighlightHype — the brand film">
-  <video id="introVideo265" data-src="/hero-film.mp4" data-src-lite="/hero-film-lite.mp4" data-src-mobile="/hero-film-mobile.mp4" poster="/hero-poster.jpg" playsinline preload="auto" aria-label="HighlightHype commercial — six sports, one movement"></video>
+  <video id="introVideo265" data-src="/hero-film.mp4?v=268" data-src-lite="/hero-film-lite.mp4?v=268" data-src-mobile="/hero-film-mobile.mp4?v=268" poster="/hero-poster.jpg?v=268" playsinline preload="auto" aria-label="HighlightHype commercial — six sports, one movement"></video>
   <div class="intro265-scrim" aria-hidden="true"></div>
   <div class="intro265-top">
     <img class="intro265-mark" src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" />
@@ -691,7 +707,7 @@
      standing shrank to one line (the banner carries the
      prize).
      →265 (2026-11-29): Emil's C3 concept — the film hero
-     leaves the homepage for the first-visit intro overlay
+     leaves the homepage for the intro overlay
      (the INTRO block above), and the Swipe Feed takes the
      top: Swipe Feed → banner → Leaderboard → More
      Highlights → the board → the Hype Frame card → Today's
@@ -2822,6 +2838,6 @@
   </div>
 </div>
 
-<script src="app.js?v=259"></script>
+<script src="app.js?v=261"></script>
 </body>
 </html>

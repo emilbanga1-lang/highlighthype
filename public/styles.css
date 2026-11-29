@@ -4475,6 +4475,15 @@ body.intro-open265{overflow:hidden}
 .intro265{position:fixed;inset:0;z-index:120;background:#000;overflow:hidden}
 .intro265[hidden]{display:none}
 .intro265 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+/* Round 268 (2026-11-29): the film is PORTRAIT 9:16 now (was
+   landscape 16:9). On a viewport WIDER than the film, cover
+   would scale the film to the viewport's width and show only
+   a ~35% horizontal slice of it — most of every play cropped
+   away. There the film is shown whole instead (contain,
+   pillarboxed on the overlay's black — the app-splash
+   presentation). Portrait and square viewports keep cover,
+   exactly as the film has always presented on phones. */
+@media (min-aspect-ratio: 9/16){ .intro265 video{object-fit:contain} }
 .intro265-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.18) 26%,rgba(0,0,0,0) 45%,rgba(0,0,0,.45) 66%,rgba(0,0,0,.9) 88%,rgba(0,0,0,.97) 100%)}
 .intro265-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:9px;padding:16px}
 .intro265-mark{height:30px;width:auto}

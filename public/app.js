@@ -7697,14 +7697,25 @@ function heroConnInfo239() {
   try { conn = (typeof navigator !== "undefined" && navigator) ? navigator.connection : null; } catch (e) { conn = null; }
   return conn || null;
 }
+/* Round 268 (2026-11-29, Emil): the film files were swapped
+   in place (Emil's recut montage — portrait 720x1280, 50.9s —
+   for the landscape 32.1s commercial) and every film URL now
+   carries ?v=268, the house cache-bust convention (the same
+   ?v= the logo and the Hype Frame film ride): unversioned,
+   the files serve under a day-long media cache and returning
+   browsers would keep playing the OLD film; versioned, the
+   server gives them a week (Round 84: the version IS the
+   invalidation) and the new film reaches everyone at once.
+   The element's data-* URLs in index.html carry it, and the
+   hardcoded fallbacks here and in heroArmUpgrade239 match. */
 function heroFilmUrl233(v) {
   if (!v) return "";
   const d = (v.dataset && typeof v.dataset === "object") ? v.dataset : null;
   if (d && d.hh233url) return d.hh233url;
   const cls = heroConnClass233();
-  const url = cls === "full" ? ((d && d.src) || "/hero-film.mp4")
-    : cls === "mobile" ? ((d && d.srcMobile) || "/hero-film-mobile.mp4")
-    : ((d && d.srcLite) || "/hero-film-lite.mp4");
+  const url = cls === "full" ? ((d && d.src) || "/hero-film.mp4?v=268")
+    : cls === "mobile" ? ((d && d.srcMobile) || "/hero-film-mobile.mp4?v=268")
+    : ((d && d.srcLite) || "/hero-film-lite.mp4?v=268");
   if (d) { try { d.hh233url = url; d.hh233cls = cls; if (cls === "mobile") d.hh239noconn = heroConnInfo239() ? "" : "1"; } catch (e) { /* a read-only dataset stub just recomputes next time */ } }
   return url;
 }
@@ -7764,8 +7775,8 @@ function heroArmUpgrade239(v) {
   try { doc = (typeof document !== "undefined") ? document : null; } catch (e) { doc = null; }
   if (!doc || typeof doc.createElement !== "function") return false;
   try { d.hh239armed = "1"; } catch (e) { return false; }
-  const fullUrl = d.src || "/hero-film.mp4";
-  const mobileUrl = d.hh233url || d.srcMobile || "/hero-film-mobile.mp4";
+  const fullUrl = d.src || "/hero-film.mp4?v=268";
+  const mobileUrl = d.hh233url || d.srcMobile || "/hero-film-mobile.mp4?v=268";
   let smooth = 0, lastT = -1, phase = "watch"; /* watch → loading → swapping → done / dead */
   let pre = null, preSeeked = false;
   const cleanup = () => {
@@ -7971,13 +7982,19 @@ function heroMusicWanted125() { return hhStorageGet("hh_music") !== "off"; }
 })();
 
 /* ---------------- Round 265 (2026-11-29, Emil's C3
-   concept): the first-visit film INTRO. The brand film left
-   the homepage flow (the hero section is gone from the
-   markup) and now plays as a full-screen intro overlay —
-   ONCE per device: the hhIntroSeen265 localStorage flag is
-   set the moment the intro is shown, so a mid-load abandon
-   never loops it and no later load on that device auto-shows
-   it again. Dismissal: the Skip intro control (always
+   concept): the film INTRO. The brand film left the
+   homepage flow (the hero section is gone from the
+   markup) and now plays as a full-screen intro overlay.
+   Round 267 (2026-11-29, Emil: "I would prefer right now
+   to always show the hero video when we go to the site"):
+   the intro shows on EVERY plain homepage landing — Round
+   265's once-per-device gating on the hhIntroSeen265 flag
+   is reversed. The flag is still written the moment the
+   intro shows (introMarkSeen265), as a record that the
+   intro has greeted this device, but nothing reads it
+   into the show decision anymore; restoring the
+   once-per-device behavior is re-consulting it in
+   introShouldShow265. Dismissal: the Skip intro control (always
    visible), the film ending (the intro's copy does not
    loop), or the gold Watch highlights button. The film
    starts MUTED — autoplay rules — with a visible sound
@@ -8001,18 +8018,16 @@ function heroMusicWanted125() { return hhStorageGet("hh_music") !== "off"; }
    target the page top, which the scroll lock holds still —
    the guard and the overlay never fight. */
 let introOpen265 = false;
-function introSeen265() {
+function introMarkSeen265() {
   /* The flag rides the house storage helper (Round 1: the
      guarded wrapper with its cookie fallback — raw storage
-     is touched nowhere else in this file). */
-  try { return typeof hhStorageGet === "function" && hhStorageGet("hhIntroSeen265") === "1"; } catch (e) { return false; }
-}
-function introMarkSeen265() {
-  try { if (typeof hhStorageSet === "function") hhStorageSet("hhIntroSeen265", "1"); } catch (e) { /* storage denied — the intro simply may greet again next visit */ }
+     is touched nowhere else in this file). Round 267: the
+     write stays as a record of the greeting; the show
+     decision below no longer reads the flag. */
+  try { if (typeof hhStorageSet === "function") hhStorageSet("hhIntroSeen265", "1"); } catch (e) { /* storage denied — the record is best-effort only */ }
 }
 function introShouldShow265() {
   try {
-    if (introSeen265()) return false;
     if (typeof hhPlainHomeLoad261 !== "function" || typeof location === "undefined" || !location) return false;
     const path = String(location.pathname || "/").replace(/\/+$/, "") || "/";
     let target = false;
