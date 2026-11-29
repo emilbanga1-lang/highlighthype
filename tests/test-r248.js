@@ -41,7 +41,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   assert(home.includes('src="app.js?v=252"'), "A: index pins app.js v242 (Round 248) — →249: now v243 (pin sweep)");
-  assert(home.includes('href="styles.css?v=241"'), "A: index pins styles v231 (Round 248) — →249: now v232 (pin sweep)");
+  assert(home.includes('href="styles.css?v=242"'), "A: index pins styles v231 (Round 248) — →249: now v232 (pin sweep)");
 
   // Fix 1 — the rotation exists and the skip tries it BEFORE the old path
   assert(app.includes("const homeFun248 = {"), "A1: the fun-rotation state ships");
