@@ -46,7 +46,7 @@ const SHOTS = process.env.HH_SHOTS266 || "/tmp/hh-r266-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=261"') && home.includes('href="styles.css?v=249"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268)");
+assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=250"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269)");
 {
   const prev = home.indexOf('id="homeFeedPrev266"'), track = home.indexOf('id="homeFeedTrack265"'), next = home.indexOf('id="homeFeedNext266"');
   assert(prev > -1 && track > prev && next > track, "A(4): the stage wraps the track — prev arrow, track, next arrow in DOM order");

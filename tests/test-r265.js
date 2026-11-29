@@ -76,20 +76,21 @@ const SHOTS = process.env.HH_SHOTS265 || "/tmp/hh-r265-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=261"') && home.includes('href="styles.css?v=249"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268)");
+assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=250"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269)");
 // (3) The hero is gone from the homepage DOM.
 assert(!home.includes('class="hero view-home"') && !home.includes('id="heroVideo"') && !home.includes('id="heroMute"') && !home.includes('id="heroPlay233"'), "A(3): the film hero section is absent from the homepage — no hero element, no hero video, no hero chrome");
 // (1) The intro overlay carries the hero's own asset set.
 {
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
   // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the film files were swapped in place (Emil's recut) and every film URL now carries the ?v=268 cache-bust. Original: the four bare URLs.
-  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=268"') && intro.includes('data-src-lite="/hero-film-lite.mp4?v=268"') && intro.includes('data-src-mobile="/hero-film-mobile.mp4?v=268"') && intro.includes('poster="/hero-poster.jpg?v=268"'), "A(1): →268 — the intro reuses the hero film asset set (full/lite/mobile + the same poster), now the recut film riding ?v=268 URLs");
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=269"') && intro.includes('data-src-lite="/hero-film-lite.mp4?v=269"') && intro.includes('data-src-mobile="/hero-film-mobile.mp4?v=269"') && intro.includes('poster="/hero-poster.jpg?v=269"'), "A(1): →268 — the intro reuses the hero film asset set (full/lite/mobile + the same poster), now the recut film riding ?v=268 URLs");
   assert(!intro.includes("loop"), "A(1): the intro film does not loop — its ending is a dismissal path");
   assert(intro.includes('id="introSkip265"') && intro.includes("Skip intro"), "A(1): the Skip intro control ships in the overlay's top bar");
   assert(intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A(1): the gold Watch highlights button ships");
   assert(intro.includes('id="introSound265"') && intro.includes("Sound off"), "A(1): the sound toggle ships, labelled with the muted start state");
   assert(intro.includes('id="introPlay265"') && intro.includes("Watch the film"), "A(1): the tap-class Watch the film door ships (the heroPlay233 pattern)");
-  assert(intro.includes("Your moment.") && intro.includes("Your hype."), "A(1): the intro carries the brand moment (Emil's mock: 'Your moment. Your hype.')");
+  // →269 REMOVED-BY-SPEC (Emil 2026-11-29): the slim intro — the kicker + title wording came off the film; the bottom block is controls only. Original: the intro carries the brand moment ('Your moment. Your hype.').
+  assert(!intro.includes("intro265-title") && !intro.includes("intro265-kicker") && !intro.includes("Your moment."), "A(1): →269 — no wording sits on the film: the kicker + title elements are gone from the intro markup");
   assert(!intro.includes("Every athlete deserves"), "A(1): the old hero headline is NOT re-added — the intro carries the brand moment instead");
 }
 // A(1) original (Round 265): the once-per-device flag is hhIntroSeen265, read and set through the house storage helper.
