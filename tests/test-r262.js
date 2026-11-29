@@ -62,7 +62,7 @@ const BRUSH264 = "/hf-sample-hoodie-brush264.jpg";
 const VARSITY264 = "/hf-sample-hoodie-varsity264.jpg";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v255 / styles v245 (Round 262)");
+assert(home.includes('src="app.js?v=259"') && home.includes('href="styles.css?v=248"'), "A: asset pins — app.js v255 / styles v245 (Round 262)");
 // The six mockup assets ship and are the ones referenced.
 for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   assert(studio.includes(`src="/hf-sample-${st}262.jpg"`), `A: the ${st} card carries the mockup tile (262)`);

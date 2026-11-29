@@ -40,6 +40,10 @@
 //   order, deep-link/sub-page exclusion, menu + bar replay,
 //   screenshots).
 // Pins: app.js v258 / styles v247. server.js UNCHANGED.
+// →266: pins now app.js v259 / styles v248 (Round 266); the
+// position dots are real <button class="hfeed265-dot">
+// elements (clickable), not <i> — the dot assertions below
+// were flipped to the new markup, tagged →266.
 // Run: node test-r265.js — exits non-zero on failure.
 import fs from "node:fs";
 import path from "node:path";
@@ -62,7 +66,7 @@ const SHOTS = process.env.HH_SHOTS265 || "/tmp/hh-r265-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v258 / styles v247 (Round 265)");
+assert(home.includes('src="app.js?v=259"') && home.includes('href="styles.css?v=248"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266)");
 // (3) The hero is gone from the homepage DOM.
 assert(!home.includes('class="hero view-home"') && !home.includes('id="heroVideo"') && !home.includes('id="heroMute"') && !home.includes('id="heroPlay233"'), "A(3): the film hero section is absent from the homepage — no hero element, no hero video, no hero chrome");
 // (1) The intro overlay carries the hero's own asset set.
@@ -107,7 +111,7 @@ assert(appJs.includes("homeFeedSwallow265") && appJs.includes('closest("#homeFee
 assert(appJs.includes("function homeFeedEndCard265()") && appJs.includes("See the leaderboard"), "A(4): the feed does not loop — it ends on a card pointing at the leaderboard");
 assert(appJs.includes("homeFeedSeeLb265") && appJs.includes('homeLbLanding232("month")'), "A(4): the end card's door is the established leaderboard landing");
 assert(home.includes("‹&nbsp; Swipe for next &nbsp;›"), "A(4): the '‹ Swipe for next ›' hint ships under the feed");
-assert(css.includes(".hfeed265-track{display:flex") && css.includes("scroll-snap-type:x mandatory") && css.includes(".hfeed265-dots i.on{background:var(--gold)"), "A(4): the feed track is a snap rail and the dots are styled (gold = current)");
+assert(css.includes(".hfeed265-track{display:flex") && css.includes("scroll-snap-type:x mandatory") && css.includes(".hfeed265-dot.on{background:var(--gold)"), "A(4): the feed track is a snap rail and the dots are styled (gold = current) — →266 REMOVED-BY-SPEC (Emil 2026-11-29: the dots are clickable buttons): the dot rule is .hfeed265-dot.on, not .hfeed265-dots i.on");
 assert(appJs.includes("🏆 HYPE OF THE MONTH · ${monthName.toUpperCase()} — Enter to Win Free Swag"), "A(5): the R261 banner copy is untouched — it simply renders under the feed now");
 assert(appJs.includes("function renderHomeLb230()") && appJs.includes("function renderHomeMore230()") && appJs.includes("function renderHomeBattle230()"), "A(5): the sections below the feed keep their renderers (R263 behavior stands)");
 
@@ -146,7 +150,7 @@ const play = (id, label, extra = {}) => ({
   const dots = mkEl("homeFeedDots265");
   Object.defineProperty(dots, "innerHTML", {
     get() { return this._html || ""; },
-    set(v) { this._html = v; this.children = (String(v).match(/<i>/g) || []).map(() => mkEl("")); },
+    set(v) { this._html = v; this.children = (String(v).match(/<button/g) || []).map(() => mkEl("")); }, // →266: dots render as <button class="hfeed265-dot">, not <i>
   });
   const banner = mkEl("homePrizeBanner261"); banner.hidden = true;
   const hint = mkEl("homeFeedHint265");
@@ -314,7 +318,7 @@ async function boot(port, dir) {
     await page.waitForTimeout(800);
     const top = await page.evaluate(() => {
       const cards = [...document.querySelectorAll("#homeFeedTrack265 .hfeed265-card")];
-      const dots = [...document.querySelectorAll("#homeFeedDots265 i")];
+      const dots = [...document.querySelectorAll("#homeFeedDots265 .hfeed265-dot")]; // →266: dots are buttons now
       const track = document.getElementById("homeFeedTrack265");
       const banner = document.getElementById("homePrizeBanner261");
       const ids = ["homeFeed265", "homeLb230", "homeMore230", "plays", "merchTeaser125", "homeBattle230"];
@@ -355,7 +359,7 @@ async function boot(port, dir) {
       track.dispatchEvent(new Event("scroll"));
     });
     await page.waitForTimeout(700);
-    const dot2 = await page.evaluate(() => [...document.querySelectorAll("#homeFeedDots265 i")].findIndex((d) => d.classList.contains("on")));
+    const dot2 = await page.evaluate(() => [...document.querySelectorAll("#homeFeedDots265 .hfeed265-dot")].findIndex((d) => d.classList.contains("on"))); // →266: dots are buttons now
     assert(dot2 === 1, "C(4): swiping moves to the next card and the dots follow");
     await page.screenshot({ path: path.join(SHOTS, "r265-feed-card2-phone.png") });
     await page.evaluate(() => {
