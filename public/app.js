@@ -4075,7 +4075,7 @@ function initHfStudio(play) {
   if (title215) { const who215 = (play.athlete_label || play.player_name || "").trim(); title215.textContent = who215 ? `${who215}'s Hype Frame Hoodie` : "Your Hype Frame Hoodie"; }
   hfShowScreen215("product", true);
   if (typeof hfStepsSync256 === "function") hfStepsSync256();
-  hfGarmentSync206(); // provisional: the play's poster until the sample lands (moments)
+  hfGarmentSync206(); // Round 262: paints the fixed mockup samples (stage + side card)
   hfSampleSeed258();
 }
 /* Round 258: the configurator's art layer — ONE sample scene
@@ -4093,7 +4093,12 @@ function initHfStudio(play) {
    top and anchors on the batter) — because the style
    samples on Emil's screen ARE the Kameron design. The
    four style cards carry the same scene composed with the
-   identity KAMERON / WALK-OFF WINNER / Blue. */
+   identity KAMERON / WALK-OFF WINNER / Blue.
+   Round 262: the composed scene still feeds the order's
+   print and the Review proofs, but the style cards and the
+   stage now wear Emil's mockup crops instead
+   (hfSamplePaint262) — the seed's garment sync is a
+   fixed-sample repaint. */
 const HF_SAMPLE_SCENE260 = "/hf-sample-scene260.jpg";
 let hfSampleImg258 = null;
 let hfSampleLoading258 = false;
@@ -6020,6 +6025,29 @@ function hfLayersSync256() {
   }
 }
 
+/* Round 262 (2026-11-28, Emil): the studio's sample painter.
+   The configurator's stage and side card show two fixed
+   images cropped from Emil's mockup files — the big Kameron
+   illustrated hoodie (hf-sample-stage262.jpg, the mockup's
+   left pane) and the mockup's front hoodie with the gold HH
+   crest (hf-sample-front262.jpg). Everything the layered
+   garment painter used to lay over the garment (print area,
+   shade, crest, text layers, back words) stands down here:
+   on this screen those images ARE the whole picture. */
+const HF_SAMPLE_STAGE262 = "/hf-sample-stage262.jpg";
+const HF_SAMPLE_FRONT262 = "/hf-sample-front262.jpg";
+function hfSamplePaint262(refs, view) {
+  if (!refs || !refs.img) return;
+  const src = view === "front" ? HF_SAMPLE_FRONT262 : HF_SAMPLE_STAGE262;
+  if (refs.img.getAttribute("src") !== src) refs.img.src = src;
+  if (refs.area) refs.area.hidden = true;
+  if (refs.print) refs.print.hidden = true;
+  if (refs.shade) refs.shade.hidden = true;
+  if (refs.crest) refs.crest.hidden = true;
+  if (refs.layers) refs.layers.hidden = true;
+  if (refs.backText) { refs.backText.hidden = true; refs.backText.textContent = ""; }
+}
+
 function hfGarmentSync206() {
   const wrap = $("#hfGarment206"); if (!wrap) return;
   const view = hfState.garmentView206 === "back" ? "back" : "front";
@@ -6044,51 +6072,34 @@ function hfGarmentSync206() {
   const stageSide260 = $("#hfStageSide260");
   if (stageSide260) stageSide260.hidden = !show;
   if (!show) return;
-  // The garment shows what WILL print: while an avatar
-  // preview waits for the family's call it is the preview
-  // (approval flips it — hfApplyAvatar206); otherwise the
-  // composed print; before capture, the poster.
-  const previewSrc206 = (hfState.avatarPreview206 && hfState.avatarDataUrl206 && !hfState.avatarApplied206) ? hfState.avatarDataUrl206 : hfState.printDataUrl;
-  let printSrc = (hfState.frozen && previewSrc206) ? previewSrc206 : hfPosterUrl211(hfState.play);
-  // Round 256: when the stage is wearing the CURRENT composed
-  // design, it wears the layered split — the art layer as the
-  // image, the text as the live overlay (hfLayersSync256) — so
-  // a lettering pick or a name keystroke lands instantly and
-  // the artwork underneath never moves. An avatar (previewing
-  // or approved) and the pre-capture poster stay one piece,
-  // exactly as before.
-  const layered256 = !!(hfState.frozen && printSrc && printSrc === hfState.composedPrint256 && hfState.composedArt256 && !hfState.avatarApplied206);
-  if (layered256) printSrc = hfState.composedArt256;
-  // Round 257: when the stage wears the avatar design, it
-  // paints the Blob object URL for the design's bytes, never
-  // the raw data URL (hfAvatarDisplayUrl257 — the data URL is
-  // what some phones refuse to decode; the order still
-  // carries the data URL itself, untouched in printDataUrl).
-  const isAvatar256 = !!(hfState.avatarDataUrl206 && printSrc === hfState.avatarDataUrl206);
-  const paintSrc257 = (isAvatar256 && typeof hfAvatarDisplayUrl257 === "function") ? (hfAvatarDisplayUrl257() || printSrc) : printSrc;
-  hfGarmentPaint211({
+  // Round 262 (2026-11-28, Emil): the configurator's stage
+  // and side card wear FIXED SAMPLES cropped from his mockup
+  // — the big Kameron illustrated hoodie (Back) and the
+  // mockup's front hoodie (Front). They do not repaint when
+  // the visitor picks a style, edits the name / number, or
+  // changes the lettering color, the hoodie color or the
+  // size (Emil chose the fixed stage over a switching one).
+  // The layered machinery still composes the order's print
+  // and the Review proofs — hfReviewSync206 paints those
+  // itself through hfGarmentPaint211; only this screen's
+  // stage and side card stopped wearing it.
+  hfSamplePaint262({
     img: $("#hfGarmentImg206"), area: $("#hfGarmentPrintArea206"), print: $("#hfGarmentPrint206"),
     shade: $("#hfGarmentShade211"), crest: $("#hfGarmentCrest211"), backText: $("#hfGarmentBackText206"), layers: $("#hfLayers256"),
-    // Round 218: when the garment is wearing the generated
-    // design (previewing or approved), it composites with
-    // screen blend so the design's black knocks out.
-  }, { view, printSrc: paintSrc257, words: "", blendScreen: isAvatar256, layers256: layered256 });
-  // Round 260 (Emil's exact-screen rebuild): the side card
-  // shows the OTHER side of the same hoodie — the same
-  // painter, the opposite view, the same print and words —
-  // and its caption names the side it shows. Tapping the
-  // card flips the stage (wireHf260 below).
+  }, view);
+  // The side card shows the OTHER side's sample, and its
+  // caption names the side it shows. Tapping the card flips
+  // the stage (wireHf260 below).
   const thumbImg260 = $("#hfThumbImg260");
   if (thumbImg260) {
     const otherView260 = view === "back" ? "front" : "back";
-    hfGarmentPaint211({
+    hfSamplePaint262({
       img: thumbImg260, area: $("#hfThumbPrintArea260"), print: $("#hfThumbPrint260"),
       shade: $("#hfThumbShade260"), crest: $("#hfThumbCrest260"), backText: null, layers: $("#hfLayersThumb260"),
-    }, { view: otherView260, printSrc: paintSrc257, words: "", blendScreen: isAvatar256, layers256: layered256 });
+    }, otherView260);
     const cap260 = $("#hfThumbCap260");
     if (cap260) cap260.textContent = otherView260 === "back" ? "Back" : "Front";
   }
-  if (typeof hfLayersSync256 === "function") hfLayersSync256();
   // Round 215: the wide-frame note that used to follow the
   // paint is gone with the dashed guide (see hfGarmentPaint211).
 }

@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=244" />
+<link rel="stylesheet" href="styles.css?v=245" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1597,7 +1597,18 @@
              carries the embroidered crest, so hfState.side is
              pinned to "back" (the payload keeps its shape).
              There is no video tile and no Change highlight.
-             Same ids, same hfState wiring, same order path. -->
+             Same ids, same hfState wiring, same order path.
+             Round 262 (2026-11-28, Emil): EVERY image on
+             this screen is now cropped from his mockup files
+             — the stage wears the big Kameron illustrated
+             hoodie (hf-sample-stage262.jpg), the side card
+             the mockup's front hoodie (hf-sample-front262
+             .jpg), and the style cards the four illustrated
+             tiles (hf-sample-*262.jpg). The stage is a FIXED
+             sample: it does not repaint on style / name /
+             color edits (Emil chose the fixed stage). The
+             layered machinery still composes the order's
+             print and the Review proofs. -->
         <div class="hf-head260">
           <h3 class="hf-title260">Hype Frame Studio</h3>
           <p class="hf-tag260"><span class="hf-rule260" aria-hidden="true"></span><span class="hf-tag-text260">Your moment. Your hoodie.</span><span class="hf-rule260" aria-hidden="true"></span></p>
@@ -1638,13 +1649,14 @@
                 <button type="button" data-hf-garment-view="front" aria-pressed="false">Front</button>
                 <button type="button" data-hf-garment-view="back" aria-pressed="true">Back</button>
               </div>
-              <!-- Round 260: the other-side card — a small live
-                   render of the side the stage is NOT showing
-                   (the front with its chest crest, or the back
-                   with the design), painted by the same garment
-                   painter in hfGarmentSync206. Tapping it flips
-                   the stage (wireHf260). No video tile rides
-                   here — Emil took Change highlight out. -->
+              <!-- Round 260: the other-side card — a small
+                   render of the side the stage is NOT showing,
+                   flipped by tapping it (wireHf260). Round 262:
+                   both sides are the fixed mockup samples
+                   (hfSamplePaint262 in hfGarmentSync206) — the
+                   front sample wears the crest, the back sample
+                   the Kameron design. No video tile rides here
+                   — Emil took Change highlight out. -->
               <div class="hf-sidecard260" id="hfSideCard260" role="button" tabindex="0" aria-label="See the other side of the hoodie">
                 <div class="hf-garment-stage206 hf-thumb-stage260" id="hfThumbStage260">
                   <img class="hf-garment-img206" id="hfThumbImg260" alt="">
@@ -1661,34 +1673,35 @@
           </div>
         </div>
         <div class="hf-v2-steps256 hf-pane260">
-        <!-- Round 260: STEP 1 — Choose your style. The four
-             cards carry the KAMERON walk-off sample designs —
-             static shipped assets composed through the app's
-             own layered machinery over play 75's moment, the
+        <!-- Round 260: STEP 1 — Choose your style. Round 262
+             (Emil): the four cards carry the illustrated
+             Kameron tiles cropped from his mockup — Ombré,
+             Brush, Vintage, Varsity as HE pictured them, the
              same for everyone; nothing is generated live in
-             the studio. The live preview layers the family's
-             own words over the same sample scene. -->
+             the studio and the stage no longer layers the
+             family's words (the design is composed for the
+             order and the Review proofs, as before). -->
         <section class="hf-sec260" data-hf-step256="style">
           <h4 class="hf-sec-head260"><span class="hf-step-num256">1</span><span class="hf-sec-name260">Choose your style</span></h4>
           <div class="hf-sec-body260">
             <div class="hf-stylecards256" id="hfStyleCards256" role="group" aria-label="Design style">
               <button type="button" class="hf-stylecard256" data-hf-style256="ombre" aria-pressed="false">
-                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-ombre260.jpg" alt="Ombré style — sample design"></span>
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-ombre262.jpg" alt="Ombré style — sample design"></span>
                 <span class="hf-style-label256">Ombré</span>
                 <span class="hf-style-badge256" aria-hidden="true">✓</span>
               </button>
               <button type="button" class="hf-stylecard256" data-hf-style256="brush" aria-pressed="true">
-                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-brush260.jpg" alt="Brush style — sample design"></span>
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-brush262.jpg" alt="Brush style — sample design"></span>
                 <span class="hf-style-label256">Brush</span>
                 <span class="hf-style-badge256" aria-hidden="true">✓</span>
               </button>
               <button type="button" class="hf-stylecard256" data-hf-style256="vintage" aria-pressed="false">
-                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-vintage260.jpg" alt="Vintage style — sample design"></span>
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-vintage262.jpg" alt="Vintage style — sample design"></span>
                 <span class="hf-style-label256">Vintage</span>
                 <span class="hf-style-badge256" aria-hidden="true">✓</span>
               </button>
               <button type="button" class="hf-stylecard256" data-hf-style256="varsity" aria-pressed="false">
-                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-varsity260.jpg" alt="Varsity style — sample design"></span>
+                <span class="hf-style-thumbwrap256"><img data-hf-style-thumb256 src="/hf-sample-varsity262.jpg" alt="Varsity style — sample design"></span>
                 <span class="hf-style-label256">Varsity</span>
                 <span class="hf-style-badge256" aria-hidden="true">✓</span>
               </button>
@@ -2776,6 +2789,6 @@
   </div>
 </div>
 
-<script src="app.js?v=254"></script>
+<script src="app.js?v=255"></script>
 </body>
 </html>

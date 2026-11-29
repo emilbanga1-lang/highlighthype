@@ -4913,3 +4913,14 @@ body.a2hs-steps161 #hfReview215{padding-bottom:232px}
 .hf-pane-price260{text-align:center;margin:0 0 10px;font-weight:800;color:#fff}
 .hf-review-btn260{font-size:17px;padding:16px}
 .hf-pane-note260{text-align:center;color:var(--muted);font-size:11.5px;margin:8px 0 0}
+
+/* ================================================================
+   Round 262 (2026-11-28, Emil): the studio's images are his
+   mockup's. The style tiles are landscape artwork (roughly
+   7:6) cropped from the mockup — the pane's thumb wrap takes
+   their aspect so each tile fills its card the way his screen
+   pictures it (the R260 portrait wrap letterboxed them). The
+   stage and side card need no new rules: the fixed sample
+   images ride the existing garment-stage frame as-is.
+   ================================================================ */
+.hf-pane260 .hf-style-thumbwrap256{aspect-ratio:7/6}
