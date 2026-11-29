@@ -38,16 +38,29 @@ const css = read("public/styles.css");
 const SENTENCE = "Watch youth sports highlights. Vote for your favorite plays.";
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v252 (unchanged this round), styles v242 (Round 259)");
-assert((home.split(SENTENCE).length - 1) === 1, "A: the sentence appears exactly once in the served homepage — as the hero sub-line");
-assert(home.includes(`<p class="hero-sub hero-sub125">${SENTENCE}</p>`), "A: the hero sub-line element carries the sentence verbatim");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v252 (unchanged this round), styles v242 (Round 259)");
+/* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the film hero —
+   the only home this sentence ever had — leaves the
+   homepage entirely; per the round's spec §3 the headline
+   is NOT re-added elsewhere (the intro carries the brand
+   moment, "Your moment. Your hype."). Originals:
+   "the sentence appears exactly once in the served
+   homepage — as the hero sub-line" and "the hero sub-line
+   element carries the sentence verbatim". */
+assert((home.split(SENTENCE).length - 1) === 0, "A: →265: the sentence appears nowhere in the served homepage — its hero sub-line left with the hero (not re-added, per spec)");
+assert(!home.includes("hero-sub hero-sub125") && !home.includes('<div class="hero view-home"'), "A: →265: no hero section and no hero sub-line element ship in the homepage markup");
 assert(!home.includes("SHOW US YOURS"), "A: the retired three-word sub-line appears nowhere in the served homepage");
 assert(!home.includes("hero-explainer230"), "A: no explainer element or reference remains in the homepage markup");
 assert(!css.includes(".hero-explainer230{"), "A: the explainer style rule is gone with its element");
 {
-  const hero = home.slice(home.indexOf('<div class="hero view-home"'), home.indexOf('id="homeFeat230"'));
-  assert(hero.includes('id="heroVideo"') && hero.includes('data-src="/hero-film.mp4"') && hero.includes('Every athlete deserves the <span class="lime">hype.</span>'), "A: the hero film and the H1 above the sub-line are untouched");
-  assert(hero.includes("Watch Highlights"), "A: the hero keeps its Watch Highlights CTA");
+  /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the hero film +
+     H1 + Watch Highlights CTA block. The film itself lives
+     on — as the intro overlay's video, same data attributes.
+     Original: "the hero film and the H1 above the sub-line
+     are untouched" / "the hero keeps its Watch Highlights CTA". */
+  const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4"') && intro.includes("Your moment.") && intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A: →265: the hero film moved into the intro overlay (same /hero-film.mp4 data source) with the intro title and its Watch highlights door");
+  assert(!home.includes("Every athlete deserves the"), "A: →265: the hero H1 is not re-added anywhere (spec §3)");
 }
 {
   // The hero trims: every min-height rule is shorter by the
@@ -63,9 +76,14 @@ assert(!css.includes(".hero-explainer230{"), "A: the explainer style rule is gon
   assert(rule.includes('font-family:"Anton"') && rule.includes("color:var(--gold)") && rule.includes("font-size:clamp(20px,5vw,32px)") && rule.includes("max-width:15em") && !rule.includes("text-transform"), "A: the sub-line keeps the gold italic Anton voice, retuned for a sentence (sentence case, smaller clamp, 15em measure)");
 }
 {
-  const order = ['<div class="hero view-home"', 'id="homeFeat230"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
+  /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the order's first
+     two markers (hero, Featured) are gone — the intro overlay
+     leads the markup and the Swipe Feed is the first section.
+     Original (→263): hero → Featured → Leaderboard → More
+     Highlights → board → Hype Frame → battle → footer. */
+  const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
-  assert(idx.every((i) => i > -1) && idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: section order — →263 (Emil 2026-11-29): hero → Featured → Leaderboard → More Highlights → board → Hype Frame → battle → footer (was: hero → Featured → Leaderboard → More Highlights → battle → board → Hype Frame → final CTA → trust → footer)");
+  assert(idx.every((i) => i > -1) && idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: section order — →265 (Emil 2026-11-29): intro → Swipe Feed → Leaderboard → More Highlights → board → Hype Frame → battle → footer");
 }
 
 // ---- B. Chromium measurement vs the R258 baseline ----
@@ -85,40 +103,41 @@ try {
   assert(fs.existsSync(EXE), "B: the headless Chromium shell is available");
   const browser = await pwMod.chromium.launch({ executablePath: EXE, args: ["--no-sandbox"] });
   try {
+    /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the B layer
+       measured the hero's height and the Featured section's
+       offset against the R258 baseline. Both are gone; the
+       layer now proves the rendered page has NO hero, the
+       sentence renders nowhere, and the Swipe Feed is the
+       first thing in the home flow. Originals: phone hero
+       546px ±4 / Featured offsetTop 666−59; desktop hero
+       544px ±4 / Featured offsetTop 683−36. */
     async function measure(width, height) {
       const page = await browser.newPage({ viewport: { width, height } });
       await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "load" });
       await page.waitForTimeout(2500);
       const m = await page.evaluate(() => {
-        const hero = document.querySelector(".hero");
-        const sub = document.querySelector(".hero-sub");
-        const feat = document.querySelector("#homeFeat230");
-        const out = {
-          heroH: hero.offsetHeight,
-          subText: sub.textContent.trim(),
-          subLines: Math.round(sub.offsetHeight / parseFloat(getComputedStyle(sub).lineHeight) * 10) / 10,
+        if (window.closeIntro265) window.closeIntro265();
+        const feed = document.querySelector("#homeFeed265");
+        return {
+          heroPresent: !!document.querySelector(".hero"),
           explPresent: !!document.querySelector(".hero-explainer230"),
           sentenceHits: (document.body.innerText.split("Watch youth sports highlights. Vote for your favorite plays.").length - 1),
           retiredHits: (document.body.innerText.split("SHOW US YOURS").length - 1),
+          feedPresent: !!feed,
+          feedTop: feed ? feed.offsetTop : -1,
         };
-        feat.hidden = false;
-        out.featTop = feat.offsetTop;
-        return out;
       });
       await page.close();
       return m;
     }
     const phone = await measure(390, 844);
-    assert(phone.subText === SENTENCE && phone.sentenceHits === 1 && phone.retiredHits === 0, "B: phone render — the sentence shows exactly once (the sub-line) and the retired line nowhere");
+    assert(!phone.heroPresent && phone.sentenceHits === 0 && phone.retiredHits === 0, "B: →265 phone render — no hero in the DOM, the sentence renders nowhere, the retired line nowhere");
     assert(!phone.explPresent, "B: phone render — no explainer element in the DOM");
-    assert(phone.subLines === 2, `B: phone render — the sentence wraps as two balanced lines (got ${phone.subLines})`);
-    assert(Math.abs(phone.heroH - 546) <= 4, `B: phone hero height is 546px ±4 (R258 baseline 605; got ${phone.heroH})`);
-    assert(phone.featTop <= 666 - 45 && phone.featTop >= 666 - 75, `B: phone Featured Play starts ~59px higher than the R258 baseline (offsetTop 666 → ${phone.featTop})`);
+    assert(phone.feedPresent && phone.feedTop >= 0 && phone.feedTop < 300, `B: →265 phone render — the Swipe Feed section leads the home flow (offsetTop ${phone.feedTop})`);
     const desk = await measure(1280, 800);
-    assert(desk.subText === SENTENCE && desk.sentenceHits === 1 && desk.retiredHits === 0 && !desk.explPresent, "B: desktop render — same one-sentence hero, no explainer, no retired line");
-    assert(Math.abs(desk.heroH - 544) <= 4, `B: desktop hero height is 544px ±4 (R258 baseline 580; got ${desk.heroH})`);
-    assert(desk.featTop <= 683 - 25 && desk.featTop >= 683 - 50, `B: desktop Featured Play starts ~36px higher than the R258 baseline (offsetTop 683 → ${desk.featTop})`);
-    console.log(`B: measured — phone hero 605 → ${phone.heroH}, Featured offsetTop 666 → ${phone.featTop}; desktop hero 580 → ${desk.heroH}, Featured offsetTop 683 → ${desk.featTop}`);
+    assert(!desk.heroPresent && desk.sentenceHits === 0 && desk.retiredHits === 0 && !desk.explPresent, "B: →265 desktop render — no hero, no sentence, no explainer, no retired line");
+    assert(desk.feedPresent && desk.feedTop >= 0 && desk.feedTop < 300, `B: →265 desktop render — the Swipe Feed section leads the home flow (offsetTop ${desk.feedTop})`);
+    console.log(`B: measured — phone feed offsetTop ${phone.feedTop}; desktop feed offsetTop ${desk.feedTop} (hero absent on both)`);
   } finally {
     await browser.close();
   }

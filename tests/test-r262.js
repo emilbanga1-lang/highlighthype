@@ -62,7 +62,7 @@ const BRUSH264 = "/hf-sample-hoodie-brush264.jpg";
 const VARSITY264 = "/hf-sample-hoodie-varsity264.jpg";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v255 / styles v245 (Round 262)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v255 / styles v245 (Round 262)");
 // The six mockup assets ship and are the ones referenced.
 for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   assert(studio.includes(`src="/hf-sample-${st}262.jpg"`), `A: the ${st} card carries the mockup tile (262)`);
@@ -269,6 +269,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
       page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 160)));
       await page.goto("http://127.0.0.1:8992/", { waitUntil: "load", timeout: 60000 });
+      await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await page.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
       await page.evaluate(() => window.openHypeFrame(71));
       await page.waitForFunction(() => hfState.frozen && !!hfState.printDataUrl, null, { timeout: 30000 });
@@ -320,6 +321,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       const mob = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       mob.on("pageerror", (e) => console.log("phone pageerror:", String(e).slice(0, 160)));
       await mob.goto("http://127.0.0.1:8992/", { waitUntil: "load", timeout: 60000 });
+      await mob.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await mob.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
       await mob.evaluate(() => window.openHypeFrame(71));
       await mob.waitForFunction(() => { const s = document.querySelector("#hfGarmentImg206"); return !!s && s.naturalWidth > 0; }, null, { timeout: 30000 });

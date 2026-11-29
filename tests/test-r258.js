@@ -74,7 +74,7 @@ function solidPng(w, h, r, g, b) {
 const DESIGN_MAGENTA = solidPng(24, 30, 255, 0, 255).toString("base64");
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v253 / styles v243 (→260 pin bump; v252/v241 at Round 258)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v253 / styles v243 (→260 pin bump; v252/v241 at Round 258)");
 // Scope A removals: none of the v2 working surfaces render in
 // the customer studio any more (Emil's 19:15/19:17 direction).
 for (const gone of ['id="hfImageStyles"', 'id="hfAvatarCard244"', 'id="hfAvatarRetry244"', 'id="hfFenceAuto229"', 'id="hfRowPhoto215"', 'id="hfPhotoPanel215"', 'id="hfClipRow211"', 'id="hfClipArea211"', 'id="hfVideo"', 'id="hfStripWrap"', 'id="hfStrip"', 'id="hfFreeze"', 'id="hfScrub"', 'id="hfUploadBtn222"', 'id="hfChangePlay256"', 'id="hfFrozenWrap"'])
@@ -378,6 +378,7 @@ function buildFixtureD(dir) {
       await page.addInitScript(() => { try { localStorage.setItem("hh_a2hs_dismissed161", "1"); } catch {} });
       page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 160)));
       await page.goto("http://127.0.0.1:8975/", { waitUntil: "load", timeout: 60000 });
+      await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await page.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
       await page.evaluate(() => window.openHypeFrame(71));
       await page.waitForFunction(() => { const s = document.querySelector("#hfStudio"); return !!s && s.offsetParent !== null; }, null, { timeout: 20000 });
@@ -470,6 +471,7 @@ function buildFixtureD(dir) {
       // The family decides in the browser: approve, then
       // change their mind with a note, then approve again.
       await page.goto(`http://127.0.0.1:8975/hf-approve/${token}`, { waitUntil: "load", timeout: 30000 });
+      await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       const apPage = await page.evaluate(() => ({ h1: document.querySelector("h1").textContent, proofNat: document.querySelector("img.proof").naturalWidth, hasApprove: !!document.querySelector('form[action$="/approve"]'), hasChanges: !!document.querySelector('form[action$="/changes"] textarea') }));
       assert(apPage.h1.includes("Your design is ready") && apPage.proofNat > 0 && apPage.hasApprove && apPage.hasChanges, "D: the approval page shows the proof large, with Approve + Request changes");
       await page.locator('form[action$="/approve"] button[type=submit]').click();

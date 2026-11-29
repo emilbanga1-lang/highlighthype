@@ -66,7 +66,7 @@ const home = fs.readFileSync(path.join(ROOT, "public/index.html"), "utf8");
 const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=246"') && home.includes('src="app.js?v=257"'), "A: asset pins — app.js v230 / styles v221 (Round 234; styles unchanged) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('href="styles.css?v=247"') && home.includes('src="app.js?v=258"'), "A: asset pins — app.js v230 / styles v221 (Round 234; styles unchanged) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 
 // ---- B. statics ----
 // B1: the emitter census — exactly one gated template, one threading site.
@@ -94,12 +94,14 @@ function mkEl(id) {
     appendChild(c) { this.children.push(c); if (c.id) REG.set(c.id, c); return c; },
     remove() { if (this.id) REG.delete(this.id); },
     addEventListener(ev, fn) { this.listeners[ev] = fn; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
     scrollIntoView() {},
   };
 }
 const REG = new Map();
 const ctasEl = mkEl(""); ctasEl.className = "hero-ctas";
-for (const id of ["allBoard", "homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230"])
+for (const id of ["allBoard", "homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230", "homeFeed265", "homeFeedTrack265", "homeFeedDots265", "homeFeedHint265", "homePrizeBanner261"])
   REG.set(id, mkEl(id));
 
 /* Stub <video> elements for gated tiles, keyed by clip URL so
@@ -231,12 +233,15 @@ function world234(withIO) {
   /* The homepage sections themselves emit no gated tiles and
      no video at all (the census, driven): their media are
      poster <img> stills. */
-  const bb = $id("homeBattleBody230").innerHTML, fb = $id("homeFeatBody230").innerHTML, grid = $id("homeMoreGrid230").innerHTML, lb = $id("homeLbRows230").innerHTML;
-  assert(!bb.includes("data-src233") && !fb.includes("data-src233") && !grid.includes("data-src233") && !lb.includes("data-src233"), "C: battle / featured / More / leaderboard emit ZERO gated tiles — the gate never reaches the homepage sections");
-  assert(!bb.includes("<video") && !fb.includes("<video") && !grid.includes("<video"), "C: battle / featured / More emit ZERO <video> elements — poster stills only, as R232 built them");
+  /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured
+     body read is now the Swipe Feed track — same census
+     (no gated tiles, no video, prioritized first still). */
+  const bb = $id("homeBattleBody230").innerHTML, fb = $id("homeFeedTrack265").innerHTML, grid = $id("homeMoreGrid230").innerHTML, lb = $id("homeLbRows230").innerHTML;
+  assert(!bb.includes("data-src233") && !fb.includes("data-src233") && !grid.includes("data-src233") && !lb.includes("data-src233"), "C: battle / feed / More / leaderboard emit ZERO gated tiles — the gate never reaches the homepage sections");
+  assert(!bb.includes("<video") && !fb.includes("<video") && !grid.includes("<video"), "C: battle / feed / More emit ZERO <video> elements — poster stills only, as R232 built them");
   /* The symptom fix, driven: the More stills are eager. */
   assert(grid.includes('<img src="/uploads/poster-50.jpg" alt="" decoding="async">') && grid.includes('<img src="/uploads/poster-77.jpg" alt="" decoding="async">') && !grid.includes('loading="lazy"'), "C: More Highlights stills render eager (decoding=\"async\", NO loading=\"lazy\") — they paint with the section");
-  assert(bb.includes('fetchpriority="high"') && fb.includes('fetchpriority="high"'), "C: battle + featured stills keep their R232 fetchpriority — the sections that painted in Emil's screenshot are unchanged");
+  assert(bb.includes('fetchpriority="high"') && fb.includes('fetchpriority="high"'), "C: battle + feed stills keep their R232 fetchpriority — the sections that painted in Emil's screenshot are unchanged (featured → feed, →265)");
   /* Every registered tile loads on approach, unloads on leave. */
   for (const v of emitted) {
     live.fire(v, true);

@@ -38,20 +38,25 @@ const css = read("public/styles.css");
 const serverJs = read("server.js");
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v249 / styles v238 (Round 255)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v249 / styles v238 (Round 255)");
 {
-  const order = ['<div class="hero view-home"', 'id="homeFeat230"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
+  const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
-  assert(idx.every((i) => i > -1), "A: every section marker of the new order is present");
-  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: DOM order is hero → featured → leaderboard → more → board → Hype Frame → battle → footer — →263 (Emil 2026-11-29): the battle moved below the Hype Frame card and the final CTA + trust sections are deleted (was: hero → featured → leaderboard → more → battle → board → Hype Frame → final CTA → trust → footer)");
+  assert(idx.every((i) => i > -1), "A: every section marker of the new order is present — →265: hero/featured markers replaced by the intro + Swipe Feed");
+  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: DOM order is intro → feed → leaderboard → more → board → Hype Frame → battle → footer — →263 (Emil 2026-11-29): the battle moved below the Hype Frame card and the final CTA + trust sections are deleted (was: hero → featured → leaderboard → more → battle → board → Hype Frame → final CTA → trust → footer) — →265 (Emil 2026-11-29): the hero + Featured leave; the intro + Swipe Feed lead");
   const lbSec = home.slice(home.indexOf('id="homeLb230"'), home.indexOf('id="homeMore230"'));
   assert(lbSec.includes('class="hlb230-head"') && lbSec.includes('id="homeLbRows230"') && lbSec.includes('id="homeLbTabMonth230"') && lbSec.includes('id="homeLbTabFame230"'), "A: the leaderboard section carries the head, both tabs and the rows host");
   const moreSec = home.slice(home.indexOf('id="homeMore230"'), home.indexOf('id="plays"'));
   assert(moreSec.includes('id="homeMoreGrid230"') && !moreSec.includes("homeLbRows230") && !moreSec.includes("hlb230-head"), "A: More Highlights is the rail only — no leaderboard markup remains inside it");
   const battleSec = home.slice(home.indexOf('id="homeBattle230"'), home.indexOf('id="shop"'));
   assert(battleSec.includes('id="homeBattleBody230"') && !battleSec.includes("hb230-eyebrow") && !battleSec.includes("Which play wins?"), "A: the battle section is a bare render host — the eyebrow + question ride the opened render, not the static markup");
-  const featSec = home.slice(home.indexOf('id="homeFeat230"'), home.indexOf('id="homeLb230"'));
-  assert(featSec.includes('id="homeFeatBody230"'), "A: the featured section stands first under the hero with its render host");
+  /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured
+     section read — the Swipe Feed section stands first now
+     (under the intro overlay), carrying its track, dots and
+     the prize banner. Original: the featured section with
+     #homeFeatBody230. */
+  const feedSec = home.slice(home.indexOf('id="homeFeed265"'), home.indexOf('id="homeLb230"'));
+  assert(feedSec.includes('id="homeFeedTrack265"') && feedSec.includes('id="homeFeedDots265"') && feedSec.includes('id="homePrizeBanner261"'), "A: →265: the Swipe Feed section stands first with its track, dots and the prize banner inside");
 }
 assert(appJs.includes("function homeBattleTeaser255(r)") && appJs.includes("function homeBattleOpen255()") && appJs.includes("function homeBattleFull255(r)") && appJs.includes("const homeBattle255 = { open: false }"), "A: the teaser state + teaser/open/full renderers ship");
 {
@@ -222,13 +227,16 @@ assert($id("homeLb230").hidden === true, "B: an empty month hides the leaderboar
     const pageErrors = [];
     page.on("pageerror", (e) => pageErrors.push(String(e)));
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector("#homeBattle230:not([hidden])", { timeout: 30000 });
     await page.waitForSelector("#homeLbRows230 .fame-row", { timeout: 30000 });
     await page.waitForTimeout(1200);
 
     // C1: the rendered order + the teaser's contents.
     const S = await page.evaluate(() => {
-      const ids = ["top", "homeFeat230", "homeLb230", "homeMore230", "plays", "merchTeaser125", "homeBattle230"];
+      /* →265: the chain starts at the Swipe Feed; the
+         Featured visibility read becomes the feed's. */
+      const ids = ["homeFeed265", "homeLb230", "homeMore230", "plays", "merchTeaser125", "homeBattle230"];
       const els = ids.map((id) => document.getElementById(id));
       let inOrder = true;
       for (let i = 1; i < els.length; i++) {
@@ -237,7 +245,7 @@ assert($id("homeLb230").hidden === true, "B: an empty month hides the leaderboar
       const body = document.getElementById("homeBattleBody230");
       return {
         inOrder,
-        featVisible: !document.getElementById("homeFeat230").hidden,
+        featVisible: !document.getElementById("homeFeed265").hidden,
         lbVisible: !document.getElementById("homeLb230").hidden,
         lbRows: document.querySelectorAll("#homeLb230 #homeLbRows230 .fame-row").length,
         lbInMore: !!document.querySelector("#homeMore230 #homeLbRows230"),
@@ -251,8 +259,8 @@ assert($id("homeLb230").hidden === true, "B: an empty month hides the leaderboar
         railEnd: !!document.querySelector("#homeMoreGrid230 .hm252-endcard"),
       };
     });
-    assert(S.inOrder, "C: the rendered homepage order is hero → featured → leaderboard → more → battle → board → Hype Frame");
-    assert(S.featVisible && S.lbVisible && S.lbRows === 3 && !S.lbInMore, "C: Featured + the leaderboard's own section show (short top-3 first render); no leaderboard remains inside More Highlights");
+    assert(S.inOrder, "C: →265: the rendered homepage order is feed → leaderboard → more → board → Hype Frame → battle (was: hero → featured → leaderboard → more → battle → board → Hype Frame)");
+    assert(S.featVisible && S.lbVisible && S.lbRows === 3 && !S.lbInMore, "C: →265: the Swipe Feed + the leaderboard's own section show (short top-3 first render); no leaderboard remains inside More Highlights");
     assert(S.teaser && S.teaserImgs === 2 && S.teaserIds.length === 2 && /Today's Battle/.test(S.teaserText) && /VS/.test(S.teaserText) && /Tap to play/.test(S.teaserText), "C: the battle section's first paint is the VS teaser — two posters, the pair ids, label, VS, 'Tap to play'");
     assert(S.battleVideos === 0 && S.battleCards === 0, "C: the homepage flow carries NO full battle section and NO video in the battle host before a tap");
     assert(S.railTiles > 0 && S.railEnd, "C: the R252 rail is intact in its new position (tiles + the 'See all plays' end card)");

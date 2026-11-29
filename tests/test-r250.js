@@ -40,7 +40,7 @@ const appJs = read("public/app.js");
 const css = read("public/styles.css");
 const server = read("server.js");
 
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: index pins app.js v244 / styles v233 (Round 250)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: index pins app.js v244 / styles v233 (Round 250)");
 
 /* ---- items 2 + 4: the removals ---- */
 assert(!home.includes('id="hfReviewTitle211"') && !home.includes('id="hfReviewLine211"'), "A2: the duplicated headline elements are gone from the Review screen");
@@ -169,6 +169,7 @@ try {
   const browser = await pwMod.chromium.launch({ executablePath: EXE, args: ["--no-sandbox"] });
   const driveToReview = async (page, email) => {
     await page.goto(baseC + "/", { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
     await page.evaluate(() => window.openHypeFrame(71));
     await page.waitForFunction(() => { const s = document.querySelector("#hfStudio"); return !!s && s.offsetParent !== null; }, null, { timeout: 20000 });

@@ -40,8 +40,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const app = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('src="app.js?v=257"'), "A: index pins app.js v242 (Round 248) — →249: now v243 (pin sweep)");
-  assert(home.includes('href="styles.css?v=246"'), "A: index pins styles v231 (Round 248) — →249: now v232 (pin sweep)");
+  assert(home.includes('src="app.js?v=258"'), "A: index pins app.js v242 (Round 248) — →249: now v243 (pin sweep)");
+  assert(home.includes('href="styles.css?v=247"'), "A: index pins styles v231 (Round 248) — →249: now v232 (pin sweep)");
 
   // Fix 1 — the rotation exists and the skip tries it BEFORE the old path
   assert(app.includes("const homeFun248 = {"), "A1: the fun-rotation state ships");
@@ -191,6 +191,7 @@ const pairOf = () => [...document.querySelectorAll("#homeBattleBody230 .hb230-ca
 
     // ===== B1. Fix 1 — the homepage battle skip rotates in place =====
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector("#homeBattle230:not([hidden])", { timeout: 30000 });
     await page.waitForTimeout(1500);
     // →255: the section's first paint is the compact VS teaser — tap it open to reach the full card.
@@ -264,6 +265,7 @@ const pairOf = () => [...document.querySelectorAll("#homeBattleBody230 .hb230-ca
 
     // ===== B4. Fix 4 — athlete-page card media opens the play =====
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForTimeout(1500);
     await page.evaluate(() => openAthlete("bf76409cc549a0b2"));
     await page.waitForSelector("#athleteBoard .card .thumb .tile-tap", { timeout: 20000 });
@@ -296,6 +298,7 @@ const pairOf = () => [...document.querySelectorAll("#homeBattleBody230 .hb230-ca
 
     // ===== B5. Fix 5 — picking a video keeps the studio at its top =====
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector("#homeBattle230:not([hidden])", { timeout: 30000 });
     await page.waitForTimeout(1200);
     /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
@@ -347,6 +350,7 @@ const pairOf = () => [...document.querySelectorAll("#homeBattleBody230 .hb230-ca
     p3.on("pageerror", (e) => console.log("pageerror(B3):", String(e).slice(0, 160)));
     await p3.addInitScript(() => { try { localStorage.setItem("hh_a2hs_visits161", "1"); } catch { /* fine */ } });
     await p3.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await p3.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     let barUp = false;
     for (let i = 0; i < 40 && !barUp; i++) {
       await p3.waitForTimeout(250);
@@ -383,6 +387,7 @@ const pairOf = () => [...document.querySelectorAll("#homeBattleBody230 .hb230-ca
     assert(await p3.evaluate(() => location.pathname.replace(/\/$/, "") === "/about" || location.pathname.includes("about")), `B3: a real tap on Our Story navigates to the About page (${await p3.evaluate(() => location.pathname)})`);
     // dismiss still works and the clearance leaves with the bar
     await p3.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await p3.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     let barUp2 = false;
     for (let i = 0; i < 40 && !barUp2; i++) {
       await p3.waitForTimeout(250);

@@ -60,22 +60,28 @@ const css = read("public/styles.css");
 const serverJs = read("server.js");
 
 // ---------- A. statics: pins, hero, section order, stories ----------
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v226 / styles v219 (Round 230) — →231: app.js now v227 (Round 231); styles keeps v219 (unchanged this round) — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v226 / styles v219 (Round 230) — →231: app.js now v227 (Round 231); styles keeps v219 (unchanged this round) — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 {
-  const hero = home.slice(home.indexOf('<div class="hero view-home"'), home.indexOf('id="homeFeat230"'));
-  assert(hero.includes('id="heroVideo"') && hero.includes('data-src="/hero-film.mp4"'), "A: the hero film is untouched (same video, same source)");
-  assert(hero.includes("Watch Highlights"), "A: the hero keeps its gold Watch Highlights button");
-  assert(!hero.includes("hero-explainer230") && hero.includes('<p class="hero-sub hero-sub125">Watch youth sports highlights. Vote for your favorite plays.</p>'), "A: Emil's explainer line rides under the hero CTAs, verbatim — →259 (removed-by-spec, Emil 2026-11-28): the explainer element is gone from the hero; its sentence is now the hero sub-line, verbatim");
-  assert(!hero.includes("heroBattleLink230"), "A: the battle anchor is NOT static markup — it renders only on a battle day (JS-inserted) — →261 (removed-by-spec, Emil 2026-11-28): the anchor is gone entirely; nothing renders it on any day");
+  /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the hero block
+     this suite asserted (film, Watch Highlights button,
+     sub-line sentence, no battle anchor) is gone from the
+     homepage — the film moved into the first-visit intro
+     overlay with the same data source; the headline and
+     sub-line are NOT re-added (spec §3). The no-battle-anchor
+     machinery assertion below stands as written. */
+  const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
+  assert(!home.includes('<div class="hero view-home"') && !home.includes('id="heroVideo"'), "A: →265: no hero section and no hero video ship in the homepage markup");
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4"'), "A: →265: the hero film is untouched — same video, same source, now the intro overlay's");
+  assert(intro.includes("Watch highlights"), "A: →265: the intro carries the Watch highlights door (the hero's gold button's successor)");
   assert(!appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("homeSyncHeroAnchor230") && !appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("heroBattleLink230") && !appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("Vote in Today's Battle"), "A: →261 (removed-by-spec, Emil 2026-11-28): app.js carries NO hero battle anchor machinery in its CODE — the creator function and both call sites are removed (historical round comments may still name it) (was: app.js creates the hero battle anchor when a battle is available)");
 }
 {
-  const order = ['<div class="hero view-home"', 'id="homeFeat230"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
+  const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
-  assert(idx.every((i) => i > -1), "A: every B2 section marker is present on the page");
-  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: home-flow order is hero → Featured → Leaderboard → More Highlights → board → Hype Frame → Today's Battle → footer — →255: Emil's reorder (was hero → battle → featured → more in R230) — →263 (Emil 2026-11-29): the battle moved below the Hype Frame card (was: battle → board → Hype Frame → final CTA → trust → footer)");
+  assert(idx.every((i) => i > -1), "A: every B2 section marker is present on the page — →265: the hero/Featured markers are replaced by the intro + Swipe Feed");
+  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: home-flow order is intro → Swipe Feed → Leaderboard → More Highlights → board → Hype Frame → Today's Battle → footer — →255: Emil's reorder (was hero → battle → featured → more in R230) — →263 (Emil 2026-11-29): the battle moved below the Hype Frame card (was: battle → board → Hype Frame → final CTA → trust → footer) — →265 (Emil 2026-11-29): the hero + Featured leave; the intro + feed lead");
   assert(!home.includes('class="final view-home"') && !home.includes('class="trust view-home"'), "A: →263 REMOVED-BY-SPEC (Emil 2026-11-29): the final CTA section and the trust/brand-statements section are deleted from the homepage");
-  for (const id of ["homeBattle230", "homeFeat230", "homeMore230", "homeLb230"]) {
+  for (const id of ["homeBattle230", "homeFeed265", "homeMore230", "homeLb230"]) {
     const tag = home.slice(home.indexOf(`id="${id}"`) - 60, home.indexOf(`id="${id}"`) + 30);
     assert(tag.includes("view-home") && tag.includes("hidden"), `A: #${id} carries .view-home and starts hidden (its renderer unhides it only with content)`);
   }
@@ -85,7 +91,7 @@ assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=
   assert(lbSec.includes("Leaderboard") && lbSec.includes('id="homeLbRows230"') && lbSec.includes('id="homeLbTabMonth230"') && lbSec.includes('id="homeLbTabFame230"'), "A: the leaderboard has its OWN section (→255) carrying the heading, its two tabs and the rows host");
   const more = home.slice(home.indexOf('id="homeMore230"'), home.indexOf('id="plays"'));
   assert(more.includes("More Highlights") && more.includes('id="homeMoreGrid230"') && !more.includes('id="homeLbRows230"'), "A: the More Highlights section carries the tiles grid only — →255: the leaderboard no longer lives inside it");
-  const homeFlow = home.slice(home.indexOf('<div class="hero view-home"'), home.indexOf('id="plays"'));
+  const homeFlow = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="plays"'));
   assert(!homeFlow.includes('data-panel="stories"') && !homeFlow.includes('class="stories') && !homeFlow.includes("stories-title"), "A: no Hype Stories section anywhere in the homepage's home flow (the stories panel is a separate page-mode panel, checked below)");
   assert(home.includes('<a href="/stories">Hype Stories</a>'), "A: the hamburger-menu Hype Stories link is untouched");
   assert(home.includes('<section class="stories panel" id="stories" data-panel="stories">'), "A: Hype Stories keeps its own panel page (menu-only, as ruled)");
@@ -115,13 +121,15 @@ function mkEl(id) {
     appendChild(c) { this.children.push(c); c._parent = this; if (c.id) REG.set(c.id, c); return c; },
     remove() { if (this.id) REG.delete(this.id); if (this._parent) { const i = this._parent.children.indexOf(this); if (i > -1) this._parent.children.splice(i, 1); this._parent = null; } },
     addEventListener(ev, fn) { this.listeners[ev] = fn; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
   };
 }
 const REG = new Map();
 const ctasEl = mkEl(""); ctasEl.className = "hero-ctas";
-for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230"])
+for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230", "homeFeed265", "homeFeedTrack265", "homeFeedDots265", "homeFeedHint265", "homePrizeBanner261"])
   REG.set(id, mkEl(id));
-REG.get("homeBattle230").hidden = true; REG.get("homeFeat230").hidden = true; REG.get("homeMore230").hidden = true;
+REG.get("homeBattle230").hidden = true; REG.get("homeFeat230").hidden = true; REG.get("homeMore230").hidden = true; REG.get("homeFeed265").hidden = true;
 const documentStub = {
   getElementById: (id) => REG.get(id) || null,
   querySelector: (sel) => (sel === ".hero-ctas" ? ctasEl : null),
@@ -210,18 +218,22 @@ try {
   vm.runInContext("renderHome230(); renderHome230();", sb);
   assert(calls.load === 1, "C: with no daily state yet, renderHome230 kicks loadDaily100 exactly once (the hook re-renders when it lands)");
 
-  // C6: featured card — play + standing from the CONTEST payload.
+  /* C6 →265 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured
+     card drive. The Swipe Feed's first card is the leader
+     now — same payload, same toggleVote; the standing line
+     and the Featured eyebrow are gone (the feed head says
+     "Watch highlights"). Original C6 drove
+     renderHomeFeatured230 and asserted the combined card. */
   sb.CONTEST = { period: "2026-11", entries: [P75, P71, P50] };
-  vm.runInContext("renderHomeFeatured230()", sb);
-  const fb = $id("homeFeatBody230").innerHTML;
-  assert($id("homeFeat230").hidden === false, "C: the featured section unhides with entries present");
-  assert(fb.includes("Featured Play") && fb.includes("Currently #1") && fb.includes("/crown.png"), "C: the combined card carries the Featured Play eyebrow with the crown asset");
-  assert(fb.includes("Kameron A.") && fb.includes("Walk-off game winner") && fb.includes("🔥 Big Play") && fb.includes("56 watches"), "C: the card shows the leader's name, short title, moment chip and watches — from the payload, not hardcoded");
-  assert(fb.includes("Kameron A. leads with 14 votes") && !fb.includes("Hype of the Month · November 2026") && !fb.includes("Win a homepage feature"), "C: the in-card box is the standing ONLY — one line, leader + count from the payload — →263 REMOVED-BY-SPEC (Emil 2026-11-29): the race line and the prize restatement are out of the card; the R261 banner above it is the single prize announcement (was: the monthly standing folded into the SAME card — period, leader, count, prize line)");
-  assert(fb.includes("toggleVote(75, this)") && fb.includes("14 votes"), "C: the card's vote button is the contest toggleVote with the live month count");
+  vm.runInContext("renderHomeFeed265()", sb);
+  const fb = $id("homeFeedTrack265").innerHTML;
+  assert($id("homeFeed265").hidden === false, "C: →265: the feed section unhides with entries present");
+  assert(fb.includes("Currently #1") && fb.includes("Kameron A.") && fb.includes("Walk-off game winner") && fb.includes("▶ 56"), "C: →265: the feed's first card shows the leader's name, short title, #1 chip and watches — from the payload, not hardcoded");
+  assert(!fb.includes("leads with") && !fb.includes("Win a homepage feature"), "C: →265: no standing line and no prize restatement in the feed — the banner below the dots is the single prize announcement");
+  assert(fb.includes("toggleVote(75, this)") && fb.includes("14 votes"), "C: →265: the first card's vote button is the contest toggleVote with the live month count");
   sb.CONTEST = { period: "2026-11", entries: [] };
-  vm.runInContext("renderHomeFeatured230()", sb);
-  assert($id("homeFeat230").hidden === true, "C: no entries — the featured section hides (no placeholder card)");
+  vm.runInContext("renderHomeFeed265()", sb);
+  assert($id("homeFeed265").hidden === true, "C: →265: no entries — the feed section hides (no placeholder card)");
 
   // C7: More Highlights exclusions — by athlete identity.
   sb.CONTEST = { period: "2026-11", entries: [P75, P71, P50, P51] };

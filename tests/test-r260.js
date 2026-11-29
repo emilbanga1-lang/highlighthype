@@ -74,7 +74,7 @@ const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 const studio = home.slice(home.indexOf('id="hfStudio"'), home.indexOf('id="hfThanks250"'));
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v255 / styles v245 (Round 260, bumped →262)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v255 / styles v245 (Round 260, bumped →262)");
 // The header, as pictured.
 assert(studio.includes('class="hf-head260"') && studio.includes('<h3 class="hf-title260">Hype Frame Studio</h3>'), "A: the studio header carries 'Hype Frame Studio'");
 assert(studio.includes('<p class="hf-tag260"><span class="hf-rule260" aria-hidden="true"></span><span class="hf-tag-text260">Your moment. Your hoodie.</span><span class="hf-rule260" aria-hidden="true"></span></p>'), "A: the tagline 'Your moment. Your hoodie.' is flanked by gold rules");
@@ -292,6 +292,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
       page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 160)));
       await page.goto("http://127.0.0.1:8986/", { waitUntil: "load", timeout: 60000 });
+      await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await page.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
 
       // Sample exclusion at the board: no Frame button on the
@@ -395,6 +396,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       const mob = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       mob.on("pageerror", (e) => console.log("phone pageerror:", String(e).slice(0, 160)));
       await mob.goto("http://127.0.0.1:8986/", { waitUntil: "load", timeout: 60000 });
+      await mob.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await mob.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
       await mob.evaluate(() => window.openHypeFrame(71));
       await mob.waitForFunction(() => hfState.frozen && !!hfState.printDataUrl, null, { timeout: 30000 });

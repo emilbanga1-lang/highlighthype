@@ -62,7 +62,7 @@ const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 
 // ---- A. pins + the lite asset ----
-assert(home.includes('href="styles.css?v=246"') && home.includes('src="app.js?v=257"'), "A: asset pins — app.js v229 / styles v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →251: app.js now v245 (Round 251); styles now v234 (Round 251)");
+assert(home.includes('href="styles.css?v=247"') && home.includes('src="app.js?v=258"'), "A: asset pins — app.js v229 / styles v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →251: app.js now v245 (Round 251); styles now v234 (Round 251)");
 const fullSize = fs.statSync(path.join(ROOT, "public/hero-film.mp4")).size;
 const liteSize = fs.statSync(path.join(ROOT, "public/hero-film-lite.mp4")).size;
 assert(fullSize === 6964246, "A: the full hero film is untouched (6,964,246 B)");
@@ -85,10 +85,16 @@ assert(renderAll2Fn.includes("bindTileGate233()") && !renderAll2Fn.includes("bin
 assert(appJs.includes("function bindTileGate233(") && appJs.includes("function tileGateLoad233(") && appJs.includes("function tileGateUnload233("), "B2: the gate machinery exists (bind / load / unload)");
 assert(appJs.includes('rootMargin: "100% 0px 100% 0px"') && appJs.includes('querySelectorAll("video[data-src233]:not(.vfill)")'), "B2: one shared observer, .vfill clones never observed — →251: rootMargin is now 100% (a full viewport of head start; it was 400px)");
 assert(appJs.includes("tileGateObs233.disconnect()"), "B2: re-binding disconnects the previous observer (no stacking, no stranded players)");
-// B3: the hero pick.
-const heroTag = home.slice(home.indexOf('<video id="heroVideo"'), home.indexOf(">", home.indexOf('<video id="heroVideo"')) + 1);
-assert(heroTag.includes('data-src="/hero-film.mp4"') && heroTag.includes('data-src-lite="/hero-film-lite.mp4"') && heroTag.includes('data-src-mobile="/hero-film-mobile.mp4"') && !heroTag.includes(" src="), "B3: the hero carries both film URLs in data attributes and NO src — nothing is fetched before the pick — →239: a third URL rides along (data-src-mobile, the mid tier)");
-assert(home.includes('id="heroPlay233"') && home.includes('class="hero-play233" id="heroPlay233" hidden'), "B3: the tap-to-play button ships hidden in the hero");
+/* B3 →265 REMOVED-BY-SPEC (Emil 2026-11-29): the hero pick
+   now runs on the INTRO's video — same three data
+   attributes, same no-src discipline, same pick functions
+   (the intro controller reuses heroFilmUrl233 /
+   heroHeld233 verbatim). The tap-to-play door is the
+   intro's own #introPlay265. Original: the hero video tag +
+   #heroPlay233 in the hero. */
+const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
+assert(heroTag.includes('data-src="/hero-film.mp4"') && heroTag.includes('data-src-lite="/hero-film-lite.mp4"') && heroTag.includes('data-src-mobile="/hero-film-mobile.mp4"') && !heroTag.includes(" src="), "B3: →265: the intro video carries all three film URLs in data attributes and NO src — nothing is fetched before the pick — →239: a third URL rides along (data-src-mobile, the mid tier)");
+assert(home.includes('id="introPlay265"') && home.includes('class="intro265-play" id="introPlay265" hidden'), "B3: →265: the tap-to-play door ships hidden in the intro (the held-connection case)");
 assert(appJs.includes("function heroConnClass233(") && appJs.includes("function heroFilmUrl233(") && appJs.includes("function heroHeld233("), "B3: the pick functions exist (class / url / held)");
 assert(appJs.includes('const held233 = (typeof heroHeld233 === "function") && heroHeld233(v);') && appJs.includes('$("#heroPlay233")'), "B3: the hero controller computes the hold and wires #heroPlay233");
 assert(appJs.includes("heroHeld233(hv)") && appJs.includes("heroHeld233(hv214)"), "B3: showHome and the studio-exit resume both respect the hold");

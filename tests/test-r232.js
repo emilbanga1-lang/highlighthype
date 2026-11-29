@@ -101,7 +101,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=246"') && home.includes('src="app.js?v=257"'), "A: asset pins — app.js v228 / styles v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('href="styles.css?v=247"') && home.includes('src="app.js?v=258"'), "A: asset pins — app.js v228 / styles v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 
 // ---- B. statics ----
 // B1 (item 5): the board's Month view shed + what stays.
@@ -123,8 +123,15 @@ const mediaHelperCode = mediaHelper.replace(/\/\*[\s\S]*?\*\//g, ""); // the hel
 assert(!mediaHelperCode.includes("fameThumbHtml") && !mediaHelperCode.includes("<video") && mediaHelperCode.includes("home-poster-fallback232"), "B3: homePosterMedia230 can never emit a <video> — poster img or the static fallback chip only");
 const battleCard = appJs.slice(appJs.indexOf("function homeBattleCard230"), appJs.indexOf("function renderHomeBattle230"));
 assert(battleCard.includes('homePosterMedia230(p, \' fetchpriority="high" decoding="async"\')') && battleCard.includes("homeTeamDupAthlete232(p)") && battleCard.includes("homeOpenPlay232(${p.id})") && !battleCard.includes("openPlayDetail"), "B3: the battle card — fetchpriority poster, deduped meta, feed tap (no openPlayDetail)");
-const featRender = appJs.slice(appJs.indexOf("function renderHomeFeatured230"), appJs.indexOf("function homeMoreTile230"));
-assert(featRender.includes("homeOpenPlay232(${h.id})") && featRender.includes('fetchpriority="high"') && !featRender.includes("openPlayDetail"), "B3: the featured card's media — fetchpriority poster, feed tap");
+/* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured
+   renderer is gone — the Swipe Feed renderer sits in its
+   slot. Its first card's media keeps the same contract:
+   fetchpriority poster, tap opens the play in Watch (via
+   homeLbOpenPlay243, the feed opener). Original: the
+   featured card's media — fetchpriority poster, feed tap
+   (homeOpenPlay232). */
+const featRender = appJs.slice(appJs.indexOf("function homeFeedCard265"), appJs.indexOf("function homeMoreTile230"));
+assert(featRender.includes("homeLbOpenPlay243(${h.id})") && featRender.includes('fetchpriority="high"') && !featRender.includes("openPlayDetail"), "B3: →265: the feed card's media — fetchpriority poster, feed tap");
 const tileFn = appJs.slice(appJs.indexOf("function homeMoreTile230"), appJs.indexOf("function homeLbMoreHtml240"));
 assert(tileFn.includes("homeOpenPlay232(${h.id})") && !tileFn.includes("openPlayDetail"), "B3: More Highlights tiles tap into the feed — →243: the slice now ends at homeLbMoreHtml240 (the Round 243 block sits between the tile and renderHomeLb230 and legitimately names openPlayDetail as the leaderboard opener's fallback; the tile's own code is unchanged)");
 const lbRender = appJs.slice(appJs.indexOf("function renderHomeLb230"), appJs.indexOf("function renderHomeMore230"));
@@ -152,12 +159,14 @@ function mkEl(id) {
     appendChild(c) { this.children.push(c); c._parent = this; if (c.id) REG.set(c.id, c); return c; },
     remove() { if (this.id) REG.delete(this.id); },
     addEventListener(ev, fn) { this.listeners[ev] = fn; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
     scrollIntoView() { this.scrolls++; },
   };
 }
 const REG = new Map();
 const ctasEl = mkEl(""); ctasEl.className = "hero-ctas";
-for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230"])
+for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230", "homeFeed265", "homeFeedTrack265", "homeFeedDots265", "homeFeedHint265", "homePrizeBanner261"])
   REG.set(id, mkEl(id));
 const documentStub = {
   getElementById: (id) => REG.get(id) || null,
@@ -230,14 +239,21 @@ assert(run('homeTeamDupAthlete232({ team: "Plainview hawks", athlete_label: "Nic
 assert(run('homeTeamDupAthlete232({ team: "", athlete_label: "Marco", player_name: "Marco" })') === false, "C2: an empty team is never a duplicate");
 // C3 (item 4): battle + featured + tiles + rows route to the feed.
 assert(bb.includes("homeOpenPlay232(77)") && bb.includes("homeOpenPlay232(78)") && !bb.includes("openPlayDetail("), "C3: battle media taps call homeOpenPlay232 for both sides");
+/* C3/C4 →265 REMOVED-BY-SPEC (Emil 2026-11-29): the
+   Featured card drive. The feed's first card is the leader
+   now: its media tap routes through homeLbOpenPlay243 (the
+   feed opener), its poster is prioritized like the battle
+   stills, and the #1 marker is the card's gold chip — the
+   Featured eyebrow and the standing sentence are gone.
+   Originals asserted homeOpenPlay232(75) on the featured
+   card, the feat230-eyebrow span, and "leads with 14 votes". */
 sb.CONTEST = { period: "2026-11", entries: [P75, P71, P50, P51] };
-run("renderHomeFeatured230()");
-const fb = $id("homeFeatBody230").innerHTML;
-assert(fb.includes("homeOpenPlay232(75)") && !fb.includes("openPlayDetail("), "C3: the featured card's media tap calls homeOpenPlay232(75)");
-assert(fb.includes('<img src="/uploads/poster-75.jpg" alt="" fetchpriority="high" decoding="async">'), "C3: the featured poster is prioritized like the battle stills");
-// C4 (item 3): the eyebrow markup is a single span with the crown inline.
-assert(fb.includes('<span class="feat230-eyebrow">Featured Play · <img class="crown-ic227" src="/crown.png" alt="crown"> Currently #1</span>'), "C4: the featured eyebrow renders as ONE span — 'Featured Play · [crown] Currently #1' — with the crown inline (the inline-flex rule keeps it on one line)");
-assert(fb.includes("leads with 14 votes"), "C4: the standing sentence is untouched");
+run("renderHomeFeed265()");
+const fb = $id("homeFeedTrack265").innerHTML;
+assert(fb.includes("homeLbOpenPlay243(75)") && !fb.includes("openPlayDetail("), "C3: →265: the feed's first card media tap calls homeLbOpenPlay243(75)");
+assert(fb.includes('<img src="/uploads/poster-75.jpg" alt="" fetchpriority="high" decoding="async">'), "C3: →265: the feed's first poster is prioritized like the battle stills");
+assert(fb.includes('hfeed265-chip gold') && fb.includes("Currently #1"), "C4: →265: the leader's card carries the gold 'Currently #1' chip (the featured eyebrow's successor)");
+assert(!fb.includes("leads with"), "C4: →265: no standing sentence anywhere in the feed");
 // C5 (item 4): More tiles + both leaderboard tabs.
 sb.ALL_PLAYS = [P75, P71, P50, P51, P77];
 sb.d100.daily = { available: true, practice: false, a: P71, b: P51, yourPick: null, split: null };

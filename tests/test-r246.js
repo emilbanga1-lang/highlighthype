@@ -76,8 +76,8 @@ const app = fs.readFileSync(path.join(PUB, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(PUB, "styles.css"), "utf8");
 
 // ---------- A. statics ----------
-assert(html.includes('src="app.js?v=257"'), "A: app.js pin v241");
-assert(html.includes('href="styles.css?v=246"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
+assert(html.includes('src="app.js?v=258"'), "A: app.js pin v241");
+assert(html.includes('href="styles.css?v=247"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
 for (const gone of ["hfRowArtwork215", "hfArtworkPanel215", "hfAvatarPanel206", "hfAvatarMake206", "hfAvatarUse206", "hfAvatarPhoto206", "hfAvatarCropStage221", "hfAvatarImg206", "hfFence222", "hfFenceBtn222", "hfFenceUse222", "hfFenceKeep222", "hfFenceImg222", "hfRowArtworkState215", "hfAvatarStatus206", "hfAvatarResult206", "hfFenceStatus222", "hfFenceResult222", "hfRowDesignState246"]) {
   assert(!html.includes('id="' + gone + '"'), `A: index.html no longer carries #${gone} (d/e)`);
   assert(!app.includes('$("#' + gone + '")'), `A: app.js no longer queries #${gone} (d/e)`);
@@ -224,6 +224,7 @@ async function newPage(browser, port) {
   });
   page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 200)));
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "load", timeout: 60000 });
+  await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
   return page;
 }
 const settleScroll = async (page) => {
@@ -315,6 +316,7 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     // like every other entry — the R246 origin return sent it
     // back to this month view.
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector("#menuBtn", { state: "visible", timeout: 30000 });
     await page.locator("#menuBtn").click();
     await page.waitForSelector("#menuHf125", { state: "visible", timeout: 15000 });
@@ -338,6 +340,7 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     // at the board itself (the #plays scroll-into-view), not
     // at the R246 origin scroll (the deep tile's chip set it).
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector(".hm252-endcard", { timeout: 30000 });
     /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
     await page.locator(".hm252-endcard").click();
@@ -376,6 +379,7 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     // area opens the feed on that play.
     await page.evaluate(() => window.closePlayDetail && window.closePlayDetail());
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector(".hm252-endcard", { timeout: 30000 });
     /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
     await page.locator(".hm252-endcard").click();

@@ -56,12 +56,18 @@ const css = read("public/styles.css");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v256 / styles v246 (Round 263)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v256 / styles v246 (Round 263)");
 {
-  const order = ['<div class="hero view-home"', 'id="homeFeat230"', 'id="homePrizeBanner261"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
+  /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): Mock A's first two
+     markers (hero, Featured) are gone — the intro overlay
+     leads the markup, the Swipe Feed is the first section,
+     and the banner rides inside it. Original order: hero →
+     banner → Featured → Leaderboard → More Highlights →
+     board → Hype Frame card → Today's Battle → footer. */
+  const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homePrizeBanner261"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
-  assert(idx.every((i) => i > -1), "A: every section marker of the Mock A order is present (hero, banner, featured, leaderboard, more, board, Hype Frame, battle, footer)");
-  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: DOM order is hero → banner → Featured → Leaderboard → More Highlights → board → Hype Frame card → Today's Battle → footer (Mock A)");
+  assert(idx.every((i) => i > -1), "A: →265: every section marker of the new order is present (intro, feed, banner, leaderboard, more, board, Hype Frame, battle, footer)");
+  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: →265: DOM order is intro → Swipe Feed (banner inside) → Leaderboard → More Highlights → board → Hype Frame card → Today's Battle → footer");
 }
 // Fix 1: the standing shrinks; the prize line leaves app.js's card.
 assert(!appJs.includes("Win a homepage feature, a social shoutout and free swag."), "A(1): the prize restatement is GONE from app.js — no renderer carries it anymore");
@@ -105,6 +111,8 @@ function mkEl(id) {
     setAttribute(k, v) { this.attrs[k] = String(v); },
     getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; },
     appendChild(c) { this.children.push(c); c._parent = this; if (c.id) REG.set(c.id, c); return c; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
     remove() { if (this.id) REG.delete(this.id); if (this._parent) { const i = this._parent.children.indexOf(this); if (i > -1) this._parent.children.splice(i, 1); this._parent = null; } },
     addEventListener(ev, fn) { this.listeners[ev] = fn; },
     scrollIntoView() { this.scrolls = (this.scrolls || 0) + 1; },
@@ -112,9 +120,9 @@ function mkEl(id) {
 }
 const REG = new Map();
 const ctasEl = mkEl(""); ctasEl.className = "hero-ctas";
-for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homePrizeBanner261", "homeMore230", "homeMoreGrid230", "homeLb230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230"])
+for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homePrizeBanner261", "homeMore230", "homeMoreGrid230", "homeLb230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230", "homeFeed265", "homeFeedTrack265", "homeFeedDots265", "homeFeedHint265"])
   REG.set(id, mkEl(id));
-for (const id of ["homeBattle230", "homeFeat230", "homeMore230", "homeLb230"]) REG.get(id).hidden = true;
+for (const id of ["homeBattle230", "homeFeat230", "homeMore230", "homeLb230", "homeFeed265"]) REG.get(id).hidden = true;
 const documentStub = {
   getElementById: (id) => REG.get(id) || null,
   querySelector: (sel) => (sel === ".hero-ctas" ? ctasEl : null),
@@ -158,15 +166,22 @@ vm.runInContext(helpers + "\n" + block230, sb);
 const $id = (id) => REG.get(id);
 const run = (code) => vm.runInContext(code, sb);
 
-// B1: the standing is ONE line, from the payload.
+/* B1 →265 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured
+   renderer and its one-line standing are gone — the Swipe
+   Feed's first card IS the leader now, and the count rides
+   its Vote button (the mock carries no standing line).
+   Original B1 drove renderHomeFeatured230 and asserted the
+   in-card standing box ("Kameron A. leads with 14 votes",
+   one line, no prize restatement). The banner assertion
+   below is unchanged — the banner still announces the
+   prize, now from inside the feed section. */
 sb.CONTEST = { period: "2026-11", entries: [P75, P71, P51] };
-run("renderHomeFeatured230()");
+run("renderHomeFeed265()");
 {
-  const fb = $id("homeFeatBody230").innerHTML;
-  const standing = fb.slice(fb.indexOf('class="feat230-standing"'), fb.indexOf('class="feat230-vote"'));
-  assert(standing.includes("<b>Kameron A. leads with 14 votes</b>"), "B(1): the in-card box renders the standing from the live leader — name + count, nothing hard-coded");
-  assert(!standing.includes("Win a homepage feature") && !standing.includes("Hype of the Month") && !standing.includes("<br"), "B(1): the box is ONE line — no prize restatement, no race line, no second line");
-  assert($id("homePrizeBanner261").textContent === "🏆 HYPE OF THE MONTH · NOVEMBER 2026 — Enter to Win Free Swag", "B(1): the banner above the card still announces the prize (Emil's exact line, month from the period)");
+  const track = $id("homeFeedTrack265").innerHTML;
+  assert(track.indexOf("Kameron A.") > -1 && track.indexOf("Kameron A.") < track.indexOf("Nicholas B.") && track.indexOf("Walk-off game winner") > -1 && track.indexOf(">14 votes<") > -1 && track.indexOf(">14 votes<") < track.indexOf(">6 votes<"), "B(1): →265: the feed's first card is the live leader — name, title and the count on its Vote button, nothing hard-coded");
+  assert(!track.includes("leads with") && !track.includes("Win a homepage feature"), "B(1): →265: no standing line and no prize restatement anywhere in the feed — the banner is the single announcement");
+  assert($id("homePrizeBanner261").textContent === "🏆 HYPE OF THE MONTH · NOVEMBER 2026 — Enter to Win Free Swag", "B(1): the banner below the feed still announces the prize (Emil's exact line, month from the period)");
 }
 // B2: the teaser carries the tag; opening still works.
 sb.d100.daily = { available: true, practice: false, a: P71, b: P51, yourPick: null, split: null };
@@ -232,28 +247,34 @@ async function boot(port, dir) {
       userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
     });
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector("#homeBattle230:not([hidden])", { timeout: 30000 });
     await page.waitForSelector("#homeLbRows230 .fame-row", { timeout: 30000 });
     await page.waitForTimeout(1200);
     const S = await page.evaluate(() => {
-      const ids = ["top", "homeFeat230", "homeLb230", "homeMore230", "plays", "merchTeaser125", "homeBattle230"];
+      /* →265: the chain starts at the Swipe Feed (the #top
+         anchor rides inside it now); the Featured reads are
+         replaced by the feed's first card + the banner's new
+         home below the dots. */
+      const ids = ["homeFeed265", "homeLb230", "homeMore230", "plays", "merchTeaser125", "homeBattle230"];
       const els = ids.map((id) => document.getElementById(id));
       let inOrder = true;
       for (let i = 1; i < els.length; i++)
         if (!(els[i - 1].compareDocumentPosition(els[i]) & Node.DOCUMENT_POSITION_FOLLOWING)) inOrder = false;
       const foot = document.querySelector("footer");
-      const battleAfterHf = !!(els[6].compareDocumentPosition(els[5]) & Node.DOCUMENT_POSITION_PRECEDING);
-      const footerAfterBattle = !!(els[6].compareDocumentPosition(foot) & Node.DOCUMENT_POSITION_FOLLOWING);
-      const feat = document.getElementById("homeFeat230");
-      const standingEl = feat.querySelector(".feat230-standing");
+      const battleAfterHf = !!(els[5].compareDocumentPosition(els[4]) & Node.DOCUMENT_POSITION_PRECEDING);
+      const footerAfterBattle = !!(els[5].compareDocumentPosition(foot) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const feed = document.getElementById("homeFeed265");
+      const firstCard = feed.querySelector(".hfeed265-card");
       const banner = document.getElementById("homePrizeBanner261");
+      const dots = document.getElementById("homeFeedDots265");
       const guideBtn = [...foot.querySelectorAll("button, a")].find((el) => el.textContent.trim() === "Posting guidelines");
       return {
         inOrder, battleAfterHf, footerAfterBattle,
-        standingText: standingEl ? standingEl.textContent.trim() : null,
-        featPrizeText: feat.textContent.includes("Win a homepage feature"),
+        leaderText: firstCard ? (firstCard.querySelector(".hfeed265-title .who").textContent.trim() + " · " + firstCard.querySelector(".feat-vote-count134").textContent.trim()) : null,
+        feedPrizeText: feed.textContent.includes("Win a homepage feature"),
         bannerText: banner ? banner.textContent.trim() : null,
-        bannerAboveCard: !!(banner && feat.querySelector("#homeFeatBody230") && (banner.compareDocumentPosition(feat.querySelector("#homeFeatBody230")) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        bannerBelowDots: !!(banner && dots && (dots.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING) && !!banner.closest("#homeFeed265")),
         strip: !!document.getElementById("boardUnder") || !!document.getElementById("seeAllRow"),
         finalSec: !!document.querySelector(".final.view-home"),
         trustSec: !!document.querySelector(".trust.view-home"),
@@ -264,10 +285,10 @@ async function boot(port, dir) {
         teaserFun: (document.querySelector("#homeBattleBody230 .hb255-fun263") || {}).textContent || null,
       };
     });
-    assert(S.inOrder && S.battleAfterHf && S.footerAfterBattle, "C: the rendered order is hero → Featured → Leaderboard → More Highlights → board → Hype Frame → battle → footer");
-    assert(S.standingText === "Alpha leads with 12 votes", `C(1): the in-card box is exactly the standing line, from the live leader (got: "${S.standingText}")`);
-    assert(S.featPrizeText === false, "C(1): no prize restatement anywhere inside the Featured section");
-    assert(/HYPE OF THE MONTH/.test(S.bannerText || "") && /Enter to Win Free Swag/.test(S.bannerText || "") && S.bannerAboveCard, "C(1): the banner stands above the card as the single prize announcement");
+    assert(S.inOrder && S.battleAfterHf && S.footerAfterBattle, "C: →265: the rendered order is Swipe Feed → Leaderboard → More Highlights → board → Hype Frame → battle → footer (was: hero → Featured → …)");
+    assert(S.leaderText === "Alpha · 12 votes", `C(1): →265: the feed's first card is the live leader with its count on the Vote button (got: "${S.leaderText}"; was: the Featured card's standing line "Alpha leads with 12 votes")`);
+    assert(S.feedPrizeText === false, "C(1): →265: no prize restatement anywhere inside the feed section");
+    assert(/HYPE OF THE MONTH/.test(S.bannerText || "") && /Enter to Win Free Swag/.test(S.bannerText || "") && S.bannerBelowDots, "C(1): →265: the banner stands inside the feed section below the dots as the single prize announcement (was: above the Featured card)");
     assert(S.strip === false && S.endcard === true, "C(2): the second strip is absent from the live page; the rail's end card (the first door) is present");
     assert(S.guideInFooter === true, "C(2): Posting guidelines is reachable from the footer");
     await page.locator("footer .foot-guidelines263").click();
@@ -318,6 +339,7 @@ async function boot(port, dir) {
   try {
     const mob = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await mob.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await mob.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await mob.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
     await mob.evaluate(() => window.openHypeFrame(71));
     await mob.waitForFunction(() => { const s = document.querySelector("#hfGarmentImg206"); return !!s && s.naturalWidth > 0; }, null, { timeout: 30000 });
@@ -367,6 +389,7 @@ async function boot(port, dir) {
     // Desktop: the same overlay treatment.
     const desk = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await desk.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await desk.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await desk.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
     await desk.evaluate(() => window.openHypeFrame(71));
     await desk.waitForFunction(() => { const s = document.querySelector("#hfGarmentImg206"); return !!s && s.naturalWidth > 0; }, null, { timeout: 30000 });

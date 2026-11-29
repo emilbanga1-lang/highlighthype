@@ -67,7 +67,7 @@ const SHOTS = process.env.HH_SHOTS264 || "/tmp/hh-r264-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v257 / styles v246 (Round 264)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v257 / styles v246 (Round 264)");
 // The three new assets ship, are named by app.js, are the
 // stage's exact frame, and are genuinely different images.
 function jpegSize(buf) {
@@ -310,6 +310,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       const mob = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       mob.on("pageerror", (e) => console.log("phone pageerror:", String(e).slice(0, 160)));
       await mob.goto("http://127.0.0.1:8996/", { waitUntil: "load", timeout: 60000 });
+      await mob.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await mob.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
       await mob.evaluate(() => window.openHypeFrame(71));
       await waitStage(mob, BACK264.brush);
@@ -356,6 +357,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
       page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 160)));
       await page.goto("http://127.0.0.1:8996/", { waitUntil: "load", timeout: 60000 });
+      await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await page.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
       await page.evaluate(() => window.openHypeFrame(71));
       await waitStage(page, BACK264.brush);

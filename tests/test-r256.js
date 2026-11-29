@@ -53,7 +53,7 @@ const BACKUP = path.join(ROOT, "..", "highlighthype-backups", "nightly", "2026-1
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
 const studio = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="hfReview215"'));
 {
   const steps = [...studio.matchAll(/data-hf-step256="([a-z]+)"/g)].map((m) => m[1]);
@@ -340,6 +340,7 @@ function buildFixtureD(dir) {
       await page.addInitScript(() => { try { localStorage.setItem("hh_a2hs_dismissed161", "1"); } catch { /* fine */ } });
       page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 160)));
       await page.goto("http://127.0.0.1:8958/", { waitUntil: "load", timeout: 60000 });
+      await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await page.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
       await page.evaluate(() => window.openHypeFrame(71));
       await page.waitForFunction(() => { const s = document.querySelector("#hfStudio"); return !!s && s.offsetParent !== null; }, null, { timeout: 20000 });

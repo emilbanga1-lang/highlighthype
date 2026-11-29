@@ -68,7 +68,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins + markers ----
-assert(home.includes('href="styles.css?v=246"') && home.includes('src="app.js?v=257"'), "A: asset pins — app.js v246 / styles v235 (Round 252)");
+assert(home.includes('href="styles.css?v=247"') && home.includes('src="app.js?v=258"'), "A: asset pins — app.js v246 / styles v235 (Round 252)");
 assert(css.includes("Round 252") && appJs.includes("Round 252"), "A: the Round 252 markers ship in app.js + styles.css");
 assert(!serverJs.includes("Round 252"), "A: server.js carries no Round 252 code — the rail is client-only");
 
@@ -157,7 +157,12 @@ assert(appJs.includes('if (typeof homeRailBind252 === "function") homeRailBind25
   run("homeRailBind252()");
   const rail = $id("homeMoreGrid230");
   const fire = (type, ev) => (rail.listeners[type] || []).forEach((fn) => fn(ev));
-  const clickHandler = (docListeners.find((l) => l.ev === "click") || {}).fn;
+  /* →265 (2026-11-29): the feed's own drag guard (the same
+     pattern, scoped to #homeFeedTrack265) now registers its
+     capture click listener earlier in this span than the
+     rail's — the rail's handler is the LAST click listener
+     registered here. Original: docListeners.find((l) => l.ev === "click"). */
+  const clickHandler = (docListeners.filter((l) => l.ev === "click").pop() || {}).fn;
   assert(typeof clickHandler === "function", "C: the capture-phase click listener registered at eval");
   const mkClick = (inRail) => ({ target: { closest: (sel) => (inRail && sel === "#homeMoreGrid230" ? rail : null) }, pd: false, sp: false, preventDefault() { this.pd = true; }, stopPropagation() { this.sp = true; }, stopImmediatePropagation() {} });
   fire("pointerdown", { pointerId: 1, clientX: 100, clientY: 200, button: 0 });
@@ -252,6 +257,7 @@ async function bootServer(port, dir) {
     });
     page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 160)));
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector("#homeBattle230:not([hidden])", { timeout: 30000 });
     await page.waitForSelector("#homeMore230:not([hidden]) .hm230-tile", { timeout: 30000 });
     await page.waitForTimeout(1200);
@@ -267,7 +273,11 @@ async function bootServer(port, dir) {
       const list = Array.isArray(plays) ? plays : (plays.highlights || plays.plays || []);
       const keys = (h) => { const s = new Set(); if (!h) return s; if (h.athlete_id) s.add("id:" + h.athlete_id); const n = (x) => String(x || "").trim().toLowerCase().replace(/\s+/g, " "); if (n(h.athlete_label)) s.add("nm:" + n(h.athlete_label)); if (n(h.player_name)) s.add("nm:" + n(h.player_name)); return s; };
       const same = (a, b) => { const ka = keys(a); for (const k of keys(b)) if (ka.has(k)) return true; return false; };
-      const featId = onclickId(document.querySelector("#homeFeatBody230 .feat230-media"));
+      /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured
+         Play card is gone — the excluded leader is now read
+         from the Swipe Feed's first card (its media routes
+         through homeLbOpenPlay243). Original: onclickId(document.querySelector("#homeFeatBody230 .feat230-media")). */
+      const featId = (() => { const el = document.querySelector("#homeFeedTrack265 .hfeed265-card .hfeed265-media"); const m = /homeLbOpenPlay243\((\d+)\)/.exec((el && el.getAttribute("onclick")) || ""); return m ? Number(m[1]) : null; })();
       const battleIds = [...document.querySelectorAll("#homeBattleBody230 .hb255-side")].map((el) => Number(el.getAttribute("data-play-id"))).filter(Boolean);
       const byId = (id) => list.find((h) => h.id === id);
       const excluded = [byId(featId), ...battleIds.map(byId)].filter(Boolean);
@@ -312,6 +322,7 @@ async function bootServer(port, dir) {
       const page2 = await ctx2.newPage();
       await page2.route(/\/uploads\/[^?]*\.mp4/, (route) => route.abort());
       await page2.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+      await page2.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await page2.waitForSelector("#homeMore230:not([hidden]) .hm230-tile", { timeout: 30000 });
       await page2.waitForTimeout(800);
       const P = await page2.evaluate(() => {

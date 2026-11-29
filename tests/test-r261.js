@@ -78,7 +78,7 @@ function assert(cond, msg) { if (cond) { oks++; } else { failures++; console.log
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v254 / styles v244 (Round 261)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v254 / styles v244 (Round 261)");
 // (a) the guard exists and boot arms it only for a plain home load
 assert(appJs.includes("function hhArmTopGuard261()") && appJs.includes("function hhPlainHomeLoad261(") && appJs.includes("function hhNavType261()"), "A(a): the Round 261 top guard ships (arm + eligibility + nav-type read)");
 assert(appJs.includes('history.scrollRestoration = "manual"'), "A(a): the guard takes over scroll restoration explicitly (the root cause was the unmanaged 'auto')");
@@ -98,10 +98,17 @@ assert(!stripComments(css).includes(".hero-battle-link230"), "A(b): the .hero-ba
 assert(!home.includes("heroBattleLink230"), "A(b): the served markup carries no hero battle anchor");
 // (c) the banner + flipped prize copy
 {
-  const featAt = home.indexOf('id="homeFeat230"');
+  /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured Play
+     section is gone — the banner now sits inside the Swipe
+     Feed section, below the position dots, still directly
+     below the feed (the single contest announcement, per
+     R263). Original: banner inside #homeFeat230, above
+     #homeFeatBody230. */
+  const feedAt = home.indexOf('id="homeFeed265"');
+  const dotsAt = home.indexOf('id="homeFeedDots265"');
   const bannerAt = home.indexOf('id="homePrizeBanner261"');
-  const bodyAt = home.indexOf('id="homeFeatBody230"');
-  assert(featAt > -1 && bannerAt > featAt && bodyAt > bannerAt, "A(c): the prize banner sits inside the Featured Play section, directly above the card body");
+  const lbAt = home.indexOf('id="homeLb230"');
+  assert(feedAt > -1 && dotsAt > feedAt && bannerAt > dotsAt && lbAt > bannerAt, "A(c): →265: the prize banner sits inside the Swipe Feed section, below the dots and above the leaderboard");
   assert(appJs.includes("🏆 HYPE OF THE MONTH · ${monthName.toUpperCase()} — Enter to Win Free Swag"), "A(c): the banner line is Emil's, with the month rendered from the live contest period");
   assert(!appJs.includes("Win a homepage feature, a social shoutout and free swag."), "A(c): →263 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured standing line no longer restates the prize — the banner above the card (asserted just above) is the single prize announcement (was: the Featured standing line names the full prize — feature + shoutout + free swag)");
   assert(home.includes("free HighlightHype swag</b>, claimed by a parent/guardian"), "A(c): How it works states the swag prize, claimed by a parent/guardian");
@@ -265,23 +272,31 @@ try {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto(base + "/", { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
     await page.waitForTimeout(3000);
     const landed = await page.evaluate(() => ({ y: window.scrollY, sr: history.scrollRestoration }));
     assert(landed.y === 0 && landed.sr === "manual", "D(a): a cold load of the homepage lands at scrollY 0 with scrollRestoration manual");
-    // (b) hero: no battle anchor, Watch Highlights stands alone
-    const hero = await page.evaluate(() => ({ anchor: !!document.getElementById("heroBattleLink230"), ctas: document.querySelectorAll(".hero-ctas > *").length }));
-    assert(hero.anchor === false && hero.ctas === 1, "D(b): the hero carries NO battle anchor after render — Watch Highlights is its only CTA");
-    // (c) banner: exact text, visible, directly above the card
+    // (b) →265 REMOVED-BY-SPEC (Emil 2026-11-29): the hero
+    // itself is gone — no hero element renders at all (its
+    // battle anchor question is moot). Original: "the hero
+    // carries NO battle anchor after render — Watch
+    // Highlights is its only CTA".
+    const hero = await page.evaluate(() => ({ present: !!document.querySelector(".hero"), anchor: !!document.getElementById("heroBattleLink230") }));
+    assert(hero.present === false && hero.anchor === false, "D(b): →265: no hero renders on the homepage at all — no hero, no battle anchor");
+    // (c) banner: exact text, visible, inside the feed section
+    // →265: measured against the leaderboard that follows it
+    // (original: inside the Featured section, directly above
+    // the Featured card).
     const bn = await page.evaluate(() => {
       const b = document.getElementById("homePrizeBanner261");
-      const card = document.querySelector("#homeFeatBody230 .feat230");
-      if (!b || !card) return null;
-      const br = b.getBoundingClientRect(), cr = card.getBoundingClientRect();
-      return { text: b.textContent, hidden: b.hidden, gap: Math.round(cr.top - br.bottom), inSection: !!b.closest("#homeFeat230") };
+      const lb = document.getElementById("homeLb230");
+      if (!b || !lb) return null;
+      const br = b.getBoundingClientRect(), lr = lb.getBoundingClientRect();
+      return { text: b.textContent, hidden: b.hidden, gap: Math.round(lr.top - br.bottom), inSection: !!b.closest("#homeFeed265") };
     });
     assert(bn && bn.text === "🏆 HYPE OF THE MONTH · NOVEMBER 2026 — Enter to Win Free Swag", "D(c): the banner carries Emil's exact line with the live period's month");
-    assert(bn && bn.hidden === false && bn.inSection && bn.gap >= 0 && bn.gap <= 20, "D(c): the banner is visible, inside the Featured section, directly above the card");
+    assert(bn && bn.hidden === false && bn.inSection && bn.gap >= 0 && bn.gap <= 90, "D(c): →265: the banner is visible, inside the Swipe Feed section, with the leaderboard following below it");
     // (d) footer measurements
     const ft = await page.evaluate(() => {
       const f = document.querySelector("footer");
@@ -337,6 +352,7 @@ try {
     // (a) deep links stay exempt on a cold load
     const dl = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await dl.goto(base + "/#play-75", { waitUntil: "load", timeout: 60000 });
+    await dl.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await dl.waitForFunction(() => { const d = document.getElementById("playDetail"); return d && !d.hidden; }, null, { timeout: 20000 });
     await dl.waitForTimeout(1500);
     const dlState = await dl.evaluate(() => ({ open: !document.getElementById("playDetail").hidden, sr: history.scrollRestoration }));

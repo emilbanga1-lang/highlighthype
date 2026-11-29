@@ -60,7 +60,7 @@ const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 const slice = (a, b) => appJs.slice(appJs.indexOf(a), b ? appJs.indexOf(b) : undefined);
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v240 / styles v228 (Round 245; styles unchanged this round) — →246: app.js now v241 / styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('src="app.js?v=258"') && home.includes('href="styles.css?v=247"'), "A: asset pins — app.js v240 / styles v228 (Round 245; styles unchanged this round) — →246: app.js now v241 / styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 const moreFn = slice("function homeLbMore240()", "function renderHomeLb230");
 assert(moreFn.includes("homeLbFull240 = true") && moreFn.includes("renderHomeLb230()") && !moreFn.includes("homeLbLanding232("), "A: the in-section expand sets the state and repaints WITHOUT the landing helper (the defect-1 mechanism is out of this path)");
 assert(moreFn.includes("homeLbReanchor245(topBefore245, false)"), "A: the expand re-anchors in place (growth downward, no courtesy scroll)");
@@ -254,6 +254,7 @@ assert(run("homeLbFull240") === true && rowCount($id("homeLbRows230").innerHTML)
     const pageErrors = [];
     page.on("pageerror", (e) => pageErrors.push(String(e)));
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector("#homeLbRows230 .fame-row", { timeout: 30000 });
     await page.waitForTimeout(1000);
     await page.evaluate(() => {

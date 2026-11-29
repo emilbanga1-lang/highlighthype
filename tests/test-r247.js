@@ -37,13 +37,19 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 {
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('href="styles.css?v=246"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
-  assert(home.includes('src="app.js?v=257"'), "A: app.js pin stays v241 (CSS-only round)");
+  assert(home.includes('href="styles.css?v=247"'), "A: index pins styles v230 — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=258"'), "A: app.js pin stays v241 (CSS-only round)");
   assert(css.includes(":root{--sec-gap:40px}"), "A: the --sec-gap:40px token ships on :root");
   const r247 = css.slice(css.indexOf("Round 247"));
+  /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured
+     section's rhythm line left the R247 block with the
+     section — the Swipe Feed's own line (.home-feed265,
+     a 22px page-top offset per the C3 mock) stands in its
+     place in the same block. Original:
+     ".home-feat230{padding-top:calc(var(--sec-gap) - 4px)}". */
   for (const rule of [
     ".home-battle230{padding-top:var(--sec-gap)}",
-    ".home-feat230{padding-top:calc(var(--sec-gap) - 4px)}",
+    ".home-feed265{padding-top:22px}",
     ".home-more230{padding-top:calc(var(--sec-gap) - 4px);padding-bottom:30px}",
     ".merch-teaser125{padding-top:var(--sec-gap)}",
     "#athlete .athlete-head{margin-bottom:var(--sec-gap)}",
@@ -178,14 +184,21 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
     page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 160)));
     // HOME
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector("#homeBattle230:not([hidden])", { timeout: 30000 });
     await page.waitForTimeout(2000);
     {
       const r = await page.evaluate((src) => {
         const G = eval("(" + src + ")")();
         return {
-          heroFeat: G.cTop("#homeFeat230") - G.box(".hero").bottom,
-          featLb: G.cTop("#homeLb230") - G.cBottom("#homeFeat230"),
+          /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the
+             hero→featured and featured→leaderboard boundaries
+             are gone with both sections; the chain now starts
+             at the Swipe Feed (the prize banner rides inside
+             it, so feed bottom → leaderboard top is the first
+             boundary). Originals measured #homeFeat230 against
+             .hero and #homeLb230. */
+          feedLb: G.cTop("#homeLb230") - G.cBottom("#homeFeed265"),
           lbMore: G.cTop("#homeMore230") - G.cBottom("#homeLb230"),
           deckMerch: G.cTop("#merchTeaser125") - G.box("#plays").bottom,
           hfBattle: G.cTop("#homeBattle230") - G.cBottom("#merchTeaser125"),
@@ -207,8 +220,7 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
         const plays = document.querySelector("#plays").getBoundingClientRect();
         return Math.round((plays.top + window.scrollY) - (tile.bottom + window.scrollY));
       });
-      near40("homepage hero→featured", r.heroFeat);
-      near40("homepage featured→leaderboard", r.featLb);
+      near40("homepage feed→leaderboard", r.feedLb);
       near40("homepage leaderboard→more", r.lbMore);
       near40("homepage more→board (rail tiles → board)", moreDeck);
       near40("homepage board→Hype Frame card", r.deckMerch);
@@ -228,6 +240,7 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
     }
     // ATHLETE
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForTimeout(1800);
     await page.evaluate(() => openAthlete("6c1188de1afb0274"));
     await page.waitForTimeout(1300);
@@ -287,6 +300,7 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
     }
     // SHOP
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForTimeout(1200);
     await page.evaluate(() => { const s = document.querySelector("#shop"); s.hidden = false; s.style.display = "block"; document.querySelectorAll(".view-home").forEach((e) => { e.style.display = "none"; }); });
     await page.waitForTimeout(900);
@@ -308,6 +322,7 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
     // STANDALONE pages
     const seq = async (url, sels, label) => {
       await page.goto(`http://127.0.0.1:${PORT}${url}`, { waitUntil: "load", timeout: 60000 });
+      await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await page.waitForTimeout(800);
       const r = await page.evaluate((list) => {
         const B = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY }; };
@@ -321,6 +336,7 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
     await seq("/demo.html", ["#roster", "#plays", "#standings", ".demo-closing166"], "demo");
     {
       await page.goto(`http://127.0.0.1:${PORT}/gamechanger.html`, { waitUntil: "load", timeout: 60000 });
+      await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await page.waitForTimeout(800);
       const r = await page.evaluate(() => {
         const els = [document.querySelector(".gc-hero"), ...document.querySelectorAll(".gc-card"), document.querySelector(".gc-faq")];
@@ -332,6 +348,7 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
     }
     for (const url of ["/privacy.html", "/terms.html"]) {
       await page.goto(`http://127.0.0.1:${PORT}${url}`, { waitUntil: "load", timeout: 60000 });
+      await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await page.waitForTimeout(600);
       const mt = await page.evaluate(() => getComputedStyle(document.querySelector("main h2")).marginTop);
       assert(mt === "40px", `B: ${url} h2 section margin-top is the standard (${mt})`);
