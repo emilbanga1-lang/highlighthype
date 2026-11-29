@@ -74,7 +74,7 @@ const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 const studio = home.slice(home.indexOf('id="hfStudio"'), home.indexOf('id="hfThanks250"'));
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v255 / styles v245 (Round 260, bumped →262)");
+assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v255 / styles v245 (Round 260, bumped →262)");
 // The header, as pictured.
 assert(studio.includes('class="hf-head260"') && studio.includes('<h3 class="hf-title260">Hype Frame Studio</h3>'), "A: the studio header carries 'Hype Frame Studio'");
 assert(studio.includes('<p class="hf-tag260"><span class="hf-rule260" aria-hidden="true"></span><span class="hf-tag-text260">Your moment. Your hoodie.</span><span class="hf-rule260" aria-hidden="true"></span></p>'), "A: the tagline 'Your moment. Your hoodie.' is flanked by gold rules");
@@ -348,23 +348,26 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       await page.locator("#hfSideCard260").click();
       await page.waitForTimeout(400);
       const F = await page.evaluate(() => ({ view: hfState.garmentView206, thumbCap: document.querySelector("#hfThumbCap260").textContent, stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src"), thumbSrc: document.querySelector("#hfThumbImg260").getAttribute("src") }));
-      assert(F.view === "front" && F.thumbCap === "Back" && F.stageSrc === "/hf-sample-front262.jpg" && F.thumbSrc === "/hf-sample-stage262.jpg", "D: tapping the side card swaps the samples (→262: the front sample takes the stage; the Kameron back sample rides the thumbnail)");
+      assert(F.view === "front" && F.thumbCap === "Back" && F.stageSrc === "/hf-sample-front262.jpg" && F.thumbSrc === "/hf-sample-hoodie-brush264.jpg", "D: tapping the side card swaps the samples (→262: the front sample takes the stage; the Kameron back sample rides the thumbnail) — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick): the thumbnail's back sample is the current style's supplied hoodie — Brush's on entry");
       await page.locator('#hfGarmentFlip206 [data-hf-garment-view="back"]').click();
       await page.waitForTimeout(400);
       const B = await page.evaluate(() => ({ view: hfState.garmentView206, thumbCap: document.querySelector("#hfThumbCap260").textContent, stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src") }));
-      assert(B.view === "back" && B.thumbCap === "Front" && B.stageSrc === "/hf-sample-stage262.jpg", "D: the toggle's Back pill returns the stage to the Kameron sample (→262)");
+      assert(B.view === "back" && B.thumbCap === "Front" && B.stageSrc === "/hf-sample-hoodie-brush264.jpg", "D: the toggle's Back pill returns the stage to the Kameron sample (→262) — →264 REMOVED-BY-SPEC (Emil 2026-11-29): it returns the stage to the current style's supplied hoodie (Brush here)");
 
       // The composed print still re-treats on a style tap (the
       // order + Review contract), but →262 the STAGE is a fixed
       // sample: neither a style tap nor a lettering pick
       // repaints it (Emil's fixed-stage call, 2026-11-28).
+      // →264 (Emil 2026-11-29): the style tap DOES repaint the
+      // stage now — to the tapped style's supplied on-hoodie
+      // image; a lettering pick still never repaints it.
       const art0 = await page.evaluate(() => hfState.artDataUrl256);
       await page.locator('#hfStyleCards256 [data-hf-style256="varsity"]').click();
       const artV = await page.evaluate((a) => ({ now: hfState.artDataUrl256, changed: hfState.artDataUrl256 !== a, stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src") }), art0);
-      assert(artV.changed && artV.stageSrc === "/hf-sample-stage262.jpg", "D: the Varsity tap re-treats the composed print while the stage keeps the fixed Kameron sample (→262)");
+      assert(artV.changed && artV.stageSrc === "/hf-sample-hoodie-varsity264.jpg", "D: the Varsity tap re-treats the composed print while the stage keeps the fixed Kameron sample (→262) — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the tap also swaps the stage to Varsity's supplied hoodie");
       await page.locator('#hfLetters256 [data-hf-letter256="Pink"]').click();
       const pink = await page.evaluate((a) => ({ same: hfState.artDataUrl256 === a, stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src"), thumbSrc: document.querySelector("#hfThumbImg260").getAttribute("src") }), artV.now);
-      assert(pink.same && pink.stageSrc === "/hf-sample-stage262.jpg" && pink.thumbSrc === "/hf-sample-front262.jpg", "D: Pink recolors the composed print's words only — the stage + thumbnail samples are byte-stable (→262; live layered words on the configurator are removed-by-spec)");
+      assert(pink.same && pink.stageSrc === "/hf-sample-hoodie-varsity264.jpg" && pink.thumbSrc === "/hf-sample-front262.jpg", "D: Pink recolors the composed print's words only — the stage + thumbnail samples are byte-stable (→262; live layered words on the configurator are removed-by-spec) — →264: byte-stable now means holding the picked style's hoodie (Varsity)");
 
       // Quantity in the size step, synced to Review.
       await page.locator("#hfQtyPlus260").click();

@@ -56,7 +56,7 @@ const css = read("public/styles.css");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v256 / styles v246 (Round 263)");
+assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v256 / styles v246 (Round 263)");
 {
   const order = ['<div class="hero view-home"', 'id="homeFeat230"', 'id="homePrizeBanner261"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
@@ -338,7 +338,7 @@ async function boot(port, dir) {
     assert(M.stage && M.flip && M.flip.x >= M.stage.x && M.flip.right <= M.stage.right && M.flip.y >= M.stage.y && M.flip.y < M.stage.y + 60, "D(P2): the Front/Back toggle is a compact pill overlaid at the stage's top-right");
     assert(M.card && M.card.right <= M.stage.right && M.card.bottom <= M.stage.bottom + 2 && M.card.h >= 84 && M.card.h <= 96, `D(P2): the other-side card is a small overlay at the stage's bottom-right (${M.card ? M.card.h : "?"}px tall, inside the 84–96 band)`);
     assert(M.stageToPane !== null && M.stageToPane <= 24, `D(P2): the overlays add ZERO height — the controls pane follows the stage directly (${M.stageToPane}px seam; the R262 side row cost 190px stage→pane)`);
-    assert((M.stageSrc || "").includes("hf-sample-stage262.jpg") && (M.thumbSrc || "").includes("hf-sample-front262.jpg") && M.cap === "Front", "D(P2): the stage + card still wear the fixed R262 samples (back stage, front card, 'Front' caption)");
+    assert((M.stageSrc || "").includes("hf-sample-hoodie-brush264.jpg") && (M.thumbSrc || "").includes("hf-sample-front262.jpg") && M.cap === "Front", "D(P2): the stage + card still wear the fixed R262 samples (back stage, front card, 'Front' caption) — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick): the back stage is now the preselected Brush style's supplied hoodie; the front card stands");
     // Swap both ways — pill first, then the card.
     await mob.locator('#hfGarmentFlip206 [data-hf-garment-view="front"]').click();
     await mob.waitForTimeout(400);
@@ -348,21 +348,21 @@ async function boot(port, dir) {
       cap: document.querySelector("#hfThumbCap260").textContent.trim(),
       pressed: document.querySelector('#hfGarmentFlip206 [data-hf-garment-view="front"]').getAttribute("aria-pressed"),
     }));
-    assert((S1.stage || "").includes("hf-sample-front262.jpg") && (S1.thumb || "").includes("hf-sample-stage262.jpg") && S1.cap === "Back" && S1.pressed === "true", "D(P2): the pill swap works — stage wears the front sample, the card flips to the back sample + 'Back' caption");
+    assert((S1.stage || "").includes("hf-sample-front262.jpg") && (S1.thumb || "").includes("hf-sample-hoodie-brush264.jpg") && S1.cap === "Back" && S1.pressed === "true", "D(P2): the pill swap works — stage wears the front sample, the card flips to the back sample + 'Back' caption — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the card's back sample is the current style's supplied hoodie (Brush here)");
     await mob.locator("#hfSideCard260").click();
     await mob.waitForTimeout(400);
     const S2 = await mob.evaluate(() => ({
       stage: document.querySelector("#hfGarmentImg206").getAttribute("src"),
       cap: document.querySelector("#hfThumbCap260").textContent.trim(),
     }));
-    assert((S2.stage || "").includes("hf-sample-stage262.jpg") && S2.cap === "Front", "D(P2): tapping the small card swaps back — stage wears the back sample again");
+    assert((S2.stage || "").includes("hf-sample-hoodie-brush264.jpg") && S2.cap === "Front", "D(P2): tapping the small card swaps back — stage wears the back sample again — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the back sample is the current style's supplied hoodie (Brush here)");
     // Stage invariance under edits (the R262 rule stands).
     await mob.locator('#hfStyleCards256 [data-hf-style256="varsity"]').click();
     await mob.locator('#hfLetters256 [data-hf-letter256="Gold"]').click();
     await mob.locator("#hfName").fill("ZEKE");
     await mob.waitForTimeout(400);
     const S3 = await mob.evaluate(() => document.querySelector("#hfGarmentImg206").getAttribute("src"));
-    assert((S3 || "").includes("hf-sample-stage262.jpg"), "D(P2): the stage stays the fixed R262 sample under style / color / name edits");
+    assert((S3 || "").includes("hf-sample-hoodie-varsity264.jpg"), "D(P2): the stage stays the fixed R262 sample under style / color / name edits — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the style pick repaints the stage to Varsity's supplied hoodie; the lettering / name edits then hold it there (invariance narrowed, not repealed)");
     await mob.close();
     // Desktop: the same overlay treatment.
     const desk = await browser.newPage({ viewport: { width: 1280, height: 900 } });

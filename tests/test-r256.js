@@ -53,7 +53,7 @@ const BACKUP = path.join(ROOT, "..", "highlighthype-backups", "nightly", "2026-1
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
+assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
 const studio = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="hfReview215"'));
 {
   const steps = [...studio.matchAll(/data-hf-step256="([a-z]+)"/g)].map((m) => m[1]);
@@ -365,7 +365,7 @@ function buildFixtureD(dir) {
       assert(JSON.stringify(d1.steps) === JSON.stringify(["style", "pers", "letter", "hoodie", "size"]), `D1: the steps render in the mockup order (${d1.steps.join(",")}) — →260: no placement step`);
       assert(d1.momentGone, "D1: Round 258 REMOVED-BY-SPEC — no Your moment section; Step 1 (style) opens the steps");
       assert(d1.sums.style === "brush" && d1.sums.letter === "Blue" && d1.sums.hoodie === "Black" && d1.sums.size === null, `D1: the opening picks read Brush / Blue / Black / no size yet (${JSON.stringify(d1.sums)}) — →260: pressed states replace the deleted summaries`);
-      assert(d1.layersHidden === true && d1.stageSrc === "/hf-sample-stage262.jpg", "D1: the live text layers carry the name + caption over the art layer — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the configurator carries no live layers — the stage is the fixed Kameron sample; the layers paint the Review proofs (D9)");
+      assert(d1.layersHidden === true && d1.stageSrc === "/hf-sample-hoodie-brush264.jpg", "D1: the live text layers carry the name + caption over the art layer — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the configurator carries no live layers — the stage is the fixed Kameron sample; the layers paint the Review proofs (D9) — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick): entry wears the preselected Brush style's supplied hoodie");
       assert(d1.artState && d1.artState.startsWith("data:image/png"), "D1: the garment's print image is the composed art layer — →262: the composed art layer lives in state (and paints Review), not on the configurator stage");
 
       // D2. →260 REMOVED-BY-SPEC: the mobile accordion is gone —

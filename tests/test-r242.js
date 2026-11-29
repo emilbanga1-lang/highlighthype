@@ -47,7 +47,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 
 // ---- A. pins + placement statics ----
 {
-  assert(home.includes('src="app.js?v=256"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v237 / styles v227 (Round 242) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+  assert(home.includes('src="app.js?v=257"') && home.includes('href="styles.css?v=246"'), "A: asset pins — app.js v237 / styles v227 (Round 242) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
   assert(appJs.includes("back: { left: 0.186, top: 0.2725, width: 0.637, height: 0.55 }"), "A: the Black BACK zone is the extended R242 zone (nearly seam to seam, top just under the hood tip)");
   assert(appJs.includes("back: { left: 0.188, top: 0.42, width: 0.624, height: 0.42 }"), "A: the Heather Gray BACK zone carries the same relative extension (in the 211 table — Gray has no 218 entry)");
   assert(appJs.includes("front: { left: 0.30, top: 0.315, width: 0.43, height: 0.29 }"), "A: the Black FRONT zone is unchanged");
@@ -150,14 +150,14 @@ const baseState = (over) => ({ play: { id: 7, title: "Double" }, frozen: true, p
   sb.window = sb;
   vm.runInContext(block, vm.createContext(sb));
   sb.hfGarmentSync206();
-  assert(els["#hfGarment206"].hidden === false && els["#hfGarmentImg206"].src === "/hf-sample-stage262.jpg", "C: sync opens on the back blank, garment shown — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the back view is the fixed big Kameron sample");
+  assert(els["#hfGarment206"].hidden === false && els["#hfGarmentImg206"].src === "/hf-sample-hoodie-brush264.jpg", "C: sync opens on the back blank, garment shown — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the back view is the fixed big Kameron sample — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick): the back sample is the current style's supplied hoodie — this harness picks none, so the default Brush hoodie");
   assert(flips[1].attrs["aria-pressed"] === "true" && flips[0].attrs["aria-pressed"] === "false", "C: the flip's pressed state names the back view");
   sb.hfState.garmentView206 = "front";
   sb.hfGarmentSync206();
   assert(els["#hfGarmentImg206"].src === "/hf-sample-front262.jpg" && flips[0].attrs["aria-pressed"] === "true" && flips[1].attrs["aria-pressed"] === "false", "C: the flip turns the garment to the front blank and re-presses — →262: the front SAMPLE; the pressed-state behavior is unchanged");
   sb.hfState.garmentView206 = "back";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === "/hf-sample-stage262.jpg" && flips[1].attrs["aria-pressed"] === "true", "C: …and back again — the slim switch flips both ways through the same sync — →262: back to the big Kameron sample");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-brush264.jpg" && flips[1].attrs["aria-pressed"] === "true", "C: …and back again — the slim switch flips both ways through the same sync — →262: back to the big Kameron sample — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick): the back sample is the current style's supplied hoodie — this harness picks none, so the default Brush hoodie");
   assert(sb.hfState.side === "back" && JSON.stringify(sb.hfState.placement) === JSON.stringify({ cx: 50, cy: 42, size: 78 }), "C: the flips never touched the order's side or placement (view-only, as ever)");
 }
 
@@ -233,7 +233,7 @@ const baseState = (over) => ({ play: { id: 7, title: "Double" }, frozen: true, p
       try { servedHome = await (await fetch("http://127.0.0.1:3542/")).text(); } catch { await wait(250); }
     }
     servedCss = await (await fetch("http://127.0.0.1:3542/styles.css")).text();
-    assert(servedHome.includes('src="app.js?v=256"') && servedHome.includes('href="styles.css?v=246"'), "G: the served homepage carries the Round 242 pins — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(servedHome.includes('src="app.js?v=257"') && servedHome.includes('href="styles.css?v=246"'), "G: the served homepage carries the Round 242 pins — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
     const gAt = servedHome.indexOf('id="hfGarment206"'), sAt = servedHome.indexOf('id="hfImageStyles"');
     assert(gAt > -1 && sAt === -1, "G: the served page — →258 REMOVED-BY-SPEC: no artwork selector anywhere (was: exactly one, inside the garment card)");
     assert(servedCss.includes("#hfGarmentFlip206 button"), "G: the served stylesheet carries the slim flip sizing — →244: retargeted to the price-row group");
