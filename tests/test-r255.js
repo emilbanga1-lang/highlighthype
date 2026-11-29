@@ -38,7 +38,7 @@ const css = read("public/styles.css");
 const serverJs = read("server.js");
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=250"'), "A: asset pins — app.js v249 / styles v238 (Round 255)");
+assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=251"'), "A: asset pins — app.js v249 / styles v238 (Round 255) — →270: styles now v251 (Round 270); app.js unchanged at v262");
 {
   const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));

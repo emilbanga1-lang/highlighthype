@@ -40,7 +40,7 @@ const appJs = read("public/app.js");
 const css = read("public/styles.css");
 const server = read("server.js");
 
-assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=250"'), "A: index pins app.js v244 / styles v233 (Round 250)");
+assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=251"'), "A: index pins app.js v244 / styles v233 (Round 250) — →270: styles now v251 (Round 270); app.js unchanged at v262");
 
 /* ---- items 2 + 4: the removals ---- */
 assert(!home.includes('id="hfReviewTitle211"') && !home.includes('id="hfReviewLine211"'), "A2: the duplicated headline elements are gone from the Review screen");

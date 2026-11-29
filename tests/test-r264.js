@@ -67,7 +67,7 @@ const SHOTS = process.env.HH_SHOTS264 || "/tmp/hh-r264-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=250"'), "A: asset pins — app.js v257 / styles v246 (Round 264)");
+assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=251"'), "A: asset pins — app.js v257 / styles v246 (Round 264) — →270: styles now v251 (Round 270); app.js unchanged at v262");
 // The three new assets ship, are named by app.js, are the
 // stage's exact frame, and are genuinely different images.
 function jpegSize(buf) {

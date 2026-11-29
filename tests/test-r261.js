@@ -78,7 +78,7 @@ function assert(cond, msg) { if (cond) { oks++; } else { failures++; console.log
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=250"'), "A: asset pins — app.js v254 / styles v244 (Round 261)");
+assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=251"'), "A: asset pins — app.js v254 / styles v244 (Round 261) — →270: styles now v251 (Round 270); app.js unchanged at v262");
 // (a) the guard exists and boot arms it only for a plain home load
 assert(appJs.includes("function hhArmTopGuard261()") && appJs.includes("function hhPlainHomeLoad261(") && appJs.includes("function hhNavType261()"), "A(a): the Round 261 top guard ships (arm + eligibility + nav-type read)");
 assert(appJs.includes('history.scrollRestoration = "manual"'), "A(a): the guard takes over scroll restoration explicitly (the root cause was the unmanaged 'auto')");

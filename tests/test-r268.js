@@ -81,7 +81,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const md5 = (buf) => crypto.createHash("md5").update(buf).digest("hex");
 
 // ---------- A. statics + file identity ----------
-assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=250"'), "A: asset pins — app.js v261 / styles v249 (Round 268) — →269: app.js now v262; styles now v250 (the V7 film + slim intro round; this suite's film assertions were flipped to the V7 assets at ?v=269)");
+assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=251"'), "A: asset pins — app.js v261 / styles v249 (Round 268) — →269: app.js now v262; styles now v250 (the V7 film + slim intro round; this suite's film assertions were flipped to the V7 assets at ?v=269) — →270: styles now v251 (Round 270); app.js unchanged at v262");
 const FILMS = ["hero-film.mp4", "hero-film-mobile.mp4", "hero-film-lite.mp4", "hero-poster.jpg"];
 for (const f of FILMS) {
   const pub = fs.readFileSync(path.join(ROOT, "public", f));
