@@ -44,6 +44,16 @@
 // position dots are real <button class="hfeed265-dot">
 // elements (clickable), not <i> — the dot assertions below
 // were flipped to the new markup, tagged →266.
+// →267 (2026-11-29, Emil: "always show the hero video when
+// we go to the site"): the once-per-device gating above is
+// REVERSED — the intro shows on every plain homepage
+// landing. The flag is still written when the intro shows
+// but no longer read into the show decision. The
+// suppression assertions below were flipped, tagged →267;
+// pins now app.js v260 / styles v248 (styles unchanged).
+// →268: pins now app.js v261 / styles v249 (Round 268); the
+// A(1) film-URL assertion below was flipped to the ?v=268
+// URLs, tagged →268 REMOVED-BY-SPEC (Emil 2026-11-29).
 // Run: node test-r265.js — exits non-zero on failure.
 import fs from "node:fs";
 import path from "node:path";
@@ -66,13 +76,14 @@ const SHOTS = process.env.HH_SHOTS265 || "/tmp/hh-r265-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=259"') && home.includes('href="styles.css?v=248"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266)");
+assert(home.includes('src="app.js?v=261"') && home.includes('href="styles.css?v=249"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268)");
 // (3) The hero is gone from the homepage DOM.
 assert(!home.includes('class="hero view-home"') && !home.includes('id="heroVideo"') && !home.includes('id="heroMute"') && !home.includes('id="heroPlay233"'), "A(3): the film hero section is absent from the homepage — no hero element, no hero video, no hero chrome");
 // (1) The intro overlay carries the hero's own asset set.
 {
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
-  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4"') && intro.includes('data-src-lite="/hero-film-lite.mp4"') && intro.includes('data-src-mobile="/hero-film-mobile.mp4"') && intro.includes('poster="/hero-poster.jpg"'), "A(1): the intro reuses the hero film asset set (full/lite/mobile + the same poster) — no new video file");
+  // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the film files were swapped in place (Emil's recut) and every film URL now carries the ?v=268 cache-bust. Original: the four bare URLs.
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=268"') && intro.includes('data-src-lite="/hero-film-lite.mp4?v=268"') && intro.includes('data-src-mobile="/hero-film-mobile.mp4?v=268"') && intro.includes('poster="/hero-poster.jpg?v=268"'), "A(1): →268 — the intro reuses the hero film asset set (full/lite/mobile + the same poster), now the recut film riding ?v=268 URLs");
   assert(!intro.includes("loop"), "A(1): the intro film does not loop — its ending is a dismissal path");
   assert(intro.includes('id="introSkip265"') && intro.includes("Skip intro"), "A(1): the Skip intro control ships in the overlay's top bar");
   assert(intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A(1): the gold Watch highlights button ships");
@@ -81,7 +92,9 @@ assert(!home.includes('class="hero view-home"') && !home.includes('id="heroVideo
   assert(intro.includes("Your moment.") && intro.includes("Your hype."), "A(1): the intro carries the brand moment (Emil's mock: 'Your moment. Your hype.')");
   assert(!intro.includes("Every athlete deserves"), "A(1): the old hero headline is NOT re-added — the intro carries the brand moment instead");
 }
-assert(appJs.includes('hhStorageGet("hhIntroSeen265")') && appJs.includes('hhStorageSet("hhIntroSeen265", "1")'), "A(1): the once-per-device flag is hhIntroSeen265, read and set through the house storage helper (the guarded wrapper — raw storage is touched nowhere else)");
+// A(1) original (Round 265): the once-per-device flag is hhIntroSeen265, read and set through the house storage helper.
+// →267 REMOVED-BY-SPEC (Emil 2026-11-29): the read side of the flag is gone — the show decision no longer consults it.
+assert(appJs.includes('hhStorageSet("hhIntroSeen265", "1")') && !appJs.includes("introSeen265") && !appJs.includes('hhStorageGet("hhIntroSeen265")'), "A(1): →267 — the hhIntroSeen265 flag is still SET through the house storage helper the moment the intro shows, but it is never read: no introSeen265 gate remains (Emil 2026-11-29: the intro greets every plain homepage landing)");
 assert(appJs.includes("function openIntro265()") && appJs.includes("function closeIntro265()") && appJs.includes("introShouldShow265()"), "A(1): the intro controller ships (open / close / the plain-landing gate)");
 assert(appJs.includes('addEventListener("ended"'), "A(1): the film's ending dismisses the intro");
 assert(css.includes("body.intro-open265{overflow:hidden}"), "A(1): while the intro is up, the page behind it does not scroll");
@@ -244,7 +257,9 @@ function introSandbox({ seen = false, pathname = "/" } = {}) {
 }
 {
   const { ov } = introSandbox({ seen: true });
-  assert(ov.hidden === true, "B2(1): a returning device (flag set) never auto-shows the intro");
+  // B2(1) original (Round 265): a returning device (flag set) never auto-shows the intro.
+  // →267 REMOVED-BY-SPEC (Emil 2026-11-29): the flag no longer suppresses anything.
+  assert(ov.hidden === false, "B2(1): →267 — a returning device (flag set) STILL auto-shows the intro on a plain landing (Emil 2026-11-29: always show the hero video)");
 }
 {
   const { ov } = introSandbox({ pathname: "/how-it-works" });
@@ -409,12 +424,17 @@ async function boot(port, dir) {
     assert(true, "C(4): tapping a card's media opens the play in Watch");
     await page.locator("#feedClose189").click();
     await page.waitForFunction(() => document.getElementById("feed189").hidden, { timeout: 10000 });
-    // --- reload: no second intro ---
+    // --- reload: the intro greets again (Round 267) ---
+    // C(1) original (Round 265): a reload on the same device does NOT re-show the intro.
+    // →267 REMOVED-BY-SPEC (Emil 2026-11-29): every plain landing shows it, reloads included.
     await page.reload({ waitUntil: "load" });
-    await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
-    await page.waitForTimeout(800);
+    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
     const introAgain = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
-    assert(introAgain === false, "C(1): a reload on the same device does NOT re-show the intro");
+    assert(introAgain === true, "C(1): →267 — a reload on the same device DOES re-show the intro (every plain homepage landing)");
+    // Harness adaptation (→267): the intro is up again after the reload — dismiss it, as a visitor would, before the menu replay below.
+    await page.locator("#introSkip265").click();
+    await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
+    await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
     // --- phone replay rides the menu ---
     await page.locator("#menuBtn").click();
     await page.waitForTimeout(400);

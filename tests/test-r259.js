@@ -38,7 +38,7 @@ const css = read("public/styles.css");
 const SENTENCE = "Watch youth sports highlights. Vote for your favorite plays.";
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=259"') && home.includes('href="styles.css?v=248"'), "A: asset pins — app.js v252 (unchanged this round), styles v242 (Round 259)");
+assert(home.includes('src="app.js?v=261"') && home.includes('href="styles.css?v=249"'), "A: asset pins — app.js v252 (unchanged this round), styles v242 (Round 259)");
 /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the film hero —
    the only home this sentence ever had — leaves the
    homepage entirely; per the round's spec §3 the headline
@@ -59,7 +59,8 @@ assert(!css.includes(".hero-explainer230{"), "A: the explainer style rule is gon
      Original: "the hero film and the H1 above the sub-line
      are untouched" / "the hero keeps its Watch Highlights CTA". */
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
-  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4"') && intro.includes("Your moment.") && intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A: →265: the hero film moved into the intro overlay (same /hero-film.mp4 data source) with the intro title and its Watch highlights door");
+  // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the data source is the recut film at its ?v=268 URL. Original: the bare /hero-film.mp4 data source.
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=268"') && intro.includes("Your moment.") && intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A: →265: the hero film moved into the intro overlay — →268: the recut film (same data source slot, ?v=268 URL) with the intro title and its Watch highlights door");
   assert(!home.includes("Every athlete deserves the"), "A: →265: the hero H1 is not re-added anywhere (spec §3)");
 }
 {

@@ -102,7 +102,7 @@ const DESIGN_CYAN = solidPng(24, 30, 0, 200, 255).toString("base64");    // vars
 const DESIGN_GREEN = solidPng(24, 30, 0, 200, 80).toString("base64");    // vintage
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=259"') && home.includes('href="styles.css?v=248"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
+assert(home.includes('src="app.js?v=261"') && home.includes('href="styles.css?v=249"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
 // Pink: the lettering set is the shipped seven PLUS Pink.
 {
   const letters = appJs.slice(appJs.indexOf("const HF_LETTERS256"), appJs.indexOf("];", appJs.indexOf("const HF_LETTERS256")));
@@ -412,6 +412,8 @@ function buildFixtureD(dir) {
       page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 160)));
       await page.goto("http://127.0.0.1:8963/", { waitUntil: "load", timeout: 60000 });
       await page.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
+      // →267 harness adaptation (Emil 2026-11-29): the film intro now greets EVERY plain landing, so §D dismisses it here, as a visitor would (the Round 265 pattern — window.closeIntro265). No assertion changes. §D was the one suite still relying on reaching its clicks only after the 32s film ended on its own — a race the every-visit intro exposes.
+      await page.evaluate(() => { if (typeof window.closeIntro265 === "function") window.closeIntro265(); });
       await page.evaluate(() => window.openHypeFrame(71));
       await page.waitForFunction(() => { const s = document.querySelector("#hfStudio"); return !!s && s.offsetParent !== null; }, null, { timeout: 20000 });
       // Round 258 REMOVED-BY-SPEC (Emil 2026-11-28 19:15/19:17):
