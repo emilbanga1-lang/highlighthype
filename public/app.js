@@ -7713,9 +7713,9 @@ function heroFilmUrl233(v) {
   const d = (v.dataset && typeof v.dataset === "object") ? v.dataset : null;
   if (d && d.hh233url) return d.hh233url;
   const cls = heroConnClass233();
-  const url = cls === "full" ? ((d && d.src) || "/hero-film.mp4?v=268")
-    : cls === "mobile" ? ((d && d.srcMobile) || "/hero-film-mobile.mp4?v=268")
-    : ((d && d.srcLite) || "/hero-film-lite.mp4?v=268");
+  const url = cls === "full" ? ((d && d.src) || "/hero-film.mp4?v=269")
+    : cls === "mobile" ? ((d && d.srcMobile) || "/hero-film-mobile.mp4?v=269")
+    : ((d && d.srcLite) || "/hero-film-lite.mp4?v=269");
   if (d) { try { d.hh233url = url; d.hh233cls = cls; if (cls === "mobile") d.hh239noconn = heroConnInfo239() ? "" : "1"; } catch (e) { /* a read-only dataset stub just recomputes next time */ } }
   return url;
 }
@@ -7775,8 +7775,8 @@ function heroArmUpgrade239(v) {
   try { doc = (typeof document !== "undefined") ? document : null; } catch (e) { doc = null; }
   if (!doc || typeof doc.createElement !== "function") return false;
   try { d.hh239armed = "1"; } catch (e) { return false; }
-  const fullUrl = d.src || "/hero-film.mp4?v=268";
-  const mobileUrl = d.hh233url || d.srcMobile || "/hero-film-mobile.mp4?v=268";
+  const fullUrl = d.src || "/hero-film.mp4?v=269";
+  const mobileUrl = d.hh233url || d.srcMobile || "/hero-film-mobile.mp4?v=269";
   let smooth = 0, lastT = -1, phase = "watch"; /* watch → loading → swapping → done / dead */
   let pre = null, preSeeked = false;
   const cleanup = () => {
@@ -8046,12 +8046,47 @@ function introSyncSound265() {
   if (x) x.hidden = !muted;
   if (w) w.hidden = muted;
 }
+/* ---------------- Round 269 (2026-11-29, Emil): the
+   slim intro. The kicker + title wording came off the film
+   (the markup change is in index.html — the bottom block is
+   now a compact row: sound toggle + Watch highlights) and
+   the remaining chrome AUTO-FADES while the film plays:
+   after ~2.5s without pointer activity the top bar and the
+   bottom row fade to opacity 0 (the chrome-hidden269 class,
+   styles) and stop taking pointer events, so nothing sits
+   on the plays. Any pointermove / tap over the overlay
+   brings the chrome straight back and re-arms the timer; a
+   tap on the film itself toggles play/pause AND re-shows
+   the chrome. Paused, ended or not-yet-started, the chrome
+   stays visible. The fade is visual only — the controls
+   remain real buttons throughout. */
+let introChromeTimer269 = null;
+function introChromeShow269() {
+  const ov = $("#homeIntro265"); if (!ov) return;
+  ov.classList.remove("chrome-hidden269");
+  introChromeArm269();
+}
+function introChromeArm269() {
+  if (introChromeTimer269) { clearTimeout(introChromeTimer269); introChromeTimer269 = null; }
+  const v = $("#introVideo265");
+  if (!introOpen265 || !v || v.paused || v.ended) return;
+  introChromeTimer269 = setTimeout(() => {
+    introChromeTimer269 = null;
+    const ov = $("#homeIntro265");
+    if (ov && introOpen265) ov.classList.add("chrome-hidden269");
+  }, 2500);
+}
+function introChromeStop269() {
+  if (introChromeTimer269) { clearTimeout(introChromeTimer269); introChromeTimer269 = null; }
+  const ov = $("#homeIntro265"); if (ov) ov.classList.remove("chrome-hidden269");
+}
 function openIntro265() {
   const ov = $("#homeIntro265"), v = $("#introVideo265");
   if (!ov || !v || introOpen265) return;
   introOpen265 = true;
   introMarkSeen265();
   ov.hidden = false;
+  introChromeShow269();
   try { if (typeof document !== "undefined" && document.body) document.body.classList.add("intro-open265"); } catch (e) { /* the overlay still covers the screen */ }
   const pb = $("#introPlay265");
   const held = (typeof heroHeld233 === "function") && heroHeld233(v);
@@ -8074,6 +8109,7 @@ function closeIntro265() {
   const ov = $("#homeIntro265"), v = $("#introVideo265");
   if (!ov) return;
   introOpen265 = false;
+  introChromeStop269();
   try { if (v) v.pause(); } catch (e) { /* already still */ }
   ov.hidden = true;
   try { if (typeof document !== "undefined" && document.body) document.body.classList.remove("intro-open265"); } catch (e) { /* the overlay is hidden either way */ }
@@ -8088,6 +8124,23 @@ window.closeIntro265 = closeIntro265;
     const skip = document.getElementById("introSkip265"); if (skip) skip.addEventListener("click", () => closeIntro265());
     const watch = document.getElementById("introWatch265"); if (watch) watch.addEventListener("click", () => closeIntro265());
     if (v) v.addEventListener("ended", () => closeIntro265());
+    /* Round 269: the chrome auto-fade wiring — pointer
+       activity over the overlay re-shows the chrome and
+       re-arms the fade; play/playing arms it; pause stops
+       it (chrome stays up); a tap on the film toggles
+       play/pause and re-shows the chrome either way. */
+    ov.addEventListener("pointermove", () => introChromeShow269());
+    ov.addEventListener("pointerdown", () => introChromeShow269());
+    if (v) {
+      v.addEventListener("play", () => introChromeShow269());
+      v.addEventListener("playing", () => introChromeShow269());
+      v.addEventListener("pause", () => introChromeStop269());
+      v.addEventListener("click", () => {
+        introChromeShow269();
+        if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+        else v.pause();
+      });
+    }
     const snd = document.getElementById("introSound265");
     if (snd && v) snd.addEventListener("click", () => { v.muted = !v.muted; if (!v.muted) { const q = v.play(); if (q && q.catch) q.catch(() => {}); } introSyncSound265(); });
     const pb = document.getElementById("introPlay265");

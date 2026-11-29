@@ -4488,14 +4488,17 @@ body.intro-open265{overflow:hidden}
 .intro265-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:9px;padding:16px}
 .intro265-mark{height:30px;width:auto}
 .intro265-skip{margin-left:auto;color:#fff;font:inherit;font-size:13.5px;font-weight:700;background:rgba(10,10,10,.42);border:1px solid rgba(255,255,255,.35);padding:7px 13px;border-radius:999px;cursor:pointer}
-.intro265-bottom{position:absolute;left:0;right:0;bottom:0;padding:0 20px calc(26px + env(safe-area-inset-bottom,0px))}
-.intro265-kicker{font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
-.intro265-title{font-family:"Anton",sans-serif;font-style:italic;font-size:43px;line-height:1;text-transform:uppercase;color:#fff;margin:0}
-.intro265-title .gold{color:var(--gold)}
-.intro265-sound{display:flex;align-items:center;gap:7px;margin-top:20px;background:none;border:0;color:rgba(255,255,255,.85);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0}
-.intro265-play{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:14px;background:rgba(10,10,10,.5);border:1.5px solid rgba(255,255,255,.6);color:#fff;font:inherit;font-size:15.5px;font-weight:800;border-radius:999px;cursor:pointer}
+.intro265-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:0 20px calc(26px + env(safe-area-inset-bottom,0px))}
+/* Round 269: the intro chrome (top bar + bottom row) fades
+   out while the film plays — the class is driven by the
+   Round 269 block in app.js; the fade is visual only, the
+   controls stay real buttons. */
+.intro265-top,.intro265-bottom{transition:opacity .45s ease}
+.intro265.chrome-hidden269 .intro265-top,.intro265.chrome-hidden269 .intro265-bottom{opacity:0;pointer-events:none}
+.intro265-sound{display:flex;align-items:center;gap:7px;flex:none;background:none;border:0;color:rgba(255,255,255,.85);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0}
+.intro265-play{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:14px;background:rgba(10,10,10,.5);border:1.5px solid rgba(255,255,255,.6);color:#fff;font:inherit;font-size:15.5px;font-weight:800;border-radius:999px;cursor:pointer}
 .intro265-play[hidden]{display:none}
-.intro265-watch{display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;padding:16px;background:var(--gold);color:#191300;border:0;font:inherit;font-size:16.5px;font-weight:800;border-radius:999px;cursor:pointer}
+.intro265-watch{display:flex;align-items:center;justify-content:center;flex:1;padding:16px;background:var(--gold);color:#191300;border:0;font:inherit;font-size:16.5px;font-weight:800;border-radius:999px;cursor:pointer}
 /* the swipe feed */
 .home-feed265{padding-bottom:4px}
 .hfeed265-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:clamp(30px,5vw,44px);margin:0;line-height:1.05}
