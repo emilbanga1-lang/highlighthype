@@ -38,7 +38,7 @@ const css = read("public/styles.css");
 const SENTENCE = "Watch youth sports highlights. Vote for your favorite plays.";
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=253"') && home.includes('href="styles.css?v=243"'), "A: asset pins — app.js v252 (unchanged this round), styles v242 (Round 259)");
+assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v252 (unchanged this round), styles v242 (Round 259)");
 assert((home.split(SENTENCE).length - 1) === 1, "A: the sentence appears exactly once in the served homepage — as the hero sub-line");
 assert(home.includes(`<p class="hero-sub hero-sub125">${SENTENCE}</p>`), "A: the hero sub-line element carries the sentence verbatim");
 assert(!home.includes("SHOW US YOURS"), "A: the retired three-word sub-line appears nowhere in the served homepage");
