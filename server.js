@@ -1176,6 +1176,22 @@ try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN avatar_generated INTEGER
 try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN quantity INTEGER DEFAULT 1"); } catch {}
 try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN design_style TEXT DEFAULT ''"); } catch {}
 try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN lettering_color TEXT DEFAULT ''"); } catch {}
+// Studio v3 (Round 258, 2026-11-28): the design-approval flow.
+// The customer orders from a style sample; the custom design is
+// built AFTER the order (Owner view) and approved by the family
+// through tokenized email links before anything prints.
+// design_status: '' = legacy (a pre-v3 order) · awaiting_design
+// → proof_sent → approved / changes_requested (→ proof_sent
+// again on resend). The proof files live in HYPEFRAME_DIR beside
+// the print images; proof_token is the family's only key to the
+// approval page and unlocks nothing else on the site.
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN design_status TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_image TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_hoodie TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_token TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_note TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_sent_at TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_decision_at TEXT DEFAULT ''"); } catch {}
 const normIdentity = (s) => String(s || "").toLowerCase().trim().replace(/\s+/g, " ");
 function athleteDisplayName(raw) {
   const parts = String(raw || "").trim().split(/\s+/).filter(Boolean);
@@ -1918,7 +1934,7 @@ function notifyHypeFrameRequest(order, play, opts = {}) {
   const paid200 = !!opts.paid;
   smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to,
     subject: paid200 ? `HighlightHype: Hype Frame order PAID — ${play.title}` : `HighlightHype: new Hype Frame request — ${play.title}`,
-    body: `${paid200 ? `PAYMENT CONFIRMED on Shopify — this Hype Frame order is PAID and cleared for production.\nShopify order: ${order.shopify_order_id || "—"} · Site order #${order.id}` : "A family just submitted a Hype Frame order request on highlighthype.com."}\n\nPlay: ${play.title} (Play ID: ${play.id})\nPrint name: ${order.custom_name || "—"}${order.jersey ? ` · #${order.jersey}` : ""}\nBack text: ${hfBackTextToEmbroider197(order) || "NO BACK TEXT"}${order.back_text === "custom" ? " (custom words — review before production)" : ""}\nDesign (Round 218 format): name mode ${order.name_mode || order.back_text || "name"} · label "${order.design_label || ""}" — the name rides IN the print artwork now, not as separate embroidery\nHYPE FRAME branding: ${order.branding ? "yes" : "no"}\nApparel: ${order.apparel} · ${order.colorway} · Size: ${order.size || "YM"} · Print side: ${order.side === "front" ? "Front" : "Back"} · Image: ${order.image_style === "avatar" ? (order.avatar_generated ? "AI avatar — generated in the studio (OpenAI); the print image on file IS the finished avatar, no illustration step needed. The design sits on a black background — production knocks the black out for the DTF print (transparent), the same as the shop's transparent test files" : "Avatar — illustrate the frame before printing") : "Real photo"}\n${(() => { try { const p = JSON.parse(order.placement || ""); return p ? `Placement: ${p.cx}% / ${p.cy}% · ${p.size}% size\n` : ""; } catch { return ""; } })()}Parent/guardian: ${order.guardian_name ? order.guardian_name + " — " : ""}${order.guardian_email}\nStatus: ${paid200 ? "PAID — payment confirmed via Shopify; cleared for production." : "pending-guardian — nothing is printed until you confirm with the parent/guardian."}\n${order.print_image ? "Print image: on file — use Download print image on the request in Owner view." : "Print image: NOT on file for this request — the order was saved without one."}\n\nSee the request in Owner view: https://highlighthype.com/#owner\n` })
+    body: `${paid200 ? `PAYMENT CONFIRMED on Shopify — this Hype Frame order is PAID and cleared for production.\nShopify order: ${order.shopify_order_id || "—"} · Site order #${order.id}` : "A family just submitted a Hype Frame order request on highlighthype.com."}\n\nPlay: ${play.title} (Play ID: ${play.id})\nPrint name: ${order.custom_name || "—"}${order.jersey ? ` · #${order.jersey}` : ""}\nBack text: ${hfBackTextToEmbroider197(order) || "NO BACK TEXT"}${order.back_text === "custom" ? " (custom words — review before production)" : ""}\nDesign (Round 218 format): name mode ${order.name_mode || order.back_text || "name"} · label "${order.design_label || ""}" — the name rides IN the print artwork now, not as separate embroidery\nHYPE FRAME branding: ${order.branding ? "yes" : "no"}\nApparel: ${order.apparel} · ${order.colorway} · Size: ${order.size || "YM"} · Print side: ${order.side === "front" ? "Front" : "Back"} · Image: ${order.design_status ? "Studio v3 configurator — the print image on file is the style-sample preview the family configured (their words on the sample), NOT the production design" : (order.image_style === "avatar" ? (order.avatar_generated ? "AI avatar — generated in the studio (OpenAI); the print image on file IS the finished avatar, no illustration step needed. The design sits on a black background — production knocks the black out for the DTF print (transparent), the same as the shop's transparent test files" : "Avatar — illustrate the frame before printing") : "Real photo")}\n${order.design_status ? `Design approval (Studio v3): ${order.design_status} — build the custom design in Owner view (Generate proof, or Attach a design made with the house maker), then Send proof; the family approves by email before anything prints.\n` : ""}${(() => { try { const p = JSON.parse(order.placement || ""); return p ? `Placement: ${p.cx}% / ${p.cy}% · ${p.size}% size\n` : ""; } catch { return ""; } })()}Parent/guardian: ${order.guardian_name ? order.guardian_name + " — " : ""}${order.guardian_email}\nStatus: ${paid200 ? "PAID — payment confirmed via Shopify; cleared for production." : "pending-guardian — nothing is printed until you confirm with the parent/guardian."}\n${order.print_image ? "Print image: on file — use Download print image on the request in Owner view." : "Print image: NOT on file for this request — the order was saved without one."}\n\nSee the request in Owner view: https://highlighthype.com/#owner\n` })
     .catch((e) => console.error("notifyHypeFrameRequest failed:", e.message));
 }
 /* ================= Round 250 (2026-11-28, Emil): the order
@@ -1958,7 +1974,7 @@ function r250OrderFacts250(order, play) {
   };
 }
 function r250OrderText250(f) {
-  let s = `Welcome to the HighlightHype family\n\nHi ${f.greeting},\n\n${f.athlete}'s "${f.title}" is becoming a HYPE FRAME™ — welcome to the family. Moments like this are exactly why HighlightHype exists: we believe every young athlete should be celebrated — and this one deserves more than a camera roll.\n\nHere's the order you requested:\n\nAthlete: ${f.athlete}\nGarment: ${f.garment}\nSize: ${f.size}\nPrint: ${f.print}\nBack text: ${f.back}\nPrice: $110 — no payment collected today\n\nWhat happens next:\n- A parent or guardian confirms first: we'll follow up at this email to confirm the design before anything is printed.\n- Every Hype Frame is made to order — once confirmed, it ships in 5–7 business days.\n- Final sale, except defects or damage — if anything arrives less than perfect, email hello@highlighthype.com and we'll make it right.\n`;
+  let s = `Welcome to the HighlightHype family\n\nHi ${f.greeting},\n\n${f.athlete}'s "${f.title}" is becoming a HYPE FRAME™ — welcome to the family. Moments like this are exactly why HighlightHype exists: we believe every young athlete should be celebrated — and this one deserves more than a camera roll.\n\nHere's the order you requested:\n\nAthlete: ${f.athlete}\nGarment: ${f.garment}\nSize: ${f.size}\nPrint: ${f.print}\nBack text: ${f.back}\nPrice: $110 — no payment collected today\n\nWhat happens next:\n- A parent or guardian confirms first: we create the custom design from this highlight and email it to you for approval — nothing is printed until you approve it.\n- Every Hype Frame is made to order — once approved, it ships in 5–7 business days.\n- Final sale, except defects or damage — if anything arrives less than perfect, email hello@highlighthype.com and we'll make it right.\n`;
   if (f.linkLive) s += `\nOne more thing: production starts once this play clears its safety review.\n`;
   s += `\nThanks for trusting us with this memory.\n\nYour moment. Your hype.\n\n— The HighlightHype Family\nhighlighthype.com\n\nAthletes — Strength — Memories — Motivation\nYou're receiving this email because a Hype Frame order was requested for ${f.athlete}'s play on HighlightHype.\n`;
   return s;
@@ -1995,8 +2011,8 @@ function r250OrderHtml250(f) {
   </td></tr>
   <tr><td style="padding:24px 40px 0;color:#e8e8e8;font-size:15.5px;line-height:1.6;font-family:Arial,Helvetica,sans-serif;">
     <p style="margin:0;">What happens next:</p>
-    <p style="margin:10px 0 0;">A parent or guardian confirms first: we'll follow up at this email to confirm the design before anything is printed.</p>
-    <p style="margin:10px 0 0;">Every Hype Frame is made to order — once confirmed, it ships in 5–7 business days.</p>
+    <p style="margin:10px 0 0;">A parent or guardian confirms first: we create the custom design from this highlight and email it to you for approval — nothing is printed until you approve it.</p>
+    <p style="margin:10px 0 0;">Every Hype Frame is made to order — once approved, it ships in 5–7 business days.</p>
     <p style="margin:10px 0 0;">Final sale, except defects or damage — if anything arrives less than perfect, email <a href="mailto:hello@highlighthype.com" style="color:#e8cf8f;">hello@highlighthype.com</a> and we'll make it right.</p>${reviewRow}
     <p style="margin:16px 0 0;">Thanks for trusting us with this memory.</p>
     <p style="margin:14px 0 0;color:#e8cf8f;font-style:italic;">Your moment. Your hype.</p>
@@ -2025,6 +2041,193 @@ function r250SendOrderSummary(order, play) {
     subject: `Welcome to the family — ${f.athlete}'s Hype Frame order`,
     body: r250OrderText250(f), html: r250OrderHtml250(f) })
     .catch((e) => console.error("r250SendOrderSummary failed:", e.message));
+}
+/* ================= Round 258 (2026-11-28, Studio v3): design
+   approval — the proof email + the family's approval page =====
+   After an order, the owner builds the custom design in the
+   Owner view (generate with the house maker, or attach a design
+   made through it), stores it on the order as the proof, and
+   sends it: the family gets this email with tokenized links to
+   a no-login approval page. The token is stored on the order,
+   unlocks ONLY that order's approval page + proof image, and is
+   rotated on every (re)send — it is not a moderation link and
+   grants nothing else. Copy rule (Emil): service-level words
+   only — nothing here says how the design is made. */
+function hfProofSaveImage258(dataUrl, prefix) {
+  const m = String(dataUrl || "").match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) return { name: "", problem: "no PNG data URL" };
+  const buf = Buffer.from(m[1], "base64");
+  if (!buf.length) return { name: "", problem: "empty image" };
+  if (buf.length > HF_PRINT_IMAGE_MAX) return { name: "", problem: "image over the 5MB cap" };
+  if (buf.subarray(0, 4).toString("hex") !== "89504e47") return { name: "", problem: "payload is not a PNG" };
+  if (storageIsFull()) return { name: "", problem: "storage full" };
+  const name = `${prefix}-${Date.now()}-${crypto.randomBytes(6).toString("hex")}.png`;
+  try { fs.writeFileSync(path.join(HYPEFRAME_DIR, name), buf); return { name, problem: "" }; }
+  catch (e) { return { name: "", problem: "write failed: " + e.message }; }
+}
+const HF_STYLE_LABEL258 = { ombre: "Ombré", brush: "Brush", vintage: "Vintage", varsity: "Varsity" };
+function hfProofFacts258(order, play) {
+  const f = r250OrderFacts250(order, play);
+  return {
+    ...f,
+    style: HF_STYLE_LABEL258[order.design_style] || "Brush",
+    lettering: order.lettering_color || "Blue",
+    qty: Math.max(1, Number(order.quantity) || 1),
+    backWords: hfBackTextToEmbroider197(order) || "",
+    orderId: order.id,
+  };
+}
+function hfProofLinks258(token) {
+  const page = `https://highlighthype.com/hf-approve/${token}`;
+  return { page, approve: `${page}#approve`, changes: `${page}#changes`, img: `${page}/proof.png` };
+}
+function hfProofEmailText258(order, play) {
+  const f = hfProofFacts258(order, play);
+  const L = hfProofLinks258(order.proof_token);
+  return `Your Hype Frame design is ready for your approval\n\nHi ${f.greeting},\n\n${f.athlete}'s custom Hype Frame design is ready — made from the highlight "${f.title}", in the ${f.style} style you picked. Before anything is printed, it needs your OK.\n\nSee it on the hoodie and approve it here:\n${L.page}\n\nYour order:\nAthlete: ${f.athlete}\nStyle: ${f.style} · Lettering: ${f.lettering}\nGarment: ${f.garment} · Size: ${f.size} · ${f.print}${f.qty > 1 ? ` · Quantity: ${f.qty}` : ""}\nBack text: ${f.back}\n\nLooks right? Tap Approve on that page. Want something changed? Use Request changes on the same page and tell us what — we'll fix it and send a new proof. Nothing is printed until you approve.\n\nMade to order — once approved, your hoodie ships in 5–7 business days.\n\nYour moment. Your hype.\n\n— The HighlightHype Family\nhighlighthype.com\n\nAthletes — Strength — Memories — Motivation\nYou're receiving this email because a Hype Frame order was requested for ${f.athlete}'s play on HighlightHype.\n`;
+}
+function hfProofEmailHtml258(order, play) {
+  const f = hfProofFacts258(order, play);
+  const L = hfProofLinks258(order.proof_token);
+  const a = escHtml(f.athlete), t = escHtml(f.title), g = escHtml(f.greeting);
+  const row = (label, value) => `
+      <tr><td style="padding:7px 0;color:#B39B63;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:bold;white-space:nowrap;">${label}</td><td style="padding:7px 0 7px 18px;color:#ffffff;font-size:15px;">${escHtml(value)}</td></tr>`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HighlightHype — Your design is ready for approval</title></head>
+<body style="margin:0;padding:0;background:#0a0a0a;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#0a0a0a;">
+<tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:600px;max-width:600px;background:#0a0a0a;">
+  <tr><td style="background:#0a0a0a;padding:30px 40px 6px;text-align:center;">
+    <img src="https://highlighthype.com/logo-header-gold.png" width="340" alt="HighlightHype" style="display:block;margin:0 auto;width:340px;max-width:85%;height:auto;">
+    <div style="font-size:10.5px;letter-spacing:.3em;color:#B39B63;text-transform:uppercase;margin-top:7px;font-family:Arial,Helvetica,sans-serif;">Athletes — Strength — Memories — Motivation</div>
+  </td></tr>
+  <tr><td style="padding:18px 40px 0;"><div style="border-top:1px solid #2a2517;font-size:0;line-height:0;">&nbsp;</div></td></tr>
+  <tr><td style="padding:22px 40px 0;color:#e8e8e8;font-size:16px;line-height:1.6;font-family:Arial,Helvetica,sans-serif;">
+    <div style="font-family:'Arial Narrow',Arial,sans-serif;font-size:25px;font-weight:bold;text-transform:uppercase;letter-spacing:.03em;color:#ffffff;line-height:1.2;">Your design is ready</div>
+    <p style="margin:14px 0 0;">Hi ${g},</p>
+    <p style="margin:12px 0 0;">${a}'s custom Hype Frame design is ready — made from the highlight &ldquo;${t}&rdquo;, in the ${escHtml(f.style)} style you picked. Before anything is printed, it needs your OK.</p>
+  </td></tr>
+  <tr><td style="padding:22px 40px 0;text-align:center;">
+    <img src="${L.img}" alt="Your custom design on the hoodie" style="display:block;margin:0 auto;max-width:100%;width:420px;height:auto;border-radius:12px;border:1px solid #2a2517;">
+  </td></tr>
+  <tr><td style="padding:22px 40px 0;">
+    <div style="background:#141414;border:1px solid #2a2517;border-radius:10px;padding:16px 20px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;">
+      ${row("Athlete", f.athlete)}${row("Style", f.style)}${row("Lettering", f.lettering)}${row("Garment", f.garment)}${row("Size", f.size)}${row("Print", f.print)}${row("Back text", f.back)}
+    </table>
+    </div>
+  </td></tr>
+  <tr><td style="padding:24px 40px 0;color:#e8e8e8;font-size:15.5px;line-height:1.6;font-family:Arial,Helvetica,sans-serif;text-align:center;">
+    <a href="${L.approve}" style="display:inline-block;background:#b6f09c;color:#0a0a0a;font-weight:bold;text-decoration:none;padding:13px 26px;border-radius:999px;margin:0 6px 10px;">Approve the design</a>
+    <a href="${L.changes}" style="display:inline-block;background:transparent;color:#e8cf8f;font-weight:bold;text-decoration:none;padding:12px 24px;border-radius:999px;border:1px solid #B39B63;margin:0 6px 10px;">Request changes</a>
+    <p style="margin:8px 0 0;text-align:left;">Both buttons open your approval page — nothing is printed until you approve. Want something changed? Tell us on that page and we'll fix it and send a new proof.</p>
+    <p style="margin:10px 0 0;text-align:left;">Made to order — once approved, your hoodie ships in 5–7 business days.</p>
+    <p style="margin:16px 0 0;text-align:left;color:#e8cf8f;font-style:italic;">Your moment. Your hype.</p>
+    <p style="margin:14px 0 0;text-align:left;color:#ffffff;">— The HighlightHype Family<br><span style="font-size:13px;color:#9a958a;">highlighthype.com</span></p>
+  </td></tr>
+  <tr><td style="padding:26px 40px 30px;">
+    <div style="border-top:1px solid #2a2517;padding-top:16px;text-align:center;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:10.5px;letter-spacing:.26em;color:#B39B63;text-transform:uppercase;">Athletes — Strength — Memories — Motivation</div>
+      <div style="font-size:12px;color:#8a857a;line-height:1.6;margin-top:10px;">
+        You're receiving this email because a Hype Frame order was requested for ${a}'s play on HighlightHype.<br>
+        HighlightHype · hello@highlighthype.com · <a href="https://highlighthype.com" style="color:#8a857a;">highlighthype.com</a>
+      </div>
+    </div>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+function hfSendProofEmail258(order, play) {
+  const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
+  if (!user || !pass) return false; // mailer unconfigured — the send action reports it
+  const f = hfProofFacts258(order, play);
+  smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to: order.guardian_email,
+    subject: `Your Hype Frame design is ready for approval — ${f.athlete}`,
+    body: hfProofEmailText258(order, play), html: hfProofEmailHtml258(order, play) })
+    .catch((e) => console.error("hfSendProofEmail258 failed:", e.message));
+  return true;
+}
+/* The family's approval page (no login — the token is the key).
+   Mobile-clean, on-brand, self-contained. Shows the recorded
+   decision when one stands; both actions stay available and the
+   LATEST decision stands, timestamped (there is no separate
+   in-production state to freeze decisions at yet). */
+function hfApprovalPage258(order, play, notice) {
+  const f = hfProofFacts258(order, play);
+  const token = order.proof_token;
+  const decided = (order.design_status === "approved" || order.design_status === "changes_requested") && order.proof_decision_at;
+  const decisionBanner = decided
+    ? `<div class="decision ${order.design_status === "approved" ? "ok" : "chg"}">${order.design_status === "approved" ? "✅ You approved this design" : "✏️ You asked for changes"} — ${escHtml(order.proof_decision_at)}.${order.design_status === "changes_requested" && order.proof_note ? `<br>Your note: “${escHtml(order.proof_note)}”` : ""}<br><span class="dim">Changed your mind? You can decide again below — the latest decision is the one we use.</span></div>`
+    : "";
+  const noticeHtml = notice ? `<div class="decision ok">${escHtml(notice)}</div>` : "";
+  const row = (label, value) => `<div class="row"><span>${label}</span><b>${escHtml(value)}</b></div>`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HighlightHype — Approve your design</title>
+<style>
+  body{margin:0;background:#0a0a0a;color:#e8e8e8;font-family:Arial,Helvetica,sans-serif;}
+  .wrap{max-width:560px;margin:0 auto;padding:22px 18px 44px;}
+  .logo{display:block;margin:6px auto 4px;width:300px;max-width:82%;height:auto;}
+  .core{text-align:center;font-size:10.5px;letter-spacing:.3em;color:#B39B63;text-transform:uppercase;margin-bottom:18px;}
+  h1{font-size:24px;text-transform:uppercase;letter-spacing:.02em;color:#fff;margin:10px 0 6px;line-height:1.2;}
+  p{line-height:1.6;font-size:15.5px;}
+  .proof{width:100%;height:auto;border-radius:12px;border:1px solid #2a2517;display:block;margin:14px 0;}
+  .card{background:#141414;border:1px solid #2a2517;border-radius:10px;padding:14px 18px;margin:16px 0;}
+  .row{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid #221f16;}
+  .row:last-child{border-bottom:none;}
+  .row span{color:#B39B63;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:bold;padding-top:3px;}
+  .row b{color:#fff;font-size:15px;text-align:right;}
+  .decision{border-radius:10px;padding:13px 16px;margin:14px 0;line-height:1.55;font-size:15px;}
+  .decision.ok{background:#12260f;border:1px solid #3f7a2e;color:#cdeeb9;}
+  .decision.chg{background:#2a1408;border:1px solid #8a5a1d;color:#f3d9ae;}
+  .dim{color:#9a958a;font-size:13.5px;}
+  .btn{display:block;width:100%;border:none;border-radius:999px;padding:15px 20px;font-size:16.5px;font-weight:bold;cursor:pointer;margin:12px 0;}
+  .btn-approve{background:#b6f09c;color:#0a0a0a;}
+  .btn-changes{background:transparent;color:#e8cf8f;border:1px solid #B39B63;}
+  textarea{width:100%;box-sizing:border-box;background:#0a0a0a;color:#fff;border:1px solid #3a3524;border-radius:10px;padding:11px 12px;font-size:15px;min-height:84px;font-family:inherit;}
+  .sign{color:#e8cf8f;font-style:italic;}
+  .foot{text-align:center;color:#8a857a;font-size:12px;line-height:1.6;margin-top:26px;}
+</style></head>
+<body><div class="wrap">
+  <img class="logo" src="https://highlighthype.com/logo-header-gold.png" alt="HighlightHype">
+  <div class="core">Athletes — Strength — Memories — Motivation</div>
+  <h1>Your design is ready</h1>
+  <p>Hi ${escHtml(f.greeting)} — here's ${escHtml(f.athlete)}'s custom Hype Frame design, made from the highlight &ldquo;${escHtml(f.title)}&rdquo; in the ${escHtml(f.style)} style you picked. Nothing is printed until you approve it.</p>
+  ${noticeHtml}${decisionBanner}
+  <img class="proof" src="/hf-approve/${escHtml(token)}/proof.png" alt="Your custom design on the hoodie">
+  <div class="card">
+    ${row("Athlete", f.athlete)}${row("Style", f.style)}${row("Lettering", f.lettering)}${row("Garment", f.garment)}${row("Size", f.size)}${row("Print", f.print)}${row("Back text", f.back)}${f.qty > 1 ? row("Quantity", String(f.qty)) : ""}
+  </div>
+  <form method="POST" action="/hf-approve/${escHtml(token)}/approve" id="approve">
+    <button type="submit" class="btn btn-approve">✅ Approve — print my hoodie</button>
+  </form>
+  <form method="POST" action="/hf-approve/${escHtml(token)}/changes" id="changes">
+    <p style="margin:18px 0 8px;">Want something changed? Tell us what, and we'll fix it and send a new proof:</p>
+    <textarea name="note" maxlength="600" placeholder="e.g. Please make the name bigger, and use the moment where he's rounding second base"></textarea>
+    <button type="submit" class="btn btn-changes">Request changes</button>
+  </form>
+  <p class="dim">Made to order — once approved, your hoodie ships in 5–7 business days. Final sale, except defects or damage — email hello@highlighthype.com and we'll make it right.</p>
+  <p class="sign">Your moment. Your hype.</p>
+  <div class="foot">HighlightHype · hello@highlighthype.com · highlighthype.com<br>Order #${f.orderId}</div>
+</div></body>
+</html>`;
+}
+function hfApprovalNotFound258() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HighlightHype — Link not found</title>
+<style>body{margin:0;background:#0a0a0a;color:#e8e8e8;font-family:Arial,Helvetica,sans-serif;}.wrap{max-width:520px;margin:0 auto;padding:40px 20px;text-align:center;}h1{color:#fff;font-size:22px;text-transform:uppercase;}p{line-height:1.6;}a{color:#e8cf8f;}</style></head>
+<body><div class="wrap">
+  <img src="https://highlighthype.com/logo-header-gold.png" alt="HighlightHype" style="width:280px;max-width:82%;height:auto;">
+  <h1>That link doesn't match an order</h1>
+  <p>Approval links are personal to each order, and a fresh link is issued every time a proof is sent — if you got a newer proof email, use the link in that one. Questions? Email <a href="mailto:hello@highlighthype.com">hello@highlighthype.com</a>.</p>
+</div></body>
+</html>`;
 }
 // ---- Round 200: Shopify payment handoff helpers ----
 // The variant map for the Hype Frame product (Shopify product
@@ -7408,9 +7611,13 @@ const server = http.createServer(async (req, res) => {
         quantity: quantity256,
         design_style: designStyle256,
         lettering_color: lettering256,
+        // Round 258 (Studio v3): every new order enters the
+        // design-approval flow at its first step — the custom
+        // design is built after the order and approved by email.
+        design_status: "awaiting_design",
       };
-      const info = db.prepare(`INSERT INTO hype_frame_orders(highlight_id,athlete_id,print_image,custom_name,jersey,branding,apparel,side,image_style,avatar_generated,colorway,size,guardian_name,guardian_email,placement,back_text,back_text_custom,name_mode,design_label,quantity,design_style,lettering_color)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(order.highlight_id, order.athlete_id, order.print_image, order.custom_name, order.jersey, order.branding, order.apparel, order.side, order.image_style, order.avatar_generated, order.colorway, order.size, order.guardian_name, order.guardian_email, order.placement, order.back_text, order.back_text_custom, order.name_mode, order.design_label, order.quantity, order.design_style, order.lettering_color);
+      const info = db.prepare(`INSERT INTO hype_frame_orders(highlight_id,athlete_id,print_image,custom_name,jersey,branding,apparel,side,image_style,avatar_generated,colorway,size,guardian_name,guardian_email,placement,back_text,back_text_custom,name_mode,design_label,quantity,design_style,lettering_color,design_status)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(order.highlight_id, order.athlete_id, order.print_image, order.custom_name, order.jersey, order.branding, order.apparel, order.side, order.image_style, order.avatar_generated, order.colorway, order.size, order.guardian_name, order.guardian_email, order.placement, order.back_text, order.back_text_custom, order.name_mode, order.design_label, order.quantity, order.design_style, order.lettering_color, order.design_status);
       if (imgProblem) console.error(`hype-frame order ${Number(info.lastInsertRowid)} saved WITHOUT its print image: ${imgProblem}`);
       // Round 200: with the Shopify handoff ON, the order starts
       // as awaiting_payment and the owner email is DEFERRED to the
@@ -7434,7 +7641,7 @@ const server = http.createServer(async (req, res) => {
       // review line in its confirmation copy — the request is
       // in, and production starts once the play clears its
       // safety review. Approved plays keep the classic line.
-      return sendJson(res, 201, { ok: true, id: Number(info.lastInsertRowid), status: "pending-guardian", imageSaved: !!imgName, backTextToEmbroider: hfBackTextToEmbroider197(order), message: linkLive249(play) ? "Request received — we'll email the parent/guardian to confirm before anything is printed. Production starts once this play clears its safety review." : "Request received — we'll email the parent/guardian to confirm before anything is printed." });
+      return sendJson(res, 201, { ok: true, id: Number(info.lastInsertRowid), status: "pending-guardian", designStatus: "awaiting_design", imageSaved: !!imgName, backTextToEmbroider: hfBackTextToEmbroider197(order), message: linkLive249(play) ? "Request received — we'll email the parent/guardian to confirm before anything is printed. Production starts once this play clears its safety review." : "Request received — we'll email the parent/guardian to confirm before anything is printed." });
     }
 
     // ---- Round 100: Daily Battle ----
@@ -7950,7 +8157,11 @@ const server = http.createServer(async (req, res) => {
       if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
       const rows = db.prepare(`SELECT o.*, h.title AS play_title FROM hype_frame_orders o
         LEFT JOIN highlights h ON h.id=o.highlight_id ORDER BY o.id DESC`).all();
-      return sendJson(res, 200, { requests: rows.map((o) => ({ ...o, branding: !!o.branding, back_text_reviewed: !!o.back_text_reviewed, backTextToEmbroider: hfBackTextToEmbroider197(o), imageUrl: `/api/owner/hype-frames/${o.id}/image` })) });
+      // Round 258: the family's proof token and the proof file
+      // names never leave the server in this list — the view gets
+      // the approval state, the family's note, and a has-proof
+      // flag; the proof bytes ride the dedicated endpoints below.
+      return sendJson(res, 200, { requests: rows.map((o) => { const { proof_token, proof_image, proof_hoodie, ...rest } = o; return { ...rest, branding: !!o.branding, back_text_reviewed: !!o.back_text_reviewed, backTextToEmbroider: hfBackTextToEmbroider197(o), imageUrl: `/api/owner/hype-frames/${o.id}/image`, hasProof258: !!(proof_image || proof_hoodie) }; }) });
     }
     // ---- Owner: bottle drop notifications (owner-authorized ONLY) ----
     // The only place drop-notify emails are ever returned. Counts are
@@ -7995,6 +8206,139 @@ const server = http.createServer(async (req, res) => {
       // this same filename.
       res.writeHead(200, { "content-type": "image/png", "content-disposition": `attachment; filename="hypeframe-order-${o.id}.png"`, "content-length": fs.statSync(file).size, "cache-control": "private, no-store" });
       return fs.createReadStream(file).pipe(res);
+    }
+    // ---- Round 258 (Studio v3): design approval — owner proof
+    // images (the stored design + the hoodie proof render),
+    // served owner-only like the print image above. ----
+    const hfProofImgMatch258 = p.match(/^\/api\/owner\/hype-frames\/(\d+)\/(proof-image|proof-hoodie)$/);
+    if (hfProofImgMatch258 && req.method === "GET") {
+      if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
+      const o = db.prepare("SELECT * FROM hype_frame_orders WHERE id=?").get(Number(hfProofImgMatch258[1]));
+      const fname = o ? (hfProofImgMatch258[2] === "proof-hoodie" ? o.proof_hoodie : o.proof_image) : "";
+      const file = fname ? path.join(HYPEFRAME_DIR, path.basename(fname)) : "";
+      if (!o || !file || !fs.existsSync(file) || !fs.statSync(file).isFile()) return sendJson(res, 404, { ok: false, message: "Proof image not found." });
+      res.writeHead(200, { "content-type": "image/png", "content-length": fs.statSync(file).size, "cache-control": "private, no-store" });
+      return fs.createReadStream(file).pipe(res);
+    }
+    // ---- Round 258: attach a proof to an order. The design
+    // image comes from the house maker (the Generate action, or
+    // a design the owner made through the same maker and saved);
+    // the hoodie render is composed in the Owner view. Storing a
+    // NEW design resets any standing decision — an approval is
+    // for the design the family actually saw. ----
+    const hfProofAttachMatch258 = p.match(/^\/api\/owner\/hype-frames\/(\d+)\/proof$/);
+    if (hfProofAttachMatch258 && req.method === "POST") {
+      if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
+      const o = db.prepare("SELECT * FROM hype_frame_orders WHERE id=?").get(Number(hfProofAttachMatch258[1]));
+      if (!o) return sendJson(res, 404, { ok: false, message: "That order isn't on file." });
+      let body = null;
+      try { body = JSON.parse((await readBody(req, 16 * 1024 * 1024)).toString("utf8") || "{}"); } catch { body = null; }
+      if (!body || (!body.designImage && !body.hoodieImage)) return sendJson(res, 400, { ok: false, message: "Send a designImage and/or a hoodieImage (PNG data URLs)." });
+      if (body.designImage) {
+        const saved = hfProofSaveImage258(body.designImage, `proof-design-${o.id}`);
+        if (!saved.name) return sendJson(res, 400, { ok: false, message: "The design image couldn't be stored: " + saved.problem });
+        db.prepare("UPDATE hype_frame_orders SET proof_image=?, design_status='awaiting_design', proof_decision_at='', proof_note='' WHERE id=?").run(saved.name, o.id);
+      }
+      if (body.hoodieImage) {
+        const savedH = hfProofSaveImage258(body.hoodieImage, `proof-hoodie-${o.id}`);
+        if (!savedH.name) return sendJson(res, 400, { ok: false, message: "The hoodie proof render couldn't be stored: " + savedH.problem });
+        db.prepare("UPDATE hype_frame_orders SET proof_hoodie=? WHERE id=?").run(savedH.name, o.id);
+      }
+      const fresh = db.prepare("SELECT design_status FROM hype_frame_orders WHERE id=?").get(o.id);
+      return sendJson(res, 200, { ok: true, id: o.id, designStatus: fresh.design_status || "awaiting_design", hasProof: true });
+    }
+    // ---- Round 258: generate the proof design with the EXISTING
+    // server-side maker (runHfAvatar206 — the same pipeline the
+    // studio used, now backstage) from the order's play + style +
+    // lettering + personalization. The frame source is the play's
+    // own poster on file (photo plays: the photo itself); a play
+    // with neither (link plays) gets a clear 422 — the Attach
+    // path is the way for those. The design is stored on the
+    // order here; the Owner view composes the hoodie render from
+    // it and stores that through the attach endpoint. ----
+    const hfProofGenMatch258 = p.match(/^\/api\/owner\/hype-frames\/(\d+)\/generate-proof$/);
+    if (hfProofGenMatch258 && req.method === "POST") {
+      if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
+      const o = db.prepare("SELECT * FROM hype_frame_orders WHERE id=?").get(Number(hfProofGenMatch258[1]));
+      if (!o) return sendJson(res, 404, { ok: false, message: "That order isn't on file." });
+      if (!hfAvatarConfigured206()) return sendJson(res, 503, { ok: false, message: "The design maker isn't switched on right now — attach a proof image instead." });
+      const play = db.prepare("SELECT * FROM highlights WHERE id=?").get(o.highlight_id);
+      if (!play) return sendJson(res, 404, { ok: false, message: "The order's play isn't on file." });
+      let frameFile = "", frameMime = "image/jpeg";
+      const localFile = (url) => { const b = path.basename(String(url || "")); return b ? path.join(UPLOAD_DIR, b) : ""; };
+      if (play.media_kind === "file" && String(play.mime || "").startsWith("image/")) { frameFile = localFile(play.media_url); frameMime = String(play.mime); }
+      else if (play.poster_url && String(play.poster_url).startsWith("/uploads/")) { frameFile = localFile(play.poster_url); frameMime = frameFile.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg"; }
+      if (!frameFile || !fs.existsSync(frameFile)) return sendJson(res, 422, { ok: false, message: "No frame is on file for this play (a link play, or no poster yet) — attach a proof image made with the maker instead." });
+      let frameBuf;
+      try { frameBuf = fs.readFileSync(frameFile); } catch { return sendJson(res, 422, { ok: false, message: "The play's frame couldn't be read — attach a proof image instead." }); }
+      if (!frameBuf.length || frameBuf.length > HF_AVATAR_MAX206) return sendJson(res, 422, { ok: false, message: "The play's frame is too large for the maker — attach a proof image instead." });
+      // The maker's tone slot anchors blue / pink only; the
+      // offline build follows the family's lettering pick (Pink
+      // → the pink anchor; anything else → the blue anchor) —
+      // the order record carries no tone of its own.
+      const design258 = hfAvatarDesign218({ nameMode: o.name_mode || o.back_text || "name", name: o.custom_name || "", number: o.jersey || "", customText: o.back_text_custom || "", label: o.design_label || "", tone: o.lettering_color === "Pink" ? "pink" : "blue", style: o.design_style || "brush" });
+      let image;
+      try { image = await runHfAvatar206(frameBuf, frameMime, design258); }
+      catch (e) { console.error("hype-frame proof generation failed:", e.message); return sendJson(res, 502, { ok: false, message: "The design maker couldn't finish that one — try again, or attach a proof image." }); }
+      const saved = hfProofSaveImage258(image, `proof-design-${o.id}`);
+      if (!saved.name) return sendJson(res, 500, { ok: false, message: "The design was made but couldn't be stored: " + saved.problem });
+      db.prepare("UPDATE hype_frame_orders SET proof_image=?, design_status='awaiting_design', proof_decision_at='', proof_note='' WHERE id=?").run(saved.name, o.id);
+      return sendJson(res, 200, { ok: true, id: o.id, designStatus: "awaiting_design", designImage: image });
+    }
+    // ---- Round 258: send the proof — mints a fresh token (the
+    // previous send's links die), flips the order to proof_sent,
+    // and emails the family their approval page. ----
+    const hfProofSendMatch258 = p.match(/^\/api\/owner\/hype-frames\/(\d+)\/send-proof$/);
+    if (hfProofSendMatch258 && req.method === "POST") {
+      if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
+      const o = db.prepare("SELECT * FROM hype_frame_orders WHERE id=?").get(Number(hfProofSendMatch258[1]));
+      if (!o) return sendJson(res, 404, { ok: false, message: "That order isn't on file." });
+      if (!o.proof_image) return sendJson(res, 400, { ok: false, message: "Attach or generate a proof first — there's no design to send yet." });
+      if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return sendJson(res, 503, { ok: false, message: "Email isn't configured on the server, so no proof email can go out. The proof stays stored on the order." });
+      const play = db.prepare("SELECT * FROM highlights WHERE id=?").get(o.highlight_id) || {};
+      const token = crypto.randomBytes(24).toString("hex");
+      const now = new Date().toISOString();
+      db.prepare("UPDATE hype_frame_orders SET proof_token=?, design_status='proof_sent', proof_sent_at=?, proof_decision_at='', proof_note='' WHERE id=?").run(token, now, o.id);
+      const fresh = { ...o, proof_token: token, design_status: "proof_sent", proof_sent_at: now };
+      hfSendProofEmail258(fresh, play);
+      return sendJson(res, 200, { ok: true, id: o.id, designStatus: "proof_sent" });
+    }
+    // ---- Round 258: the family's approval page. The token is
+    // the ONLY key (unguessable, stored on the order, rotated on
+    // every send, good for nothing else — not a moderation link,
+    // no login). A decision POST records the latest decision +
+    // timestamp and notifies the owner inbox. ----
+    const hfApproveMatch258 = p.match(/^\/hf-approve\/([a-f0-9]{48})(\/proof\.png|\/approve|\/changes)?$/);
+    if (hfApproveMatch258) {
+      const o = db.prepare("SELECT * FROM hype_frame_orders WHERE proof_token=?").get(hfApproveMatch258[1]);
+      if (!o) return sendHtml(res, 404, hfApprovalNotFound258());
+      const play = db.prepare("SELECT * FROM highlights WHERE id=?").get(o.highlight_id) || {};
+      const sub = hfApproveMatch258[2] || "";
+      if (sub === "/proof.png" && req.method === "GET") {
+        const fname = o.proof_hoodie || o.proof_image;
+        const file = fname ? path.join(HYPEFRAME_DIR, path.basename(fname)) : "";
+        if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) return sendHtml(res, 404, hfApprovalNotFound258());
+        res.writeHead(200, { "content-type": "image/png", "content-length": fs.statSync(file).size, "cache-control": "private, no-store" });
+        return fs.createReadStream(file).pipe(res);
+      }
+      if (sub === "" && req.method === "GET") return sendHtml(res, 200, hfApprovalPage258(o, play, ""));
+      if (sub === "/approve" && req.method === "POST") {
+        const now = new Date().toISOString();
+        db.prepare("UPDATE hype_frame_orders SET design_status='approved', proof_decision_at=?, proof_note='' WHERE id=?").run(now, o.id);
+        notifyOwnerAlert200(`HighlightHype: design APPROVED — order #${o.id} (${play.title || "play " + o.highlight_id})`,
+          `The family approved the custom design for order #${o.id}.\n\nPlay: ${play.title || ""} (Play ID: ${o.highlight_id})\nStyle: ${o.design_style || "brush"} · Lettering: ${o.lettering_color || ""}\nGarment: ${o.colorway} · Size: ${o.size || ""} · ${o.side === "front" ? "Front" : "Back"} print · Qty ${o.quantity || 1}\nParent/guardian: ${o.guardian_email}\n\nCleared for production, subject to the order's usual confirmation flow.`);
+        return sendHtml(res, 200, hfApprovalPage258({ ...o, design_status: "approved", proof_decision_at: now, proof_note: "" }, play, "Thank you — your approval is recorded. We'll get your hoodie made."));
+      }
+      if (sub === "/changes" && req.method === "POST") {
+        const params = new URLSearchParams((await readBody(req)).toString("utf8"));
+        const note = String(params.get("note") || "").trim().slice(0, 600);
+        const now = new Date().toISOString();
+        db.prepare("UPDATE hype_frame_orders SET design_status='changes_requested', proof_decision_at=?, proof_note=? WHERE id=?").run(now, note, o.id);
+        notifyOwnerAlert200(`HighlightHype: design changes requested — order #${o.id} (${play.title || "play " + o.highlight_id})`,
+          `The family asked for changes to the custom design for order #${o.id}.\n\nPlay: ${play.title || ""} (Play ID: ${o.highlight_id})\nTheir note: ${note || "(no note)"}\nParent/guardian: ${o.guardian_email}\n\nRebuild the design in Owner view, attach the new proof, and Send proof again.`);
+        return sendHtml(res, 200, hfApprovalPage258({ ...o, design_status: "changes_requested", proof_decision_at: now, proof_note: note }, play, "Thank you — your note is with us. We'll fix the design and email you a new proof."));
+      }
+      return sendHtml(res, 404, hfApprovalNotFound258());
     }
     if (p === "/api/owner/reports" && req.method === "GET") {
       if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
