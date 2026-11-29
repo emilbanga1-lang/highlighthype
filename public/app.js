@@ -6066,11 +6066,10 @@ function hfGarmentSync206() {
   // behind the same geometry when it lands.
   const show = !!(hfState.play || (hfState.frozen && hfState.printDataUrl));
   wrap.hidden = !show;
-  // Round 260: the preview's side column (the Front/Back flip
-  // + the other-side card) stands with the garment — hidden
-  // whenever it is.
-  const stageSide260 = $("#hfStageSide260");
-  if (stageSide260) stageSide260.hidden = !show;
+  // Round 263: the R260 side column is gone — the Front/Back
+  // flip and the other-side card ride ON the stage as overlays
+  // inside this wrap, so they stand and hide with it; nothing
+  // separate to sync here anymore.
   if (!show) return;
   // Round 262 (2026-11-28, Emil): the configurator's stage
   // and side card wear FIXED SAMPLES cropped from his mockup
@@ -13887,6 +13886,7 @@ function homeBattleTeaser255(r) {
   const side = (p) => `<span class="hb255-side" data-play-id="${p.id}">${homePosterMedia230(p, ' fetchpriority="high" decoding="async"')}<span class="hb255-name">${esc(homeAthleteLabel230(p))}</span></span>`;
   return `<button type="button" class="hb255-teaser" onclick="homeBattleOpen255()" aria-label="Open today's battle — ${esc(homeAthleteLabel230(r.a))} versus ${esc(homeAthleteLabel230(r.b))}">
     <span class="hb255-label">Today's Battle</span>
+    <span class="hb255-fun263">Just for fun</span>
     <span class="hb255-row">${side(r.a)}<span class="hb255-vs" aria-hidden="true">VS</span>${side(r.b)}</span>
     <span class="hb255-cta">${r.yourPick ? "Your pick is in — tap to view" : "Tap to play"} <span aria-hidden="true">→</span></span>
   </button>`;
@@ -14045,7 +14045,7 @@ function renderHomeFeatured230() {
         <span class="feat230-eyebrow">Featured Play · ${CROWN227} Currently #1</span>
         <h3 class="feat230-title"><span class="who">${esc(label)}</span> · ${esc(shortTitle(h.title))}</h3>
         <p class="feat230-sub">${esc(cap(h.sport))}</p>
-        <div class="feat230-standing"><span class="race">🏆 Hype of the Month${monthName ? ` · ${monthName}` : ""}</span><br><b>${esc(label)} leads with ${votes} vote${votes === 1 ? "" : "s"}</b> · Win a homepage feature, a social shoutout and free swag.</div>
+        <div class="feat230-standing"><b>${esc(label)} leads with ${votes} vote${votes === 1 ? "" : "s"}</b></div>
         <div class="feat230-vote">${voteBtn}</div>
       </div>
     </div>

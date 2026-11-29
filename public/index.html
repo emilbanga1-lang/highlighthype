@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=245" />
+<link rel="stylesheet" href="styles.css?v=246" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -683,7 +683,15 @@
      section now (it sat inside More Highlights through
      Round 252), and Today's Battle first renders as a
      compact VS teaser — the full matchup opens in place on
-     tap (homeBattleOpen255 in app.js). -->
+     tap (homeBattleOpen255 in app.js).
+     →263 (2026-11-29): Emil's five fixes — Hero → banner →
+     Featured Play → Leaderboard → More Highlights → the
+     board → the Hype Frame card → Today's Battle → footer.
+     The battle moved below the buy card, the duplicate
+     board-under strip, the closing upload section and the
+     trust strip are deleted, and the Featured card's
+     standing shrank to one line (the banner carries the
+     prize). -->
 <!-- Round 230: Featured Play + monthly standing — ONE combined
      card, rendered by renderHomeFeatured230 from
      CONTEST.entries[0] (the same #1 renderMonth features) with
@@ -758,21 +766,13 @@
   </div>
 </section>
 
-<!-- Round 230: Today's Battle — rendered by renderHomeBattle230
-     from d100.daily; its Vote buttons call the same
-     dailyPick100 as the Battles view's, so the pick is one
-     pick on both surfaces. Hidden on a no-battle day.
-     →255: the section sits after More Highlights in the new
-     order, and the body first renders a compact VS TEASER
-     (the pair's posters, a VS, "Tap to play") — a tap opens
-     the full matchup in place (homeBattleOpen255), with the
-     eyebrow + "Which play wins?" riding the opened render.
-     The full card is no longer the section's first paint. -->
-<section class="home-battle230 view-home" id="homeBattle230" hidden>
-  <div class="wrap">
-    <div id="homeBattleBody230"></div>
-  </div>
-</section>
+<!-- Round 263 (2026-11-29, Emil): the Today's Battle section
+     left this spot for a new home below the Hype Frame card
+     (merchTeaser125) — the homepage's four jobs (watch → vote
+     → leaderboard → buy) now run uninterrupted, and the
+     battle teaser sits under the buy card wearing a
+     "Just for fun" tag. The section markup lives at its new
+     home below. -->
 
 <!-- ============ DECK ============ -->
 <div class="deck view-home" id="deck">
@@ -1120,17 +1120,13 @@
       </div>
     </div>
 
-    <!-- Round 44 (2026-11-08): See all plays switches to the All
-         Hypes view. Round 53: it sits below Browse by Sport. -->
-    <div class="board-under" id="boardUnder">
-      <p class="see-all-row" id="seeAllRow"><a href="#deck" class="see-all-link" onclick="event.preventDefault();seeAllPlays()">See all plays →</a></p>
-      <!-- Round 83 (2026-11-09, Emil): the guidelines link moves
-           up onto this row — one compact row under the board
-           instead of its own row in the black gap. (The link
-           itself dates to Round 62: the rules that used to sit
-           in a strip above the board live behind it.) -->
-      <p class="guidelines-row"><button type="button" class="guidelines-link" onclick="openGuidelines()">Posting guidelines</button></p>
-    </div>
+    <!-- Round 263 (2026-11-29, Emil): the board-under strip
+         (the second see-all link + the "Posting
+         guidelines" row) is DELETED — the homepage offered the
+         same door twice (the More Highlights rail's end card,
+         "See all plays / Every hype on the board", is the one
+         that stays). "Posting guidelines" moved to the footer
+         links, wired to the same openGuidelines() modal below. -->
     <div class="guidelines-modal" id="guidelinesModal" hidden role="dialog" aria-modal="true" aria-label="Posting guidelines">
       <div class="play-detail-backdrop" onclick="closeGuidelines()"></div>
       <div class="guidelines-panel">
@@ -1632,43 +1628,47 @@
                       <img class="hf-garment-shade211" id="hfGarmentShade211" alt="" aria-hidden="true" hidden>
                       <img class="hf-garment-crest211" id="hfGarmentCrest211" src="/crest-watermark.png" alt="" aria-hidden="true" hidden>
                       <div class="hf-garment-backtext206" id="hfGarmentBackText206" hidden></div>
+                      <!-- Round 263 (2026-11-29, Emil, from his
+                           live phone screenshots): the Front/Back
+                           flip and the other-side card ride ON
+                           the stage as overlays — the pill at the
+                           stage's top-right, the card shrunk to a
+                           thumbnail at its bottom-right. The R260
+                           side column — a separate ~174px row
+                           under the stage on phones ("takes too
+                           much space — make it smaller or move
+                           it") — is GONE: the overlays add no
+                           height, and they hide with the garment
+                           wrap itself. Same ids, same wiring:
+                           hfGarmentSync206 syncs the flip by its
+                           group id and paints the card through
+                           hfSamplePaint262; wireHf260 flips on
+                           the card tap. Round 262 stands: both
+                           sides are the fixed mockup samples —
+                           the front wears the crest, the back the
+                           Kameron design. -->
+                      <div class="seg hf-garment-flip206 hf-flip-overlay263" id="hfGarmentFlip206" role="group" aria-label="Preview the front or back of the hoodie">
+                        <button type="button" data-hf-garment-view="front" aria-pressed="false">Front</button>
+                        <button type="button" data-hf-garment-view="back" aria-pressed="true">Back</button>
+                      </div>
+                      <div class="hf-sidecard260 hf-sidecard-overlay263" id="hfSideCard260" role="button" tabindex="0" aria-label="See the other side of the hoodie">
+                        <div class="hf-garment-stage206 hf-thumb-stage260" id="hfThumbStage260">
+                          <img class="hf-garment-img206" id="hfThumbImg260" alt="">
+                          <div class="hf-garment-printarea206" id="hfThumbPrintArea260">
+                            <img id="hfThumbPrint260" alt="">
+                            <div class="hf-layers256" id="hfLayersThumb260" hidden></div>
+                          </div>
+                          <img class="hf-garment-shade211" id="hfThumbShade260" alt="" aria-hidden="true" hidden>
+                          <img class="hf-garment-crest211" id="hfThumbCrest260" src="/crest-watermark.png" alt="" aria-hidden="true" hidden>
+                        </div>
+                        <span class="hf-sidecard-cap260" id="hfThumbCap260">Front</span>
+                      </div>
                     </div>
                     <!-- Round 260: the caption bar under the
                          stage is gone — Emil's screen carries no
                          caption there; the Review proofs keep
                          the honest sample caption. -->
                   </div>
-            </div>
-            <div class="hf-stage-side260" id="hfStageSide260" hidden>
-              <!-- Round 260: the Front/Back flip rides in the
-                   preview's side column, over the other-side
-                   card, as on Emil's screen. Same buttons, same
-                   data-hf-garment-view wiring (hfGarmentSync206
-                   syncs them by the group's own id). -->
-              <div class="seg hf-garment-flip206" id="hfGarmentFlip206" role="group" aria-label="Preview the front or back of the hoodie">
-                <button type="button" data-hf-garment-view="front" aria-pressed="false">Front</button>
-                <button type="button" data-hf-garment-view="back" aria-pressed="true">Back</button>
-              </div>
-              <!-- Round 260: the other-side card — a small
-                   render of the side the stage is NOT showing,
-                   flipped by tapping it (wireHf260). Round 262:
-                   both sides are the fixed mockup samples
-                   (hfSamplePaint262 in hfGarmentSync206) — the
-                   front sample wears the crest, the back sample
-                   the Kameron design. No video tile rides here
-                   — Emil took Change highlight out. -->
-              <div class="hf-sidecard260" id="hfSideCard260" role="button" tabindex="0" aria-label="See the other side of the hoodie">
-                <div class="hf-garment-stage206 hf-thumb-stage260" id="hfThumbStage260">
-                  <img class="hf-garment-img206" id="hfThumbImg260" alt="">
-                  <div class="hf-garment-printarea206" id="hfThumbPrintArea260">
-                    <img id="hfThumbPrint260" alt="">
-                    <div class="hf-layers256" id="hfLayersThumb260" hidden></div>
-                  </div>
-                  <img class="hf-garment-shade211" id="hfThumbShade260" alt="" aria-hidden="true" hidden>
-                  <img class="hf-garment-crest211" id="hfThumbCrest260" src="/crest-watermark.png" alt="" aria-hidden="true" hidden>
-                </div>
-                <span class="hf-sidecard-cap260" id="hfThumbCap260">Front</span>
-              </div>
             </div>
           </div>
         </div>
@@ -2170,6 +2170,26 @@
   </div>
 </div>
 
+<!-- Round 263 (2026-11-29, Emil): Today's Battle — rendered
+     by renderHomeBattle230 from d100.daily; its Vote buttons
+     call the same dailyPick100 as the Battles view's, so the
+     pick is one pick on both surfaces. Hidden on a no-battle
+     day. The body first renders a compact VS TEASER (the
+     pair's posters, a VS, "Tap to play") — a tap opens the
+     full matchup in place (homeBattleOpen255), with the
+     eyebrow + "Which play wins?" riding the opened render.
+     →263: the section sits here now, below the Hype Frame
+     card — it used to sit between More Highlights and the
+     board, interrupting the homepage's four jobs (watch →
+     vote → leaderboard → buy); the teaser now also wears a
+     small "Just for fun" tag (homeBattleTeaser255) so nobody
+     mistakes a pick for a contest vote. Behavior unchanged. -->
+<section class="home-battle230 view-home" id="homeBattle230" hidden>
+  <div class="wrap">
+    <div id="homeBattleBody230"></div>
+  </div>
+</section>
+
 <!-- ============ THE STORE ============ -->
 <section class="shop" id="shop">
   <div class="wrap">
@@ -2603,41 +2623,17 @@
   </div>
 </div>
 
-<!-- ============ FINAL CTA ============ -->
-<!-- Round 60 (2026-11-08, Emil's bottom-of-page mock): Rep The
-     Hype leads into this one short closer — a single question and
-     the Submit button. The video-backed "Hype is earned." band
-     retired; the slogan lives on in the collections. -->
-<div class="final view-home">
-  <div class="wrap">
-    <h2>Have a play to share?</h2>
-    <a class="btn btn-lime btn-final" href="#post" data-submit-link>Post a Play</a>
-  </div>
-</div>
+<!-- ============ FINAL CTA — Round 263 (2026-11-29, Emil):
+     the closing upload section is DELETED. Upload was
+     asked twice on the homepage (the header's "+ Post a Play"
+     pill and this section); the header pill stays as the single
+     upload entry. ============ -->
 
-<!-- ============ TRUST STRIP ============ -->
-<div class="trust view-home">
-  <div class="wrap">
-    <div class="t">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8z"/></svg>
-      <div>
-        <h3>Every Athlete Has a Moment</h3>
-        <p>The first goal, the diving catch, the personal best — not just the MVP.</p>
-      </div>
-    </div>
-    <div class="t">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.7"/><path d="M15.8 14.9c2.3.2 4 1.6 4.6 4.1"/></svg>
-      <div>
-        <h3>The Hype Generation</h3>
-        <p>A community young athletes are excited to wear, share, and belong to.</p>
-      </div>
-    </div>
-    <!-- Round 249: the third card (the safe, parent-managed
-         keepsake card) moved off this athlete-facing strip to
-         About + My Plays, its parent-voice homes. The two
-         athlete cards above stay. -->
-  </div>
-</div>
+<!-- ============ TRUST STRIP — Round 263 (2026-11-29, Emil):
+     the brand statements block (the two athlete-facing
+     statements that closed the page) is DELETED from the
+     homepage — the hero already says it, and the copy lives
+     on untouched wherever else it stands (Our Story). ============ -->
 
 <footer>
   <div class="wrap">
@@ -2672,7 +2668,11 @@
       <!-- Round 174 (2026-11-14, Emil): Our Story joins the
            footer row too — both doors for the About page,
            the ☰ menu above and this row here. -->
-      <div style="margin-top:4px"><a href="mailto:hello@highlighthype.com">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/about">Our Story</a></div>
+      <!-- Round 263 (2026-11-29, Emil): Posting guidelines joins
+           the footer row — its old home (the board-under strip)
+           was deleted as the duplicate see-all door; the button
+           opens the same guidelines modal it always has. -->
+      <div class="foot-links263" style="margin-top:4px"><a href="mailto:hello@highlighthype.com">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <button type="button" class="foot-guidelines263" onclick="openGuidelines()">Posting guidelines</button> · <a href="/about">Our Story</a></div>
     </div>
   </div>
 </footer>
@@ -2789,6 +2789,6 @@
   </div>
 </div>
 
-<script src="app.js?v=255"></script>
+<script src="app.js?v=256"></script>
 </body>
 </html>
