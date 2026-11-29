@@ -43,9 +43,17 @@
 //   C. API (a v3 order lands awaiting_design with side back;
 //   a sample play's order is refused). D. REAL-TAP Chromium
 //   (desktop two-pane + phone stack, the toggle/thumbnail
-//   swap, defaults, instant layered updates, the Review gate
-//   + submit, sample tiles carry no Frame button).
-// Pins: app.js v253 / styles v243. server.js UNCHANGED.
+//   swap, defaults, the composed print's layered updates, the
+//   Review gate + submit, sample tiles carry no Frame button).
+// Pins: app.js v255 / styles v245 (bumped mechanically each
+// round; current at Round 262). server.js UNCHANGED.
+// →262 (2026-11-28, Emil): the studio's images became his
+// mockup crops — the assertions below that pinned the R260
+// composed samples on the cards and the live layered words /
+// crest overlays on the configurator stage + thumbnail were
+// updated removed-by-spec where they appear (tagged →262);
+// the composed-print contract itself is unchanged and still
+// asserted here and in test-r262.
 // Run: node test-r260.js — exits non-zero on failure.
 import fs from "node:fs";
 import path from "node:path";
@@ -66,7 +74,7 @@ const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 const studio = home.slice(home.indexOf('id="hfStudio"'), home.indexOf('id="hfThanks250"'));
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v253 / styles v243 (Round 260)");
+assert(home.includes('src="app.js?v=255"') && home.includes('href="styles.css?v=245"'), "A: asset pins — app.js v255 / styles v245 (Round 260, bumped →262)");
 // The header, as pictured.
 assert(studio.includes('class="hf-head260"') && studio.includes('<h3 class="hf-title260">Hype Frame Studio</h3>'), "A: the studio header carries 'Hype Frame Studio'");
 assert(studio.includes('<p class="hf-tag260"><span class="hf-rule260" aria-hidden="true"></span><span class="hf-tag-text260">Your moment. Your hoodie.</span><span class="hf-rule260" aria-hidden="true"></span></p>'), "A: the tagline 'Your moment. Your hoodie.' is flanked by gold rules");
@@ -82,13 +90,13 @@ assert(studio.includes('class="hf-v2-256"') && studio.includes('class="hf-v2-pre
 }
 // Step 1: the Kameron cards.
 for (const st of ["ombre", "brush", "vintage", "varsity"]) {
-  assert(studio.includes(`src="/hf-sample-${st}260.jpg"`), `A: the ${st} card carries the Kameron sample asset (260)`);
-  assert(fs.existsSync(path.join(ROOT, "public", `hf-sample-${st}260.jpg`)), `A: public/hf-sample-${st}260.jpg ships`);
+  assert(studio.includes(`src="/hf-sample-${st}262.jpg"`), `A: the ${st} card carries the Kameron sample asset (262 — Emil's mockup tile; →262 removed-by-spec: the R260 composed treatment is replaced by his illustrated artwork)`);
+  assert(fs.existsSync(path.join(ROOT, "public", `hf-sample-${st}262.jpg`)), `A: public/hf-sample-${st}262.jpg ships`);
   assert(!studio.includes(`hf-sample-${st}258.jpg`), `A: no 258 (ALEX) sample is referenced any more`);
 }
 {
-  const bytes = ["ombre", "brush", "vintage", "varsity"].map((st) => fs.readFileSync(path.join(ROOT, "public", `hf-sample-${st}260.jpg`)));
-  assert(new Set(bytes.map((b) => b.toString("base64"))).size === 4, "A: the four Kameron treatments are four genuinely different designs");
+  const bytes = ["ombre", "brush", "vintage", "varsity"].map((st) => fs.readFileSync(path.join(ROOT, "public", `hf-sample-${st}262.jpg`)));
+  assert(new Set(bytes.map((b) => b.toString("base64"))).size === 4, "A: the four Kameron mockup tiles are four genuinely different designs (→262)");
   assert(fs.existsSync(path.join(ROOT, "public", "hf-sample-scene260.jpg")), "A: the Kameron sample scene ships (the preview's art source — a crop of play 75's fence-cleaned poster)");
   assert(appJs.includes('const HF_SAMPLE_SCENE260 = "/hf-sample-scene260.jpg"'), "A: app.js seeds the preview from the Kameron scene asset");
   assert(!appJs.includes("HF_SAMPLE_SCENE258"), "A: the 258 scene seam is retired");
@@ -105,7 +113,7 @@ assert(studio.includes('id="hfThumbImg260"') && studio.includes('id="hfThumbPrin
 {
   const flip = studio.slice(studio.indexOf('id="hfGarmentFlip206"'), studio.indexOf('id="hfGarmentFlip206"') + 600);
   assert(/data-hf-garment-view="back" aria-pressed="true"/.test(flip) && /data-hf-garment-view="front" aria-pressed="false"/.test(flip), "A: Back is the toggle's pressed side by default");
-  assert(appJs.includes("#hfLayersThumb260"), "A: the layered words sync onto the side thumbnail too");
+  assert(appJs.includes("#hfLayersThumb260") && appJs.includes("hfSamplePaint262"), "A: the thumbnail layer seam remains in the sync list, but the →262 sample painter keeps it hidden — the thumbnail wears the fixed mockup sample, not live layers (removed-by-spec →262)");
   assert(appJs.includes('wireHf260'), "A: the side card + quantity stepper wiring ships");
 }
 // Step 5: size guide at the head + the qty stepper in the step.
@@ -322,13 +330,13 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       assert(S.title === "Hype Frame Studio" && /Archivo/.test(S.titleFont), "D: the header renders 'Hype Frame Studio' in the heavy display face");
       assert(S.prev && S.pane && S.pane.x > S.prev.x && Math.abs(S.pane.y - S.prev.y) < 40, "D: desktop lays the two panes side by side (preview left, controls right)");
       assert(JSON.stringify(S.steps) === JSON.stringify(["style", "pers", "letter", "hoodie", "size"]), "D: the pane's five steps render in the mockup's order");
-      assert(S.cards.length === 4 && S.cards[0].src === "/hf-sample-ombre260.jpg" && S.cards[1].src === "/hf-sample-brush260.jpg" && S.cards[2].src === "/hf-sample-vintage260.jpg" && S.cards[3].src === "/hf-sample-varsity260.jpg", "D: the four style cards carry the Kameron 260 samples");
+      assert(S.cards.length === 4 && S.cards[0].src === "/hf-sample-ombre262.jpg" && S.cards[1].src === "/hf-sample-brush262.jpg" && S.cards[2].src === "/hf-sample-vintage262.jpg" && S.cards[3].src === "/hf-sample-varsity262.jpg", "D: the four style cards carry the Kameron 262 mockup tiles (→262)");
       assert(S.cards[0].label === "Ombré" && S.cards[1].label === "Brush" && S.cards[2].label === "Vintage" && S.cards[3].label === "Varsity", "D: each card names its style beside the artwork");
       assert(S.cards[0].y === S.cards[1].y && S.cards[2].y === S.cards[3].y && S.cards[2].y > S.cards[0].y && S.cards[0].x === S.cards[2].x, "D: the style grid is 2×2");
       assert(S.cards[1].pressed === "true", "D: Brush (the entry default) is the selected card");
       assert(S.view === "back" && S.side === "back", "D: the studio opens on the Back view; the order side is back");
       assert(S.thumbCap === "Front", `D: the side card is captioned for the other side (cap = ${S.thumbCap})`);
-      assert(S.thumbCrest === true && S.stageCrest === false, `D: the crest rides the front thumbnail, not the back stage (thumb ${S.thumbCrest} / stage ${S.stageCrest})`);
+      assert(S.thumbCrest === false && S.stageCrest === false, "D: →262 the crest OVERLAY elements stand down on stage and thumbnail alike — the crest is inside the front sample image now (removed-by-spec, Emil 2026-11-28)");
       assert(S.thumbPrint === false, "D: the front thumbnail carries no print (crest only)");
       assert(S.mode === "name_number" && S.nameVal.includes("Nicholas"), "D: personalization defaults to Name + number, the name filled from the entry play");
       assert(S.video === false && S.changePlay === false, "D: no video tile and no Change highlight in the studio");
@@ -339,21 +347,24 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       // The toggle/thumbnail swap.
       await page.locator("#hfSideCard260").click();
       await page.waitForTimeout(400);
-      const F = await page.evaluate(() => ({ view: hfState.garmentView206, thumbCap: document.querySelector("#hfThumbCap260").textContent, stageCrest: !document.querySelector("#hfGarmentCrest211").hidden, thumbPrint: !document.querySelector("#hfThumbPrintArea260").hidden }));
-      assert(F.view === "front" && F.thumbCap === "Back" && F.stageCrest === true && F.thumbPrint === true, "D: tapping the side card swaps stage and thumbnail (front on stage with its crest; the back design rides the thumbnail)");
+      const F = await page.evaluate(() => ({ view: hfState.garmentView206, thumbCap: document.querySelector("#hfThumbCap260").textContent, stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src"), thumbSrc: document.querySelector("#hfThumbImg260").getAttribute("src") }));
+      assert(F.view === "front" && F.thumbCap === "Back" && F.stageSrc === "/hf-sample-front262.jpg" && F.thumbSrc === "/hf-sample-stage262.jpg", "D: tapping the side card swaps the samples (→262: the front sample takes the stage; the Kameron back sample rides the thumbnail)");
       await page.locator('#hfGarmentFlip206 [data-hf-garment-view="back"]').click();
       await page.waitForTimeout(400);
-      const B = await page.evaluate(() => ({ view: hfState.garmentView206, thumbCap: document.querySelector("#hfThumbCap260").textContent }));
-      assert(B.view === "back" && B.thumbCap === "Front", "D: the toggle's Back pill returns the stage to the back");
+      const B = await page.evaluate(() => ({ view: hfState.garmentView206, thumbCap: document.querySelector("#hfThumbCap260").textContent, stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src") }));
+      assert(B.view === "back" && B.thumbCap === "Front" && B.stageSrc === "/hf-sample-stage262.jpg", "D: the toggle's Back pill returns the stage to the Kameron sample (→262)");
 
-      // Instant layered updates (the R256 contract, preserved).
+      // The composed print still re-treats on a style tap (the
+      // order + Review contract), but →262 the STAGE is a fixed
+      // sample: neither a style tap nor a lettering pick
+      // repaints it (Emil's fixed-stage call, 2026-11-28).
       const art0 = await page.evaluate(() => hfState.artDataUrl256);
       await page.locator('#hfStyleCards256 [data-hf-style256="varsity"]').click();
-      const artV = await page.evaluate((a) => ({ now: hfState.artDataUrl256, changed: hfState.artDataUrl256 !== a }), art0);
-      assert(artV.changed, "D: the Varsity tap re-treats the preview over the same Kameron scene");
+      const artV = await page.evaluate((a) => ({ now: hfState.artDataUrl256, changed: hfState.artDataUrl256 !== a, stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src") }), art0);
+      assert(artV.changed && artV.stageSrc === "/hf-sample-stage262.jpg", "D: the Varsity tap re-treats the composed print while the stage keeps the fixed Kameron sample (→262)");
       await page.locator('#hfLetters256 [data-hf-letter256="Pink"]').click();
-      const pink = await page.evaluate((a) => ({ same: hfState.artDataUrl256 === a, svg: document.querySelector("#hfLayers256").innerHTML, thumbSvg: document.querySelector("#hfLayersThumb260").innerHTML }), artV.now);
-      assert(pink.same && pink.svg.includes("#f00080") && pink.thumbSvg.includes("#f00080"), "D: Pink recolors the layered words on the stage AND the thumbnail — the art layer is byte-identical");
+      const pink = await page.evaluate((a) => ({ same: hfState.artDataUrl256 === a, stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src"), thumbSrc: document.querySelector("#hfThumbImg260").getAttribute("src") }), artV.now);
+      assert(pink.same && pink.stageSrc === "/hf-sample-stage262.jpg" && pink.thumbSrc === "/hf-sample-front262.jpg", "D: Pink recolors the composed print's words only — the stage + thumbnail samples are byte-stable (→262; live layered words on the configurator are removed-by-spec)");
 
       // Quantity in the size step, synced to Review.
       await page.locator("#hfQtyPlus260").click();

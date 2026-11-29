@@ -74,7 +74,7 @@ function solidPng(w, h, r, g, b) {
 const DESIGN_MAGENTA = solidPng(24, 30, 255, 0, 255).toString("base64");
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v253 / styles v243 (→260 pin bump; v252/v241 at Round 258)");
+assert(home.includes('src="app.js?v=255"') && home.includes('href="styles.css?v=245"'), "A: asset pins — app.js v253 / styles v243 (→260 pin bump; v252/v241 at Round 258)");
 // Scope A removals: none of the v2 working surfaces render in
 // the customer studio any more (Emil's 19:15/19:17 direction).
 for (const gone of ['id="hfImageStyles"', 'id="hfAvatarCard244"', 'id="hfAvatarRetry244"', 'id="hfFenceAuto229"', 'id="hfRowPhoto215"', 'id="hfPhotoPanel215"', 'id="hfClipRow211"', 'id="hfClipArea211"', 'id="hfVideo"', 'id="hfStripWrap"', 'id="hfStrip"', 'id="hfFreeze"', 'id="hfScrub"', 'id="hfUploadBtn222"', 'id="hfChangePlay256"', 'id="hfFrozenWrap"'])
@@ -82,7 +82,7 @@ for (const gone of ['id="hfImageStyles"', 'id="hfAvatarCard244"', 'id="hfAvatarR
 assert(!home.includes("Illustrated avatar"), "A: no artwork-choice copy remains in the page (the pills are gone; nothing describes how designs are made)");
 // Step 1 cards: generic samples, static shipped assets.
 for (const st of ["ombre", "brush", "vintage", "varsity"]) {
-  assert(home.includes(`src="/hf-sample-${st}260.jpg"`), `A: the ${st} card carries its sample asset (→260: the Kameron treatments replace the invented ALEX samples)`);
+  assert(home.includes(`src="/hf-sample-${st}262.jpg"`), `A: the ${st} card carries its sample asset (→260: the Kameron treatments replace the invented ALEX samples) — →262: the tiles are re-cropped from Emil's step-1 close-up (hf-sample-*262)`);
   assert(fs.existsSync(path.join(ROOT, "public", `hf-sample-${st}260.jpg`)), `A: public/hf-sample-${st}260.jpg ships`);
 }
 {
@@ -392,14 +392,14 @@ function buildFixtureD(dir) {
         swatches: [...document.querySelectorAll("#hfLetters256 [data-hf-letter256]")].map((b) => b.dataset.hfLetter256),
       }));
       assert(!surface.pills && !surface.video && !surface.strip && !surface.avatarCard && !surface.fence && !surface.changePlay && !surface.moment, "D: the studio renders NO frame picker, pills, maker card, fence UI, or Change highlight");
-      assert(JSON.stringify(surface.cards) === JSON.stringify(["/hf-sample-ombre260.jpg", "/hf-sample-brush260.jpg", "/hf-sample-vintage260.jpg", "/hf-sample-varsity260.jpg"]), `D: the four style cards carry the generic samples (${surface.cards.join(", ")})`);
+      assert(JSON.stringify(surface.cards) === JSON.stringify(["/hf-sample-ombre262.jpg", "/hf-sample-brush262.jpg", "/hf-sample-vintage262.jpg", "/hf-sample-varsity262.jpg"]), `D: the four style cards carry the generic samples (${surface.cards.join(", ")}) — →262: the mockup crops`);
       assert(JSON.stringify(surface.swatches) === JSON.stringify(["White", "Black", "Blue", "Red", "Green", "Gold", "Purple", "Pink"]), "D: the swatch row is the eight colors, Pink last");
 
       // The sample composes on entry; the preview paints it.
       await page.waitForFunction(() => hfState.frozen && !!hfState.printDataUrl, null, { timeout: 20000 });
-      const entry = await page.evaluate(() => ({ art: hfState.artDataUrl256, style: hfState.style256, imageStyle: hfState.imageStyle, nat: document.querySelector("#hfGarmentPrint206").naturalWidth }));
+      const entry = await page.evaluate(() => ({ art: hfState.artDataUrl256, style: hfState.style256, imageStyle: hfState.imageStyle, nat: document.querySelector("#hfGarmentImg206").naturalWidth, stage: document.querySelector("#hfGarmentImg206").getAttribute("src") }));
       assert(entry.style === "brush" && entry.imageStyle === "photo" && !!entry.art, "D: the studio opens on the composed sample (Brush, the composed path)");
-      assert(entry.nat > 0, "D: the garment preview paints the sample-based design");
+      assert(entry.nat > 0 && entry.stage === "/hf-sample-stage262.jpg", "D: the garment preview paints the sample-based design — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the stage paints the fixed Kameron sample image, decoded; the composed design lives in state + Review");
 
       // Configure: Varsity → Pink → name + number.
       const artBrush = entry.art;
@@ -407,14 +407,16 @@ function buildFixtureD(dir) {
       const afterStyle = await page.evaluate((a) => ({ style: hfState.style256, artChanged: hfState.artDataUrl256 !== a, sum: document.querySelector('#hfStyleCards256 [data-hf-style256="varsity"]').getAttribute("aria-pressed") }), artBrush);
       assert(afterStyle.style === "varsity" && afterStyle.artChanged && afterStyle.sum === "true", "D: the Varsity tap re-treats the preview over the same sample scene (→260: the card's pressed state is the summary's replacement)");
       const artVarsity = await page.evaluate(() => hfState.artDataUrl256);
+      const printVarsity = await page.evaluate(() => hfState.printDataUrl);
       await page.locator('#hfLetters256 [data-hf-letter256="Pink"]').click();
-      const afterPink = await page.evaluate((a) => ({ letter: hfState.letter256, artSame: hfState.artDataUrl256 === a, svg: document.querySelector("#hfLayers256").innerHTML }), artVarsity);
-      assert(afterPink.letter === "Pink" && afterPink.artSame && afterPink.svg.includes("#f00080"), "D: Pink recolors the layered words instantly — the art layer is byte-identical");
+      await page.waitForFunction((p) => hfState.printDataUrl && hfState.printDataUrl !== p, printVarsity, { timeout: 15000 });
+      const afterPink = await page.evaluate((a) => ({ letter: hfState.letter256, artSame: hfState.artDataUrl256 === a, recomposed: true }), artVarsity);
+      assert(afterPink.letter === "Pink" && afterPink.artSame && afterPink.recomposed, "D: Pink recolors the layered words instantly — the art layer is byte-identical — →262 REMOVED-BY-SPEC: the recolor lands in the composed print (recomposed on the tap; the fill-level proof is test-r257 §B1); the configurator carries no live overlay");
       await page.locator('#hfBackText197 [data-hf-back-text="name_number"]').click();
       await page.fill("#hfJersey", "13");
       await page.waitForTimeout(300);
-      const pers = await page.evaluate(() => ({ mode: hfState.backText, svg: document.querySelector("#hfLayers256").innerHTML }));
-      assert(pers.mode === "name_number" && pers.svg.includes("NICHOLAS") && pers.svg.includes("13"), "D: name + number rides the preview's top line (NICHOLAS 13)");
+      const pers = await page.evaluate(() => ({ mode: hfState.backText, top: hfDesignTopLine218() }));
+      assert(pers.mode === "name_number" && pers.top.toUpperCase().includes("NICHOLAS") && pers.top.includes("13"), "D: name + number rides the preview's top line (NICHOLAS 13) — →262: read from the design's top-line builder (the configurator overlay is retired; the line paints in Review)");
       await page.locator('#hfSizes [data-hf-size="YM"]').click();
 
       // Review: proofs, the honest captions, the approval

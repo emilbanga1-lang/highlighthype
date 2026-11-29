@@ -77,7 +77,7 @@ const studio = home.slice(home.indexOf('id="hypeframe"'), home.indexOf('id="how"
 const merch = home.slice(home.indexOf('id="merchTeaser125"'), home.indexOf("<!-- ============ THE STORE"));
 
 // ---- A. pins ----
-assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v216 / styles v210 (Round 218; styles unchanged this round) — →219: app.js now v217 (Round 219); styles now v211 (Round 219) — →220: app.js now v218 (Round 220); styles now v212 (Round 220) — →221: app.js now v219 (Round 221); styles now v213 (Round 221) — →222: app.js now v220 (Round 222); styles now v214 (Round 222) — →224: app.js now v221 (Round 224); styles keeps v214 (unchanged this round) — →223: app.js now v222 (Round 223); styles now v215 (Round 223) — →226: app.js now v223 (Round 226); styles now v216 (Round 226) — →227: app.js now v224 (Round 227); styles now v217 (Round 227) — →229: app.js now v225 (Round 229); styles now v218 (Round 229) — →230: app.js now v226 (Round 230); styles now v219 (Round 230) — →231: app.js now v227 (Round 231); styles keeps v219 (unchanged this round) — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('src="app.js?v=255"') && home.includes('href="styles.css?v=245"'), "A: asset pins — app.js v216 / styles v210 (Round 218; styles unchanged this round) — →219: app.js now v217 (Round 219); styles now v211 (Round 219) — →220: app.js now v218 (Round 220); styles now v212 (Round 220) — →221: app.js now v219 (Round 221); styles now v213 (Round 221) — →222: app.js now v220 (Round 222); styles now v214 (Round 222) — →224: app.js now v221 (Round 224); styles keeps v214 (unchanged this round) — →223: app.js now v222 (Round 223); styles now v215 (Round 223) — →226: app.js now v223 (Round 226); styles now v216 (Round 226) — →227: app.js now v224 (Round 227); styles now v217 (Round 227) — →229: app.js now v225 (Round 229); styles now v218 (Round 229) — →230: app.js now v226 (Round 230); styles now v219 (Round 230) — →231: app.js now v227 (Round 231); styles keeps v219 (unchanged this round) — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 
 // ---- B. Homepage card ----
 {
@@ -246,21 +246,30 @@ stub.close();
   assert(S.avatarApplied206 === true && S.designAspect218 === 1.25, "E: applying the design records it + its aspect (1250/1000)");
   assert(S.printDataUrl === "data:design218" && S.printAspect === 1.25, "E: the print IS the design itself — no wrapper composed around it, the order payload carries the design");
 
-  // F. Screen blend on garments.
+  // F. Screen blend on garments. →262: the blend walk moves from the
+  // configurator sync to the Review sync — the configurator stage is a
+  // fixed sample now; the painter (and its blend) serves Review only.
   const GP = els["#hfGarmentPrint206"], SH = els["#hfGarmentShade211"], GI = els["#hfGarmentImg206"];
   sb.hfGarmentSync206();
-  assert(GP.src === "data:design218" && GP.style.mixBlendMode === "screen", "F: the design composites onto the garment with screen blend — its black ground knocks out");
-  assert(SH.hidden === true, "F: the soft-light shade layer stands down while the design blends");
+  assert(GP.hidden === true && GI.src === "/hf-sample-stage262.jpg", "F: the design composites onto the garment with screen blend — its black ground knocks out — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the configurator composites nothing — fixed Kameron sample on stage, print layer down; the blend contract is asserted on the Review proofs below");
+  assert(SH.hidden === true, "F: the soft-light shade layer stands down while the design blends — →262: it stands down on the configurator too (sample paint)");
   S.colorway = "Heather Gray"; S.garmentView206 = "back";
   sb.hfGarmentSync206();
-  assert(GI.src === "/swag/hf-blank-back-gray211.jpg" && GP.style.mixBlendMode === "screen", "F: on Heather Gray the design STILL screen-blends — the elements sit on gray, NO black panel (replaces the old honest-panel behavior)");
+  assert(GI.src === "/hf-sample-stage262.jpg" && GP.hidden === true, "F: on Heather Gray the design STILL screen-blends — the elements sit on gray, NO black panel (replaces the old honest-panel behavior) — →262 REMOVED-BY-SPEC on the configurator: the stage stays the fixed black sample whatever the colorway (the pick still records); the gray blend is asserted in Review below");
   S.avatarApplied206 = false; S.avatarDataUrl206 = ""; S.printDataUrl = "data:print"; S.colorway = "Black";
   sb.hfGarmentSync206();
-  assert(GP.src === "data:print" && GP.style.mixBlendMode !== "screen" && SH.hidden === false, "F: a photo print clears the blend and the shade layer returns");
-  // Review paints through the same painter: the design blends there too.
+  assert(GP.hidden === true && GI.src === "/hf-sample-stage262.jpg", "F: a photo print clears the blend and the shade layer returns — →262 REMOVED-BY-SPEC on the configurator (layers stay down); the painter behavior is asserted on the Review refs next");
+  // Review paints through the painter: the blend contract lives there.
   S.avatarApplied206 = true; S.avatarDataUrl206 = "data:design218"; S.printDataUrl = "data:design218";
   sb.hfReviewSync206();
-  assert(els["#hfReviewPrint206"].style.mixBlendMode === "screen", "F: the Review screen composites the design on the garment with screen blend — never a standalone black rectangle");
+  assert(els["#hfReviewPrint206"].src === "data:design218" && els["#hfReviewPrint206"].style.mixBlendMode === "screen", "F: the Review screen composites the design on the garment with screen blend — never a standalone black rectangle");
+  assert(sb.$("#hfReviewShade211").hidden === true, "F: →262: the Review shade layer stands down while the design blends");
+  S.colorway = "Heather Gray";
+  sb.hfReviewSync206();
+  assert(els["#hfReviewImg206"].src === "/swag/hf-blank-back-gray211.jpg" && els["#hfReviewPrint206"].style.mixBlendMode === "screen", "F: →262: on Heather Gray the Review design STILL screen-blends — the elements sit on gray, NO black panel");
+  S.avatarApplied206 = false; S.avatarDataUrl206 = ""; S.printDataUrl = "data:print"; S.colorway = "Black";
+  sb.hfReviewSync206();
+  assert(els["#hfReviewPrint206"].src === "data:print" && els["#hfReviewPrint206"].style.mixBlendMode !== "screen" && sb.$("#hfReviewShade211").hidden === false, "F: →262: a photo print clears the blend in Review and the shade layer returns");
 }
 
 // ---- G. Orders: payload + storage + owner email ----

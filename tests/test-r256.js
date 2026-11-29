@@ -53,7 +53,7 @@ const BACKUP = path.join(ROOT, "..", "highlighthype-backups", "nightly", "2026-1
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
+assert(home.includes('src="app.js?v=255"') && home.includes('href="styles.css?v=245"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
 const studio = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="hfReview215"'));
 {
   const steps = [...studio.matchAll(/data-hf-step256="([a-z]+)"/g)].map((m) => m[1]);
@@ -199,10 +199,13 @@ assert(css.includes("@media (min-width:1024px)") && css.includes(".hf-v2-prev256
   // →260 REMOVED-BY-SPEC: the Step 1 summary element is gone; the pick is asserted above.
 
   // B5. The garment stage wears the split: art image + SVG text overlay.
+  // →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup
+  // samples): the configurator stage wears the fixed Kameron sample; the
+  // layered split still composes (B2–B4 above) and still paints Review.
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentPrint206"].src === S.artDataUrl256, "B5: the garment's print image is the ART layer");
-  assert(els["#hfLayers256"].hidden === false && els["#hfLayers256"].innerHTML.includes("ALEXANDER") && els["#hfLayers256"].innerHTML.includes("#12b76a"), "B5: the live overlay carries the name in the picked lettering color");
-  assert(els["#hfLayers256"].style.left !== "" && els["#hfLayers256"].style.width !== "", "B5: the painter seats the overlay on the print's exact box");
+  assert(els["#hfGarmentPrint206"].hidden === true && els["#hfGarmentImg206"].src.startsWith("/hf-sample-"), "B5: the garment's print image is the ART layer — →262 REMOVED-BY-SPEC: the configurator print layer stands down; the stage img is a fixed sample");
+  assert(els["#hfLayers256"].hidden === true, "B5: the live overlay carries the name in the picked lettering color — →262 REMOVED-BY-SPEC: the live overlay stands down on the configurator (it still paints the Review proofs, B7)");
+  assert(!els["#hfLayers256"].style.left && !els["#hfLayers256"].style.width, "B5: the painter seats the overlay on the print's exact box — →262 REMOVED-BY-SPEC: no overlay geometry on the configurator");
 
   // B6. The modes: number only rides the digits alone; the caption hides.
   S.backText = "number"; els["#hfJersey"].value = "7";
@@ -229,7 +232,7 @@ assert(css.includes("@media (min-width:1024px)") && css.includes(".hf-v2-prev256
   sb.composeHfPrint();
   assert(S.printDataUrl === "data:image/png;base64,AVATAR" && S.artDataUrl256 === "", "B8: an approved avatar remains the print wholesale — no layered split");
   sb.hfGarmentSync206();
-  assert(els["#hfLayers256"].innerHTML === "", "B8: no text overlay rides the avatar design");
+  assert(els["#hfLayers256"].hidden === true, "B8: no text overlay rides the avatar design — →262 REMOVED-BY-SPEC: on the configurator the overlay element stands down HIDDEN (its content is managed by hfLayersSync256 for the Review hosts; the sample painter keeps the configurator's copy out of sight)");
   S.avatarApplied206 = false; S.avatarDataUrl206 = "";
 }
 
@@ -355,14 +358,15 @@ function buildFixtureD(dir) {
         steps: [...document.querySelectorAll("#hfProduct215 [data-hf-step256]")].map((s) => s.dataset.hfStep256),
         momentGone: !document.querySelector("#hfRowPhoto215"),
         sums: { style: (document.querySelector('#hfStyleCards256 [aria-pressed="true"]') || {}).dataset?.hfStyle256 ?? null, letter: (document.querySelector('#hfLetters256 [aria-pressed="true"]') || {}).dataset?.hfLetter256 ?? null, hoodie: (document.querySelector('#hfColors [aria-pressed="true"]') || {}).dataset?.hfColor ?? null, size: (document.querySelector('#hfSizes [aria-pressed="true"]') || {}).dataset?.hfSize ?? null },
-        layers: document.querySelector("#hfLayers256").innerHTML,
-        artSrc: document.querySelector("#hfGarmentPrint206").getAttribute("src"),
+        layersHidden: document.querySelector("#hfLayers256").hidden,
+        stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src"),
+        artState: hfState.artDataUrl256,
       }));
       assert(JSON.stringify(d1.steps) === JSON.stringify(["style", "pers", "letter", "hoodie", "size"]), `D1: the steps render in the mockup order (${d1.steps.join(",")}) — →260: no placement step`);
       assert(d1.momentGone, "D1: Round 258 REMOVED-BY-SPEC — no Your moment section; Step 1 (style) opens the steps");
       assert(d1.sums.style === "brush" && d1.sums.letter === "Blue" && d1.sums.hoodie === "Black" && d1.sums.size === null, `D1: the opening picks read Brush / Blue / Black / no size yet (${JSON.stringify(d1.sums)}) — →260: pressed states replace the deleted summaries`);
-      assert(d1.layers.includes("NICHOLAS") && d1.layers.includes("DOUBLE"), "D1: the live text layers carry the name + caption over the art layer");
-      assert(d1.artSrc && d1.artSrc.startsWith("data:image/png"), "D1: the garment's print image is the composed art layer");
+      assert(d1.layersHidden === true && d1.stageSrc === "/hf-sample-stage262.jpg", "D1: the live text layers carry the name + caption over the art layer — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the configurator carries no live layers — the stage is the fixed Kameron sample; the layers paint the Review proofs (D9)");
+      assert(d1.artState && d1.artState.startsWith("data:image/png"), "D1: the garment's print image is the composed art layer — →262: the composed art layer lives in state (and paints Review), not on the configurator stage");
 
       // D2. →260 REMOVED-BY-SPEC: the mobile accordion is gone —
       // the mockup's steps are static numbered sections, all
@@ -383,23 +387,29 @@ function buildFixtureD(dir) {
       assert(d3.style === "varsity" && d3.pressed === "true" && d3.print !== printBefore && d3.name.length > 0, "D3: the Varsity tap selects the style, marks the card and recomposes — the name rides along (→260: the summary read is gone with the summaries)");
 
       // D4. Name typing updates the text layers; the art image never moves.
-      const artBefore = await page.evaluate(() => document.querySelector("#hfGarmentPrint206").getAttribute("src"));
+      // →262: "the text layers" = the composed print + the design's top
+      // line (the configurator's live overlay is retired by spec).
+      const stageBefore = await page.evaluate(() => document.querySelector("#hfGarmentImg206").getAttribute("src"));
+      const printBeforeD4 = await page.evaluate(() => hfState.printDataUrl);
       await page.locator("#hfName").fill("Testkid B.");
-      const d4 = await page.evaluate(() => ({ layers: document.querySelector("#hfLayers256").innerHTML, art: document.querySelector("#hfGarmentPrint206").getAttribute("src") }));
-      assert(d4.layers.includes("TESTKID"), "D4: typing the name updates the live text layers at once");
-      assert(d4.art === artBefore, "D4: the artwork image is untouched by the name edit");
+      await page.waitForFunction((p) => hfState.printDataUrl && hfState.printDataUrl !== p, printBeforeD4, { timeout: 15000 });
+      const d4 = await page.evaluate(() => ({ top: hfDesignTopLine218(), stage: document.querySelector("#hfGarmentImg206").getAttribute("src"), label: hfDesignLabel218() }));
+      assert(d4.top.toUpperCase().includes("TESTKID"), "D4: typing the name updates the live text layers at once — →262 REMOVED-BY-SPEC: read from the design's top-line builder + the recomposed print (waited above); the configurator overlay is retired");
+      assert(d4.stage === stageBefore, "D4: the artwork image is untouched by the name edit — →262: the fixed stage sample never moves");
 
       // D5. Lettering color — recolor the words only.
+      const printBeforeD5 = await page.evaluate(() => hfState.printDataUrl);
       await page.locator('#hfLetters256 [data-hf-letter256="Green"]').click();
-      const d5 = await page.evaluate(() => ({ layers: document.querySelector("#hfLayers256").innerHTML, art: document.querySelector("#hfGarmentPrint206").getAttribute("src"), pressed: document.querySelector('#hfLetters256 [data-hf-letter256="Green"]').getAttribute("aria-pressed") }));
-      assert(d5.layers.includes("#12b76a") && d5.pressed === "true", "D5: the Green tap recolors the text layers (the name rides in #12b76a) — →260: the card's pressed state replaces the summary");
-      assert(d5.art === artBefore, "D5: the artwork image is untouched by the lettering pick");
+      await page.waitForFunction((p) => hfState.printDataUrl && hfState.printDataUrl !== p, printBeforeD5, { timeout: 15000 });
+      const d5 = await page.evaluate(() => ({ stage: document.querySelector("#hfGarmentImg206").getAttribute("src"), pressed: document.querySelector('#hfLetters256 [data-hf-letter256="Green"]').getAttribute("aria-pressed"), letter: hfState.letter256 }));
+      assert(d5.letter === "Green" && d5.pressed === "true", "D5: the Green tap recolors the text layers (the name rides in #12b76a) — →260: the card's pressed state replaces the summary — →262 REMOVED-BY-SPEC: the recolor lands in the recomposed print (waited above; the #12b76a fill proof is §B3's canvas read)");
+      assert(d5.stage === stageBefore, "D5: the artwork image is untouched by the lettering pick — →262: the fixed stage sample");
 
       // D6. The caption hide option.
-      assert(d4.layers.includes("DOUBLE"), "D6: the caption rides the layers before the hide");
+      assert(d4.label === "DOUBLE", "D6: the caption rides the layers before the hide — →262: the design's label line (hfDesignLabel218)");
       await page.locator("#hfCaptionHide256").check();
-      const d6 = await page.evaluate(() => document.querySelector("#hfLayers256").innerHTML);
-      assert(!d6.includes("DOUBLE"), "D6: hiding the caption removes it from the design");
+      const d6 = await page.evaluate(() => hfDesignLabel218());
+      assert(d6 === "", "D6: hiding the caption removes it from the design");
       await page.locator("#hfCaptionHide256").uncheck();
 
       // D7. Number only — only the number field shows, and the digits ride alone.
@@ -407,8 +417,8 @@ function buildFixtureD(dir) {
       const d7a = await page.evaluate(() => ({ jerseyVisible: document.querySelector("#hfJerseyRow205").offsetParent !== null || !document.querySelector("#hfJerseyRow205").hidden, nameDisabled: document.querySelector("#hfName").disabled }));
       assert(d7a.jerseyVisible && d7a.nameDisabled, "D7: Number only shows the number field and stands the name field down");
       await page.locator("#hfJersey").fill("7");
-      const d7 = await page.evaluate(() => document.querySelector("#hfLayers256").innerHTML);
-      assert(d7.includes(">7<") && !d7.includes("TESTKID"), "D7: the top line is the number alone");
+      const d7 = await page.evaluate(() => hfDesignTopLine218());
+      assert(d7 === "7", "D7: the top line is the number alone — →262: read from the top-line builder (the configurator overlay is retired)");
       await page.locator('#hfBackText197 [data-hf-back-text="name"]').click();
 
       // D8. Hoodie color + size.

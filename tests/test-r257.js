@@ -102,7 +102,7 @@ const DESIGN_CYAN = solidPng(24, 30, 0, 200, 255).toString("base64");    // vars
 const DESIGN_GREEN = solidPng(24, 30, 0, 200, 80).toString("base64");    // vintage
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
+assert(home.includes('src="app.js?v=255"') && home.includes('href="styles.css?v=245"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump)");
 // Pink: the lettering set is the shipped seven PLUS Pink.
 {
   const letters = appJs.slice(appJs.indexOf("const HF_LETTERS256"), appJs.indexOf("];", appJs.indexOf("const HF_LETTERS256")));
@@ -218,7 +218,7 @@ assert(css.includes(":root{--sec-gap:40px}"), "A: preservation — the site-wide
   assert(fillsOf(created[created.length - 1]).includes("#f00080"), "B1: the composed print's name recolors to Pink (#f00080)");
   // →260 REMOVED-BY-SPEC: the Step 3 summary element is gone; the pick is asserted in B1 proper.
   sb.hfGarmentSync206();
-  assert(els["#hfLayers256"].innerHTML.includes("#f00080"), "B1: the live preview overlay carries Pink");
+  assert(els["#hfLayers256"].hidden === true, "B1: the live preview overlay carries Pink — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the configurator overlay stands down; Pink's recolor is asserted on the composed print above and in the Review row below");
   sb.hfReviewSync206();
   assert(els["#hfReviewLetter256"].textContent === "Pink", "B1: the Review 'Lettering' row reads Pink");
 
@@ -432,17 +432,19 @@ function buildFixtureD(dir) {
       const noGen = await page.evaluate(() => ({ busy: hfState.avatarBusy206, applied: hfState.avatarApplied206, pills: !!document.querySelector("#hfImageStyles"), avatarCard: !!document.querySelector("#hfAvatarCard244") }));
       assert(stubD.calls === 0 && !noGen.busy && !noGen.applied, "D: NO generation runs in the v3 studio — the upstream is never called on entry");
       assert(!noGen.pills && !noGen.avatarCard, "D: the artwork pills + maker card are not in the studio's DOM");
-      const paint = await page.evaluate(() => { const img = document.querySelector("#hfGarmentPrint206"); return { src: img.getAttribute("src") || "", nat: img.naturalWidth, composed: hfState.printDataUrl === hfState.composedPrint256 && !!hfState.composedPrint256 }; });
-      assert(paint.composed && paint.nat > 0, "D: the garment preview paints the composed sample design (the layered path), decoded");
+      const paint = await page.evaluate(() => { const img = document.querySelector("#hfGarmentImg206"); return { src: img.getAttribute("src") || "", nat: img.naturalWidth, composed: hfState.printDataUrl === hfState.composedPrint256 && !!hfState.composedPrint256 }; });
+      assert(paint.composed && paint.src === "/hf-sample-stage262.jpg" && paint.nat > 0, "D: the garment preview paints the composed sample design (the layered path), decoded — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the design still composes in state; the stage shows the fixed Kameron sample, decoded");
       // Pink on the composed path: swatch present, recolors the
       // overlay, the art layer byte-identical. (R257's Item 3
       // paint contract, carried on the path v3 keeps.)
       const pinkSwatches = await page.evaluate(() => [...document.querySelectorAll("#hfLetters256 [data-hf-letter256]")].map((b) => b.dataset.hfLetter256));
       assert(JSON.stringify(pinkSwatches) === JSON.stringify(["White", "Black", "Blue", "Red", "Green", "Gold", "Purple", "Pink"]), `D: the swatch row is the eight colors, Pink last (${pinkSwatches.join(",")})`);
       const artBeforePink = await page.evaluate(() => hfState.artDataUrl256);
+      const printBeforePink = await page.evaluate(() => hfState.printDataUrl);
       await page.locator('#hfLetters256 [data-hf-letter256="Pink"]').click();
-      const pinkState = await page.evaluate((art) => ({ letter: hfState.letter256, artSame: hfState.artDataUrl256 === art, svg: document.querySelector("#hfLayers256").innerHTML, pressed: document.querySelector('#hfLetters256 [data-hf-letter256="Pink"]').getAttribute("aria-pressed") }), artBeforePink);
-      assert(pinkState.letter === "Pink" && pinkState.artSame && pinkState.svg.includes("#f00080") && pinkState.pressed === "true", "D: Pink recolors the preview's text layer (artwork byte-identical) — →260: the chip's pressed state replaces the deleted summary");
+      await page.waitForFunction((p) => hfState.printDataUrl && hfState.printDataUrl !== p, printBeforePink, { timeout: 15000 });
+      const pinkState = await page.evaluate((art) => ({ letter: hfState.letter256, artSame: hfState.artDataUrl256 === art, printChanged: hfState.printDataUrl !== "", pressed: document.querySelector('#hfLetters256 [data-hf-letter256="Pink"]').getAttribute("aria-pressed") }), artBeforePink);
+      assert(pinkState.letter === "Pink" && pinkState.artSame && pinkState.printChanged && pinkState.pressed === "true", "D: Pink recolors the preview's text layer (artwork byte-identical) — →260: the chip's pressed state replaces the deleted summary — →262 REMOVED-BY-SPEC: the recolor lands in the composed print (the fill-level proof is §B1); the configurator stage is the fixed sample and carries no overlay");
       await page.locator('#hfSizes [data-hf-size="YM"]').click();
       const sizeState = await page.evaluate(() => hfState.size);
       assert(sizeState === "YM", "D: the size tap lands (the shared studio wiring runs without a player — the R258 wiring fix)");

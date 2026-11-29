@@ -16,6 +16,7 @@
 //   D. Preview coherence (VM, hfGarmentSync206 on the real
 //      opening state): with side + view both "back", the
 //      composed print shows on the opening back view — the
+//      →262: configurator stage = fixed mockup samples (below)
 //      Round 206 tension (back view opened on the name alone)
 //      is resolved; flipping the VIEW to front hides the print
 //      area (the print sits on the back) without touching side.
@@ -57,7 +58,7 @@ const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 const studio = home.slice(home.indexOf('id="hypeframe"'), home.indexOf('id="how"'));
 
 // ---- A. pins ----
-assert(home.includes('src="app.js?v=254"') && home.includes('href="styles.css?v=244"'), "A: asset pins — app.js v209 (Round 208); styles keeps v205 (unchanged this round) — →210: app.js now v210 (Round 209); styles now v206 (Round 209) — →211: app.js now v211 (Round 210); styles now v207 (Round 210) — →212: app.js now v212 (Round 211); styles now v208 (Round 211) — →213: app.js now v213 (Round 214); styles now v209 (Round 214) — →214: app.js now v214 (Round 215) — →217: app.js now v215 (Round 217); styles keeps v210 (unchanged this round); styles now v210 (Round 215) — →218: app.js now v216 (Round 218); styles keeps v210 (unchanged this round) — →219: app.js now v217 (Round 219); styles now v211 (Round 219) — →220: app.js now v218 (Round 220); styles now v212 (Round 220) — →221: app.js now v219 (Round 221); styles now v213 (Round 221) — →222: app.js now v220 (Round 222); styles now v214 (Round 222) — →224: app.js now v221 (Round 224); styles keeps v214 (unchanged this round) — →223: app.js now v222 (Round 223); styles now v215 (Round 223) — →226: app.js now v223 (Round 226); styles now v216 (Round 226) — →227: app.js now v224 (Round 227); styles now v217 (Round 227) — →229: app.js now v225 (Round 229); styles now v218 (Round 229) — →230: app.js now v226 (Round 230); styles now v219 (Round 230) — →231: app.js now v227 (Round 231); styles keeps v219 (unchanged this round) — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('src="app.js?v=255"') && home.includes('href="styles.css?v=245"'), "A: asset pins — app.js v209 (Round 208); styles keeps v205 (unchanged this round) — →210: app.js now v210 (Round 209); styles now v206 (Round 209) — →211: app.js now v211 (Round 210); styles now v207 (Round 210) — →212: app.js now v212 (Round 211); styles now v208 (Round 211) — →213: app.js now v213 (Round 214); styles now v209 (Round 214) — →214: app.js now v214 (Round 215) — →217: app.js now v215 (Round 217); styles keeps v210 (unchanged this round); styles now v210 (Round 215) — →218: app.js now v216 (Round 218); styles keeps v210 (unchanged this round) — →219: app.js now v217 (Round 219); styles now v211 (Round 219) — →220: app.js now v218 (Round 220); styles now v212 (Round 220) — →221: app.js now v219 (Round 221); styles now v213 (Round 221) — →222: app.js now v220 (Round 222); styles now v214 (Round 222) — →224: app.js now v221 (Round 224); styles keeps v214 (unchanged this round) — →223: app.js now v222 (Round 223); styles now v215 (Round 223) — →226: app.js now v223 (Round 226); styles now v216 (Round 226) — →227: app.js now v224 (Round 227); styles now v217 (Round 227) — →229: app.js now v225 (Round 229); styles now v218 (Round 229) — →230: app.js now v226 (Round 230); styles now v219 (Round 230) — →231: app.js now v227 (Round 231); styles keeps v219 (unchanged this round) — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
 
 // ---- B. statics: the default's every home now says Back ----
 assert(appJs.includes('apparel: "hoodie", side: "back", imageStyle: "photo"'), "B: the hfState literal opens on side 'back'");
@@ -99,7 +100,7 @@ assert(appJs.includes('o.side === "front" ? "Front" : "Back"'), "B: the Owner vi
   assert(S.side === "back", "C: a bogus pick lands on 'back' — client fallback agrees with the server");
 }
 
-// ---- D. preview coherence: the opening back view carries the print ----
+// ---- D. preview coherence: the opening back view carries the print — →262: the configurator stage wears the fixed back sample ----
 {
   const block = appJs.slice(appJs.indexOf("const HF_GARMENT_ART206"), appJs.indexOf("function hfFineStep206"));
   const mkEl = () => ({
@@ -129,11 +130,11 @@ assert(appJs.includes('o.side === "front" ? "Front" : "Back"'), "B: the Owner vi
   const ctx = vm.createContext(sb);
   vm.runInContext(block, ctx);
   sb.hfGarmentSync206();
-  assert(els["#hfGarment206"].hidden === false && els["#hfGarmentPrintArea206"].hidden === false && els["#hfGarmentPrint206"].src === "data:print", "D: the opening back view shows the composed print (the Round 206 tension is resolved)");
+  assert(els["#hfGarment206"].hidden === false && els["#hfGarmentImg206"].src === "/hf-sample-stage262.jpg" && els["#hfGarmentPrintArea206"].hidden === true, "D: the opening back view shows the composed print (the Round 206 tension is resolved) — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the configurator stage wears the fixed Kameron back sample and the layered print area stands down; the composed print still renders in the Review proofs (test-r211/test-r262)");
   assert(els["#hfGarmentBackText206"].hidden === true && els["#hfGarmentBackText206"].textContent === "", "D: →218: the embroidered back-name treatment is RETIRED — the name rides INSIDE the print artwork, so the back view carries no separate words element");
   sb.hfState.garmentView206 = "front";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentPrintArea206"].hidden === true, "D: the front view hides the print area (the print sits on the back)");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-front262.jpg" && els["#hfGarmentPrintArea206"].hidden === true, "D: the front view hides the print area (the print sits on the back) — →262: the stage swaps to the fixed front sample; the print area stays down in the configurator");
   assert(sb.hfState.side === "back", "D: flipping the view never touched the order's side");
 }
 
