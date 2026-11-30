@@ -56,14 +56,14 @@ assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=
    with it. Original: the hero video tag. */
 const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
 // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the three data URLs carry the ?v=268 cache-bust (the film files were swapped in place). Original: the three bare URLs.
-assert(heroTag.includes('data-src="/hero-film.mp4?v=269"') && heroTag.includes('data-src-lite="/hero-film-lite.mp4?v=269"') && heroTag.includes('data-src-mobile="/hero-film-mobile.mp4?v=269"') && !heroTag.includes(" src="), "A: →265: the intro video carries all three film URLs in data attributes and NO src — nothing is fetched before the pick — →268: all three carry ?v=268");
+assert(heroTag.includes('data-src="/hero-film.mp4?v=273"') && heroTag.includes('data-src-lite="/hero-film-lite.mp4?v=273"') && heroTag.includes('data-src-mobile="/hero-film-mobile.mp4?v=273"') && !heroTag.includes(" src="), "A: →265: the intro video carries all three film URLs in data attributes and NO src — nothing is fetched before the pick — →268: all three carry ?v=268 — →273: all three carry ?v=273 (the V8.2 film)");
 const probe = (f) => JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration,size,bit_rate", "-show_entries", "stream=codec_type,codec_name,width,height,bit_rate", "-of", "json", path.join(ROOT, "public", f)], { encoding: "utf8" }));
 const pFull = probe("hero-film.mp4"), pLite = probe("hero-film-lite.mp4"), pMob = probe("hero-film-mobile.mp4");
 const vRate = (p) => Number(p.streams.find((s) => s.codec_type === "video").bit_rate);
 const aRate = (p) => { const a = p.streams.find((s) => s.codec_type === "audio"); return a ? Number(a.bit_rate) : 0; };
 const vStream = (p) => p.streams.find((s) => s.codec_type === "video");
 // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the film files were swapped in place — Emil's recut (portrait 720x1280, 50.9s) for the landscape 32.1s commercial. Original: full/lite untouched at 6,964,246 B / 1,759,358 B; mobile H.264 1280x720.
-assert(fs.statSync(path.join(ROOT, "public/hero-film.mp4")).size === 18970258 && fs.statSync(path.join(ROOT, "public/hero-film-lite.mp4")).size === 3376517, "A: →268 — the full and lite films are the recut (18,970,258 B / 3,376,517 B — v4 refresh 2026-11-29)");
+assert(fs.statSync(path.join(ROOT, "public/hero-film.mp4")).size === 17755663 && fs.statSync(path.join(ROOT, "public/hero-film-lite.mp4")).size === 3279415, "A: →268 — the full and lite films are the recut (18,970,258 B / 3,376,517 B — v4 refresh 2026-11-29) — →273: the V8.2 tiers (17,755,663 B / 3,279,415 B)");
 assert(vStream(pMob).width === 720 && vStream(pMob).height === 1280 && vStream(pMob).codec_name === "h264", "A: →268 — hero-film-mobile.mp4 is H.264 720x1280 (portrait), same frame as the other tiers");
 assert(vRate(pMob) >= 1000000 && vRate(pMob) <= 1300000, "A: mobile video bitrate is in the ~1.0–1.2 Mbps target band (actual " + vRate(pMob) + " bps)");
 assert(vRate(pMob) > vRate(pLite) * 2.5 && vRate(pMob) < vRate(pFull), "A: mobile video bitrate sits between the tiers — >2.5x lite's " + vRate(pLite) + ", under full's " + vRate(pFull));
@@ -71,7 +71,7 @@ assert(vRate(pMob) > vRate(pLite) * 2.5 && vRate(pMob) < vRate(pFull), "A: mobil
 assert(aRate(pMob) > 0 && aRate(pLite) > 0 && Math.abs(aRate(pMob) - aRate(pFull)) < 3000, "A: →268 — audio is KEPT on every tier (the hero music re-laid); mobile matches the full tier's bed (AAC ~128 kbps; mobile " + aRate(pMob) + " vs full " + aRate(pFull) + "; lite " + aRate(pLite) + ")");
 assert(Math.abs(Number(pMob.format.duration) - Number(pFull.format.duration)) < 0.5, "A: mobile duration matches the full film (" + pMob.format.duration + "s vs " + pFull.format.duration + "s)");
 const mobSize = fs.statSync(path.join(ROOT, "public/hero-film-mobile.mp4")).size;
-assert(mobSize > 3376517 && mobSize < 18970258, "A: mobile size is a sane mid tier (actual " + mobSize + " B, between lite and full — →268: the recut's tier sizes, v4 refresh 2026-11-29)");
+assert(mobSize > 3279415 && mobSize < 17755663, "A: mobile size is a sane mid tier (actual " + mobSize + " B, between lite and full — →268: the recut's tier sizes, v4 refresh 2026-11-29) — →273: the V8.2 tier sizes");
 {
   const head = Buffer.alloc(300000);
   const fd = fs.openSync(path.join(ROOT, "public/hero-film-mobile.mp4"), "r");
@@ -85,7 +85,7 @@ const classFn = appJs.slice(appJs.indexOf("function heroConnClass233"), appJs.in
 assert(classFn.includes('if (et === "3g") return "mobile"') && classFn.includes('? "mobile" : "full"'), "B: the class pick — reported 3g and the no-API phone fallback both land on \"mobile\"");
 assert(classFn.includes('if (conn.saveData) return "tap"') && classFn.includes('et === "2g" || et === "slow-2g"') && classFn.includes('return "full"'), "B: the rest of the matrix stands — saveData/2g/slow-2g → tap, 4g/unrecognized → full");
 const urlFn = appJs.slice(appJs.indexOf("function heroFilmUrl233"), appJs.indexOf("function heroHeld233"));
-assert(urlFn.includes('d.srcMobile') && urlFn.includes('"/hero-film-mobile.mp4?v=269"') && urlFn.includes("hh239noconn"), "B: heroFilmUrl233 resolves the mobile tier from data-src-mobile and records whether the pick had connection info — →268: the hardcoded fallback carries ?v=268");
+assert(urlFn.includes('d.srcMobile') && urlFn.includes('"/hero-film-mobile.mp4?v=273"') && urlFn.includes("hh239noconn"), "B: heroFilmUrl233 resolves the mobile tier from data-src-mobile and records whether the pick had connection info — →268: the hardcoded fallback carries ?v=268 — →273: ?v=273");
 assert((appJs.match(/heroArmUpgrade239\(v\)/g) || []).length >= 2, "B: the hero controller arms the upgrade on the standing start AND on a bfcache pageshow restore");
 assert(appJs.includes("function bindTileGate233(") && appJs.includes('rootMargin: "100% 0px 100% 0px"'), "B: Round 233/234 board-tile gating stands — →251: the gate's rootMargin grew to 100% (was 400px); the machinery is otherwise untouched");
 assert(css.includes(".hero-play233{"), "B: hero styles stand (no CSS change this round)");

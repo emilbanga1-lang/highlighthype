@@ -83,7 +83,7 @@ assert(!home.includes('class="hero view-home"') && !home.includes('id="heroVideo
 {
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
   // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the film files were swapped in place (Emil's recut) and every film URL now carries the ?v=268 cache-bust. Original: the four bare URLs.
-  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=269"') && intro.includes('data-src-lite="/hero-film-lite.mp4?v=269"') && intro.includes('data-src-mobile="/hero-film-mobile.mp4?v=269"') && intro.includes('poster="/hero-poster.jpg?v=269"'), "A(1): →268 — the intro reuses the hero film asset set (full/lite/mobile + the same poster), now the recut film riding ?v=268 URLs");
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=273"') && intro.includes('data-src-lite="/hero-film-lite.mp4?v=273"') && intro.includes('data-src-mobile="/hero-film-mobile.mp4?v=273"') && intro.includes('poster="/hero-poster.jpg?v=273"'), "A(1): →268 — the intro reuses the hero film asset set (full/lite/mobile + the same poster), now the recut film riding ?v=268 URLs — →273: the V8.2 film riding ?v=273 URLs");
   assert(!intro.includes("loop"), "A(1): the intro film does not loop — its ending is a dismissal path");
   assert(intro.includes('id="introSkip265"') && intro.includes("Skip intro"), "A(1): the Skip intro control ships in the overlay's top bar");
   assert(intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A(1): the gold Watch highlights button ships");

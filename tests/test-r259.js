@@ -61,7 +61,7 @@ assert(!css.includes(".hero-explainer230{"), "A: the explainer style rule is gon
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
   // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the data source is the recut film at its ?v=268 URL. Original: the bare /hero-film.mp4 data source.
   // →269 REMOVED-BY-SPEC (Emil 2026-11-29): the slim intro took the title wording off the film. Original: the intro title ("Your moment.") rides the overlay.
-  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=269"') && !intro.includes("intro265-title") && intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A: →265: the hero film moved into the intro overlay — →268: the recut film (same data source slot, ?v=268 URL) with the intro title and its Watch highlights door — →269: the title is gone (slim intro); the Watch highlights door stands");
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=273"') && !intro.includes("intro265-title") && intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A: →265: the hero film moved into the intro overlay — →268: the recut film (same data source slot, ?v=268 URL) with the intro title and its Watch highlights door — →269: the title is gone (slim intro); the Watch highlights door stands — →273: the film is the V8.2 cut at ?v=273");
   assert(!home.includes("Every athlete deserves the"), "A: →265: the hero H1 is not re-added anywhere (spec §3)");
 }
 {

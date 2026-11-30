@@ -98,6 +98,14 @@
 // bottom row for the top bar (immediately left of Skip).
 // The fade assertions below flipped to absence / still-up
 // checks; the film half of this suite is untouched.
+// →273 FLIP (2026-11-29): the film half of this suite WAS
+// touched — the V8.2 cut (Marco's segment rebuilt as the
+// wide letterboxed run; Nicholas's celebration insert
+// kept) replaced V7 in place: the staged canonical files,
+// the tier sizes and every ?v=269 below flipped to the
+// V8.2 values at ?v=273. The poster is unchanged. The
+// slim-overlay half is untouched. Pins stand at app.js
+// v263 / styles v252. test-r273.js is the round's suite.
 // Layers: A. statics + file identity (md5 vs the staged
 //   V7 files, ffprobe) + the slim-overlay statics ·
 //   B. the server's answers (versioned film serves the new
@@ -138,10 +146,10 @@ for (const f of FILMS) {
   const stg = fs.readFileSync(path.join(STAGED, f));
   assert(md5(pub) === md5(stg) && pub.length === stg.length, `A: public/${f} is byte-identical to the staged recut (md5 ${md5(pub)}, ${pub.length} B)`);
 }
-assert(fs.statSync(path.join(ROOT, "public/hero-film.mp4")).size === 18970258
-  && fs.statSync(path.join(ROOT, "public/hero-film-mobile.mp4")).size === 8308385
-  && fs.statSync(path.join(ROOT, "public/hero-film-lite.mp4")).size === 3376517,
-  "A: the tier sizes are the V7 cut\'s (18,970,258 / 8,308,385 / 3,376,517 B)");
+assert(fs.statSync(path.join(ROOT, "public/hero-film.mp4")).size === 17755663
+  && fs.statSync(path.join(ROOT, "public/hero-film-mobile.mp4")).size === 7964123
+  && fs.statSync(path.join(ROOT, "public/hero-film-lite.mp4")).size === 3279415,
+  "A: the tier sizes are the V7 cut\'s (18,970,258 / 8,308,385 / 3,376,517 B) — →273: the V8.2 cut's (17,755,663 / 7,964,123 / 3,279,415 B)");
 const probe = (f) => JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height", "-of", "json", path.join(ROOT, "public", f)], { encoding: "utf8" }));
 for (const f of ["hero-film.mp4", "hero-film-mobile.mp4", "hero-film-lite.mp4"]) {
   const p = probe(f);
@@ -157,13 +165,13 @@ for (const f of ["hero-film.mp4", "hero-film-mobile.mp4", "hero-film-lite.mp4"])
 }
 // The versioned URLs, everywhere the film is named.
 const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
-assert(heroTag.includes('data-src="/hero-film.mp4?v=269"') && heroTag.includes('data-src-lite="/hero-film-lite.mp4?v=269"') && heroTag.includes('data-src-mobile="/hero-film-mobile.mp4?v=269"') && heroTag.includes('poster="/hero-poster.jpg?v=269"'),
-  "A: the intro video's three data URLs + poster all carry ?v=268");
-assert(home.includes('<link rel="preload" as="image" href="/hero-poster.jpg?v=269" fetchpriority="high">'), "A: the poster preload carries ?v=268");
+assert(heroTag.includes('data-src="/hero-film.mp4?v=273"') && heroTag.includes('data-src-lite="/hero-film-lite.mp4?v=273"') && heroTag.includes('data-src-mobile="/hero-film-mobile.mp4?v=273"') && heroTag.includes('poster="/hero-poster.jpg?v=273"'),
+  "A: the intro video's three data URLs + poster all carry ?v=268 — →273: ?v=273 (the V8.2 film; the poster frame itself is unchanged)");
+assert(home.includes('<link rel="preload" as="image" href="/hero-poster.jpg?v=273" fetchpriority="high">'), "A: the poster preload carries ?v=268 — →273: ?v=273");
 assert(!home.includes('"/hero-film.mp4"') && !home.includes('"/hero-poster.jpg"') && !home.includes('href="/hero-poster.jpg"'),
   "A: no bare (unversioned) film/poster URL remains in index.html");
-assert(appJs.includes('"/hero-film.mp4?v=269"') && appJs.includes('"/hero-film-mobile.mp4?v=269"') && appJs.includes('"/hero-film-lite.mp4?v=269"'),
-  "A: the app.js fallbacks (pick + upgrade) carry ?v=268");
+assert(appJs.includes('"/hero-film.mp4?v=273"') && appJs.includes('"/hero-film-mobile.mp4?v=273"') && appJs.includes('"/hero-film-lite.mp4?v=273"'),
+  "A: the app.js fallbacks (pick + upgrade) carry ?v=268 — →273: ?v=273 (the film version lives in app.js; the app.js pin itself stands at v263 — its fallbacks read the element's data-* URLs first)");
 assert(!appJs.includes('"/hero-film.mp4"') && !appJs.includes('"/hero-film-mobile.mp4"') && !appJs.includes('"/hero-film-lite.mp4"'),
   "A: no bare film fallback remains in app.js");
 // The presentation rule.
@@ -218,20 +226,20 @@ const child = await boot(PORT, dir);
 try {
   // ---------- B. the server's answers ----------
   {
-    const r = await fetch(`http://127.0.0.1:${PORT}/hero-film.mp4?v=269`);
+    const r = await fetch(`http://127.0.0.1:${PORT}/hero-film.mp4?v=273`);
     const body = Buffer.from(await r.arrayBuffer());
     assert(r.status === 200 && md5(body) === md5(fs.readFileSync(path.join(STAGED, "hero-film.mp4"))),
-      "B: GET /hero-film.mp4?v=269 serves the NEW film's bytes (md5 matches the staged recut)");
+      "B: GET /hero-film.mp4?v=273 serves the NEW film's bytes (md5 matches the staged recut) — →273: the staged recut is V8.2");
     assert((r.headers.get("cache-control") || "").includes("max-age=604800"),
       "B: the versioned film URL gets the week-long ?v= cache (Round 84: the version IS the invalidation) — actual: " + r.headers.get("cache-control"));
     const rb = await fetch(`http://127.0.0.1:${PORT}/hero-film.mp4`);
     await rb.arrayBuffer();
     assert((rb.headers.get("cache-control") || "").includes("max-age=86400") && !(rb.headers.get("cache-control") || "").includes("604800"),
       "B: the BARE film URL still gets only the day-long media cache — the contrast that makes ?v=268 the delivery mechanism");
-    const rp = await fetch(`http://127.0.0.1:${PORT}/hero-poster.jpg?v=269`);
+    const rp = await fetch(`http://127.0.0.1:${PORT}/hero-poster.jpg?v=273`);
     const pbody = Buffer.from(await rp.arrayBuffer());
     assert(rp.status === 200 && md5(pbody) === md5(fs.readFileSync(path.join(STAGED, "hero-poster.jpg"))),
-      "B: GET /hero-poster.jpg?v=269 serves the NEW poster (the recut's opener frame)");
+      "B: GET /hero-poster.jpg?v=273 serves the NEW poster (the recut's opener frame) — →273: the poster frame is unchanged (the dunk frame); only its URL version moved");
   }
 
   // ---------- C. real Chromium ----------
@@ -249,10 +257,10 @@ try {
       const v = document.getElementById("introVideo265");
       return { src: v.currentSrc || v.getAttribute("src") || "", dur: v.duration, vw: v.videoWidth, vh: v.videoHeight, poster: v.poster || "", fit: getComputedStyle(v).objectFit };
     });
-    assert(pv.src.includes("/hero-film") && pv.src.includes("v=269"), "C: the intro video's loaded source is a ?v=268 film URL — actual: " + pv.src);
+    assert(pv.src.includes("/hero-film") && pv.src.includes("v=273"), "C: the intro video's loaded source is a ?v=268 film URL — actual: " + pv.src);
     assert(Math.abs(pv.dur - 50.933) < 0.6, `C: the loaded film's duration is the recut's ~50.9s (actual ${pv.dur}s — the old film was 32.08s)`);
     assert(pv.vw === 720 && pv.vh === 1280, `C: the loaded film is portrait 720x1280 (actual ${pv.vw}x${pv.vh})`);
-    assert(pv.poster.endsWith("/hero-poster.jpg?v=269"), "C: the element's poster is the new poster at its ?v=268 URL");
+    assert(pv.poster.endsWith("/hero-poster.jpg?v=273"), "C: the element's poster is the new poster at its ?v=268 URL");
     assert(pv.fit === "cover", "C: on a portrait phone viewport the film keeps object-fit:cover (the standing presentation)");
     // Round 269: the chrome fade, live — visible while the
     // film starts, gone after ~2.5s of playback, back on a
