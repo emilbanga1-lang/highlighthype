@@ -102,7 +102,7 @@ const DESIGN_CYAN = solidPng(24, 30, 0, 200, 255).toString("base64");    // vars
 const DESIGN_GREEN = solidPng(24, 30, 0, 200, 80).toString("base64");    // vintage
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
 // Pink: the lettering set is the shipped seven PLUS Pink.
 {
   const letters = appJs.slice(appJs.indexOf("const HF_LETTERS256"), appJs.indexOf("];", appJs.indexOf("const HF_LETTERS256")));
@@ -435,7 +435,7 @@ function buildFixtureD(dir) {
       assert(stubD.calls === 0 && !noGen.busy && !noGen.applied, "D: NO generation runs in the v3 studio — the upstream is never called on entry");
       assert(!noGen.pills && !noGen.avatarCard, "D: the artwork pills + maker card are not in the studio's DOM");
       const paint = await page.evaluate(() => { const img = document.querySelector("#hfGarmentImg206"); return { src: img.getAttribute("src") || "", nat: img.naturalWidth, composed: hfState.printDataUrl === hfState.composedPrint256 && !!hfState.composedPrint256 }; });
-      assert(paint.composed && paint.src === "/hf-sample-hoodie-brush264.jpg" && paint.nat > 0, "D: the garment preview paints the composed sample design (the layered path), decoded — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the design still composes in state; the stage shows the fixed Kameron sample, decoded — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick): the stage shows the preselected Brush style's supplied hoodie, decoded");
+      assert(paint.composed && paint.src === "/hf-sample-hoodie-brush279-blue.jpg" && paint.nat > 0, "D: the garment preview paints the composed sample design (the layered path), decoded — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the design still composes in state; the stage shows the fixed Kameron sample, decoded — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick): the stage shows the preselected Brush style's supplied hoodie, decoded — →279 REMOVED-BY-SPEC (Emil 2026-11-30: the stage follows the lettering color): the sample is the current (style, color) — this harness picks neither, so the default Brush hoodie in flat Blue");
       // Pink on the composed path: swatch present, recolors the
       // overlay, the art layer byte-identical. (R257's Item 3
       // paint contract, carried on the path v3 keeps.)

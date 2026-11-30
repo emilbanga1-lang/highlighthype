@@ -41,7 +41,7 @@ const css = read("public/styles.css");
 const SENTENCE = "Watch youth sports highlights. Vote for your favorite plays.";
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v252 (unchanged this round), styles v242 (Round 259) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v252 (unchanged this round), styles v242 (Round 259) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
 /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the film hero —
    the only home this sentence ever had — leaves the
    homepage entirely; per the round's spec §3 the headline

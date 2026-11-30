@@ -75,8 +75,8 @@ function jpegSize(buf) {
 }
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=252"'),
-  "A: asset pins stand — app.js v263 / styles v252 (this round changes neither file) — →273: the pins still stand; Round 273 changed only the film version strings inside app.js — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'),
+  "A: asset pins stand — app.js v263 / styles v252 (this round changes neither file) — →273: the pins still stand; Round 273 changed only the film version strings inside app.js — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
 {
   const md5 = (p) => crypto.createHash("md5").update(fs.readFileSync(p)).digest("hex");
   assert(read("public/styles.css") === fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/styles.css", "utf8")

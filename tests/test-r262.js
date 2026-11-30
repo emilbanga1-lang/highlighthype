@@ -60,9 +60,16 @@ const STAGE = "/hf-sample-stage262.jpg";
 const FRONT = "/hf-sample-front262.jpg";
 const BRUSH264 = "/hf-sample-hoodie-brush264.jpg";
 const VARSITY264 = "/hf-sample-hoodie-varsity264.jpg";
+// →279 (Emil 2026-11-30: the stage follows the lettering
+// color): the flat styles resolve to (style, color)
+// variants — this suite's flows stand on Blue until the
+// Pink pick, then on Pink.
+const BRUSH279 = "/hf-sample-hoodie-brush279-blue.jpg";
+const VARSITY279_BLUE = "/hf-sample-hoodie-varsity279-blue.jpg";
+const VARSITY279_PINK = "/hf-sample-hoodie-varsity279-pink.jpg";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v255 / styles v245 (Round 262) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v255 / styles v245 (Round 262) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
 // The six mockup assets ship and are the ones referenced.
 for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   assert(studio.includes(`src="/hf-sample-${st}262.jpg"`), `A: the ${st} card carries the mockup tile (262)`);
@@ -164,7 +171,7 @@ assert(!studio.replace(/<!--[\s\S]*?-->/g, "").includes("Change highlight"), "A:
 
   // The configurator paints the fixed samples.
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === BRUSH264, "B: the stage wears the big Kameron mockup hoodie — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick; Emil supplied per-style on-hoodie images): entry wears the preselected Brush style's supplied hoodie; the Kameron mockup stage is now Vintage's pick");
+  assert(els["#hfGarmentImg206"].src === BRUSH279, "B: the stage wears the big Kameron mockup hoodie — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick; Emil supplied per-style on-hoodie images): entry wears the preselected Brush style's supplied hoodie; the Kameron mockup stage is now Vintage's pick — →279 (Emil 2026-11-30: the stage follows the lettering color): the sample is the (style, color) variant — Brush in flat Blue here");
   assert(els["#hfThumbImg260"].src === FRONT && els["#hfThumbCap260"].textContent === "Front", "B: the side card wears the mockup's front hoodie, captioned Front");
   assert(els["#hfGarmentPrintArea206"].hidden === true && els["#hfGarmentShade211"].hidden === true && els["#hfGarmentCrest211"].hidden === true && els["#hfLayers256"].hidden === true, "B: the layered overlays (print area, shade, crest, words) stand down on the stage");
   assert(els["#hfThumbPrintArea260"].hidden === true && els["#hfThumbCrest260"].hidden === true && els["#hfLayersThumb260"].hidden === true, "B: the layered overlays stand down on the side card too");
@@ -172,10 +179,10 @@ assert(!studio.replace(/<!--[\s\S]*?-->/g, "").includes("Change highlight"), "A:
   // The swap: front takes the stage, back rides the card.
   S.garmentView206 = "front";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === FRONT && els["#hfThumbImg260"].src === BRUSH264 && els["#hfThumbCap260"].textContent === "Back", "B: the flip swaps the two samples (front on stage, Kameron back on the card, captioned Back) — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the card's back sample is the CURRENT style's supplied hoodie — Brush's at this point in the drive");
+  assert(els["#hfGarmentImg206"].src === FRONT && els["#hfThumbImg260"].src === BRUSH279 && els["#hfThumbCap260"].textContent === "Back", "B: the flip swaps the two samples (front on stage, Kameron back on the card, captioned Back) — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the card's back sample is the CURRENT style's supplied hoodie — Brush's at this point in the drive — →279 (Emil 2026-11-30: the stage follows the lettering color): the sample is the (style, color) variant — Brush in flat Blue here");
   S.garmentView206 = "back";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === BRUSH264 && els["#hfThumbImg260"].src === FRONT, "B: flipping back restores the Kameron stage + front card — →264 REMOVED-BY-SPEC (Emil 2026-11-29): 'the Kameron stage' is now the current style's supplied hoodie (Brush here)");
+  assert(els["#hfGarmentImg206"].src === BRUSH279 && els["#hfThumbImg260"].src === FRONT, "B: flipping back restores the Kameron stage + front card — →264 REMOVED-BY-SPEC (Emil 2026-11-29): 'the Kameron stage' is now the current style's supplied hoodie (Brush here) — →279 (Emil 2026-11-30: the stage follows the lettering color): the sample is the (style, color) variant — Brush in flat Blue here");
 
   // Invariance: style, lettering, name, hoodie color — the
   // stage and card never repaint (Emil's fixed stage).
@@ -185,13 +192,13 @@ assert(!studio.replace(/<!--[\s\S]*?-->/g, "").includes("Change highlight"), "A:
   // color still never repaint (asserted below, narrowed).
   sb.hfPickStyle256("varsity");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === VARSITY264 && els["#hfThumbImg260"].src === FRONT, "B: a style pick does not repaint the stage or the card — →264 REMOVED-BY-SPEC (Emil 2026-11-29): a style pick DOES repaint the stage, to the picked style's supplied hoodie (Varsity); the card keeps the front sample");
+  assert(els["#hfGarmentImg206"].src === VARSITY279_BLUE && els["#hfThumbImg260"].src === FRONT, "B: a style pick does not repaint the stage or the card — →264 REMOVED-BY-SPEC (Emil 2026-11-29): a style pick DOES repaint the stage, to the picked style's supplied hoodie (Varsity); the card keeps the front sample — →279 (Emil 2026-11-30: the stage follows the lettering color): the sample is the (style, color) variant — Varsity in flat Blue here");
   sb.hfPickLetter256("Pink");
   els["#hfName"].value = "Somebody Else";
   sb.composeHfPrint();
   S.colorway = "Heather Gray";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === VARSITY264 && els["#hfThumbImg260"].src === FRONT, "B: lettering, name and hoodie-color changes do not repaint the stage or the card — →264: the invariance survives narrowed — those edits hold the stage on the picked style's hoodie (Varsity)");
+  assert(els["#hfGarmentImg206"].src === VARSITY279_PINK && els["#hfThumbImg260"].src === FRONT, "B: lettering, name and hoodie-color changes do not repaint the stage or the card — →264: the invariance survives narrowed — those edits hold the stage on the picked style's hoodie (Varsity) — →279 REMOVED-BY-SPEC (Emil 2026-11-30: the stage follows the lettering color): the Pink pick DOES repaint the sample, to Varsity in flat Pink; name and hoodie-color edits still never repaint");
 
   // Review still renders the entry play's own design.
   S.colorway = "Black";
@@ -284,7 +291,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
         layersHidden: document.querySelector("#hfLayers256").hidden,
         overflowX: document.documentElement.scrollWidth > window.innerWidth,
       }));
-      assert(S.stageSrc === BRUSH264, "D: the stage shows the big Kameron mockup hoodie — →264 REMOVED-BY-SPEC (Emil 2026-11-29): entry shows the preselected Brush style's supplied hoodie");
+      assert(S.stageSrc === BRUSH279, "D: the stage shows the big Kameron mockup hoodie — →264 REMOVED-BY-SPEC (Emil 2026-11-29): entry shows the preselected Brush style's supplied hoodie — →279 (Emil 2026-11-30: the stage follows the lettering color): the sample is the (style, color) variant — Brush in flat Blue here");
       assert(S.thumbSrc === FRONT && S.thumbCap === "Front", "D: the side card shows the mockup's front hoodie, captioned Front");
       assert(JSON.stringify(S.cards) === JSON.stringify(["/hf-sample-ombre262.jpg", "/hf-sample-brush262.jpg", "/hf-sample-vintage262.jpg", "/hf-sample-varsity262.jpg"]), "D: the four style cards carry the mockup tiles");
       assert(S.printAreaHidden === true && S.layersHidden === true, "D: no layered print or words ride the stage");
@@ -296,17 +303,17 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       await page.fill("#hfName", "ZZZ Testname");
       await page.waitForTimeout(500);
       const inv = await page.evaluate(() => ({ stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src"), thumbSrc: document.querySelector("#hfThumbImg260").getAttribute("src"), style: hfState.style256, letter: hfState.letter256 }));
-      assert(inv.stageSrc === VARSITY264 && inv.thumbSrc === FRONT && inv.style === "varsity" && inv.letter === "Pink", "D: style / lettering / name edits record into state but never repaint the fixed samples — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the style edit DOES repaint the stage (to Varsity's supplied hoodie) and records into state; the lettering / name edits record but never repaint");
+      assert(inv.stageSrc === VARSITY279_PINK && inv.thumbSrc === FRONT && inv.style === "varsity" && inv.letter === "Pink", "D: style / lettering / name edits record into state but never repaint the fixed samples — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the style edit DOES repaint the stage (to Varsity's supplied hoodie) and records into state; the lettering / name edits record but never repaint — →279 REMOVED-BY-SPEC (Emil 2026-11-30: the stage follows the lettering color): the Pink pick DOES repaint the sample, to Varsity in flat Pink; name and hoodie-color edits still never repaint");
 
       // The swap, both ways.
       await page.locator("#hfSideCard260").click();
       await page.waitForTimeout(400);
       const F = await page.evaluate(() => ({ stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src"), thumbSrc: document.querySelector("#hfThumbImg260").getAttribute("src"), thumbCap: document.querySelector("#hfThumbCap260").textContent }));
-      assert(F.stageSrc === FRONT && F.thumbSrc === VARSITY264 && F.thumbCap === "Back", "D: tapping the side card puts the front sample on stage and the Kameron sample on the card — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the card's back sample is the current style's supplied hoodie (Varsity — picked above)");
+      assert(F.stageSrc === FRONT && F.thumbSrc === VARSITY279_PINK && F.thumbCap === "Back", "D: tapping the side card puts the front sample on stage and the Kameron sample on the card — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the card's back sample is the current style's supplied hoodie (Varsity — picked above) — →279 REMOVED-BY-SPEC (Emil 2026-11-30: the stage follows the lettering color): the Pink pick DOES repaint the sample, to Varsity in flat Pink; name and hoodie-color edits still never repaint");
       await page.locator('#hfGarmentFlip206 [data-hf-garment-view="back"]').click();
       await page.waitForTimeout(400);
       const Bk = await page.evaluate(() => ({ stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src"), thumbCap: document.querySelector("#hfThumbCap260").textContent }));
-      assert(Bk.stageSrc === VARSITY264 && Bk.thumbCap === "Front", "D: the Back pill restores the Kameron stage — →264 REMOVED-BY-SPEC (Emil 2026-11-29): it restores the current style's supplied hoodie (Varsity)");
+      assert(Bk.stageSrc === VARSITY279_PINK && Bk.thumbCap === "Front", "D: the Back pill restores the Kameron stage — →264 REMOVED-BY-SPEC (Emil 2026-11-29): it restores the current style's supplied hoodie (Varsity) — →279 REMOVED-BY-SPEC (Emil 2026-11-30: the stage follows the lettering color): the Pink pick DOES repaint the sample, to Varsity in flat Pink; name and hoodie-color edits still never repaint");
 
       // Review proofs still wear the play's own composed print.
       await page.locator('#hfSizes [data-hf-size="YM"]').click();
@@ -330,7 +337,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
         const R = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { y: Math.round(r.y) }; };
         return { stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src"), thumbSrc: document.querySelector("#hfThumbImg260").getAttribute("src"), prev: R(".hf-prev260"), pane: R(".hf-pane260"), scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth };
       });
-      assert(M.stageSrc === BRUSH264 && M.thumbSrc === FRONT, "D: the phone stage + card wear the same fixed samples — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the phone stage opens on the preselected Brush hoodie, like the desktop");
+      assert(M.stageSrc === BRUSH279 && M.thumbSrc === FRONT, "D: the phone stage + card wear the same fixed samples — →264 REMOVED-BY-SPEC (Emil 2026-11-29): the phone stage opens on the preselected Brush hoodie, like the desktop — →279 (Emil 2026-11-30: the stage follows the lettering color): the sample is the (style, color) variant — Brush in flat Blue here");
       assert(M.prev && M.pane && M.pane.y > M.prev.y && M.scrollW <= M.innerW, "D: the phone stacks without horizontal overflow");
       await mob.close();
     } finally { await browser.close(); }

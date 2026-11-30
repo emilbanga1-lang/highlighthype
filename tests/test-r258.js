@@ -74,7 +74,7 @@ function solidPng(w, h, r, g, b) {
 const DESIGN_MAGENTA = solidPng(24, 30, 255, 0, 255).toString("base64");
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v253 / styles v243 (→260 pin bump; v252/v241 at Round 258) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v253 / styles v243 (→260 pin bump; v252/v241 at Round 258) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
 // Scope A removals: none of the v2 working surfaces render in
 // the customer studio any more (Emil's 19:15/19:17 direction).
 for (const gone of ['id="hfImageStyles"', 'id="hfAvatarCard244"', 'id="hfAvatarRetry244"', 'id="hfFenceAuto229"', 'id="hfRowPhoto215"', 'id="hfPhotoPanel215"', 'id="hfClipRow211"', 'id="hfClipArea211"', 'id="hfVideo"', 'id="hfStripWrap"', 'id="hfStrip"', 'id="hfFreeze"', 'id="hfScrub"', 'id="hfUploadBtn222"', 'id="hfChangePlay256"', 'id="hfFrozenWrap"'])
@@ -400,7 +400,7 @@ function buildFixtureD(dir) {
       await page.waitForFunction(() => hfState.frozen && !!hfState.printDataUrl, null, { timeout: 20000 });
       const entry = await page.evaluate(() => ({ art: hfState.artDataUrl256, style: hfState.style256, imageStyle: hfState.imageStyle, nat: document.querySelector("#hfGarmentImg206").naturalWidth, stage: document.querySelector("#hfGarmentImg206").getAttribute("src") }));
       assert(entry.style === "brush" && entry.imageStyle === "photo" && !!entry.art, "D: the studio opens on the composed sample (Brush, the composed path)");
-      assert(entry.nat > 0 && entry.stage === "/hf-sample-hoodie-brush264.jpg", "D: the garment preview paints the sample-based design — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the stage paints the fixed Kameron sample image, decoded; the composed design lives in state + Review — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick): the back sample is the current style's supplied hoodie — this harness picks none, so the default Brush hoodie");
+      assert(entry.nat > 0 && entry.stage === "/hf-sample-hoodie-brush279-blue.jpg", "D: the garment preview paints the sample-based design — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the stage paints the fixed Kameron sample image, decoded; the composed design lives in state + Review — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick): the back sample is the current style's supplied hoodie — this harness picks none, so the default Brush hoodie — →279 (Emil 2026-11-30: the stage follows the lettering color): the sample is the (style, color) variant — flat Blue here");
 
       // Configure: Varsity → Pink → name + number.
       const artBrush = entry.art;

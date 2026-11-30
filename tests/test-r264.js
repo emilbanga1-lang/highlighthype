@@ -63,11 +63,24 @@ const BACK264 = {
   vintage: "/hf-sample-stage262.jpg",
   varsity: "/hf-sample-hoodie-varsity264.jpg",
 };
+// →279 (Emil 2026-11-30: the stage follows the lettering
+// color — flat styles show the name in the selected color;
+// only Ombré keeps its mix): the B/D harnesses stand on the
+// default Blue selection, so the flat styles resolve to
+// their flat-Blue 279 variants and Ombré's single image
+// stands. BACK264 above remains the R264 base map the A
+// layer pins in app.js.
+const BACK279 = {
+  ombre: BACK264.ombre,
+  brush: "/hf-sample-hoodie-brush279-blue.jpg",
+  vintage: "/hf-sample-stage279-blue.jpg",
+  varsity: "/hf-sample-hoodie-varsity279-blue.jpg",
+};
 const SHOTS = process.env.HH_SHOTS264 || "/tmp/hh-r264-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v257 / styles v246 (Round 264) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v257 / styles v246 (Round 264) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
 // The three new assets ship, are named by app.js, are the
 // stage's exact frame, and are genuinely different images.
 function jpegSize(buf) {
@@ -189,13 +202,13 @@ for (const st of ["ombre", "brush", "vintage", "varsity"]) {
 
   // Entry: Brush preselected → the studio opens on Brush's hoodie.
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === BACK264.brush, "B: entry paints BRUSH's supplied hoodie on the stage (the preselected style)");
+  assert(els["#hfGarmentImg206"].src === BACK279.brush, "B: entry paints BRUSH's supplied hoodie on the stage (the preselected style)");
   assert(els["#hfThumbImg260"].src === FRONT && els["#hfThumbCap260"].textContent === "Front", "B: entry card wears the front sample, captioned Front");
 
   // The resolver maps every style.
   for (const st of ["ombre", "vintage", "varsity", "brush"]) {
     S.style256 = st;
-    assert(sb.hfSampleBack264() === BACK264[st], `B: the resolver maps ${st} → ${BACK264[st]}`);
+    assert(sb.hfSampleBack264() === BACK279[st], `B: the resolver maps ${st} → ${BACK279[st]}`);
   }
   S.style256 = "brush";
 
@@ -203,7 +216,7 @@ for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   for (const st of ["varsity", "vintage", "ombre", "brush"]) {
     sb.hfPickStyle256(st);
     sb.hfGarmentSync206();
-    assert(els["#hfGarmentImg206"].src === BACK264[st] && els["#hfThumbImg260"].src === FRONT, `B: picking ${st} swaps the stage to that style's hoodie; the card keeps the front`);
+    assert(els["#hfGarmentImg206"].src === BACK279[st] && els["#hfThumbImg260"].src === FRONT, `B: picking ${st} swaps the stage to that style's hoodie; the card keeps the front`);
   }
 
   // Front view: identical across styles; the THUMBNAIL
@@ -211,13 +224,13 @@ for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   sb.hfPickStyle256("varsity");
   S.garmentView206 = "front";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === FRONT && els["#hfThumbImg260"].src === BACK264.varsity && els["#hfThumbCap260"].textContent === "Back", "B: on Front view the stage is the crest front and the card wears Varsity's back");
+  assert(els["#hfGarmentImg206"].src === FRONT && els["#hfThumbImg260"].src === BACK279.varsity && els["#hfThumbCap260"].textContent === "Back", "B: on Front view the stage is the crest front and the card wears Varsity's back");
   sb.hfPickStyle256("ombre");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === FRONT && els["#hfThumbImg260"].src === BACK264.ombre, "B: a style pick on Front view repaints the card to the new style's back — the stage stays the front");
+  assert(els["#hfGarmentImg206"].src === FRONT && els["#hfThumbImg260"].src === BACK279.ombre, "B: a style pick on Front view repaints the card to the new style's back — the stage stays the front");
   S.garmentView206 = "back";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === BACK264.ombre && els["#hfThumbImg260"].src === FRONT, "B: flipping back lands on the CURRENT style's hoodie (Ombré), not a stale one");
+  assert(els["#hfGarmentImg206"].src === BACK279.ombre && els["#hfThumbImg260"].src === FRONT, "B: flipping back lands on the CURRENT style's hoodie (Ombré), not a stale one");
 
   // Narrowed invariance: lettering, name, hoodie color and
   // size never repaint — the style's hoodie stands.
@@ -227,13 +240,13 @@ for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   S.colorway = "Heather Gray";
   S.size = "AL";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === BACK264.ombre && els["#hfThumbImg260"].src === FRONT, "B: lettering, name, hoodie-color and size changes do NOT repaint the stage or the card (invariance survives, narrowed to non-style edits)");
+  assert(els["#hfGarmentImg206"].src === BACK279.ombre && els["#hfThumbImg260"].src === FRONT, "B: lettering, name, hoodie-color and size changes do NOT repaint the stage or the card (invariance survives, narrowed to non-style edits)");
 
   // Review still renders the entry play's own design.
   S.colorway = "Black";
   sb.hfReviewSync206();
   assert(els["#hfReviewImg206"].src === "/swag/hf-blank-back-black218.jpg", "B: the Review proof stage wears the garment blank (not a studio sample)");
-  assert(els["#hfReviewPrint206"].src === S.composedArt256 && S.composedArt256.startsWith("data:") && els["#hfReviewPrint206"].src !== BACK264.ombre, "B: the Review proof print is the composed design's art layer for this play (not a sample asset)");
+  assert(els["#hfReviewPrint206"].src === S.composedArt256 && S.composedArt256.startsWith("data:") && els["#hfReviewPrint206"].src !== BACK279.ombre, "B: the Review proof print is the composed design's art layer for this play (not a sample asset)");
   assert(els["#hfLayersReview256"].innerHTML.includes("SOMEBODY"), "B: the Review proof's live words carry the family's name (Review untouched)");
 }
 
@@ -313,10 +326,10 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       await mob.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await mob.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
       await mob.evaluate(() => window.openHypeFrame(71));
-      await waitStage(mob, BACK264.brush);
+      await waitStage(mob, BACK279.brush);
       await mob.waitForTimeout(400);
       const E = await stageState(mob);
-      assert(E.src === BACK264.brush && E.thumb === FRONT && E.cap === "Front", "D: the phone studio OPENS on Brush's supplied hoodie (preselected style), front on the card");
+      assert(E.src === BACK279.brush && E.thumb === FRONT && E.cap === "Front", "D: the phone studio OPENS on Brush's supplied hoodie (preselected style), front on the card");
       const geo = { w: E.w, h: E.h };
       assert(geo.w > 300 && geo.h > geo.w, `D: entry stage geometry sane (${geo.w}×${geo.h})`);
       await mob.evaluate(() => document.querySelector("#hfStudio").scrollIntoView({ block: "start" }));
@@ -324,10 +337,10 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       await mob.screenshot({ path: path.join(SHOTS, "studio-phone-264-brush.png") });
       for (const st of ["ombre", "vintage", "varsity"]) {
         await mob.locator(`#hfStyleCards256 [data-hf-style256="${st}"]`).click();
-        await waitStage(mob, BACK264[st]);
+        await waitStage(mob, BACK279[st]);
         await mob.waitForTimeout(350);
         const S = await stageState(mob);
-        assert(S.src === BACK264[st] && S.thumb === FRONT, `D: tapping ${st} swaps the phone stage to that style's hoodie; the card keeps the front`);
+        assert(S.src === BACK279[st] && S.thumb === FRONT, `D: tapping ${st} swaps the phone stage to that style's hoodie; the card keeps the front`);
         assert(S.w === geo.w && S.h === geo.h, `D: the stage geometry is constant across the ${st} swap (${S.w}×${S.h} vs ${geo.w}×${geo.h})`);
         await mob.evaluate(() => document.querySelector("#hfStudio").scrollIntoView({ block: "start" }));
         await mob.waitForTimeout(250);
@@ -338,19 +351,19 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       await mob.locator('#hfGarmentFlip206 [data-hf-garment-view="front"]').click();
       await mob.waitForTimeout(400);
       const F1 = await stageState(mob);
-      assert(F1.src === FRONT && F1.thumb === BACK264.varsity && F1.cap === "Back", "D: Front view — stage is the crest front, card wears the current style's (Varsity) back");
+      assert(F1.src === FRONT && F1.thumb === BACK279.varsity && F1.cap === "Back", "D: Front view — stage is the crest front, card wears the current style's (Varsity) back");
       await mob.locator('#hfStyleCards256 [data-hf-style256="ombre"]').click();
       await mob.waitForTimeout(400);
       const F2 = await stageState(mob);
-      assert(F2.src === FRONT && F2.thumb === BACK264.ombre, "D: a style pick on Front view moves the CARD to Ombré's back; the stage stays the front");
+      assert(F2.src === FRONT && F2.thumb === BACK279.ombre, "D: a style pick on Front view moves the CARD to Ombré's back; the stage stays the front");
       // Narrowed invariance on the real screen.
       await mob.locator('#hfGarmentFlip206 [data-hf-garment-view="back"]').click();
-      await waitStage(mob, BACK264.ombre);
+      await waitStage(mob, BACK279.ombre);
       await mob.locator('#hfLetters256 [data-hf-letter256="Pink"]').click();
       await mob.fill("#hfName", "ZZZ Testname");
       await mob.waitForTimeout(500);
       const INV = await stageState(mob);
-      assert(INV.src === BACK264.ombre, "D: lettering + name edits leave the stage on the picked style's hoodie (no repaint)");
+      assert(INV.src === BACK279.ombre, "D: lettering + name edits leave the stage on the picked style's hoodie (no repaint)");
       await mob.close();
 
       /* ---- desktop: entry + one screenshot per style ---- */
@@ -360,17 +373,17 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
       await page.waitForFunction(() => typeof window.openHypeFrame === "function", null, { timeout: 20000 });
       await page.evaluate(() => window.openHypeFrame(71));
-      await waitStage(page, BACK264.brush);
+      await waitStage(page, BACK279.brush);
       await page.waitForTimeout(400);
       const DE = await stageState(page);
-      assert(DE.src === BACK264.brush && DE.thumb === FRONT, "D: the desktop studio opens on Brush's hoodie too");
+      assert(DE.src === BACK279.brush && DE.thumb === FRONT, "D: the desktop studio opens on Brush's hoodie too");
       await page.screenshot({ path: path.join(SHOTS, "studio-desktop-264-brush.png") });
       for (const st of ["ombre", "vintage", "varsity"]) {
         await page.locator(`#hfStyleCards256 [data-hf-style256="${st}"]`).click();
-        await waitStage(page, BACK264[st]);
+        await waitStage(page, BACK279[st]);
         await page.waitForTimeout(350);
         const S = await stageState(page);
-        assert(S.src === BACK264[st] && S.w === DE.w && S.h === DE.h, `D: desktop ${st} swap lands on that style's hoodie at constant geometry`);
+        assert(S.src === BACK279[st] && S.w === DE.w && S.h === DE.h, `D: desktop ${st} swap lands on that style's hoodie at constant geometry`);
         await page.screenshot({ path: path.join(SHOTS, `studio-desktop-264-${st}.png`) });
       }
       // Review still wears the play's own design (desktop).
