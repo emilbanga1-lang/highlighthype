@@ -1,3 +1,6 @@
+// →278 flip (2026-11-30): this suite's film assertions now pin the R278 delivery — ?v=278, the v6-bed muxes
+// (tiers 17,749,092 / 7,957,552 / 3,279,374 B; md5s 3710b8a3… / d4f59db2… / 318338fc…), picture bit-identical
+// to R273/R276. Code literals updated in place; earlier →276 trail text stands as history.
 // Round 277 (2026-11-30) — the four quick fixes from the
 // 2026-11-29 site audit (should-fix 1–4), approved by Emil
 // the morning of 2026-11-30:
@@ -81,8 +84,8 @@ assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=
   "A: asset pins — app.js v264 (Round 277 changes it functionally) / styles v252 (unchanged)");
 assert(read("public/styles.css") === fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r276/public/styles.css", "utf8"),
   "A: styles.css is byte-identical to the R276 snapshot — untouched this round");
-assert(home.includes('data-src="/hero-film.mp4?v=276"'),
-  "A: the film wiring stays at ?v=276 — this round does not touch the film");
+assert(home.includes('data-src="/hero-film.mp4?v=278"'),
+  "A: the film wiring stays at ?v=276 — this round does not touch the film — →278: Round 278 moved the film to ?v=278 (the v6-bed delivery; picture bit-identical)");
 
 // --- fix 1: the /battles boot route ---
 {

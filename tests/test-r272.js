@@ -1,3 +1,6 @@
+// →278 flip (2026-11-30): this suite's film assertions now pin the R278 delivery — ?v=278, the v6-bed muxes
+// (tiers 17,749,092 / 7,957,552 / 3,279,374 B; md5s 3710b8a3… / d4f59db2… / 318338fc…), picture bit-identical
+// to R273/R276. Code literals updated in place; earlier →276 trail text stands as history.
 // Round 272 (2026-11-29) — Emil: the homepage Hype Frame
 // section's hero should show the full HOODIE with the
 // Kameron Vintage print on its back, not the flat artwork
@@ -77,8 +80,8 @@ assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=
 {
   const md5 = (p) => crypto.createHash("md5").update(fs.readFileSync(p)).digest("hex");
   assert(read("public/styles.css") === fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/styles.css", "utf8")
-    && read("public/app.js").replaceAll("?v=276", "?v=269") !== fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/app.js", "utf8"),
-    "A: app.js and styles.css are byte-identical to the R271 snapshot — markup + asset only, no JS/CSS change — →273: styles.css still is; app.js now differs ONLY by the film version inside its five fallbacks (?v=269 -> ?v=273, Round 273 — the V8.2 film swap; its pin stands at v263) — →276: the same normalization now maps ?v=276 back (Round 276 — the cleaned-bed swap; pin still stands) — →277: styles.css STILL is; the app.js identity is retired — Round 277 changes app.js functionally (the /battles boot route + the landing-view line; pin v264), so normalized app.js now differs from R271 by exactly those edits, which test-r277 pins");
+    && read("public/app.js").replaceAll("?v=278", "?v=269") !== fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/app.js", "utf8"),
+    "A: app.js and styles.css are byte-identical to the R271 snapshot — markup + asset only, no JS/CSS change — →273: styles.css still is; app.js now differs ONLY by the film version inside its five fallbacks (?v=269 -> ?v=273, Round 273 — the V8.2 film swap; its pin stands at v263) — →276: the same normalization now maps ?v=276 back (Round 276 — the cleaned-bed swap; pin still stands) — →277: styles.css STILL is; the app.js identity is retired — Round 277 changes app.js functionally (the /battles boot route + the landing-view line; pin v264), so normalized app.js now differs from R271 by exactly those edits, which test-r277 pins — →278: the normalization now maps ?v=278 back (the v6-bed swap)");
   assert(md5(path.join(ROOT, "server.js")) === md5("/home/hatch/workspace/projects/highlighthype-deploy-r261/server.js"),
     "A: server.js is byte-identical to the R261 snapshot — untouched");
 }

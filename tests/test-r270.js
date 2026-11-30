@@ -1,3 +1,6 @@
+// →278 flip (2026-11-30): this suite's film assertions now pin the R278 delivery — ?v=278, the v6-bed muxes
+// (tiers 17,749,092 / 7,957,552 / 3,279,374 B; md5s 3710b8a3… / d4f59db2… / 318338fc…), picture bit-identical
+// to R273/R276. Code literals updated in place; earlier →276 trail text stands as history.
 // Round 270 (2026-11-29) — Emil, three homepage touches:
 //   1. THE INTRO RAIL. The film intro's bottom row read "too
 //      plain" (his words, with an overtime.tv screenshot): it
@@ -95,8 +98,8 @@ assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=
   "A: asset pins — app.js v262 (unchanged this round) / styles v251 (Round 270) — →271: app.js now v263 / styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
 {
   const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
-  assert(heroTag.includes('data-src="/hero-film.mp4?v=276"') && heroTag.includes('poster="/hero-poster.jpg?v=276"'),
-    "A: the film URLs stay at ?v=269 — this round does not touch the film — →273: Round 273 moved the film to ?v=273 (the V8.2 cut) — →276: Round 276 moved them to ?v=276 (the cleaned-bed delivery; picture bit-identical)");
+  assert(heroTag.includes('data-src="/hero-film.mp4?v=278"') && heroTag.includes('poster="/hero-poster.jpg?v=278"'),
+    "A: the film URLs stay at ?v=269 — this round does not touch the film — →273: Round 273 moved the film to ?v=273 (the V8.2 cut) — →276: Round 276 moved them to ?v=276 (the cleaned-bed delivery; picture bit-identical) — →278: Round 278 moved them to ?v=278 (the v6-bed delivery; picture bit-identical) — →278: ?v=278 (the v6-bed delivery; picture bit-identical)");
 }
 
 // ---------- A1. the intro rail ----------

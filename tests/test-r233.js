@@ -1,3 +1,6 @@
+// →278 flip (2026-11-30): this suite's film assertions now pin the R278 delivery — ?v=278, the v6-bed muxes
+// (tiers 17,749,092 / 7,957,552 / 3,279,374 B; md5s 3710b8a3… / d4f59db2… / 318338fc…), picture bit-identical
+// to R273/R276. Code literals updated in place; earlier →276 trail text stands as history.
 // Round 233 test: Emil (2026-11-27) — "when not on WiFi the
 // site takes a long time to load." Parent measured the live
 // homepage at ~42 MB of eager weight: hero-film.mp4 6,964,246 B
@@ -66,8 +69,8 @@ assert(home.includes('href="styles.css?v=252"') && home.includes('src="app.js?v=
 const fullSize = fs.statSync(path.join(ROOT, "public/hero-film.mp4")).size;
 const liteSize = fs.statSync(path.join(ROOT, "public/hero-film-lite.mp4")).size;
 // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the film files were swapped in place — Emil's recut (portrait 720x1280, 50.9s) for the landscape 32.1s commercial. Original: full untouched at 6,964,246 B; lite in a 1.5–1.8 MB band.
-assert(fullSize === 17749098, "A: →268 — the full hero film is the recut (18,970,258 B — v4 refresh 2026-11-29) — →273: the V8.2 film (17,755,663 B) — →276: the R276 delivery (17,749,098 B — same picture, cleaned v3 bed)");
-assert(liteSize === 3279581, "A: →268 — hero-film-lite.mp4 is the recut's lite tier (3,376,517 B — v4 refresh 2026-11-29; the portrait 50.9s tiers are heavier than the old landscape 32.1s ones) — →273: the V8.2 lite tier (3,279,415 B) — →276: the R276 lite tier (3,279,581 B)");
+assert(fullSize === 17749092, "A: →268 — the full hero film is the recut (18,970,258 B — v4 refresh 2026-11-29) — →273: the V8.2 film (17,755,663 B) — →276: the R276 delivery (17,749,098 B — same picture, cleaned v3 bed) — →278: the R278 delivery (17,749,092 B — same picture, v6 bed)");
+assert(liteSize === 3279374, "A: →268 — hero-film-lite.mp4 is the recut's lite tier (3,376,517 B — v4 refresh 2026-11-29; the portrait 50.9s tiers are heavier than the old landscape 32.1s ones) — →273: the V8.2 lite tier (3,279,415 B) — →276: the R276 lite tier (3,279,581 B) — →278: the R278 lite tier (3,279,374 B)");
 
 // ---- B. statics ----
 // B1: the gated tile form.
@@ -95,7 +98,7 @@ assert(appJs.includes("tileGateObs233.disconnect()"), "B2: re-binding disconnect
    #heroPlay233 in the hero. */
 const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
 // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the three data URLs carry the ?v=268 cache-bust (the film files were swapped in place). Original: the three bare URLs.
-assert(heroTag.includes('data-src="/hero-film.mp4?v=276"') && heroTag.includes('data-src-lite="/hero-film-lite.mp4?v=276"') && heroTag.includes('data-src-mobile="/hero-film-mobile.mp4?v=276"') && !heroTag.includes(" src="), "B3: →265: the intro video carries all three film URLs in data attributes and NO src — nothing is fetched before the pick — →239: a third URL rides along (data-src-mobile, the mid tier) — →268: all three carry ?v=268 — →273: all three carry ?v=273 (the V8.2 film) — →276: all three carry ?v=276 (the cleaned-bed delivery)");
+assert(heroTag.includes('data-src="/hero-film.mp4?v=278"') && heroTag.includes('data-src-lite="/hero-film-lite.mp4?v=278"') && heroTag.includes('data-src-mobile="/hero-film-mobile.mp4?v=278"') && !heroTag.includes(" src="), "B3: →265: the intro video carries all three film URLs in data attributes and NO src — nothing is fetched before the pick — →239: a third URL rides along (data-src-mobile, the mid tier) — →268: all three carry ?v=268 — →273: all three carry ?v=273 (the V8.2 film) — →276: all three carry ?v=276 (the cleaned-bed delivery) — →278: all three carry ?v=278 (the v6-bed delivery)");
 assert(home.includes('id="introPlay265"') && home.includes('class="intro265-play" id="introPlay265" hidden'), "B3: →265: the tap-to-play door ships hidden in the intro (the held-connection case)");
 assert(appJs.includes("function heroConnClass233(") && appJs.includes("function heroFilmUrl233(") && appJs.includes("function heroHeld233("), "B3: the pick functions exist (class / url / held)");
 assert(appJs.includes('const held233 = (typeof heroHeld233 === "function") && heroHeld233(v);') && appJs.includes('$("#heroPlay233")'), "B3: the hero controller computes the hold and wires #heroPlay233");
@@ -209,7 +212,7 @@ const heroEl = () => ({ dataset: { src: "/hero-film.mp4", srcLite: "/hero-film-l
   assert(vm.runInContext("heroConnClass233()", sb) === "full" && vm.runInContext("heroFilmUrl233(__el)", sb) === "/hero-film.mp4" && vm.runInContext("heroHeld233(__el)", sb) === false, "E: 4g → the full film, autoplay (no hold)");
   sb = heroWorld({ effectiveType: "3g" }, 390); el = heroEl(); sb.__el = el;
   // →268 REMOVED-BY-SPEC (Emil 2026-11-29): this stub carries no data-src-mobile, so the mobile pick lands on the hardcoded fallback — which now carries ?v=268 like every film URL. Original: the bare fallback "/hero-film-mobile.mp4".
-  assert(vm.runInContext("heroConnClass233()", sb) === "mobile" && vm.runInContext("heroFilmUrl233(__el)", sb) === "/hero-film-mobile.mp4?v=276" && vm.runInContext("heroHeld233(__el)", sb) === false, "E: 3g → the lite film, autoplay (no hold) — →239: 3g → the MOBILE mid tier, autoplay (no hold), no self-upgrade (reported connection) — →268: the fallback URL carries ?v=268 — →273: ?v=273 — →276: ?v=276");
+  assert(vm.runInContext("heroConnClass233()", sb) === "mobile" && vm.runInContext("heroFilmUrl233(__el)", sb) === "/hero-film-mobile.mp4?v=278" && vm.runInContext("heroHeld233(__el)", sb) === false, "E: 3g → the lite film, autoplay (no hold) — →239: 3g → the MOBILE mid tier, autoplay (no hold), no self-upgrade (reported connection) — →268: the fallback URL carries ?v=268 — →273: ?v=273 — →276: ?v=276 — →278: ?v=278");
   sb = heroWorld({ effectiveType: "2g" }, 390); el = heroEl(); sb.__el = el;
   assert(vm.runInContext("heroConnClass233()", sb) === "tap" && vm.runInContext("heroFilmUrl233(__el)", sb) === "/hero-film-lite.mp4" && vm.runInContext("heroHeld233(__el)", sb) === true, "E: 2g → held on the poster; the tap would load the LITE film");
   el.dataset.hh233started = "1";

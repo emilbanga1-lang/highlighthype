@@ -1,3 +1,6 @@
+// →278 flip (2026-11-30): this suite's film assertions now pin the R278 delivery — ?v=278, the v6-bed muxes
+// (tiers 17,749,092 / 7,957,552 / 3,279,374 B; md5s 3710b8a3… / d4f59db2… / 318338fc…), picture bit-identical
+// to R273/R276. Code literals updated in place; earlier →276 trail text stands as history.
 // Round 259 (2026-11-28): Emil's hero line swap (his direction
 // 19:29 + 19:31 ET). The hero sub-line (.hero-sub) now carries
 // his sentence — "Watch youth sports highlights. Vote for your
@@ -61,7 +64,7 @@ assert(!css.includes(".hero-explainer230{"), "A: the explainer style rule is gon
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
   // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the data source is the recut film at its ?v=268 URL. Original: the bare /hero-film.mp4 data source.
   // →269 REMOVED-BY-SPEC (Emil 2026-11-29): the slim intro took the title wording off the film. Original: the intro title ("Your moment.") rides the overlay.
-  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=276"') && !intro.includes("intro265-title") && intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A: →265: the hero film moved into the intro overlay — →268: the recut film (same data source slot, ?v=268 URL) with the intro title and its Watch highlights door — →269: the title is gone (slim intro); the Watch highlights door stands — →273: the film is the V8.2 cut at ?v=273 — →276: at ?v=276 (the cleaned-bed delivery; picture bit-identical)");
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=278"') && !intro.includes("intro265-title") && intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A: →265: the hero film moved into the intro overlay — →268: the recut film (same data source slot, ?v=268 URL) with the intro title and its Watch highlights door — →269: the title is gone (slim intro); the Watch highlights door stands — →273: the film is the V8.2 cut at ?v=273 — →276: at ?v=276 (the cleaned-bed delivery; picture bit-identical) — →278: ?v=278 (the v6-bed delivery; picture bit-identical)");
   assert(!home.includes("Every athlete deserves the"), "A: →265: the hero H1 is not re-added anywhere (spec §3)");
 }
 {

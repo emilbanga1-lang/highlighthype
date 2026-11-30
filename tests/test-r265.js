@@ -1,3 +1,6 @@
+// →278 flip (2026-11-30): this suite's film assertions now pin the R278 delivery — ?v=278, the v6-bed muxes
+// (tiers 17,749,092 / 7,957,552 / 3,279,374 B; md5s 3710b8a3… / d4f59db2… / 318338fc…), picture bit-identical
+// to R273/R276. Code literals updated in place; earlier →276 trail text stands as history.
 // Round 265 (2026-11-29) — Emil's C3 concept, approved after
 // the intro/C3 mocks ("Let's do C3", 2026-11-29):
 //   1. FIRST-VISIT FILM INTRO — a full-screen overlay plays
@@ -83,7 +86,7 @@ assert(!home.includes('class="hero view-home"') && !home.includes('id="heroVideo
 {
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
   // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the film files were swapped in place (Emil's recut) and every film URL now carries the ?v=268 cache-bust. Original: the four bare URLs.
-  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=276"') && intro.includes('data-src-lite="/hero-film-lite.mp4?v=276"') && intro.includes('data-src-mobile="/hero-film-mobile.mp4?v=276"') && intro.includes('poster="/hero-poster.jpg?v=276"'), "A(1): →268 — the intro reuses the hero film asset set (full/lite/mobile + the same poster), now the recut film riding ?v=268 URLs — →273: the V8.2 film riding ?v=273 URLs — →276: riding ?v=276 URLs (the cleaned v3 bed)");
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=278"') && intro.includes('data-src-lite="/hero-film-lite.mp4?v=278"') && intro.includes('data-src-mobile="/hero-film-mobile.mp4?v=278"') && intro.includes('poster="/hero-poster.jpg?v=278"'), "A(1): →268 — the intro reuses the hero film asset set (full/lite/mobile + the same poster), now the recut film riding ?v=268 URLs — →273: the V8.2 film riding ?v=273 URLs — →276: riding ?v=276 URLs (the cleaned v3 bed) — →278: riding ?v=278 URLs (the v6 bed)");
   assert(!intro.includes("loop"), "A(1): the intro film does not loop — its ending is a dismissal path");
   assert(intro.includes('id="introSkip265"') && intro.includes("Skip intro"), "A(1): the Skip intro control ships in the overlay's top bar");
   assert(intro.includes('id="introWatch265"') && intro.includes("Watch highlights"), "A(1): the gold Watch highlights button ships");
