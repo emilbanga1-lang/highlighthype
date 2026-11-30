@@ -94,7 +94,7 @@ function landingView159() {
     const view = new URLSearchParams(location.search).get("view");
     if (path === "/store" || ["#shop", "#hype-girls", "#hype-boys"].includes(location.hash)) return "store";
     if (path === "/stories" || location.hash === "#stories") return "stories";
-    if (view === "battles") return "battles";
+    if (path === "/battles" || view === "battles") return "battles";
     if (view === "month") return "month";
     if (view === "all") return "board";
   } catch { /* fall through to home */ }
@@ -9451,6 +9451,18 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      (/stories), booting exactly like How It Works. */
   else if (bootPath === "/stories") { document.body.classList.add("page-sub"); showPanel("stories"); bootPathTarget = true; }
   else if (bootPath === "/store") { showStore(); bootPathTarget = true; }
+  /* Round 277 (2026-11-30): /battles joins the routed paths.
+     The sitemap and battles.html's canonical have always
+     named the clean URL, but the server's SPA fallback serves
+     this app there and nothing routed it — the visitor landed
+     on the home view. Battles is a BOARD view, not a panel:
+     no page-sub, no showPanel. The boot marks the target (so
+     applyDefaultView leaves the landing alone and the R265
+     intro stays down, as on every deep link), and the switch
+     itself rides loadData's completion below — the same
+     post-data moment the Round 91 /?view=battles deep link
+     makes its switch, so the first deal has a pool. */
+  else if (bootPath === "/battles") { bootPathTarget = true; }
   if (bootPathTarget) bootHashTarget = true;
   if (bootPath === "/" && new URLSearchParams(location.search).get("view") === "all") { switchView("all"); bootHashTarget = true; /* Round 82 (2026-11-09, Emil's pick): Watch Highlights opens at the TOP like the homepage — hero playing as normal, All Hypes preselected below. The Round 77 board jump and Round 80 hero pause are retired at his direction. */ }
   const am = location.hash.match(/^#athlete-(.+)$/);
@@ -9465,7 +9477,7 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      storm; every explicit target above disqualifies the load. */
   if (typeof hhPlainHomeLoad261 === "function" && hhPlainHomeLoad261(bootPath, bootPathTarget)) hhArmTopGuard261();
   syncFilterUI();
-  loadData().then(() => { if (am) openAthlete(am[1]); if (hm) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); });
+  loadData().then(() => { if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); if (hm) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); });
   if (location.hash === "#shop") { bootHashTarget = true; showStore(); }
   /* Round 108: the pre-108 homepage anchor #stories (shared links,
      old bookmarks) lands on the Stories panel now that the section
