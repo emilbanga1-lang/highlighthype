@@ -90,12 +90,12 @@ assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=
 
 // ---------- D. Link-preview statics ----------
 {
-  const OG_IMG = "https://highlighthype.com/hf-sample-vintage262.jpg"; // →270: the stable og:image flipped with the homepage hero (Emil) — the Kameron Vintage artwork
-  assert(fs.existsSync(path.join(ROOT, "public/hf-sample-vintage262.jpg")), "D: the og:image asset exists on disk — →270: the Vintage artwork file (the Nicholas file also stays on disk, unreferenced)");
+  const OG_IMG = "https://highlighthype.com/hf-hoodie-kameron272.jpg"; // →270: the stable og:image flipped with the homepage hero (Emil) — the Kameron Vintage artwork — →272: flipped again with the hero — Emil's full Kameron hoodie photo
+  assert(fs.existsSync(path.join(ROOT, "public/hf-hoodie-kameron272.jpg")), "D: the og:image asset exists on disk — →270: the Vintage artwork file (the Nicholas file also stays on disk, unreferenced) — →272: the hoodie photo file (the Vintage artwork also stays on disk — the studio still uses it)");
   for (const f of ["index.html", "about.html", "demo.html", "demo-rockets.html", "gamechanger.html", "privacy.html", "terms.html", "battles.html"]) {
     const page = read("public/" + f);
     assert(page.includes('name="description" content="'), `D: ${f} carries a meta description`);
-    assert(page.includes('property="og:title"') && page.includes('property="og:description"') && page.includes(`property="og:image" content="${OG_IMG}"`), `D: ${f} carries the Open Graph set with the stable og:image — →270: the Kameron Vintage artwork`);
+    assert(page.includes('property="og:title"') && page.includes('property="og:description"') && page.includes(`property="og:image" content="${OG_IMG}"`), `D: ${f} carries the Open Graph set with the stable og:image — →270: the Kameron Vintage artwork — →272: the Kameron hoodie photo`);
     assert(page.includes('name="twitter:card" content="summary_large_image"') && page.includes(`name="twitter:image" content="${OG_IMG}"`), `D: ${f} carries the Twitter card set`);
   }
   assert(home.includes('property="og:url" content="https://highlighthype.com/"'), "D: the homepage canonical og:url is the site root");

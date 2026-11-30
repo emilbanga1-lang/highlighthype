@@ -82,9 +82,9 @@ assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=
 // ---- B. Homepage card ----
 {
   const hero = merch.slice(merch.indexOf("hft207-hero"), merch.indexOf("hft201-body"));
-  assert(hero.includes('src="/hf-sample-vintage262.jpg"'), "B: the card hero is Emil's Nicholas front+back shot (hf-hoodie-nicholas218.jpg) — →270: the hero is the Kameron Vintage studio artwork (hf-sample-vintage262.jpg); the Nicholas shot no longer appears on the homepage");
-  const f = fs.readFileSync(path.join(ROOT, "public/hf-sample-vintage262.jpg"));
-  assert(f[0] === 0xff && f[1] === 0xd8, "B: the hero is a real JPEG on disk — →270: the Kameron Vintage artwork (hf-sample-vintage262.jpg); the read target flipped with the hero");
+  assert(hero.includes('src="/hf-hoodie-kameron272.jpg"'), "B: the card hero is Emil's Nicholas front+back shot (hf-hoodie-nicholas218.jpg) — →270: the hero is the Kameron Vintage studio artwork (hf-sample-vintage262.jpg); the Nicholas shot no longer appears on the homepage — →272: the hero is Emil's full Kameron hoodie photo (hf-hoodie-kameron272.jpg)");
+  const f = fs.readFileSync(path.join(ROOT, "public/hf-hoodie-kameron272.jpg"));
+  assert(f[0] === 0xff && f[1] === 0xd8, "B: the hero is a real JPEG on disk — →270: the Kameron Vintage artwork (hf-sample-vintage262.jpg); the read target flipped with the hero — →272: Emil's hoodie photo (hf-hoodie-kameron272.jpg); the read target flipped with the hero again");
   assert((merch.match(/hf-hoodie-softball\.jpg/g) || []).length === 1, "B: the softball photo is referenced exactly once in the section now — the film's cover only");
   assert(fs.existsSync(path.join(ROOT, "public/swag/hf-hoodie-softball.jpg")), "B: the softball file stays on disk (unreferenced by the hero, still the film cover)");
 }
