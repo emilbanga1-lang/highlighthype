@@ -67,9 +67,9 @@ assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=
   "A: asset pins — app.js v263 / styles v252 (Round 271)");
 {
   const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
-  assert(heroTag.includes('data-src="/hero-film.mp4?v=273"') && heroTag.includes('poster="/hero-poster.jpg?v=273"')
-    && home.includes("/hero-film-mobile.mp4?v=273") && home.includes("/hero-film-lite.mp4?v=273"),
-    "A: the film URLs stay at ?v=269 — this round does not touch the film — →273: Round 273 moved the film to ?v=273 (the V8.2 cut)");
+  assert(heroTag.includes('data-src="/hero-film.mp4?v=276"') && heroTag.includes('poster="/hero-poster.jpg?v=276"')
+    && home.includes("/hero-film-mobile.mp4?v=276") && home.includes("/hero-film-lite.mp4?v=276"),
+    "A: the film URLs stay at ?v=269 — this round does not touch the film — →273: Round 273 moved the film to ?v=273 (the V8.2 cut) — →276: Round 276 moved them to ?v=276 (the cleaned-bed delivery; picture bit-identical)");
 }
 {
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));

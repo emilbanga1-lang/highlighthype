@@ -77,8 +77,8 @@ assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=
 {
   const md5 = (p) => crypto.createHash("md5").update(fs.readFileSync(p)).digest("hex");
   assert(read("public/styles.css") === fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/styles.css", "utf8")
-    && read("public/app.js").replaceAll("?v=273", "?v=269") === fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/app.js", "utf8"),
-    "A: app.js and styles.css are byte-identical to the R271 snapshot — markup + asset only, no JS/CSS change — →273: styles.css still is; app.js now differs ONLY by the film version inside its five fallbacks (?v=269 -> ?v=273, Round 273 — the V8.2 film swap; its pin stands at v263)");
+    && read("public/app.js").replaceAll("?v=276", "?v=269") === fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/app.js", "utf8"),
+    "A: app.js and styles.css are byte-identical to the R271 snapshot — markup + asset only, no JS/CSS change — →273: styles.css still is; app.js now differs ONLY by the film version inside its five fallbacks (?v=269 -> ?v=273, Round 273 — the V8.2 film swap; its pin stands at v263) — →276: the same normalization now maps ?v=276 back (Round 276 — the cleaned-bed swap; pin still stands)");
   assert(md5(path.join(ROOT, "server.js")) === md5("/home/hatch/workspace/projects/highlighthype-deploy-r261/server.js"),
     "A: server.js is byte-identical to the R261 snapshot — untouched");
 }
