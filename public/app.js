@@ -7713,9 +7713,9 @@ function heroFilmUrl233(v) {
   const d = (v.dataset && typeof v.dataset === "object") ? v.dataset : null;
   if (d && d.hh233url) return d.hh233url;
   const cls = heroConnClass233();
-  const url = cls === "full" ? ((d && d.src) || "/hero-film.mp4?v=276")
-    : cls === "mobile" ? ((d && d.srcMobile) || "/hero-film-mobile.mp4?v=276")
-    : ((d && d.srcLite) || "/hero-film-lite.mp4?v=276");
+  const url = cls === "full" ? ((d && d.src) || "/hero-film.mp4?v=278")
+    : cls === "mobile" ? ((d && d.srcMobile) || "/hero-film-mobile.mp4?v=278")
+    : ((d && d.srcLite) || "/hero-film-lite.mp4?v=278");
   if (d) { try { d.hh233url = url; d.hh233cls = cls; if (cls === "mobile") d.hh239noconn = heroConnInfo239() ? "" : "1"; } catch (e) { /* a read-only dataset stub just recomputes next time */ } }
   return url;
 }
@@ -7775,8 +7775,8 @@ function heroArmUpgrade239(v) {
   try { doc = (typeof document !== "undefined") ? document : null; } catch (e) { doc = null; }
   if (!doc || typeof doc.createElement !== "function") return false;
   try { d.hh239armed = "1"; } catch (e) { return false; }
-  const fullUrl = d.src || "/hero-film.mp4?v=276";
-  const mobileUrl = d.hh233url || d.srcMobile || "/hero-film-mobile.mp4?v=276";
+  const fullUrl = d.src || "/hero-film.mp4?v=278";
+  const mobileUrl = d.hh233url || d.srcMobile || "/hero-film-mobile.mp4?v=278";
   let smooth = 0, lastT = -1, phase = "watch"; /* watch → loading → swapping → done / dead */
   let pre = null, preSeeked = false;
   const cleanup = () => {
