@@ -68,7 +68,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins + markers ----
-assert(home.includes('href="styles.css?v=252"') && home.includes('src="app.js?v=263"'), "A: asset pins — app.js v246 / styles v235 (Round 252) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271)");
+assert(home.includes('href="styles.css?v=252"') && home.includes('src="app.js?v=264"'), "A: asset pins — app.js v246 / styles v235 (Round 252) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
 assert(css.includes("Round 252") && appJs.includes("Round 252"), "A: the Round 252 markers ship in app.js + styles.css");
 assert(!serverJs.includes("Round 252"), "A: server.js carries no Round 252 code — the rail is client-only");
 

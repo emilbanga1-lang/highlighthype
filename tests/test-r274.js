@@ -26,6 +26,10 @@
 //      The <title> is UNCHANGED; og:/twitter:
 //      descriptions keep the R226 text (share cards are
 //      not the search snippet).
+//      →277 (2026-11-30): that call is reversed — the
+//      og:/twitter: descriptions carry the R274 text too
+//      (2026-11-29 audit, should-fix 2). This suite never
+//      pinned the og text, so only this note moves.
 //   3. OUR STORY (about.html) — ONE body sentence in
 //      the page's own voice at the story's close:
 //      "However you search for us — HighlightHype or
@@ -99,8 +103,8 @@ function checkLd(html, label) {
 
 // ---------- A. statics ----------
 const home = read("public/index.html");
-assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=252"'),
-  "A: asset pins stand — app.js v263 / styles v252 (Round 271); Round 274 touches HTML only");
+assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=252"'),
+  "A: asset pins stand — app.js v263 / styles v252 (Round 271); Round 274 touches HTML only — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
 for (const f of PAGES) checkLd(read(`public/${f}`), `A: ${f}`);
 
 // The homepage description: spaced form exactly once,

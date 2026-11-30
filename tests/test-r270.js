@@ -91,8 +91,8 @@ const SHOTS = process.env.HH_SHOTS270 || "/tmp/hh-r270-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=252"'),
-  "A: asset pins — app.js v262 (unchanged this round) / styles v251 (Round 270) — →271: app.js now v263 / styles now v252 (Round 271)");
+assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=252"'),
+  "A: asset pins — app.js v262 (unchanged this round) / styles v251 (Round 270) — →271: app.js now v263 / styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
 {
   const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
   assert(heroTag.includes('data-src="/hero-film.mp4?v=276"') && heroTag.includes('poster="/hero-poster.jpg?v=276"'),

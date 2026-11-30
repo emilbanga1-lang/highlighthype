@@ -99,7 +99,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const md5 = (buf) => crypto.createHash("md5").update(buf).digest("hex");
 
 // ---------- A. statics + file identity ----------
-assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v261 / styles v249 (Round 268) — →269: app.js now v262; styles now v250 (the V7 film + slim intro round; this suite's film assertions were flipped to the V7 assets at ?v=269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →273: pins stand (app.js v263 / styles v252); this suite's film assertions were flipped to the V8.2 assets at ?v=273 — →276: pins stand; film assertions flipped to the R276 delivery at ?v=276 (same picture, cleaned v3 bed)");
+assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v261 / styles v249 (Round 268) — →269: app.js now v262; styles now v250 (the V7 film + slim intro round; this suite's film assertions were flipped to the V7 assets at ?v=269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →273: pins stand (app.js v263 / styles v252); this suite's film assertions were flipped to the V8.2 assets at ?v=273 — →276: pins stand; film assertions flipped to the R276 delivery at ?v=276 (same picture, cleaned v3 bed) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round)");
 const FILMS = ["hero-film.mp4", "hero-film-mobile.mp4", "hero-film-lite.mp4", "hero-poster.jpg"];
 for (const f of FILMS) {
   const pub = fs.readFileSync(path.join(ROOT, "public", f));
