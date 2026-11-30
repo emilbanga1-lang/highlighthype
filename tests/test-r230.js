@@ -1,3 +1,6 @@
+// →278 flip (2026-11-30): this suite's film assertions now pin the R278 delivery — ?v=278, the v6-bed muxes
+// (tiers 17,749,092 / 7,957,552 / 3,279,374 B; md5s 3710b8a3… / d4f59db2… / 318338fc…), picture bit-identical
+// to R273/R276. Code literals updated in place; earlier →276 trail text stands as history.
 // Round 230 (2026-11-27) — the B2 homepage rebuild, approved by
 // Emil from the B2 mock with his own revisions:
 //   A. Statics: pins v226/v219; the hero keeps its film + Watch
@@ -72,7 +75,7 @@ assert(home.includes('src="app.js?v=264"') && home.includes('href="styles.css?v=
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
   assert(!home.includes('<div class="hero view-home"') && !home.includes('id="heroVideo"'), "A: →265: no hero section and no hero video ship in the homepage markup");
   // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the film was swapped (Emil's recut) and its URL carries ?v=268. Original: the bare /hero-film.mp4 data source, "the hero film is untouched".
-  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=276"'), "A: →265: the hero film rides the intro overlay — →268: the source is the recut film at its ?v=268 URL — →273: the V8.2 film at ?v=273 — →276: at ?v=276 (the cleaned-bed delivery; picture bit-identical)");
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=278"'), "A: →265: the hero film rides the intro overlay — →268: the source is the recut film at its ?v=268 URL — →273: the V8.2 film at ?v=273 — →276: at ?v=276 (the cleaned-bed delivery; picture bit-identical) — →278: ?v=278 (the v6-bed delivery; picture bit-identical)");
   assert(intro.includes("Watch highlights"), "A: →265: the intro carries the Watch highlights door (the hero's gold button's successor)");
   assert(!appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("homeSyncHeroAnchor230") && !appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("heroBattleLink230") && !appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("Vote in Today's Battle"), "A: →261 (removed-by-spec, Emil 2026-11-28): app.js carries NO hero battle anchor machinery in its CODE — the creator function and both call sites are removed (historical round comments may still name it) (was: app.js creates the hero battle anchor when a battle is available)");
 }
