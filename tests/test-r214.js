@@ -100,11 +100,16 @@ assert(css.includes("body.store-open .view-home{display:none}"), "B: the Store's
    is NOT a home-stack element: it is a fixed overlay with
    its own show/hide lifecycle, and it can never be up while
    the studio is reachable (it blocks all clicks while up,
-   and deep-link studio entries never show it). */
-for (const frag of ['class="home-feed265 view-home" id="homeFeed265"', 'class="deck view-home" id="deck"', 'class="view-home owner-strip"', 'class="merch-teaser125 view-home" id="merchTeaser125"', 'class="home-battle230 view-home" id="homeBattle230"', 'class="home-more230 view-home" id="homeMore230"', 'class="home-lb230 view-home" id="homeLb230"'])
+   and deep-link studio entries never show it).
+   →275 RESTORED-BY-ASK (Emil 2026-11-29): the trust band
+   rejoins the stack (deleted in →263, asked back the same
+   evening) — a plain static .view-home div with no video,
+   so the CSS hide takes it with the rest and the app.js
+   video sweep has nothing to pause in it. */
+for (const frag of ['class="home-feed265 view-home" id="homeFeed265"', 'class="deck view-home" id="deck"', 'class="view-home owner-strip"', 'class="merch-teaser125 view-home" id="merchTeaser125"', 'class="home-battle230 view-home" id="homeBattle230"', 'class="home-more230 view-home" id="homeMore230"', 'class="home-lb230 view-home" id="homeLb230"', 'class="trust view-home"'])
   assert(home.includes(frag), "C: home-stack element ships — " + frag);
-assert(!home.includes('class="final view-home"') && !home.includes('class="trust view-home"'), "C: →263 REMOVED-BY-SPEC (Emil 2026-11-29): the final CTA and trust sections no longer ship (was: home-stack elements — 'class=\"final view-home\"', 'class=\"trust view-home\"')");
-assert((home.match(/class="[^"]*view-home/g) || []).length === 7, "C: exactly seven elements carry .view-home — the enumerated hide set is complete — →230: the B2 homepage's three sections (Today's Battle / Featured / More Highlights) join the home stack as .view-home elements, so the hide set grows from six to nine — →255: the leaderboard's own section (#homeLb230) joins the stack, nine → ten — →263 REMOVED-BY-SPEC (Emil 2026-11-29): the final CTA + trust sections are deleted, ten → eight — →265 REMOVED-BY-SPEC (Emil 2026-11-29): the hero + Featured leave, the Swipe Feed joins, eight → seven (the intro overlay is not a stack element — see the enumeration note)");
+assert(!home.includes('class="final view-home"') && home.includes('class="trust view-home"'), "C: →263 REMOVED-BY-SPEC (Emil 2026-11-29): the final CTA and trust sections no longer ship (was: home-stack elements — 'class=\"final view-home\"', 'class=\"trust view-home\"') — →275 RESTORED-BY-ASK (Emil 2026-11-29): the trust section ships again as a home-stack element (it rejoins the enumeration above); the final CTA stays deleted");
+assert((home.match(/class="[^"]*view-home/g) || []).length === 8, "C: exactly eight elements carry .view-home — the enumerated hide set is complete — →230: the B2 homepage's three sections (Today's Battle / Featured / More Highlights) join the home stack as .view-home elements, so the hide set grows from six to nine — →255: the leaderboard's own section (#homeLb230) joins the stack, nine → ten — →263 REMOVED-BY-SPEC (Emil 2026-11-29): the final CTA + trust sections are deleted, ten → eight — →265 REMOVED-BY-SPEC (Emil 2026-11-29): the hero + Featured leave, the Swipe Feed joins, eight → seven (the intro overlay is not a stack element — see the enumeration note) — →275 RESTORED-BY-ASK (Emil 2026-11-29): the trust band returns to the stack, seven → eight");
 assert(home.includes('<section class="panel" id="hypeframe" data-panel="hypeframe">'), "C: the studio section is a plain panel — it does NOT carry view-home, so the hide can never take it");
 assert(home.includes('id="merchTeaser125"'), "C: #merchTeaser125 (the homepage Hype Frame card Emil named) is in the hide set via its view-home class");
 assert(home.includes("<footer>") && !/<footer[^>]*view-home/.test(home), "C: the footer carries no view-home — it stays while the studio is open");
