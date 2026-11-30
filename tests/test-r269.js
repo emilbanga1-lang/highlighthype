@@ -91,6 +91,13 @@
 // paused/ended/not-started keeps the chrome up. The R267
 // every-visit behavior and the desktop contain rule are
 // untouched.
+// →271 FLIP (2026-11-29): the auto-fade half of the slim
+// intro is retired — Emil, reviewing R270 live: the rail
+// "should not disappear, it should stay fixed," the top
+// bar stays up with it, and the sound toggle left the
+// bottom row for the top bar (immediately left of Skip).
+// The fade assertions below flipped to absence / still-up
+// checks; the film half of this suite is untouched.
 // Layers: A. statics + file identity (md5 vs the staged
 //   V7 files, ffprobe) + the slim-overlay statics ·
 //   B. the server's answers (versioned film serves the new
@@ -124,7 +131,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const md5 = (buf) => crypto.createHash("md5").update(buf).digest("hex");
 
 // ---------- A. statics + file identity ----------
-assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=251"'), "A: asset pins — app.js v262 / styles v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262");
+assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v262 / styles v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271)");
 const FILMS = ["hero-film.mp4", "hero-film-mobile.mp4", "hero-film-lite.mp4", "hero-poster.jpg"];
 for (const f of FILMS) {
   const pub = fs.readFileSync(path.join(ROOT, "public", f));
@@ -172,20 +179,18 @@ assert(css.includes("@media (min-aspect-ratio: 9/16){ .intro265 video{object-fit
   const bottom = intro.slice(intro.indexOf("intro265-bottom"));
   assert(!intro.includes("intro265-kicker") && !intro.includes("intro265-title") && !intro.includes("Your moment."),
     "A2: the kicker + title wording is GONE from the intro markup — no text sits on the film");
-  assert(bottom.includes('id="introSound265"') && bottom.includes('id="introWatch265"') && bottom.includes('id="introPlay265"'),
-    "A2: the bottom block is a compact controls row — sound toggle, the held door (Watch the film) and the Watch highlights pill, nothing else");
-  assert(intro.includes('id="introSkip265"') && intro.includes("/logo-header-gold.png?v=119"),
-    "A2: the top bar stands — the mark + the Skip control");
+  assert(!bottom.includes('id="introSound265"') && bottom.includes('id="introWatch265"') && bottom.includes('id="introPlay265"'),
+    "A2: the bottom block is a compact controls row — the held door (Watch the film) and the Watch highlights pill — →271: the sound toggle left the row for the top bar (Emil)");
+  assert(intro.includes('id="introSkip265"') && intro.includes("/logo-header-gold.png?v=119") && intro.indexOf('id="introSound265"') > -1 && intro.indexOf('id="introSound265"') < intro.indexOf('id="introSkip265"'),
+    "A2: the top bar stands — the mark + the Skip control — →271: the sound toggle rides in the top bar too, immediately left of Skip");
   assert(!css.includes(".intro265-kicker{") && !css.includes(".intro265-title{"),
     "A2: the retired kicker/title style rules left with their elements");
-  assert(css.includes(".intro265.chrome-hidden269 .intro265-top,.intro265.chrome-hidden269 .intro265-bottom{opacity:0;pointer-events:none}"),
-    "A2: the faded state — both bars at opacity 0 and pointer-events:none under chrome-hidden269");
-  assert(css.includes(".intro265-top,.intro265-bottom{transition:opacity .45s ease}"),
-    "A2: the bars transition their opacity (a fade, not a cut)");
-  assert(appJs.includes("function introChromeArm269(") && appJs.includes("function introChromeShow269(") && appJs.includes("function introChromeStop269(") && appJs.includes("chrome-hidden269") && appJs.includes(", 2500)"),
-    "A2: the fade driver ships — show/arm/stop with the ~2.5s timer and the chrome-hidden269 class");
-  assert(appJs.includes('ov.addEventListener("pointermove"') && appJs.includes('ov.addEventListener("pointerdown"') && appJs.includes('v.addEventListener("pause", () => introChromeStop269())'),
-    "A2: pointer activity over the overlay re-shows the chrome; a pause stops the fade (chrome stays up)");
+  assert(!css.includes("chrome-hidden269") && !css.includes(".intro265-top,.intro265-bottom{transition:opacity .45s ease}"),
+    "A2: →271: the faded state is retired — no chrome-hidden269 rules and no opacity transition remain in the stylesheet (the chrome never fades)");
+  assert(!appJs.includes("function introChromeArm269(") && !appJs.includes("function introChromeShow269(") && !appJs.includes("function introChromeStop269(") && !appJs.includes('classList.add("chrome-hidden269")'),
+    "A2: →271: the fade driver is gone — no show/arm/stop functions ship and no code path adds the retired class");
+  assert(!appJs.includes('ov.addEventListener("pointermove"') && !appJs.includes('ov.addEventListener("pointerdown"') && appJs.includes('v.addEventListener("click"'),
+    "A2: →271: no pointer-activity listeners tend a fade state anymore; the tap on the film still toggles play/pause");
 }
 
 // ---------- server boot (shared by B + C) ----------
@@ -252,6 +257,9 @@ try {
     // Round 269: the chrome fade, live — visible while the
     // film starts, gone after ~2.5s of playback, back on a
     // pointer move.
+    // →271: the fade is retired — the same checkpoints now
+    // prove the chrome NEVER leaves: up at the start, still
+    // up after the old fade interval, still up after a move.
     await page.waitForFunction(() => { const v = document.getElementById("introVideo265"); return v && !v.paused; }, { timeout: 30000 });
     await page.mouse.move(120, 300); await page.mouse.move(210, 430);
     await page.waitForTimeout(350);
@@ -269,8 +277,8 @@ try {
       const bot = ov.querySelector(".intro265-bottom");
       return { hidden: ov.classList.contains("chrome-hidden269"), opTop: getComputedStyle(top).opacity, opBot: getComputedStyle(bot).opacity };
     });
-    assert(chromeGone.hidden && chromeGone.opTop === "0" && chromeGone.opBot === "0", "C: after ~2.5s+ of undisturbed playback the chrome has faded — both bars at opacity 0, the film unobstructed");
-    await page.screenshot({ path: path.join(SHOTS, "r269-intro-faded.png") });
+    assert(!chromeGone.hidden && chromeGone.opTop === "1" && chromeGone.opBot === "1", "C: →271: after the old ~2.5s fade interval (and then some) of undisturbed playback the chrome is STILL up — both bars at opacity 1, the class never lands");
+    await page.screenshot({ path: path.join(SHOTS, "r269-intro-stillup.png") });
     await page.mouse.move(150, 500); await page.mouse.move(230, 380);
     await page.waitForTimeout(500);
     const chromeBack = await page.evaluate(() => {
@@ -278,7 +286,7 @@ try {
       const top = ov.querySelector(".intro265-top");
       return { hidden: ov.classList.contains("chrome-hidden269"), op: getComputedStyle(top).opacity };
     });
-    assert(!chromeBack.hidden && chromeBack.op === "1", "C: a pointer move brings the chrome straight back (class off, opacity 1)");
+    assert(!chromeBack.hidden && chromeBack.op === "1", "C: →271: a pointer move changes nothing — the chrome was never gone (class off, opacity 1)");
     await page.screenshot({ path: path.join(SHOTS, "r269-intro-back.png") });
     await page.waitForTimeout(1200);
     await page.screenshot({ path: path.join(SHOTS, "r269-intro-phone.png") });

@@ -58,6 +58,14 @@
 //   B. the server's answers · C. real Chromium (phone: rail
 //   geometry + the fade live + Watch dismissal; desktop:
 //   one-line saying + footer row, screenshots).
+// →271 FLIP (2026-11-29): Emil, reviewing this round live —
+//   the rail "should not disappear, it should stay fixed":
+//   the R269 auto-fade is retired (both bars stay up), the
+//   sound toggle left the rail for the top bar (left of
+//   Skip), and the saying now runs on ONE line at phone
+//   width too, on the freed width. The fade / sound-in-rail
+//   / two-line assertions below flipped; the hero swap,
+//   footer row and SEO pack assertions stand untouched.
 // Run: node test-r270.js — exits non-zero on failure.
 import fs from "node:fs";
 import path from "node:path";
@@ -79,8 +87,8 @@ const SHOTS = process.env.HH_SHOTS270 || "/tmp/hh-r270-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=251"'),
-  "A: asset pins — app.js v262 (unchanged this round) / styles v251 (Round 270)");
+assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=252"'),
+  "A: asset pins — app.js v262 (unchanged this round) / styles v251 (Round 270) — →271: app.js now v263 / styles now v252 (Round 271)");
 {
   const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
   assert(heroTag.includes('data-src="/hero-film.mp4?v=269"') && heroTag.includes('poster="/hero-poster.jpg?v=269"'),
@@ -92,11 +100,11 @@ assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
   const bottom = intro.slice(intro.indexOf("intro265-bottom"));
   assert(bottom.includes('class="intro265-bottom intro270-rail"'),
-    "A1: the rail is the intro's bottom element, carrying the intro265-bottom class (the R269 fade hook) plus the intro270-rail marker");
+    "A1: the rail is the intro's bottom element, carrying the intro265-bottom class plus the intro270-rail marker — →271: the R269 fade hook it once carried is retired; the classes are now just the rail's styling hooks");
   const iSound = bottom.indexOf('id="introSound265"'), iPlay = bottom.indexOf('id="introPlay265"'),
     iSay = bottom.indexOf("intro270-saying"), iWatch = bottom.indexOf('id="introWatch265"');
-  assert(iSound > -1 && iPlay > iSound && iSay > iPlay && iWatch > iSay,
-    "A1: rail contents in order — sound toggle, the held door, the saying, the Watch highlights pill");
+  assert(iSound === -1 && iPlay > -1 && iSay > iPlay && iWatch > iSay,
+    "A1: rail contents in order — the held door, the saying, the Watch highlights pill — →271: the sound toggle left the rail for the top bar (it sits immediately left of Skip now; asserted in test-r271)");
   const sayEnd = bottom.indexOf("</p>", iSay);
   const watchTagStart = bottom.lastIndexOf("<button", iWatch);
   assert(sayEnd > -1 && bottom.slice(sayEnd + 4, watchTagStart).trim() === "",
@@ -107,16 +115,15 @@ assert(home.includes('src="app.js?v=262"') && home.includes('href="styles.css?v=
   assert(!intro.includes("/swag/") && !/hoodie/i.test(intro) && (intro.match(/<img/g) || []).length === 1 && intro.includes("/logo-header-gold.png?v=119"),
     "A1: no product/hoodie image anywhere inside the intro overlay — the only image is the top bar's logo mark");
   assert(intro.includes('id="introSkip265"') && appJs.includes('getElementById("introSkip265")') && appJs.includes('getElementById("introSound265")') && appJs.includes('getElementById("introWatch265")'),
-    "A1: Skip, sound and Watch are all still present and wired (app.js is untouched this round)");
+    "A1: Skip, sound and Watch are all still present and wired (app.js is untouched this round) — →271: app.js did change (the fade driver left), and every one of these wirings still stands");
   const railRule = (css.match(/\.intro265-bottom\{[^}]*\}/) || [""])[0];
   assert(railRule.includes("background:rgba(10,10,14,.72)") && railRule.includes("border-top:1px solid rgba(212,175,55,.25)") && railRule.includes("backdrop-filter:blur(8px)"),
     "A1: the rail bar — dark translucent fill, 1px gold hairline on top, a light backdrop blur");
-  assert(css.includes(".intro265.chrome-hidden269 .intro265-top,.intro265.chrome-hidden269 .intro265-bottom{opacity:0;pointer-events:none}")
-    && css.includes(".intro265-top,.intro265-bottom{transition:opacity .45s ease}"),
-    "A1: the R269 fade group stands byte-for-byte — the rail fades with the top bar under chrome-hidden269");
+  assert(!css.includes("chrome-hidden269") && !css.includes(".intro265-top,.intro265-bottom{transition:opacity .45s ease}"),
+    "A1: →271: the R269 fade group is retired — no chrome-hidden269 rules and no opacity transition remain: the rail NEVER fades (Emil: it should stay fixed)");
   const sayRule = (css.match(/\.intro270-saying\{[^}]*\}/) || [""])[0];
-  assert(sayRule.includes('font-family:"Anton",sans-serif') && sayRule.includes("font-size:15px") && css.includes(".intro270-line{display:block}"),
-    "A1: the saying style — the site's Anton display stack at 15px (≥14); each sentence is a block line span, so the phone stack is structural, not a width accident");
+  assert(sayRule.includes('font-family:"Anton",sans-serif') && sayRule.includes("font-size:15px") && sayRule.includes("white-space:nowrap") && css.includes(".intro270-line{display:inline}") && !css.includes(".intro270-line{display:block}"),
+    "A1: the saying style — the site's Anton display stack at 15px, never wrapping — →271: the sentence spans sit inline, so the saying is ONE line at every width (the R270 block-span phone stack is retired)");
   assert(css.includes(".intro270-saying-gold{color:var(--gold)}"),
     "A1: HYPE. rides in HH gold");
   assert(css.includes(".intro265-bottom:has(> .intro265-play:not([hidden])) .intro270-saying{display:none}"),
@@ -223,8 +230,8 @@ try {
   {
     const r = await fetch(`http://127.0.0.1:${PORT}/`);
     const served = await r.text();
-    assert(r.status === 200 && served.includes('href="styles.css?v=251"') && served.includes("intro270-saying") && served.includes('src="/hf-sample-vintage262.jpg"') && served.includes(TT_URL) && !served.includes("hf-hoodie-nicholas218"),
-      "B: the served homepage carries the whole round — v251 pin, the rail saying, the Vintage hero, the TikTok link, and no Nicholas file");
+    assert(r.status === 200 && served.includes('href="styles.css?v=252"') && served.includes("intro270-saying") && served.includes('src="/hf-sample-vintage262.jpg"') && served.includes(TT_URL) && !served.includes("hf-hoodie-nicholas218"),
+      "B: the served homepage carries the whole round — v251 pin (— →271: now the v252 pin), the rail saying, the Vintage hero, the TikTok link, and no Nicholas file");
     const ri = await fetch(`http://127.0.0.1:${PORT}/hf-sample-vintage262.jpg`);
     const ibody = Buffer.from(await ri.arrayBuffer());
     assert(ri.status === 200 && ibody.equals(fs.readFileSync(path.join(ROOT, "public/hf-sample-vintage262.jpg"))),
@@ -245,7 +252,7 @@ try {
   const browser = await pwMod.chromium.launch({ executablePath: EXE, args: ["--no-sandbox"] });
   const phoneUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
   try {
-    // --- phone: rail geometry, the fade, Watch dismissal ---
+    // --- phone: rail geometry, the fixed rail, Watch dismissal ---
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: phoneUA });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
@@ -270,21 +277,22 @@ try {
       `C: the rail spans the phone full width and sits on the bottom edge (x=${m.rail.x}, w=${m.rail.w}, bottom=${m.rail.bottom})`);
     assert(m.rail.bg === "rgba(10, 10, 14, 0.72)" && m.rail.bt === "1px" && m.rail.bc === "rgba(212, 175, 55, 0.25)",
       `C: the rail reads as designed — translucent dark bar, 1px gold hairline (bg=${m.rail.bg}, border=${m.rail.bt} ${m.rail.bc})`);
-    assert(m.say.fs >= 14 && m.say.h >= 28 && m.say.h <= 44 && m.watch.h <= 60,
-      `C: at phone width the saying stacks to exactly two designed lines at ${m.say.fs}px (height ${Math.round(m.say.h)}px) and the pill label stays on one line (pill height ${Math.round(m.watch.h)}px)`);
+    assert(m.say.fs >= 15 && m.say.h <= 26 && m.watch.h <= 60,
+      `C: →271: at phone width the saying sits on ONE line at ${m.say.fs}px (height ${Math.round(m.say.h)}px) — the width the sound toggle's move freed — and the pill label stays on one line (pill height ${Math.round(m.watch.h)}px)`);
     assert(m.watch.left - m.say.right >= 0 && m.watch.left - m.say.right <= 20 && Math.abs(m.watch.cy - m.sayCy) <= 26,
       `C: the saying sits immediately left of the pill, same row (gap ${Math.round(m.watch.left - m.say.right)}px)`);
     assert(!m.watch.clip && !m.say.clip, "C: neither the pill label nor the saying is clipped at 390px");
     await page.screenshot({ path: path.join(SHOTS, "r270-intro-rail.png") });
-    // the fade still governs the rail
+    // →271: the rail never fades — still up after the old
+    // fade interval, and a pointer move is a no-op.
     await page.waitForTimeout(4200);
     const faded = await page.evaluate(() => {
       const ov = document.getElementById("homeIntro265");
       const rail = document.querySelector(".intro265-bottom");
       return { hidden: ov.classList.contains("chrome-hidden269"), op: getComputedStyle(rail).opacity };
     });
-    assert(faded.hidden && faded.op === "0", "C: after ~2.5s+ of undisturbed playback the RAIL fades with the chrome (opacity 0)");
-    await page.screenshot({ path: path.join(SHOTS, "r270-intro-faded.png") });
+    assert(!faded.hidden && faded.op === "1", "C: →271: after ~2.5s+ of undisturbed playback the RAIL is still up (opacity 1 — the R269 fade is retired)");
+    await page.screenshot({ path: path.join(SHOTS, "r270-intro-fixed271.png") });
     await page.mouse.move(150, 500); await page.mouse.move(230, 380);
     await page.waitForTimeout(650);
     const back = await page.evaluate(() => {
@@ -292,7 +300,7 @@ try {
       const rail = document.querySelector(".intro265-bottom");
       return { hidden: ov.classList.contains("chrome-hidden269"), op: getComputedStyle(rail).opacity };
     });
-    assert(!back.hidden && back.op === "1", "C: a pointer move brings the rail straight back");
+    assert(!back.hidden && back.op === "1", "C: →271: a pointer move changes nothing — the rail was never gone");
     await page.mouse.move(200, 400); await page.waitForTimeout(150);
     await page.locator("#introWatch265").click();
     await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
