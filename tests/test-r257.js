@@ -102,7 +102,7 @@ const DESIGN_CYAN = solidPng(24, 30, 0, 200, 255).toString("base64");    // vars
 const DESIGN_GREEN = solidPng(24, 30, 0, 200, 80).toString("base64");    // vintage
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // Pink: the lettering set is the shipped seven PLUS Pink.
 {
   const letters = appJs.slice(appJs.indexOf("const HF_LETTERS256"), appJs.indexOf("];", appJs.indexOf("const HF_LETTERS256")));
@@ -453,9 +453,9 @@ function buildFixtureD(dir) {
       // The compact rhythm, measured: two internal boundaries.
       const gaps = await page.evaluate(() => {
         const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY }; };
-        return { stylePers: box('[data-hf-step256="pers"]').top - box('[data-hf-step256="style"]').bottom, buyReview: box(".hf-pane-foot260").top - box('[data-hf-step256="size"]').bottom };
+        return { styleLetter: box('[data-hf-step256="letter"]').top - box('[data-hf-step256="style"]').bottom, buyReview: box(".hf-pane-foot260").top - box('[data-hf-step256="size"]').bottom };
       });
-      assert(gaps.stylePers === 0 && gaps.buyReview === 0, `D: →260: the pane is ONE card — its steps and its foot sit flush, hairline-divided (style→pers ${gaps.stylePers}, size→foot ${gaps.buyReview}); the R257 stacked 12px rhythm is removed by spec with the mockup screen`);
+      assert(gaps.styleLetter === 0 && gaps.buyReview === 0, `D: →260: the pane is ONE card — its steps and its foot sit flush, hairline-divided (style→letter ${gaps.styleLetter}, size→foot ${gaps.buyReview}); the R257 stacked 12px rhythm is removed by spec with the mockup screen — →280: the measured pair is style→letter (color stands at step 2 now; was style→pers)`);
       // Review: the Lettering row reads Pink; the proof paints.
       await page.locator("#hfReviewBtn215").click();
       await page.waitForFunction(() => { const r = document.querySelector("#hfReview215"); return !!r && r.offsetParent !== null; }, null, { timeout: 20000 });

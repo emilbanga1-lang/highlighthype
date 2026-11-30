@@ -83,7 +83,7 @@ const dhashDist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (
 
 // ================= A. statics =================
 {
-  assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v248 / styles v237 (Round 254) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
+  assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v248 / styles v237 (Round 254) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
   // Workstream A machinery.
   assert(serverJs.includes("async function r254Repick71()") && serverJs.includes("R254_REPICK = { id: 71, t: 2.0 }") && serverJs.includes('"repick-r254"'), "A: the r254 migration, its re-pick spec (play 71 @ 2.0s) and the repick-r254 marker ship in server.js");
   const fnAt = serverJs.indexOf("async function r254Repick71()");
@@ -360,7 +360,7 @@ const GAPFN = () => {
         };
       });
       assert(heads.echoEls === 0 && heads.stateIds === 0, "D: no selected-value echo renders anywhere in the studio form (no .hf-sec-v222 element, none of the four state spans)");
-      assert(heads.photo === null && heads.name === null && heads.design === null && heads.placement === null && JSON.stringify(heads.steps) === JSON.stringify(["Choose your style", "Make it yours", "Pick your lettering color", "Hoodie color", "Choose your size"]),
+      assert(heads.photo === null && heads.name === null && heads.design === null && heads.placement === null && JSON.stringify(heads.steps) === JSON.stringify(["Choose your style", "Pick your lettering color", "Make it yours", "Hoodie color", "Choose your size"]),
         `D: each section head reads as its label alone — →258 (Studio v3): the Your moment head is GONE (photo === null — REMOVED-BY-SPEC) — →260 REMOVED-BY-SPEC: the row heads (Name on design / Design label / Print placement) are gone too; the pane's five step heads carry the mockup's titles (${JSON.stringify(heads)})`);
       // The gaps: ~12 now (Round 257's compact pass), 20 under
       // R254, 40 under R253. Round 256: the pairs follow the v2
@@ -369,9 +369,9 @@ const GAPFN = () => {
         const G = eval("(" + src + ")")();
         return {
           garmentStyle: G.box(".hf-pane260").top - G.box(".hf-prev260").bottom,
-          stylePers: G.box('[data-hf-step256="pers"]').top - G.box('[data-hf-step256="style"]').bottom,
-          persLetter: G.box('[data-hf-step256="letter"]').top - G.box('[data-hf-step256="pers"]').bottom,
-          letterHoodie: G.box('[data-hf-step256="hoodie"]').top - G.box('[data-hf-step256="letter"]').bottom,
+          stylePers: G.box('[data-hf-step256="letter"]').top - G.box('[data-hf-step256="style"]').bottom,
+          persLetter: G.box('[data-hf-step256="pers"]').top - G.box('[data-hf-step256="letter"]').bottom,
+          letterHoodie: G.box('[data-hf-step256="hoodie"]').top - G.box('[data-hf-step256="pers"]').bottom,
           hoodieSize: G.box('[data-hf-step256="size"]').top - G.box('[data-hf-step256="hoodie"]').bottom,
           sizeFoot: G.box(".hf-pane-foot260").top - G.box('[data-hf-step256="size"]').bottom,
         };

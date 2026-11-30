@@ -67,11 +67,15 @@ const BACK264 = {
 // color — flat styles show the name in the selected color;
 // only Ombré keeps its mix): the B/D harnesses stand on the
 // default Blue selection, so the flat styles resolve to
-// their flat-Blue 279 variants and Ombré's single image
-// stands. BACK264 above remains the R264 base map the A
-// layer pins in app.js.
+// their flat-Blue 279 variants. →280: Ombré answers color
+// picks with its mix variants; its Blue mix is the R264
+// image itself. BACK264 above remains the R264 base map
+// the A layer pins in app.js.
 const BACK279 = {
-  ombre: BACK264.ombre,
+  // →280: Ombré resolves per color too (its mix variants);
+  // with Blue standing that is the Blue mix — byte-identical
+  // to the R264 image. Was BACK264.ombre under R279.
+  ombre: "/hf-sample-hoodie-ombre280-blue.jpg",
   brush: "/hf-sample-hoodie-brush279-blue.jpg",
   vintage: "/hf-sample-stage279-blue.jpg",
   varsity: "/hf-sample-hoodie-varsity279-blue.jpg",
@@ -80,7 +84,7 @@ const SHOTS = process.env.HH_SHOTS264 || "/tmp/hh-r264-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v257 / styles v246 (Round 264) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v257 / styles v246 (Round 264) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // The three new assets ship, are named by app.js, are the
 // stage's exact frame, and are genuinely different images.
 function jpegSize(buf) {
@@ -240,7 +244,7 @@ for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   S.colorway = "Heather Gray";
   S.size = "AL";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === BACK279.ombre && els["#hfThumbImg260"].src === FRONT, "B: lettering, name, hoodie-color and size changes do NOT repaint the stage or the card (invariance survives, narrowed to non-style edits)");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-pink.jpg" && els["#hfThumbImg260"].src === FRONT, "B: the lettering pick repaints Ombré to the Pink mix (→280 REMOVED-BY-SPEC — under R279 the stage stood on the single Ombré image); the name, hoodie-color and size edits that follow do NOT repaint further");
 
   // Review still renders the entry play's own design.
   S.colorway = "Black";
@@ -363,7 +367,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       await mob.fill("#hfName", "ZZZ Testname");
       await mob.waitForTimeout(500);
       const INV = await stageState(mob);
-      assert(INV.src === BACK279.ombre, "D: lettering + name edits leave the stage on the picked style's hoodie (no repaint)");
+      assert(INV.src === "/hf-sample-hoodie-ombre280-pink.jpg", "D: the lettering tap repaints Ombré to the Pink mix (→280 REMOVED-BY-SPEC — under R279 the stage stood); the name edit does not repaint further");
       await mob.close();
 
       /* ---- desktop: entry + one screenshot per style ---- */

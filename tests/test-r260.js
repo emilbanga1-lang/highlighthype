@@ -74,7 +74,7 @@ const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 const studio = home.slice(home.indexOf('id="hfStudio"'), home.indexOf('id="hfThanks250"'));
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v255 / styles v245 (Round 260, bumped →262) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v255 / styles v245 (Round 260, bumped →262) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // The header, as pictured.
 assert(studio.includes('class="hf-head260"') && studio.includes('<h3 class="hf-title260">Hype Frame Studio</h3>'), "A: the studio header carries 'Hype Frame Studio'");
 assert(studio.includes('<p class="hf-tag260"><span class="hf-rule260" aria-hidden="true"></span><span class="hf-tag-text260">Your moment. Your hoodie.</span><span class="hf-rule260" aria-hidden="true"></span></p>'), "A: the tagline 'Your moment. Your hoodie.' is flanked by gold rules");
@@ -83,9 +83,9 @@ assert(studio.includes('class="hf-v2-256"') && studio.includes('class="hf-v2-pre
 // The five steps, in order, with the mockup's titles.
 {
   const order = [...studio.matchAll(/data-hf-step256="(\w+)"/g)].map((m) => m[1]);
-  assert(JSON.stringify(order) === JSON.stringify(["style", "pers", "letter", "hoodie", "size"]), `A: the pane carries exactly five steps in order (${order.join(" → ")}) — no placement step`);
-  for (const [n, t] of [[1, "Choose your style"], [2, "Make it yours"], [3, "Pick your lettering color"], [4, "Hoodie color"], [5, "Choose your size"]])
-    assert(studio.includes(`<span class="hf-step-num256">${n}</span><span class="hf-sec-name260">${t}</span>`), `A: step ${n} is headed '${t}' with its gold numbered circle`);
+  assert(JSON.stringify(order) === JSON.stringify(["style", "letter", "pers", "hoodie", "size"]), `A: the pane carries exactly five steps in order (${order.join(" → ")}) — no placement step`);
+  for (const [n, t] of [[1, "Choose your style"], [2, "Pick your lettering color"], [3, "Make it yours"], [4, "Hoodie color"], [5, "Choose your size"]])
+    assert(studio.includes(`<span class="hf-step-num256">${n}</span><span class="hf-sec-name260">${t}</span>`), `A: step ${n} is headed '${t}' with its gold numbered circle — →280 REMOVED-BY-SPEC (Emil's order: style, color, make it yours, hoodie, size; R260 had color at 3)`);
   assert(!studio.includes('data-hf-step256="placement"'), "A: the print-placement step is gone (removed-by-spec — the mockup has none)");
 }
 // Step 1: the Kameron cards.
@@ -330,7 +330,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       });
       assert(S.title === "Hype Frame Studio" && /Archivo/.test(S.titleFont), "D: the header renders 'Hype Frame Studio' in the heavy display face");
       assert(S.prev && S.pane && S.pane.x > S.prev.x && Math.abs(S.pane.y - S.prev.y) < 40, "D: desktop lays the two panes side by side (preview left, controls right)");
-      assert(JSON.stringify(S.steps) === JSON.stringify(["style", "pers", "letter", "hoodie", "size"]), "D: the pane's five steps render in the mockup's order");
+      assert(JSON.stringify(S.steps) === JSON.stringify(["style", "letter", "pers", "hoodie", "size"]), "D: the pane's five steps render in the mockup's order");
       assert(S.cards.length === 4 && S.cards[0].src === "/hf-sample-ombre262.jpg" && S.cards[1].src === "/hf-sample-brush262.jpg" && S.cards[2].src === "/hf-sample-vintage262.jpg" && S.cards[3].src === "/hf-sample-varsity262.jpg", "D: the four style cards carry the Kameron 262 mockup tiles (→262)");
       assert(S.cards[0].label === "Ombré" && S.cards[1].label === "Brush" && S.cards[2].label === "Vintage" && S.cards[3].label === "Varsity", "D: each card names its style beside the artwork");
       assert(S.cards[0].y === S.cards[1].y && S.cards[2].y === S.cards[3].y && S.cards[2].y > S.cards[0].y && S.cards[0].x === S.cards[2].x, "D: the style grid is 2×2");

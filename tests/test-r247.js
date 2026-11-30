@@ -38,7 +38,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   assert(home.includes('href="styles.css?v=252"'), "A: index pins styles v230 — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271)");
-  assert(home.includes('src="app.js?v=279"'), "A: app.js pin stays v241 (CSS-only round) — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
+  assert(home.includes('src="app.js?v=280"'), "A: app.js pin stays v241 (CSS-only round) — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
   assert(css.includes(":root{--sec-gap:40px}"), "A: the --sec-gap:40px token ships on :root");
   const r247 = css.slice(css.indexOf("Round 247"));
   /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured
@@ -281,9 +281,9 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
         const G = eval("(" + src + ")")();
         return {
           garmentStyle: G.box(".hf-pane260").top - G.box(".hf-prev260").bottom,
-          stylePers: G.box('[data-hf-step256="pers"]').top - G.box('[data-hf-step256="style"]').bottom,
-          persLetter: G.box('[data-hf-step256="letter"]').top - G.box('[data-hf-step256="pers"]').bottom,
-          letterPlacement: G.box('[data-hf-step256="hoodie"]').top - G.box('[data-hf-step256="letter"]').bottom,
+          stylePers: G.box('[data-hf-step256="letter"]').top - G.box('[data-hf-step256="style"]').bottom,
+          persLetter: G.box('[data-hf-step256="pers"]').top - G.box('[data-hf-step256="letter"]').bottom,
+          letterPlacement: G.box('[data-hf-step256="hoodie"]').top - G.box('[data-hf-step256="pers"]').bottom,
           placementBuy: G.box('[data-hf-step256="size"]').top - G.box('[data-hf-step256="hoodie"]').bottom,
           buyReview: G.box(".hf-pane-foot260").top - G.box('[data-hf-step256="size"]').bottom,
           backCard: G.box("#hfStudio").top - G.box(".hf-backrow246").bottom,
@@ -295,7 +295,7 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
       // boundary measures 0. The 40px standard still governs the
       // homepage sections measured elsewhere in this suite.
       assert(r.garmentStyle === 0, `B: studio preview pane→controls pane flush (${r.garmentStyle}) — →260 one screen, two panes`);
-      assert(r.stylePers === 0 && r.persLetter === 0 && r.letterPlacement === 0 && r.placementBuy === 0 && r.buyReview === 0, `B: studio steps + foot flush inside the one pane card (style→pers ${r.stylePers}, pers→letter ${r.persLetter}, letter→hoodie ${r.letterPlacement}, hoodie→size ${r.placementBuy}, size→foot ${r.buyReview}) — →260`);
+      assert(r.stylePers === 0 && r.persLetter === 0 && r.letterPlacement === 0 && r.placementBuy === 0 && r.buyReview === 0, `B: studio steps + foot flush inside the one pane card (style→letter ${r.stylePers}, letter→pers ${r.persLetter}, pers→hoodie ${r.letterPlacement}, hoodie→size ${r.placementBuy}, size→foot ${r.buyReview}) — →260 — →280: the pairs follow Emil's step order (color at step 2)`);
       assert(Math.abs(r.backCard - 14) <= 2, `B: R246 guard — studio back→card still 14 (${r.backCard})`);
     }
     // SHOP

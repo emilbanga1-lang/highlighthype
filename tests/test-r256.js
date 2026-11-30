@@ -53,11 +53,11 @@ const BACKUP = path.join(ROOT, "..", "highlighthype-backups", "nightly", "2026-1
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 const studio = home.slice(home.indexOf('id="hfProduct215"'), home.indexOf('id="hfReview215"'));
 {
   const steps = [...studio.matchAll(/data-hf-step256="([a-z]+)"/g)].map((m) => m[1]);
-  assert(JSON.stringify(steps) === JSON.stringify(["style", "pers", "letter", "hoodie", "size"]), `A: the step sections run style → pers → letter → hoodie → size (${steps.join(",")}) — →260 REMOVED-BY-SPEC: the placement step is gone (the mockup has none; the front is the crest view)`);
+  assert(JSON.stringify(steps) === JSON.stringify(["style", "letter", "pers", "hoodie", "size"]), `A: the step sections run style → letter → pers → hoodie → size (${steps.join(",")}) — →260 REMOVED-BY-SPEC: the placement step is gone (the mockup has none; the front is the crest view) — →280 REMOVED-BY-SPEC: color stands at step 2, make-it-yours at 3 (Emil's order)`);
   assert(!studio.includes('id="hfRowPhoto215"') && !studio.includes('id="hfPhotoPanel215"'), "A: Round 258 REMOVED-BY-SPEC (Emil 2026-11-28 19:15/19:17) — the Your moment working step is gone from the configurator; Step 1 (style) opens the steps column");
   for (const n of ["1", "2", "3", "4", "5"]) assert(studio.includes(`<span class="hf-step-num256">${n}</span>`), `A: step number ${n} ships`);
   for (const s of ["Choose your style", "Make it yours", "Lettering color", "Hoodie color", "Choose your size"]) assert(studio.includes(s), `A: the step name ships — ${s}`);
@@ -363,7 +363,7 @@ function buildFixtureD(dir) {
         stageSrc: document.querySelector("#hfGarmentImg206").getAttribute("src"),
         artState: hfState.artDataUrl256,
       }));
-      assert(JSON.stringify(d1.steps) === JSON.stringify(["style", "pers", "letter", "hoodie", "size"]), `D1: the steps render in the mockup order (${d1.steps.join(",")}) — →260: no placement step`);
+      assert(JSON.stringify(d1.steps) === JSON.stringify(["style", "letter", "pers", "hoodie", "size"]), `D1: the steps render in the mockup order (${d1.steps.join(",")}) — →260: no placement step`);
       assert(d1.momentGone, "D1: Round 258 REMOVED-BY-SPEC — no Your moment section; Step 1 (style) opens the steps");
       assert(d1.sums.style === "brush" && d1.sums.letter === "Blue" && d1.sums.hoodie === "Black" && d1.sums.size === null, `D1: the opening picks read Brush / Blue / Black / no size yet (${JSON.stringify(d1.sums)}) — →260: pressed states replace the deleted summaries`);
       assert(d1.layersHidden === true && d1.stageSrc === "/hf-sample-hoodie-brush279-blue.jpg", "D1: the live text layers carry the name + caption over the art layer — →262 REMOVED-BY-SPEC (Emil 2026-11-28: studio images = fixed mockup samples): the configurator carries no live layers — the stage is the fixed Kameron sample; the layers paint the Review proofs (D9) — →264 REMOVED-BY-SPEC (Emil 2026-11-29: the stage follows the style pick): entry wears the preselected Brush style's supplied hoodie — →279 (Emil 2026-11-30: the stage follows the lettering color): the sample is the (style, color) variant — flat Blue here");

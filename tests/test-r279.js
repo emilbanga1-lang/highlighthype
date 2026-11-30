@@ -19,8 +19,9 @@
 //   - hfSampleBack264 resolves (style, letter256): flat
 //     styles → their 279 variant for the selected color;
 //     Ombré → the single R264 image for EVERY color (its
-//     mix coloring is the style). letter256 defaults to
-//     Blue, so the studio opens on Brush in flat Blue.
+//     mix coloring is the style). [→280: Ombré resolves to
+//     its mix variants; see test-r280.] letter256 defaults
+//     to Blue, so the studio opens on Brush in flat Blue.
 //   - A lettering pick repaints stage (Back view) or the
 //     other-side card (Front view) through the existing
 //     hfPickLetter256 → hfGarmentSync206 → hfSamplePaint262
@@ -58,12 +59,12 @@ const PREFIX279 = {
 const variant = (st, c) => PREFIX279[st] + c + ".jpg";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=279"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
 assert(appJs.includes("const HF_SAMPLE_COLOR279 = {"), "A: the color-variant prefix map ships");
 for (const st of Object.keys(PREFIX279)) {
   assert(appJs.includes(`${st}: "${PREFIX279[st]}"`), `A: the map names the ${st} variant prefix ${PREFIX279[st]}`);
 }
-assert(!/HF_SAMPLE_COLOR279 = \{[^}]*ombre/.test(appJs), "A: Ombré is NOT in the color map — its mix coloring never swaps");
+assert(/HF_SAMPLE_COLOR279 = \{[^}]*ombre: "\/hf-sample-hoodie-ombre280-"/.test(appJs), "A: Ombré IS in the color map with its mix variants — →280 REMOVED-BY-SPEC (was R279: NOT in the map, its mix coloring never swapped; Emil, 2026-11-30: 'Ombré is not working' — a color pick that changed nothing read as broken)");
 {
   const resolver = appJs.slice(appJs.indexOf("function hfSampleBack264()"), appJs.indexOf("let hfPreloaded264"));
   assert(resolver.includes("HF_SAMPLE_COLOR279[st]") && resolver.includes('".jpg"') && resolver.includes("letter256"), "A: the resolver appends the selected lettering color for flat styles");
@@ -183,7 +184,7 @@ function jpegSize(buf) {
   }
   for (const c of ["Blue", "Pink", "Gold"]) {
     S.style256 = "ombre"; S.letter256 = c;
-    assert(sb.hfSampleBack264() === OMBRE, `B: Ombré + ${c} → the single R264 Ombré image (mix coloring never swaps)`);
+    assert(sb.hfSampleBack264() === `/hf-sample-hoodie-ombre280-${c.toLowerCase()}.jpg`, `B: Ombré + ${c} → its ${c} mix variant — →280 REMOVED-BY-SPEC (was R279: the single R264 Ombré image for every color)`);
   }
   S.style256 = "brush"; S.letter256 = "";
   assert(sb.hfSampleBack264() === variant("brush", "blue"), "B: a missing lettering selection falls back to Blue");
@@ -203,10 +204,10 @@ function jpegSize(buf) {
   assert(els["#hfGarmentImg206"].src === variant("vintage", "pink"), "B: picking Vintage keeps Pink — the stage swaps to Vintage in flat Pink");
   sb.hfPickStyle256("ombre");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === OMBRE, "B: picking Ombré lands on the single Ombré image whatever the color");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-pink.jpg", "B: picking Ombré keeps Pink — the stage swaps to Ombré in the Pink mix — →280 REMOVED-BY-SPEC (was R279: the single Ombré image whatever the color)");
   sb.hfPickLetter256("Gold");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === OMBRE, "B: a color pick while on Ombré changes nothing on stage (by design)");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-gold.jpg", "B: a color pick while on Ombré repaints to that color's mix — →280 REMOVED-BY-SPEC (was R279: changed nothing on stage, by the design then in force)");
   sb.hfPickStyle256("brush");
   sb.hfGarmentSync206();
   assert(els["#hfGarmentImg206"].src === variant("brush", "gold"), "B: returning to Brush wears the CURRENT color (Gold), not a stale one");
@@ -245,7 +246,7 @@ function jpegSize(buf) {
     if (up) {
       const homeR = await fetch("http://127.0.0.1:12793/");
       const homeT = await homeR.text();
-      assert(homeR.status === 200 && homeT.includes('src="app.js?v=279"'), "C: the served homepage carries the v279 app.js pin");
+      assert(homeR.status === 200 && homeT.includes('src="app.js?v=280"'), "C: the served homepage carries the v279 app.js pin");
       for (const st of Object.keys(PREFIX279)) {
         for (const c of COLORS) {
           const r = await fetch("http://127.0.0.1:12793" + variant(st, c));
