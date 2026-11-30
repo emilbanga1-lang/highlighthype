@@ -72,7 +72,7 @@ assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=
   const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
   assert(!home.includes('<div class="hero view-home"') && !home.includes('id="heroVideo"'), "A: →265: no hero section and no hero video ship in the homepage markup");
   // →268 REMOVED-BY-SPEC (Emil 2026-11-29): the film was swapped (Emil's recut) and its URL carries ?v=268. Original: the bare /hero-film.mp4 data source, "the hero film is untouched".
-  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=273"'), "A: →265: the hero film rides the intro overlay — →268: the source is the recut film at its ?v=268 URL — →273: the V8.2 film at ?v=273");
+  assert(intro.includes('id="introVideo265"') && intro.includes('data-src="/hero-film.mp4?v=276"'), "A: →265: the hero film rides the intro overlay — →268: the source is the recut film at its ?v=268 URL — →273: the V8.2 film at ?v=273 — →276: at ?v=276 (the cleaned-bed delivery; picture bit-identical)");
   assert(intro.includes("Watch highlights"), "A: →265: the intro carries the Watch highlights door (the hero's gold button's successor)");
   assert(!appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("homeSyncHeroAnchor230") && !appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("heroBattleLink230") && !appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("Vote in Today's Battle"), "A: →261 (removed-by-spec, Emil 2026-11-28): app.js carries NO hero battle anchor machinery in its CODE — the creator function and both call sites are removed (historical round comments may still name it) (was: app.js creates the hero battle anchor when a battle is available)");
 }
