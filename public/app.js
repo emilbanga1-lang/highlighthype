@@ -6076,6 +6076,13 @@ const HF_SAMPLE_BACK264 = {
    color / size edits still never do. The FRONT stays the
    mockup's crest front for every style and color. */
 const HF_SAMPLE_COLOR279 = {
+  // Round 280 (2026-11-30, Emil — "Ombré is not working"):
+  // Ombré joins the map. Its variants keep the MIX coloring
+  // (the white-to-color gradient hue-rotates to the picked
+  // color; Blue is the original image) — the flat rule was
+  // never Ombré's, but a color pick that changed nothing
+  // read as broken. Now every style answers a color pick.
+  ombre: "/hf-sample-hoodie-ombre280-",
   brush: "/hf-sample-hoodie-brush279-",
   vintage: "/hf-sample-stage279-",
   varsity: "/hf-sample-hoodie-varsity279-",
