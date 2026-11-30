@@ -88,8 +88,8 @@ assert(home.includes('id="postPlayBtn"') && home.includes("+ Post a Play"), "A(3
 // Fix 4: the teaser wears the tag.
 assert(appJs.includes('class="hb255-fun263"') && appJs.includes("Just for fun"), "A(4): the battle teaser renderer carries the 'Just for fun' tag");
 assert(css.includes(".hb255-fun263{"), "A(4): the tag is styled as a small pill in site styling");
-// Fix 5: brand block gone from the homepage.
-assert(!home.includes('class="trust view-home"') && !home.includes("Every Athlete Has a Moment") && !home.includes("The Hype Generation"), "A(5): the brand statements block is deleted from the homepage");
+// Fix 5: brand block gone from the homepage — →275: restored (below).
+assert(home.includes('class="trust view-home"') && home.includes("Every Athlete Has a Moment") && home.includes("The Hype Generation"), "A(5): the brand statements block is deleted from the homepage — →275 RESTORED-BY-ASK (Emil 2026-11-29): Emil asked the block back; it ships again, byte-for-byte its pre-deletion markup, between Today's Battle and the footer (the other four fixes stand as written)");
 // Part 2 statics: overlays on the stage, no side column anywhere.
 assert(!home.includes('id="hfStageSide260"') && !css.includes(".hf-stage-side260"), "A(P2): no side-column element and no side-column styles remain");
 {
@@ -285,7 +285,7 @@ async function boot(port, dir) {
         teaserFun: (document.querySelector("#homeBattleBody230 .hb255-fun263") || {}).textContent || null,
       };
     });
-    assert(S.inOrder && S.battleAfterHf && S.footerAfterBattle, "C: →265: the rendered order is Swipe Feed → Leaderboard → More Highlights → board → Hype Frame → battle → footer (was: hero → Featured → …)");
+    assert(S.inOrder && S.battleAfterHf && S.footerAfterBattle, "C: →265: the rendered order is Swipe Feed → Leaderboard → More Highlights → board → Hype Frame → battle → footer (was: hero → Featured → …) — →275 (Emil 2026-11-29): the restored trust band rides between the battle and the footer; the battle→footer relation this asserts still holds");
     assert(S.leaderText === "Alpha · 12 votes", `C(1): →265: the feed's first card is the live leader with its count on the Vote button (got: "${S.leaderText}"; was: the Featured card's standing line "Alpha leads with 12 votes")`);
     assert(S.feedPrizeText === false, "C(1): →265: no prize restatement anywhere inside the feed section");
     assert(/HYPE OF THE MONTH/.test(S.bannerText || "") && /Enter to Win Free Swag/.test(S.bannerText || "") && S.bannerBelowDots, "C(1): →265: the banner stands inside the feed section below the dots as the single prize announcement (was: above the Featured card)");
@@ -297,7 +297,7 @@ async function boot(port, dir) {
     assert(modal.hidden === false && modal.text.length > 10, "C(2): a real tap on the footer entry opens the guidelines modal (same destination as the old strip row)");
     await page.evaluate(() => { const m = document.getElementById("guidelinesModal"); if (window.closeGuidelines) closeGuidelines(); else m.hidden = true; });
     assert(S.finalSec === false && S.postBtn === true, "C(3): the upload section is absent; the header + Post a Play entry is present");
-    assert(S.trustSec === false && S.brandText === false, "C(5): the brand statements block is absent from the homepage");
+    assert(S.trustSec === true && S.brandText === true, "C(5): the brand statements block is absent from the homepage — →275 RESTORED-BY-ASK (Emil 2026-11-29): the block renders on the live page again");
     assert((S.teaserFun || "").trim() === "Just for fun", "C(4): the battle teaser (below the Hype Frame card) carries the 'Just for fun' tag");
     await page.locator("#homeBattleBody230 .hb255-teaser").click();
     await page.waitForSelector("#homeBattleBody230 .hb230-card", { timeout: 20000 });

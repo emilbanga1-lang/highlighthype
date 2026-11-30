@@ -7294,7 +7294,14 @@ try {
      "somebody's dunk in the driveway" in the driveway-
      got-bigger paragraph is a different construction
      and stays untouched; the r178 absence guard below
-     targets the deleted sentence.
+     targets the deleted sentence. Round 275 (2026-11-29):
+     the page's robots noindex — the r173 prototype posture
+     asserted below — is REMOVED at Emil's ask: he is
+     actively requesting indexing for /about (Search
+     Console rejected the request over this tag), and
+     R274's spaced-name sentence lives on this page for
+     search. /demo, /demo-rockets and /gamechanger keep
+     their deliberate noindex tags.
      ==================================================== */
   {
     const aboutSrc173 = fs.readFileSync(path.join(root, "public", "about.html"), "utf8");
@@ -7306,7 +7313,7 @@ try {
     assert(serverSrc173.includes('p === "/about" ? "about.html"'), "r173 wiring: the static mapper routes /about to about.html beside /demo");
     const aboutDirect173 = await text("/about.html");
     assert(aboutDirect173 === aboutSrc173, "r173 route: /about.html serves the same file directly, like /demo.html");
-    assert(about173.includes('<meta name="robots" content="noindex" />'), "r173 posture: the prototype carries noindex until Emil approves launch");
+    assert(!about173.includes('<meta name="robots" content="noindex" />') && !about173.includes("noindex"), "r173 posture: the prototype carries noindex until Emil approves launch — →275 REMOVED-BY-ASK (Emil 2026-11-29): the noindex is GONE from /about — Emil is actively requesting indexing for the Our Story page (Search Console rejected his request for exactly this tag), and R274 put the spaced-name sentence there for search, so the tag defeated that round's purpose; the demo/gamechanger pages keep their deliberate noindex");
     // ---- Round 176: the top bar carries the REAL header logo (Emil flagged the R173 stand-in on his phone) ----
     assert(about173.includes('<a class="about-brand173" href="/" aria-label="HighlightHype home"><img src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" /></a>'), "r176 header: the About top bar carries the real header lockup — /logo-header-gold.png?v=119, the same art and pin as the main header (.brand-logo in index.html)");
     assert(about173.includes(".about-brand173 img{height:30px;width:auto}"), "r176 header: the lockup is styled for the top bar — height 30px, width auto (~161px wide at the lockup's 1280x238 ratio)");

@@ -40,10 +40,10 @@ const serverJs = read("server.js");
 // ---- A. statics ----
 assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v249 / styles v238 (Round 255) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271)");
 {
-  const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
+  const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', 'class="trust view-home"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
-  assert(idx.every((i) => i > -1), "A: every section marker of the new order is present — →265: hero/featured markers replaced by the intro + Swipe Feed");
-  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: DOM order is intro → feed → leaderboard → more → board → Hype Frame → battle → footer — →263 (Emil 2026-11-29): the battle moved below the Hype Frame card and the final CTA + trust sections are deleted (was: hero → featured → leaderboard → more → battle → board → Hype Frame → final CTA → trust → footer) — →265 (Emil 2026-11-29): the hero + Featured leave; the intro + Swipe Feed lead");
+  assert(idx.every((i) => i > -1), "A: every section marker of the new order is present — →265: hero/featured markers replaced by the intro + Swipe Feed — →275: the trust marker joins the chain again");
+  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: DOM order is intro → feed → leaderboard → more → board → Hype Frame → battle → trust → footer — →263 (Emil 2026-11-29): the battle moved below the Hype Frame card and the final CTA + trust sections are deleted (was: hero → featured → leaderboard → more → battle → board → Hype Frame → final CTA → trust → footer) — →265 (Emil 2026-11-29): the hero + Featured leave; the intro + Swipe Feed lead — →275 RESTORED-BY-ASK (Emil 2026-11-29): the trust strip returns between the battle and the footer");
   const lbSec = home.slice(home.indexOf('id="homeLb230"'), home.indexOf('id="homeMore230"'));
   assert(lbSec.includes('class="hlb230-head"') && lbSec.includes('id="homeLbRows230"') && lbSec.includes('id="homeLbTabMonth230"') && lbSec.includes('id="homeLbTabFame230"'), "A: the leaderboard section carries the head, both tabs and the rows host");
   const moreSec = home.slice(home.indexOf('id="homeMore230"'), home.indexOf('id="plays"'));
