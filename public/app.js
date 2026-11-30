@@ -6057,8 +6057,36 @@ const HF_SAMPLE_BACK264 = {
   vintage: HF_SAMPLE_STAGE262,
   varsity: "/hf-sample-hoodie-varsity264.jpg",
 };
+/* Round 279 (2026-11-30, Emil): the stage follows the
+   LETTERING COLOR too — "when they click a color against
+   one of the four selections we show that hoodie with that
+   selected image with that color on it — Kameron['s] name
+   would change colors." His color rule, set the same day:
+   only Ombré keeps mixed/gradient coloring; Brush, Vintage
+   and Varsity show FLAT lettering in the exact palette hex.
+   So each flat style ships one stage variant per lettering
+   color (24 assets, recolored from Emil's own supplied
+   stage images — only the name's pixels change; the crown,
+   the photo and everything else are pixel-identical), and
+   the resolver appends the selected color's name. Ombré
+   has no color variants: its stage is the R264 image for
+   every color pick. This supersedes the R264 note above
+   where they conflict — lettering DOES repaint the stage
+   now, for the three flat styles; name / number / hoodie
+   color / size edits still never do. The FRONT stays the
+   mockup's crest front for every style and color. */
+const HF_SAMPLE_COLOR279 = {
+  brush: "/hf-sample-hoodie-brush279-",
+  vintage: "/hf-sample-stage279-",
+  varsity: "/hf-sample-hoodie-varsity279-",
+};
 function hfSampleBack264() {
   const st = (typeof hfState !== "undefined" && hfState && hfState.style256) || "brush";
+  const prefix279 = HF_SAMPLE_COLOR279[st];
+  if (prefix279) {
+    const color279 = String((typeof hfState !== "undefined" && hfState && hfState.letter256) || "Blue").toLowerCase();
+    return prefix279 + color279 + ".jpg";
+  }
   return HF_SAMPLE_BACK264[st] || HF_SAMPLE_BACK264.brush;
 }
 let hfPreloaded264 = false;
@@ -6066,6 +6094,11 @@ function hfPreloadSamples264() {
   if (hfPreloaded264) return;
   hfPreloaded264 = true;
   for (const src of Object.values(HF_SAMPLE_BACK264)) { const im = new Image(); im.src = src; }
+  // Round 279: warm the color variants too, so the first
+  // color swap doesn't flash.
+  for (const prefix279 of Object.values(HF_SAMPLE_COLOR279)) {
+    for (const l279 of HF_LETTERS256) { const im = new Image(); im.src = prefix279 + l279.name.toLowerCase() + ".jpg"; }
+  }
 }
 function hfSamplePaint262(refs, view) {
   if (!refs || !refs.img) return;
