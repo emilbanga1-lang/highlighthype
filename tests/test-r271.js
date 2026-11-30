@@ -115,7 +115,7 @@ assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=
   assert(md5(path.join(ROOT, "server.js")) === md5("/home/hatch/workspace/projects/highlighthype-deploy-r261/server.js"),
     "A: server.js is byte-identical to the R261 snapshot (the last snapshot that carries it) — untouched");
   assert(home.includes("/hf-sample-vintage262.jpg") && home.includes("https://www.tiktok.com/@HighlightHype_Official"),
-    "A: the R270 neighbours stand — the Kameron Vintage Hype Frame hero and the footer social row");
+    "A: the R270 neighbours stand — the Kameron Vintage Hype Frame hero and the footer social row — →272: the hero flipped to Emil's hoodie photo (hf-hoodie-kameron272.jpg); the vintage262 string still stands on the page via the studio's Vintage style tile, and the social row is untouched");
 }
 
 // ---------- server boot (shared by B + C) ----------

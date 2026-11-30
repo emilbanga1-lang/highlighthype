@@ -31,6 +31,10 @@
 //      disk. (hf-sample-vintage258/260.jpg are the SUPERSEDED
 //      photo-based design at a different aspect — not higher-res
 //      copies of this artwork — so 262 is the asset.)
+//      →272: the hero flips again — to Emil's full hoodie photo
+//      (/hf-hoodie-kameron272.jpg, the whole garment with the
+//      print on its back); the share metas follow it. The 262
+//      artwork stays on disk — the studio still uses it.
 //   3. THE FOOTER SOCIAL ROW. The footer's plain handle div
 //      becomes an icon row, Overtime-style: inline SVG brand
 //      glyphs in the footer's muted tone, gold on hover, the
@@ -138,20 +142,20 @@ assert(home.includes('src="app.js?v=263"') && home.includes('href="styles.css?v=
 // ---------- A2. the Hype Frame hero swap ----------
 {
   const imgTag = (home.match(/<img class="hft207-hero-img"[^>]*>/) || [""])[0];
-  assert(imgTag.includes('src="/hf-sample-vintage262.jpg"'),
-    "A2: the Hype Frame section hero is the Kameron Vintage studio artwork");
+  assert(imgTag.includes('src="/hf-hoodie-kameron272.jpg"'),
+    "A2: the Hype Frame section hero is the Kameron Vintage studio artwork — →272: the hero is Emil's full hoodie photo (hf-hoodie-kameron272.jpg) — the flat artwork renders too soft at hero size; the photo shows the whole hoodie with the print on its back");
   assert(imgTag.includes("Kameron") && imgTag.includes("Vintage") && !imgTag.includes("Nicholas"),
-    "A2: the alt text describes the new image (Kameron, Vintage) — no Nicholas wording carried over");
+    "A2: the alt text describes the new image (Kameron, Vintage) — no Nicholas wording carried over — →272: the alt now names the hoodie itself (Kameron Vintage Hype Frame hoodie — illustrated back print)");
   assert(imgTag.includes('loading="lazy"') && imgTag.includes('decoding="async"'),
     "A2: the img keeps its slot attributes — a straight src + alt swap, same element");
   assert(!home.includes("hf-hoodie-nicholas218"),
     "A2: index.html no longer references the Nicholas hero file anywhere (hero + share metas alike)");
-  assert(home.includes('<meta property="og:image" content="https://highlighthype.com/hf-sample-vintage262.jpg" />')
-    && home.includes('<meta name="twitter:image" content="https://highlighthype.com/hf-sample-vintage262.jpg" />'),
-    "A2: the og:/twitter share images name the Vintage artwork too");
-  const vf = fs.readFileSync(path.join(ROOT, "public/hf-sample-vintage262.jpg"));
+  assert(home.includes('<meta property="og:image" content="https://highlighthype.com/hf-hoodie-kameron272.jpg" />')
+    && home.includes('<meta name="twitter:image" content="https://highlighthype.com/hf-hoodie-kameron272.jpg" />'),
+    "A2: the og:/twitter share images name the Vintage artwork too — →272: they name the hoodie photo, matching the new hero");
+  const vf = fs.readFileSync(path.join(ROOT, "public/hf-hoodie-kameron272.jpg"));
   assert(vf[0] === 0xff && vf[1] === 0xd8 && vf.length > 10000,
-    "A2: the Vintage artwork is on disk in public/ and is a real JPEG");
+    "A2: the Vintage artwork is on disk in public/ and is a real JPEG — →272: the read target flipped with the hero (Emil's hoodie photo, 1284×1070)");
   const sec = home.slice(home.indexOf('id="merchTeaser125"'), home.indexOf('id="hfHomeFilmOverlay210"'));
   assert(sec.includes("Your moment on a hoodie") && sec.includes('onclick="openHfChoice()"'),
     "A2: the section body is untouched — headline and CTA stand");
@@ -230,12 +234,12 @@ try {
   {
     const r = await fetch(`http://127.0.0.1:${PORT}/`);
     const served = await r.text();
-    assert(r.status === 200 && served.includes('href="styles.css?v=252"') && served.includes("intro270-saying") && served.includes('src="/hf-sample-vintage262.jpg"') && served.includes(TT_URL) && !served.includes("hf-hoodie-nicholas218"),
-      "B: the served homepage carries the whole round — v251 pin (— →271: now the v252 pin), the rail saying, the Vintage hero, the TikTok link, and no Nicholas file");
-    const ri = await fetch(`http://127.0.0.1:${PORT}/hf-sample-vintage262.jpg`);
+    assert(r.status === 200 && served.includes('href="styles.css?v=252"') && served.includes("intro270-saying") && served.includes('src="/hf-hoodie-kameron272.jpg"') && served.includes(TT_URL) && !served.includes("hf-hoodie-nicholas218"),
+      "B: the served homepage carries the whole round — v251 pin (— →271: now the v252 pin), the rail saying, the Vintage hero, the TikTok link, and no Nicholas file — →272: the hero named there is the hoodie photo now");
+    const ri = await fetch(`http://127.0.0.1:${PORT}/hf-hoodie-kameron272.jpg`);
     const ibody = Buffer.from(await ri.arrayBuffer());
-    assert(ri.status === 200 && ibody.equals(fs.readFileSync(path.join(ROOT, "public/hf-sample-vintage262.jpg"))),
-      "B: GET /hf-sample-vintage262.jpg serves the artwork bytes");
+    assert(ri.status === 200 && ibody.equals(fs.readFileSync(path.join(ROOT, "public/hf-hoodie-kameron272.jpg"))),
+      "B: GET /hf-hoodie-kameron272.jpg serves the hero photo bytes — →272: flipped with the hero (was GET /hf-sample-vintage262.jpg, the artwork)");
     assert(served.includes('<meta name="google-site-verification" content="6ghzuwJ56EVvhhECXYC44d6xr5ywVrSxTNoQYrLc3Io" />') && served.includes('<link rel="canonical" href="https://highlighthype.com/" />'),
       "B: the served homepage carries the verification meta and its canonical");
     const rRobots = await fetch(`http://127.0.0.1:${PORT}/robots.txt`);
