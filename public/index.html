@@ -49,7 +49,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=251" />
+<link rel="stylesheet" href="styles.css?v=252" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -667,15 +667,20 @@
   <div class="intro265-scrim" aria-hidden="true"></div>
   <div class="intro265-top">
     <img class="intro265-mark" src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" />
+    <button type="button" class="intro265-sound" id="introSound265" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor"/><path class="intro265-snd-x" d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path class="intro265-snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.8a9.2 9.2 0 0 1 0 12.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" hidden/></svg><span id="introSoundLabel265">Sound off</span></button>
     <button type="button" class="intro265-skip" id="introSkip265">Skip intro ✕</button>
   </div>
   <!-- Round 270 (2026-11-29, Emil): the bottom row is a designed
        rail now (the bar styling rides the intro265-bottom rule in
-       styles.css, so the R269 chrome fade group is untouched) and
-       the saying rides in it, immediately left of the Watch
-       highlights pill — Overtime-style. -->
+       styles.css) and the saying rides in it, immediately left of
+       the Watch highlights pill — Overtime-style.
+       Round 271 (2026-11-29, Emil): the rail carries only the
+       saying and the pill now — the sound toggle sits in the top
+       bar, at Skip intro's left — and neither bar ever fades:
+       the chrome stays up for the whole film. With the toggle
+       out of the rail, the saying runs on one line; the freed
+       width is the point. -->
   <div class="intro265-bottom intro270-rail">
-    <button type="button" class="intro265-sound" id="introSound265" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor"/><path class="intro265-snd-x" d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path class="intro265-snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.8a9.2 9.2 0 0 1 0 12.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" hidden/></svg><span id="introSoundLabel265">Sound off</span></button>
     <button type="button" class="intro265-play" id="introPlay265" hidden><svg width="13" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Watch the film</button>
     <p class="intro270-saying"><span class="intro270-line">YOUR MOMENT.</span> <span class="intro270-line">YOUR <span class="intro270-saying-gold">HYPE.</span></span></p>
     <button type="button" class="intro265-watch" id="introWatch265">Watch highlights</button>
@@ -2854,6 +2859,6 @@
   </div>
 </div>
 
-<script src="app.js?v=262"></script>
+<script src="app.js?v=263"></script>
 </body>
 </html>

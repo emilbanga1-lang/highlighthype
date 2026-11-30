@@ -4494,34 +4494,46 @@ body.intro-open265{overflow:hidden}
 .intro265-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.18) 26%,rgba(0,0,0,0) 45%,rgba(0,0,0,.45) 66%,rgba(0,0,0,.9) 88%,rgba(0,0,0,.97) 100%)}
 .intro265-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:9px;padding:16px}
 .intro265-mark{height:30px;width:auto}
-.intro265-skip{margin-left:auto;color:#fff;font:inherit;font-size:13.5px;font-weight:700;background:rgba(10,10,10,.42);border:1px solid rgba(255,255,255,.35);padding:7px 13px;border-radius:999px;cursor:pointer}
-.intro265-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(10,10,14,.72);border-top:1px solid rgba(212,175,55,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-/* Round 269: the intro chrome (top bar + bottom row) fades
-   out while the film plays — the class is driven by the
-   Round 269 block in app.js; the fade is visual only, the
-   controls stay real buttons. */
-.intro265-top,.intro265-bottom{transition:opacity .45s ease}
-.intro265.chrome-hidden269 .intro265-top,.intro265.chrome-hidden269 .intro265-bottom{opacity:0;pointer-events:none}
-.intro265-sound{display:flex;align-items:center;gap:7px;flex:none;background:none;border:0;color:rgba(255,255,255,.85);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0}
+.intro265-skip{color:#fff;font:inherit;font-size:13.5px;font-weight:700;background:rgba(10,10,10,.42);border:1px solid rgba(255,255,255,.35);padding:7px 13px;border-radius:999px;cursor:pointer}
+.intro265-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:16px 10px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(10,10,14,.72);border-top:1px solid rgba(212,175,55,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+/* Round 271 (2026-11-29, Emil): the intro chrome NEVER
+   fades. The R269 auto-fade is retired at his direction —
+   the bottom rail "should not disappear, it should stay
+   fixed," and the top bar stays up with it. The fade rules
+   and the class that drove them are gone entirely: both
+   bars are simply always on screen while the intro is up. */
+/* Round 271: the sound toggle lives in the top bar now, at
+   Skip intro's left — a ghost pill in Skip's visual family;
+   it carries the auto margin that pushes the pair right. */
+.intro265-sound{display:flex;align-items:center;gap:7px;flex:none;margin-left:auto;color:#fff;font:inherit;font-size:13.5px;font-weight:700;background:rgba(10,10,10,.42);border:1px solid rgba(255,255,255,.35);padding:7px 13px;border-radius:999px;cursor:pointer}
+/* Round 271: on phone widths the top bar now carries three
+   pieces (mark + sound + Skip) where it carried two — a
+   compact trim keeps all three on one line at ~390px: the
+   mark steps down a size and the pills sit tighter. Wider
+   screens keep the airy originals above. */
+@media (max-width:560px){
+  .intro265-top{gap:7px;padding:16px 12px}
+  .intro265-mark{height:25px}
+  .intro265-sound,.intro265-skip{padding:7px 11px;font-size:13px;white-space:nowrap}
+}
 .intro265-play{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:14px;background:rgba(10,10,10,.5);border:1.5px solid rgba(255,255,255,.6);color:#fff;font:inherit;font-size:15.5px;font-weight:800;border-radius:999px;cursor:pointer}
 .intro265-play[hidden]{display:none}
-.intro265-watch{display:flex;align-items:center;justify-content:center;flex:1;padding:15px 12px;background:var(--gold);color:#191300;border:0;font:inherit;font-size:15.5px;font-weight:800;border-radius:999px;cursor:pointer;white-space:nowrap}
+.intro265-watch{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;padding:14px 10px;background:var(--gold);color:#191300;border:0;font:inherit;font-size:15px;font-weight:800;border-radius:999px;cursor:pointer;white-space:nowrap}
 /* Round 270 (2026-11-29, Emil): the saying rides the intro rail,
    immediately left of the Watch highlights pill — Overtime-style.
-   The rail bar itself rides the .intro265-bottom rule above, so
-   the R269 chrome fade group (the chrome-hidden269 selectors)
-   governs the rail exactly as it governed the row. Each sentence
-   of the saying is its own line span, so the phone stack is
-   structural — exactly two left-aligned lines on the sentence
-   break, whatever font renders; on wider layouts the lines run
-   together on one line. While the held door (Watch the film) is
+   The rail bar itself rides the .intro265-bottom rule above.
+   Round 271 (2026-11-29, Emil): the sound toggle left the rail
+   for the top bar, and the freed width goes to the saying — it
+   now runs on ONE line at every width (the two sentence spans
+   sit inline and the saying never wraps), still immediately
+   left of the pill. While the held door (Watch the film) is
    up the saying steps aside: that state is a tap-to-start door,
    not the playing film the rail was designed for. */
-.intro270-saying{margin:0;flex:none;font-family:"Anton",sans-serif;font-size:15px;line-height:1.12;letter-spacing:.01em;text-transform:uppercase;color:#fff}
-.intro270-line{display:block}
+.intro270-saying{margin:0;flex:none;font-family:"Anton",sans-serif;font-size:15px;line-height:1.12;letter-spacing:0;text-transform:uppercase;color:#fff;white-space:nowrap}
+.intro270-line{display:inline}
 .intro270-saying-gold{color:var(--gold)}
 .intro265-bottom:has(> .intro265-play:not([hidden])) .intro270-saying{display:none}
-@media (min-width:700px){ .intro270-saying{font-size:17px} .intro270-line{display:inline} }
+@media (min-width:700px){ .intro270-saying{font-size:17px} }
 /* the swipe feed */
 .home-feed265{padding-bottom:4px}
 .hfeed265-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:clamp(30px,5vw,44px);margin:0;line-height:1.05}
