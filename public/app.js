@@ -1848,7 +1848,7 @@ function updateContestStrip107() {
    the stacked layout lives in the Round 129 styles.css block
    (the 126 classes stay). */
 function hypeFrameStrip126() {
-  return `<div class="hf-strip126"><div class="hf-strip-film126"><div class="hf-film-box"><div class="hf-film-cover" id="hfFilmCoverFeed126"><img src="/swag/hf-hoodie-softball.jpg" alt="Example finish: a softball player's frozen contact moment printed on the back of a black hoodie, with the Hype Frame frame and script" loading="lazy" decoding="async"><button type="button" class="hf-film-btn hf-film-btn-sm126" onclick="playHfFeedFilm126()">▶ See how it works</button></div><video id="hfFeedFilm126" data-click-play src="/hype-frame-film.mp4?v=7" controls playsinline preload="none" hidden></video></div></div><div class="hf-strip-copy126"><p class="hf-strip-lockup126"><span class="hf-strip-tag126">📸 Hype Frame</span><b>Your moment on a hoodie</b></p><p class="hf-strip-stepsline126">Your video <span>→</span> pick a frame <span>→</span> photo or avatar <span>→</span> we take care of the rest</p><p class="hf-strip-cta126"><button type="button" class="hf-strip-btn126" onclick="openHfChoice()">Create a Hype Frame →</button> <span class="hf-strip-note126">Front or back print · Youth sizes YXS–YXL · Adult sizes S–XL</span></p></div></div>`;
+  return `<div class="hf-strip126"><div class="hf-strip-film126"><div class="hf-film-box"><div class="hf-film-cover" id="hfFilmCoverFeed126"><img src="/swag/hf-hoodie-softball.jpg" alt="Example finish: a softball player's frozen contact moment printed on the back of a black hoodie, with the Hype Frame frame and script" loading="lazy" decoding="async"><button type="button" class="hf-film-btn hf-film-btn-sm126" onclick="playHfFeedFilm126()">▶ See how it works</button></div><video id="hfFeedFilm126" data-click-play src="/hype-frame-film.mp4?v=7" controls playsinline preload="none" hidden></video></div></div><div class="hf-strip-copy126"><p class="hf-strip-lockup126"><span class="hf-strip-tag126">📸 Hype Frame</span><b>Your moment on a hoodie</b></p><p class="hf-strip-stepsline126">Your video <span>→</span> pick a frame <span>→</span> photo or avatar <span>→</span> we take care of the rest</p><p class="hf-strip-cta126"><button type="button" class="hf-strip-btn126" onclick="openHfStudio281()">Create a Hype Frame →</button> <span class="hf-strip-note126">Front or back print · Youth sizes YXS–YXL · Adult sizes S–XL</span></p></div></div>`;
 }
 function renderAll2() { /* All Hypes view */
   // Round 10 (2026-11-05): the "All teams" filter is GONE at the
@@ -2447,7 +2447,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !navMenu
 /* Round 125 (2026-11-13): the ☰ menu's Hype Frame entry — the
    studio's generic front door since Round 86 (sample clip into
    the studio, or your own video into the form). */
-$("#menuHf125")?.addEventListener("click", () => { closeMenu(false); openHfChoice(); });
+$("#menuHf125")?.addEventListener("click", () => { closeMenu(false); openHfStudio281(); });
 /* Round 222: the menu's Post a Play entry — the header pill
    stands down while the studio is open, so the upload entry
    rides in the menu (same goSubmit as the pill + the FAB). */
@@ -3834,7 +3834,7 @@ const HF_PLACEMENT_DEFAULT = { cx: 50, cy: 42, size: 78 };
 // maker, null = not asked yet), and frameCanvas206 — the frozen
 // frame's canvas snapshot (the photo the avatar reverts to; a
 // canvas clone, so reverting never re-seeks the video).
-const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false };
+const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, browse281: false, attach281: false, keep281: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false };
 // Round 256 (Studio v2 Phase 1) state, on the line above:
 // style256 (Step 1: ombre / brush / vintage / varsity; Brush is
 // the fully-wired treatment, the others ride its artwork until
@@ -3922,7 +3922,7 @@ window.openHypeFrame = (id) => {
      choice card instead, and the sample's frames never load.
      The server refuses sample-sourced orders too (defense in
      depth). Samples everywhere else are untouched. */
-  if (play.isSample) { if (typeof openHfChoice === "function") openHfChoice(); return; }
+  if (play.isSample) { if (typeof openHfStudio281 === "function") openHfStudio281(); else if (typeof openHfChoice === "function") openHfChoice(); return; }
   /* Round 253: no origin is recorded on entry — the studio's
      Back button goes to the board from every entry point
      (hfBack246; Round 246's return-to-origin is superseded). */
@@ -4020,6 +4020,9 @@ function hfScrollStudioTop248() {
    one hoodie, the Review confirmation unticked. */
 function initHfStudio(play) {
   hfState.play = play;
+  hfState.browse281 = false; // Round 281: a play-seeded entry is never a browse session
+  hfState.attach281 = false;
+  hfState.keep281 = null;
   hfState.frozen = false;
   hfState.printDataUrl = "";
   hfState.printAspect = 0;
@@ -7141,6 +7144,9 @@ function hfReviewSync206() {
    hfReviewSync206 (hfShowScreen215), and the form that lives
    on the screen submits the send directly. */
 async function hfSubmitOrder206() {
+  // Round 281 backstop: a browse session never sends against
+  // its seed play — route to the play choice instead.
+  if (hfState.browse281) { if (typeof hfGatePlay281 === "function") hfGatePlay281(); return; }
   const msg = $("#hfReviewMsg206") || $("#hfMsg");
   const formMsg = $("#hfMsg");
   // Round 256: the spelling confirmation is REQUIRED — the
@@ -7347,6 +7353,10 @@ function hfShowThanks250(r, guardianEmail) {
       if (sz) sz.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    // Round 281: a browse session (entered from the homepage
+    // with no play chosen) picks its play HERE, at order time —
+    // the design is snapshotted and restored onto the pick.
+    if (hfState.browse281) { hfGatePlay281(); return; }
     hfShowScreen215("review");
   });
   const back215 = $("#hfReviewBack215");
@@ -9829,6 +9839,11 @@ function hfPickerReset202() {
   const choice = $("#hfChoicePanel"), picker = $("#hfPickerPanel");
   if (choice) choice.hidden = false;
   if (picker) picker.hidden = true;
+  // Round 281: leaving the card retires any attach context and
+  // restores the card's standing copy.
+  if (typeof hfState !== "undefined") hfState.attach281 = false;
+  const sub281 = $("#hfChoicePanel .hf-choice-sub");
+  if (sub281 && sub281.dataset && sub281.dataset.default281) sub281.textContent = sub281.dataset.default281;
 }
 function hfPickerEligible202() {
   const seen = new Set(), out = [];
@@ -9872,8 +9887,71 @@ window.hfChoicePosted = () => {
 };
 window.hfPickerFilter202 = (v) => hfPickerRender202(v);
 window.hfPickerBack202 = () => hfPickerReset202();
-window.hfPickerPick202 = (id) => { closeHfChoice(); openHypeFrame(id); };
-$$("[data-hf-start]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openHfChoice(); }));
+window.hfPickerPick202 = (id) => { const attach281 = typeof hfState !== "undefined" && hfState.attach281; closeHfChoice(); if (attach281) { hfAttachPlay281(id); return; } openHypeFrame(id); };
+/* Round 281 (2026-11-30, Emil): the homepage's Hype Frame
+   entries no longer stop at the pick-a-play / upload card —
+   they open the studio directly on the Kameron sample so a
+   visitor can configure first. The session is a BROWSE session
+   (hfState.browse281): it wears play 75 as its seed, and the
+   play choice moves to order time — the Review tap (and, as a
+   backstop, the send itself) routes through hfGatePlay281,
+   which snapshots every choice, opens the same choice card in
+   attach context, and a posted-play pick lands the visitor on
+   Review with their design intact via hfAttachPlay281. The
+   own-video start leaves for the upload form exactly as it did
+   from the old card. A history restore of the studio hash
+   re-enters as a plain play-75 session — play 75 is a real,
+   orderable board play (the picker itself offers any board
+   play), so that path stays valid. */
+window.openHfStudio281 = () => {
+  const seed = (ALL_PLAYS || []).find((p) => p.id === 75) || ((CONTEST && CONTEST.entries) || []).find((p) => p.id === 75) || (typeof hfPickerEligible202 === "function" ? hfPickerEligible202()[0] : null);
+  if (!seed) { if (typeof openHfChoice === "function") openHfChoice(); return; }
+  openHypeFrame(seed.id);
+  hfState.browse281 = true; // set after entry — initHfStudio resets it false
+};
+window.hfGatePlay281 = () => {
+  const seedPlay = hfState.play;
+  hfState.keep281 = {
+    style: hfState.style256, letter: hfState.letter256, backText: hfState.backText,
+    custom: ($("#hfBackCustom197") ? $("#hfBackCustom197").value : ""),
+    colorway: hfState.colorway, size: hfState.size, side: hfState.side,
+    captionHide: hfState.captionHide256, qty: hfState.qty256,
+    name: ($("#hfName") ? $("#hfName").value : ""), jersey: ($("#hfJersey") ? $("#hfJersey").value : ""),
+    label: ($("#hfLabel218") ? $("#hfLabel218").value : ""),
+    seedName: seedPlay ? (seedPlay.athlete_label || seedPlay.player_name || "") : "",
+    seedJersey: seedPlay ? (seedPlay.jersey || "") : "",
+    seedLabel: seedPlay && typeof hfLabelDefault218 === "function" ? hfLabelDefault218(seedPlay) : "",
+  };
+  if (typeof openHfChoice === "function") openHfChoice();
+  // attach context + copy land AFTER the open — openHfChoice's
+  // reset (hfPickerReset202) clears both, by design.
+  hfState.attach281 = true;
+  const sub281 = $("#hfChoicePanel .hf-choice-sub");
+  if (sub281) { if (sub281.dataset && !sub281.dataset.default281) sub281.dataset.default281 = sub281.textContent; sub281.textContent = "Your design is saved — now pick the play we build it from:"; }
+};
+window.hfAttachPlay281 = (id) => {
+  const keep = hfState.keep281;
+  openHypeFrame(id); // full seed for the picked play; resets browse281/attach281/keep281
+  if (keep) {
+    if (typeof hfPickStyle256 === "function") hfPickStyle256(keep.style);
+    if (typeof hfPickLetter256 === "function") hfPickLetter256(keep.letter);
+    if (typeof hfPickBackText197 === "function") hfPickBackText197(keep.backText);
+    const customEl = $("#hfBackCustom197"); if (customEl) customEl.value = keep.custom;
+    if (typeof hfPickColor === "function") hfPickColor(keep.colorway);
+    if (keep.size && typeof hfPickSize === "function") hfPickSize(keep.size);
+    if (typeof hfPickSide === "function") hfPickSide(keep.side);
+    hfState.captionHide256 = keep.captionHide;
+    const captionHideEl = $("#hfCaptionHide256"); if (captionHideEl) captionHideEl.checked = keep.captionHide;
+    if (typeof hfSetQty256 === "function") hfSetQty256(keep.qty);
+    const nameEl = $("#hfName"); if (nameEl && keep.name !== keep.seedName) nameEl.value = keep.name;
+    const jerseyEl = $("#hfJersey"); if (jerseyEl && keep.jersey !== keep.seedJersey) jerseyEl.value = keep.jersey;
+    const labelEl = $("#hfLabel218"); if (labelEl && keep.label !== keep.seedLabel) labelEl.value = keep.label;
+    if (typeof composeHfPrint === "function") composeHfPrint();
+    if (typeof hfGarmentSync206 === "function") hfGarmentSync206();
+  }
+  hfShowScreen215("review");
+};
+$$("[data-hf-start]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openHfStudio281(); }));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHfChoice(); });
 
 /* Round 86 (2026-11-09, Emil): the "All Hypes" menu link and the
@@ -10856,7 +10934,7 @@ function playAnotherBattle102() {
    openHfChoice is idempotent, so layers firing together are a no-op. */
 document.addEventListener("click", (e) => {
   const a = e.target && e.target.closest ? e.target.closest("[data-hf-start]") : null;
-  if (a) { e.preventDefault(); openHfChoice(); }
+  if (a) { e.preventDefault(); openHfStudio281(); }
 });
 
 /* ---------------- Round 104 (2026-11-11): youth Battles fixes —
