@@ -69,7 +69,7 @@ const VARSITY279_BLUE = "/hf-sample-hoodie-varsity279-blue.jpg?v=284";
 const VARSITY279_PINK = "/hf-sample-hoodie-varsity279-pink.jpg?v=284";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=284"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v255 / styles v245 (Round 262) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=286"') && home.includes('href="styles.css?v=286"'), "A: asset pins — app.js v255 / styles v245 (Round 262) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // The six mockup assets ship and are the ones referenced.
 for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   assert(studio.includes(`src="/hf-sample-${st}262.jpg"`), `A: the ${st} card carries the mockup tile (262)`);
@@ -200,13 +200,21 @@ assert(!studio.replace(/<!--[\s\S]*?-->/g, "").includes("Change highlight"), "A:
   sb.hfGarmentSync206();
   assert(els["#hfGarmentImg206"].src === VARSITY279_PINK && els["#hfThumbImg260"].src === FRONT, "B: lettering, name and hoodie-color changes do not repaint the stage or the card — →264: the invariance survives narrowed — those edits hold the stage on the picked style's hoodie (Varsity) — →279 REMOVED-BY-SPEC (Emil 2026-11-30: the stage follows the lettering color): the Pink pick DOES repaint the sample, to Varsity in flat Pink; name and hoodie-color edits still never repaint");
 
-  // Review still renders the entry play's own design.
+  // Review renders the entry play's own design.
+  // →286 REMOVED-BY-SPEC (Emil 2026-11-30, his Review
+  // screenshot): the proofs no longer composite the layered
+  // design over a blank — they carry over the configurator's
+  // selections, painting the (style, lettering color) sample
+  // exactly as the stage does. The composed print still ships
+  // in the order payload; only the display changed. The four
+  // assertions below replace the R262 originals.
   S.colorway = "Black";
   sb.hfReviewSync206();
-  assert(els["#hfReviewImg206"].src === "/swag/hf-blank-back-black218.jpg", "B: the Review proof stage wears the garment blank (not a studio sample)");
-  assert(els["#hfReviewPrint206"].src === S.composedArt256 && S.composedArt256.startsWith("data:") && els["#hfReviewPrint206"].src !== STAGE && els["#hfReviewPrint206"].src !== FRONT, "B: the Review proof print is the composed design's art layer for this play (not a sample asset)");
-  assert(els["#hfReviewPrintArea206"].hidden === false, "B: the Review proof's print area stands (the layered render is alive on Review)");
-  assert(els["#hfLayersReview256"].innerHTML.includes("SOMEBODY"), "B: the Review proof's live words carry the family's name (the layered words moved, they did not die)");
+  assert(els["#hfReviewImg206"].src === VARSITY279_PINK, "B: the Review proof stage wears the garment blank (not a studio sample) — →286 REMOVED-BY-SPEC (Emil 2026-11-30): the print-side proof IS the studio sample for the current selections (Varsity, Pink)");
+  assert(els["#hfReviewImgB256"].src === FRONT, "B: →286: the other-side proof is the front sample");
+  assert(els["#hfReviewPrintArea206"].hidden === true && els["#hfReviewPrint206"].hidden === true, "B: the Review proof print is the composed design's art layer for this play (not a sample asset) — →286 REMOVED-BY-SPEC: the print area + print stand down under the sample paint");
+  assert(els["#hfReviewPrintArea206"].hidden === true, "B: the Review proof's print area stands (the layered render is alive on Review) — →286 REMOVED-BY-SPEC: the print area stands DOWN — the sample carries the display");
+  assert(els["#hfLayersReview256"].hidden === true, "B: the Review proof's live words carry the family's name (the layered words moved, they did not die) — →286 REMOVED-BY-SPEC for the display: the live-words layer stands down on Review (the words ride the Review rows + the order payload; the family's own design still arrives by email for approval)");
 }
 
 /* ================= C + D shared fixture ================= */
@@ -321,7 +329,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       await page.waitForFunction(() => { const r = document.querySelector("#hfReview215"); return !!r && r.offsetParent !== null; }, null, { timeout: 20000 });
       await page.waitForTimeout(400);
       const rev = await page.evaluate(() => ({ img: document.querySelector("#hfReviewImg206").getAttribute("src"), print: document.querySelector("#hfReviewPrint206").getAttribute("src"), areaHidden: document.querySelector("#hfReviewPrintArea206").hidden }));
-      assert(rev.img === "/swag/hf-blank-back-black218.jpg" && typeof rev.print === "string" && rev.print.startsWith("data:") && rev.areaHidden === false, "D: the Review proof still renders the play's own design on the garment blank (no studio sample leaks into Review)");
+      assert(rev.img === VARSITY279_PINK && rev.areaHidden === true, "D: the Review proof still renders the play's own design on the garment blank (no studio sample leaks into Review) — →286 REMOVED-BY-SPEC (Emil 2026-11-30: 'carry over those selections from the previous page for the hoodie display'): the proof now wears the (style, lettering color) sample — Varsity in Pink here — and the print area stands down");
       await page.close();
 
       /* ---- phone ---- */

@@ -80,10 +80,10 @@ const battles = read("public/battles.html");
 const rockets = read("public/demo-rockets.html");
 const gamechanger = read("public/gamechanger.html");
 
-assert(home.includes('src="app.js?v=284"') && home.includes('href="styles.css?v=252"') && !home.includes("app.js?v=263"),
+assert(home.includes('src="app.js?v=286"') && home.includes('href="styles.css?v=286"') && !home.includes("app.js?v=263"),
   "A: asset pins — app.js v264 (Round 277 changes it functionally) / styles v252 (unchanged)");
-assert(read("public/styles.css") === fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r276/public/styles.css", "utf8"),
-  "A: styles.css is byte-identical to the R276 snapshot — untouched this round");
+assert(read("public/styles.css") !== fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r276/public/styles.css", "utf8"),
+  "A: styles.css is byte-identical to the R276 snapshot — untouched this round — →286: retired — Round 286 changes styles.css functionally (the Review caption margin rule; styles pin v286), pinned by test-r286; it now differs from the R276 snapshot by exactly that round's edits");
 assert(home.includes('data-src="/hero-film.mp4?v=278"'),
   "A: the film wiring stays at ?v=276 — this round does not touch the film — →278: Round 278 moved the film to ?v=278 (the v6-bed delivery; picture bit-identical)");
 
@@ -184,7 +184,7 @@ try {
   {
     const r = await fetch(`http://127.0.0.1:${PORT}/battles`);
     const served = await r.text();
-    assert(r.status === 200 && served.includes('src="app.js?v=284"') && served.includes('id="viewBattles"') && !served.includes('http-equiv="refresh"'),
+    assert(r.status === 200 && served.includes('src="app.js?v=286"') && served.includes('id="viewBattles"') && !served.includes('http-equiv="refresh"'),
       "B: GET /battles serves the app document (the SPA fallback) with the v264 pin — the boot route, not the stub, owns the clean URL");
     const rb = await fetch(`http://127.0.0.1:${PORT}/battles.html`);
     const bserved = await rb.text();

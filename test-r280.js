@@ -33,7 +33,7 @@ const FRONT = "/hf-sample-front262.jpg";
 const COLORS = ["white", "black", "blue", "red", "green", "gold", "purple", "pink"];
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=284"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=286"') && home.includes('href="styles.css?v=286"'), "A: asset pins — app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // Step order + numbering + names.
 {
   const order = [...studio.matchAll(/data-hf-step256="(\w+)"/g)].map((m) => m[1]);
@@ -174,7 +174,7 @@ function jpegSize(buf) {
     if (up) {
       const homeR = await fetch("http://127.0.0.1:12794/");
       const homeT = await homeR.text();
-      assert(homeR.status === 200 && homeT.includes('src="app.js?v=284"'), "C: the served homepage carries the v280 app.js pin");
+      assert(homeR.status === 200 && homeT.includes('src="app.js?v=286"'), "C: the served homepage carries the v280 app.js pin");
       const order = [...homeT.matchAll(/data-hf-step256="(\w+)"/g)].map((m) => m[1]);
       assert(JSON.stringify(order) === JSON.stringify(["style", "letter", "pers", "hoodie", "size"]), "C: the served studio steps stand in the new order");
       for (const c of COLORS) {

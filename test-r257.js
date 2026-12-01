@@ -102,7 +102,7 @@ const DESIGN_CYAN = solidPng(24, 30, 0, 200, 255).toString("base64");    // vars
 const DESIGN_GREEN = solidPng(24, 30, 0, 200, 80).toString("base64");    // vintage
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=284"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=286"') && home.includes('href="styles.css?v=286"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // Pink: the lettering set is the shipped seven PLUS Pink.
 {
   const letters = appJs.slice(appJs.indexOf("const HF_LETTERS256"), appJs.indexOf("];", appJs.indexOf("const HF_LETTERS256")));
@@ -459,9 +459,9 @@ function buildFixtureD(dir) {
       // Review: the Lettering row reads Pink; the proof paints.
       await page.locator("#hfReviewBtn215").click();
       await page.waitForFunction(() => { const r = document.querySelector("#hfReview215"); return !!r && r.offsetParent !== null; }, null, { timeout: 20000 });
-      const review = await page.evaluate(() => ({ letter: document.querySelector("#hfReviewLetter256").textContent, proofNat: document.querySelector("#hfReviewPrint206").naturalWidth }));
+      const review = await page.evaluate(() => ({ letter: document.querySelector("#hfReviewLetter256").textContent, proofNat: document.querySelector("#hfReviewImg206").naturalWidth }));
       assert(review.letter === "Pink", "D: the Review 'Lettering' row reads Pink");
-      assert(review.proofNat > 0, "D: the Review proof paints the design");
+      assert(review.proofNat > 0, "D: the Review proof paints the design — →286 REMOVED-BY-SPEC (Emil 2026-11-30: Review proofs carry over the configurator selections): the proof now paints on the garment img as the (style, lettering color) sample; the print layer stands down, so proofNat reads #hfReviewImg206 (the print element's naturalWidth is 0 by design)");
       // A second play opens the same configurator — still no
       // generation anywhere.
       await page.evaluate(() => window.openHypeFrame(75));

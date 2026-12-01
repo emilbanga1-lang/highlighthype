@@ -74,7 +74,7 @@ function solidPng(w, h, r, g, b) {
 const DESIGN_MAGENTA = solidPng(24, 30, 255, 0, 255).toString("base64");
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=284"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v253 / styles v243 (→260 pin bump; v252/v241 at Round 258) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=286"') && home.includes('href="styles.css?v=286"'), "A: asset pins — app.js v253 / styles v243 (→260 pin bump; v252/v241 at Round 258) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // Scope A removals: none of the v2 working surfaces render in
 // the customer studio any more (Emil's 19:15/19:17 direction).
 for (const gone of ['id="hfImageStyles"', 'id="hfAvatarCard244"', 'id="hfAvatarRetry244"', 'id="hfFenceAuto229"', 'id="hfRowPhoto215"', 'id="hfPhotoPanel215"', 'id="hfClipRow211"', 'id="hfClipArea211"', 'id="hfVideo"', 'id="hfStripWrap"', 'id="hfStrip"', 'id="hfFreeze"', 'id="hfScrub"', 'id="hfUploadBtn222"', 'id="hfChangePlay256"', 'id="hfFrozenWrap"'])
@@ -432,14 +432,14 @@ function buildFixtureD(dir) {
         price: document.querySelector("#hfReviewPrice256").textContent,
         nextLine: document.querySelector("#hfApproveNext258").textContent,
         submitDisabled: document.querySelector("#hfOrderForm button[type=submit]").disabled,
-        proofNat: document.querySelector("#hfReviewPrint206").naturalWidth,
+        proofNat: document.querySelector("#hfReviewImg206").naturalWidth,
       }));
       assert(review.capA.includes("the style sample with your personalization"), `D: the Review proof is captioned honestly (${review.capA})`);
       assert(review.artRow.includes("Custom design in the Varsity style") && review.artRow.includes("approval"), "D: the Review Design row names the v3 deal");
       assert(review.letter === "Pink" && review.style === "Varsity" && review.price === "$110", "D: the Review rows carry the configuration (Varsity / Pink / $110)");
       assert(review.nextLine.includes("email it to you for approval — nothing is printed until you approve it"), "D: the Review carries the approval next-step line");
       assert(review.submitDisabled === true, "D: the send stays disabled until the confirmation is ticked (the R256 gate)");
-      assert(review.proofNat > 0, "D: the Review proof paints");
+      assert(review.proofNat > 0, "D: the Review proof paints — →286 REMOVED-BY-SPEC (Emil 2026-11-30: Review proofs carry over the configurator selections): the proof now paints on the garment img as the (style, lettering color) sample; the print layer stands down, so proofNat reads #hfReviewImg206 (the print element's naturalWidth is 0 by design)");
 
       // Submit → Thank You.
       await page.fill("#hfGuardianName", "Pat Parent");
