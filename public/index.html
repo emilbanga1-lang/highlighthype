@@ -1998,13 +1998,15 @@
              state); in a browse session it waits for the play
              pick. The designs shown are the site SAMPLES —
              a family's own pack is made from their play after
-             the order. -->
+             the order. Round 288: expanding is not adding —
+             the ADDED chip (#hfMpAddedChip288) shows only
+             once an option is picked. -->
         <p class="hf-nohoodie287" id="hfNoHoodie287" hidden>Hoodie — not included in this order</p>
         <div class="hf-mp-card287" id="hfMpCard287">
           <p class="hf-mp-off287" id="hfMpOff287" hidden>🎴 <b>Moment Pack</b> — Pick your play first — every pack is made from one play.</p>
           <button type="button" class="hf-mp-add287" id="hfMpAdd287">Add the Moment Pack · $49.99</button>
           <div class="hf-mp-body287" id="hfMpBody287" hidden>
-            <div class="hf-mp-head287"><span class="hf-mp-title287">🎴 Moment Pack — this play</span><span class="hf-mp-added287">ADDED ✓</span><button type="button" class="hf-mp-remove287" id="hfMpRemove287">Remove</button></div>
+            <div class="hf-mp-head287"><span class="hf-mp-title287">🎴 Moment Pack — this play</span><span class="hf-mp-added287" id="hfMpAddedChip288" hidden>ADDED ✓</span><button type="button" class="hf-mp-remove287" id="hfMpRemove287">Remove</button></div>
             <div class="hf-mp-fan287">
               <img src="/mp-sample-original.jpg" alt="The Original — sample design">
               <img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design">
@@ -2041,20 +2043,25 @@
             </div>
           </div>
         </div>
-        <!-- Round 287: the totals — shown only while a card
-             option is in (the screen is exactly as before
-             without it). The hoodie line drops out in
-             cards-only mode; the shipping line shows only in
-             cards-only mode (free for pack + Crown, calculated
-             at checkout otherwise) — with the hoodie, the cards
-             ride in the hoodie box and there is no shipping
-             line. -->
+        <!-- Round 287: the totals — painted by hfMpSync287 on
+             every sync as a pure function of (fulfillment mode,
+             picked option); the values below are pre-JS defaults
+             only. Round 288: the block shows while the card is
+             open (with nothing picked it reads as the hoodie
+             alone); each row shows only when its item
+             is in the order. The shipping line shows once an
+             option is in: with the hoodie the cards ride in the
+             hoodie box (always Free); cards-only is Free for
+             pack + Crown and calculated at checkout otherwise.
+             Visibility is driven inline by the sync — the
+             block's grid / the rows' flex display rules would
+             otherwise override the hidden attribute. -->
         <div class="hf-totals287" id="hfTotals287" hidden>
           <div class="hf-total-row287" id="hfTotalHoodieRow287"><span>Hype Frame hoodie</span><span id="hfTotalHoodie287">$110.00</span></div>
           <div class="hf-total-row287" id="hfTotalPackRow287"><span>Moment Pack (4 cards)</span><span>$49.99</span></div>
           <div class="hf-total-row287" id="hfTotalCrownRow287" hidden><span>Crown Edition 1/1</span><span id="hfTotalCrown287">$50.00</span></div>
           <div class="hf-total-row287" id="hfTotalShipRow287" hidden><span>Shipping</span><span id="hfTotalShip287">Free</span></div>
-          <div class="hf-total-row287 hf-total-grand287"><span>Total</span><span id="hfTotalGrand287">$159.99</span></div>
+          <div class="hf-total-row287 hf-total-grand287"><span>Total</span><span id="hfTotalGrand287">$110.00</span></div>
         </div>
         <h4 class="form-sec-title" style="margin-top:22px">Parent/guardian approval</h4>
         <form id="hfOrderForm">
@@ -3012,6 +3019,6 @@
   </div>
 </div>
 
-<script src="app.js?v=287"></script>
+<script src="app.js?v=288"></script>
 </body>
 </html>

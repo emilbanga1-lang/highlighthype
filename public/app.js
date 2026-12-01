@@ -3862,7 +3862,7 @@ const HF_PLACEMENT_DEFAULT = { cx: 50, cy: 42, size: 78 };
 // maker, null = not asked yet), and frameCanvas206 — the frozen
 // frame's canvas snapshot (the photo the avatar reverts to; a
 // canvas clone, so reverting never re-seeks the video).
-const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, browse281: false, attach281: false, keep281: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false, mpAdded287: false, mpOption287: "pack", mpCardsOnly287: false, mpCrownGone287: false };
+const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, browse281: false, attach281: false, keep281: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false, mpAdded287: false, mpOption287: "pack", mpCardsOnly287: false, mpCrownGone287: false, mpOpen287: false };
 // Round 256 (Studio v2 Phase 1) state, on the line above:
 // style256 (Step 1: ombre / brush / vintage / varsity; Brush is
 // the fully-wired treatment, the others ride its artwork until
@@ -4051,6 +4051,7 @@ function initHfStudio(play) {
   // Round 287: the Moment Pack card starts empty for every new
   // studio session (no option in, hoodie fulfillment).
   hfState.mpAdded287 = false;
+  hfState.mpOpen287 = false;
   hfState.mpOption287 = "pack";
   hfState.mpCardsOnly287 = false;
   hfState.mpCrownGone287 = false;
@@ -7231,6 +7232,25 @@ function hfReviewSync206() {
    never multiplies with the hoodie quantity. Prices mirror
    the server's MOMENT_PACK_PRICE / CROWN_ADDON_PRICE /
    CROWN_STANDALONE_PRICE. */
+/* Round 288 (2026-12-01): the opt-in fix, from live
+   verification of R287. (1) The pack is OPT-IN in two steps:
+   the Add button only EXPANDS the card (mpOpen287); an option
+   enters the order — and the ADDED chip shows — only when the
+   parent picks one (mpAdded287). R287 set mpAdded287 on the
+   Add tap itself, with the pack preselected. (2) The totals
+   are a pure function of (fulfillment mode, picked option),
+   painted on every sync: each row shows only when its item
+   is in the order, and the shipping label is derived, never
+   stored — hoodie mode always "Free" (the cards ride in the
+   hoodie box), cards-only "Free" only for pack + Crown, else
+   "Calculated at checkout". (3) Row/block visibility is set
+   with inline display alongside the hidden property: the
+   .hf-totals287 / .hf-total-row287 display rules (grid /
+   flex) override the [hidden] attribute in the cascade, so
+   R287's hidden toggles on the totals were visually inert —
+   the block rendered on arrival with its static placeholder
+   lines ($159.99, "Free") and rows the state had hidden
+   stayed on screen. */
 const HF_MP_PRICE287 = 49.99, HF_CROWN_PRICE287 = 50, HF_CROWN_STANDALONE287 = 64.99;
 function hfMpActive287() {
   const p = hfState.play;
@@ -7252,16 +7272,21 @@ function hfMpSync287() {
   if (!card) return;
   const active = hfMpActive287();
   const added = !!(active && hfState.mpAdded287);
+  const open = !!(active && (hfState.mpOpen287 || hfState.mpAdded287));
   const cardsOnly = !!(added && hfState.mpCardsOnly287);
   const crownClaimed = !!((hfState.play && hfState.play.crownClaimed) || hfState.mpCrownGone287);
   // A claimed Crown pulls the selection back to the pack alone.
   if (crownClaimed && hfMpCrownSel287()) hfState.mpOption287 = "pack";
   const off = $("#hfMpOff287"); if (off) off.hidden = active;
-  const add = $("#hfMpAdd287"); if (add) add.hidden = !active || added;
-  const body = $("#hfMpBody287"); if (body) body.hidden = !added;
+  const add = $("#hfMpAdd287"); if (add) add.hidden = !active || open;
+  const body = $("#hfMpBody287"); if (body) body.hidden = !open;
+  // Round 288: the ADDED chip is the commit marker — it shows
+  // only once an option is actually picked, not when the card
+  // is merely expanded.
+  const chip = $("#hfMpAddedChip288"); if (chip) chip.hidden = !added;
   $$("#hfMpOptions287 [data-mp-opt287]").forEach((b) => {
     const opt = b.dataset.mpOpt287;
-    const sel = opt === hfState.mpOption287;
+    const sel = added && opt === hfState.mpOption287;
     b.classList.toggle("sel", sel);
     b.setAttribute("aria-checked", sel ? "true" : "false");
     if (crownClaimed && opt !== "pack") b.setAttribute("disabled", "");
@@ -7272,27 +7297,33 @@ function hfMpSync287() {
   const rC = $("#hfMpCardsOnly287"); if (rC) rC.checked = !!hfState.mpCardsOnly287;
   const shipNote = $("#hfMpShipNote287");
   if (shipNote) shipNote.textContent = cardsOnly ? "Ships on its own — no hoodie in this order." : "Ships in the same box as the hoodie.";
-  // The totals block exists only while an option is in — with
-  // nothing added the Review screen is exactly as it was.
-  const totals = $("#hfTotals287"); if (totals) totals.hidden = !added;
-  if (added) {
-    const hoodieTotal = 110 * (hfState.qty256 || 1);
-    const pack = hfMpPack287(), crownSel = hfMpCrownSel287();
-    const hoodieRow = $("#hfTotalHoodieRow287"); if (hoodieRow) hoodieRow.hidden = cardsOnly;
-    const hEl = $("#hfTotalHoodie287"); if (hEl) hEl.textContent = "$" + hoodieTotal.toFixed(2);
-    const packRow = $("#hfTotalPackRow287"); if (packRow) packRow.hidden = !pack;
-    const crownRowT = $("#hfTotalCrownRow287"); if (crownRowT) crownRowT.hidden = !crownSel;
-    const crownEl = $("#hfTotalCrown287"); if (crownEl) crownEl.textContent = "$" + hfMpCrownPrice287().toFixed(2);
-    // The shipping line lives only in cards-only mode: free
-    // for pack + Crown, calculated at checkout for the pack
-    // alone or the Crown alone. With the hoodie there is no
-    // shipping line — the cards ride in the hoodie box.
-    const shipRow = $("#hfTotalShipRow287"); if (shipRow) shipRow.hidden = !cardsOnly;
-    const shipEl = $("#hfTotalShip287");
-    if (shipEl) shipEl.textContent = (pack && crownSel) ? "Free" : "Calculated at checkout";
-    const grand = $("#hfTotalGrand287");
-    if (grand) grand.textContent = "$" + ((cardsOnly ? 0 : hoodieTotal) + (pack ? HF_MP_PRICE287 : 0) + (crownSel ? hfMpCrownPrice287() : 0)).toFixed(2);
-  }
+  // Round 288: the totals are painted on EVERY sync as a pure
+  // function of (mode, selection) — no static placeholder can
+  // survive, and the shipping label can only change when the
+  // selection does. The block shows while the card is open;
+  // each row shows only when its item is in the order.
+  // Visibility goes through inline display as well as the
+  // hidden property — the .hf-totals287 (grid) and
+  // .hf-total-row287 (flex) display rules override [hidden]
+  // in the cascade (the R287 defect).
+  const vis288 = (el, show) => { if (!el) return; el.hidden = !show; el.style.display = show ? "" : "none"; };
+  const pack = !!(added && hfMpPack287()), crownSel = !!(added && hfMpCrownSel287());
+  const hoodieTotal = 110 * (hfState.qty256 || 1);
+  vis288($("#hfTotals287"), open);
+  vis288($("#hfTotalHoodieRow287"), !cardsOnly);
+  const hEl = $("#hfTotalHoodie287"); if (hEl) hEl.textContent = "$" + hoodieTotal.toFixed(2);
+  vis288($("#hfTotalPackRow287"), pack);
+  vis288($("#hfTotalCrownRow287"), crownSel);
+  const crownEl = $("#hfTotalCrown287"); if (crownEl) crownEl.textContent = "$" + hfMpCrownPrice287().toFixed(2);
+  // The shipping line shows once an option is in the order.
+  // With the hoodie the card items ride in the hoodie box —
+  // always Free. Cards-only: Free for pack + Crown, calculated
+  // at checkout for the pack alone or the Crown alone.
+  vis288($("#hfTotalShipRow287"), added);
+  const shipEl = $("#hfTotalShip287");
+  if (shipEl) shipEl.textContent = !cardsOnly ? "Free" : ((pack && crownSel) ? "Free" : "Calculated at checkout");
+  const grand = $("#hfTotalGrand287");
+  if (grand) grand.textContent = "$" + ((cardsOnly ? 0 : hoodieTotal) + (pack ? HF_MP_PRICE287 : 0) + (crownSel ? hfMpCrownPrice287() : 0)).toFixed(2);
   // Cards-only: the hoodie summary collapses to its one line,
   // and the spelling confirmation (a hoodie-only check) stands
   // down — hfSubmitOrder206 skips its gate in this mode too.
@@ -7305,12 +7336,13 @@ function hfMpSync287() {
 }
 (function wireHf287() {
   const add = $("#hfMpAdd287");
-  if (add) add.addEventListener("click", () => { hfState.mpAdded287 = true; hfMpSync287(); });
+  if (add) add.addEventListener("click", () => { hfState.mpOpen287 = true; hfMpSync287(); });
   const rem = $("#hfMpRemove287");
-  if (rem) rem.addEventListener("click", () => { hfState.mpAdded287 = false; hfState.mpOption287 = "pack"; hfState.mpCardsOnly287 = false; hfMpSync287(); });
+  if (rem) rem.addEventListener("click", () => { hfState.mpAdded287 = false; hfState.mpOpen287 = false; hfState.mpOption287 = "pack"; hfState.mpCardsOnly287 = false; hfMpSync287(); });
   $$("#hfMpOptions287 [data-mp-opt287]").forEach((b) => b.addEventListener("click", () => {
     if (b.hasAttribute("disabled")) return;
     hfState.mpOption287 = b.dataset.mpOpt287 || "pack";
+    hfState.mpAdded287 = true;
     hfMpSync287();
   }));
   const rH = $("#hfMpWithHoodie287");
