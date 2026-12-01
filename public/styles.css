@@ -3318,6 +3318,14 @@ body.hf-studio-open205 #deck.view-home{display:block}
 .hf-changeframe206{margin-top:10px}
 .hf-changeframe206[hidden]{display:none}
 .hf-review-sub206{margin:6px 0 0;font-weight:700;color:var(--muted)}
+/* Round 286 (2026-11-30, Emil's form screenshot): the caption
+   under the send button was painted OVER by the button — the
+   upload card's generic .small rule (.upload-card .small,
+   margin:-6px 0 14px — right for the upload form's helper
+   lines) outranks the caption's own 6px top margin and pulls
+   it up under the pill. Scoped back down here: the caption
+   keeps a clear 10px below the button. */
+#hfOrderForm .hf-review-sub206{margin:10px 0 0}
 .hf-review-stage206{max-width:280px;margin:0}
 .hf-review-rows206{margin:14px 0;display:grid;gap:7px}
 .hf-review-rows206>div{display:flex;gap:10px;align-items:baseline}

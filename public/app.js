@@ -2630,6 +2630,17 @@ function switchView(v) {
   /* Round 69 (2026-11-09, Emil): each board tab explains itself. */
   const bi125 = $("#boardIntro"); if (bi125) bi125.textContent = v === "month" ? (fame ? "The most-voted plays of all time." : "Post a play with the contest box checked — it's in once approved. Your votes crown the winner.") : v === "battles" ? "Two plays go head to head. Which Play Wins?" : "Watch plays from every sport.";
   if (v === "battles" && typeof initBattles === "function") initBattles();
+  /* Round 285: entering Battles resumes a big player the
+     boot-time gate held paused (see btlPlayBig118) — the Daily
+     clip presents playing, as it did before the gate, but only
+     now that its view is on screen. Only a flagged hold
+     resumes; a player the visitor paused stays paused. */
+  if (v === "battles" && typeof btlPlayBig118 === "function") {
+    const held285 = $("#dailyPlayer");
+    if (held285 && held285.dataset && held285.dataset.hhHeld285 === "1" && held285.getAttribute("src") && !(typeof d100 !== "undefined" && d100 && d100.dailyCollapsed)) {
+      try { btlPlayBig118(held285, false); } catch (e) { /* the tap still works */ }
+    }
+  }
   /* Round 158: a board-tab switch is a view change — the
      views left behind fall silent (Emil's Battles leak: the
      big battle player kept sounding under All videos). The
@@ -7096,6 +7107,30 @@ function hfReviewSync206() {
   // — the order payload keeps the data URL; only the paint
   // source changes.
   if (!layered256 && hfState.avatarApplied206 && hfState.avatarDataUrl206 && printSrc256 === hfState.avatarDataUrl206 && typeof hfAvatarDisplayUrl257 === "function") printSrc256 = hfAvatarDisplayUrl257() || printSrc256;
+  // Round 286 (2026-11-30, Emil — his Review screenshot): the
+  // proofs composited the layered design over a garment blank —
+  // the art photo with the words riding as dark live layers —
+  // while the configurator stage shows the picked style's
+  // sample. His call: "carry over those selections from the
+  // previous page for the hoodie display." So a layered
+  // (composed) design — and the no-print browse session —
+  // paints the proofs with the STAGE painter: the (style,
+  // lettering color) sample on the print side, the front
+  // sample on the other side. The composed print still ships
+  // in the order payload; only the Review display changes. A
+  // direct print (a photo print, an applied avatar design)
+  // keeps the garment composite below.
+  const sample286 = (layered256 || !printSrc256) && typeof hfSamplePaint262 === "function";
+  if (sample286) {
+    hfSamplePaint262({
+      img: $("#hfReviewImg206"), area: $("#hfReviewPrintArea206"), print: $("#hfReviewPrint206"),
+      shade: $("#hfReviewShade211"), crest: $("#hfReviewCrest211"), backText: null, layers: $("#hfLayersReview256"),
+    }, view);
+    hfSamplePaint262({
+      img: $("#hfReviewImgB256"), area: $("#hfReviewPrintAreaB256"), print: $("#hfReviewPrintB256"),
+      shade: $("#hfReviewShadeB256"), crest: $("#hfReviewCrestB256"), backText: null, layers: $("#hfLayersReviewB256"),
+    }, view === "back" ? "front" : "back");
+  } else {
   // Round 211: the Review stage paints through the same
   // painter as the hero (photoreal blank, fit math, shade
   // layer, front crest) — the garment as ordered, compact.
@@ -7114,6 +7149,7 @@ function hfReviewSync206() {
     img: $("#hfReviewImgB256"), area: $("#hfReviewPrintAreaB256"), print: $("#hfReviewPrintB256"),
     shade: $("#hfReviewShadeB256"), crest: $("#hfReviewCrestB256"), backText: null, layers: $("#hfLayersReviewB256"),
   }, { view: view === "back" ? "front" : "back", printSrc: printSrc256, words: "", blendScreen: hfState.avatarApplied206 === true, layers256: layered256 });
+  }
   const capA256 = $("#hfProofCapA256");
   // Round 258 (Studio v3): the proofs wear the style SAMPLE with
   // the family's personalization — the caption says exactly
@@ -12035,6 +12071,26 @@ function btlPlayBig118(player, force) {
      readyState 0 with nothing loaded all mean play() alone would
      go nowhere. A forced call (the retry button) always reloads. */
   if (force || player.error || player.networkState === 0 || player.networkState === 3 || (player.readyState === 0 && !player.currentSrc)) reload();
+  /* Round 285 (2026-11-30, Emil — "the Christian video is auto
+     playing sound" on the homepage): the Daily player is loaded
+     eagerly at boot (loadDaily100 → d100Watch → this funnel)
+     while #viewBattles is still hidden, and this funnel played
+     it — with sound — behind the homepage. The Round 158 sweeps
+     run on view switches, and boot is not a switch, so nothing
+     ever paused it; any later tap anywhere unlocked the audio
+     for good. A big battle player may only START while the
+     Battles view is actually showing: the clip still loads
+     above (poster + first frame ready), playback waits, the
+     hold is flagged on the element, and switchView's battles
+     entry resumes exactly the held player. No #viewBattles
+     element (partial DOMs) means no gate. */
+  const vb285 = $("#viewBattles");
+  if (vb285 && vb285.hidden) {
+    try { player.dataset.hhHeld285 = "1"; } catch (e) { /* dataset is best-effort */ }
+    try { player.pause(); } catch (e) { /* not started yet — fine */ }
+    return;
+  }
+  try { delete player.dataset.hhHeld285; } catch (e) { /* fine */ }
   const go = (retried) => {
     let pr = null;
     try { pr = player.play(); } catch (e) { pr = Promise.reject(e); }
