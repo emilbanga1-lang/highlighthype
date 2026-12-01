@@ -23,7 +23,7 @@
 //      'Kameron Angelin') and no-ops forever after.
 //   D. Every public HTML page gains a meta description +
 //      Open Graph + Twitter card tags (static, site-level;
-//      og:image is the stable nicholas218 hoodie asset).
+//      og:image is the stable nicholas218 hoodie asset — →270: now the Kameron Vintage artwork, flipped site-wide with the homepage hero swap).
 // Pins: app.js v223 / styles v216.
 // Exits non-zero on failure.
 import { spawn } from "node:child_process";
@@ -43,7 +43,7 @@ const css = read("public/styles.css");
 const home = read("public/index.html");
 
 // ---------- statics: pins ----------
-assert(home.includes('src="app.js?v=242"') && home.includes('href="styles.css?v=231"'), "pins: app.js v223 / styles v216 — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('src="app.js?v=281"') && home.includes('href="styles.css?v=252"'), "pins: app.js v223 / styles v216 — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 
 // ---------- A. Battles statics ----------
 {
@@ -90,12 +90,12 @@ assert(home.includes('src="app.js?v=242"') && home.includes('href="styles.css?v=
 
 // ---------- D. Link-preview statics ----------
 {
-  const OG_IMG = "https://highlighthype.com/swag/hf-hoodie-nicholas218.jpg";
-  assert(fs.existsSync(path.join(ROOT, "public/swag/hf-hoodie-nicholas218.jpg")), "D: the og:image asset exists on disk");
+  const OG_IMG = "https://highlighthype.com/hf-hoodie-kameron272.jpg"; // →270: the stable og:image flipped with the homepage hero (Emil) — the Kameron Vintage artwork — →272: flipped again with the hero — Emil's full Kameron hoodie photo
+  assert(fs.existsSync(path.join(ROOT, "public/hf-hoodie-kameron272.jpg")), "D: the og:image asset exists on disk — →270: the Vintage artwork file (the Nicholas file also stays on disk, unreferenced) — →272: the hoodie photo file (the Vintage artwork also stays on disk — the studio still uses it)");
   for (const f of ["index.html", "about.html", "demo.html", "demo-rockets.html", "gamechanger.html", "privacy.html", "terms.html", "battles.html"]) {
     const page = read("public/" + f);
     assert(page.includes('name="description" content="'), `D: ${f} carries a meta description`);
-    assert(page.includes('property="og:title"') && page.includes('property="og:description"') && page.includes(`property="og:image" content="${OG_IMG}"`), `D: ${f} carries the Open Graph set with the stable og:image`);
+    assert(page.includes('property="og:title"') && page.includes('property="og:description"') && page.includes(`property="og:image" content="${OG_IMG}"`), `D: ${f} carries the Open Graph set with the stable og:image — →270: the Kameron Vintage artwork — →272: the Kameron hoodie photo`);
     assert(page.includes('name="twitter:card" content="summary_large_image"') && page.includes(`name="twitter:image" content="${OG_IMG}"`), `D: ${f} carries the Twitter card set`);
   }
   assert(home.includes('property="og:url" content="https://highlighthype.com/"'), "D: the homepage canonical og:url is the site root");
