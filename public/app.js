@@ -6108,7 +6108,15 @@ function hfSampleBack264() {
   const prefix279 = HF_SAMPLE_COLOR279[st];
   if (prefix279) {
     const color279 = String((typeof hfState !== "undefined" && hfState && hfState.letter256) || "Blue").toLowerCase();
-    return prefix279 + color279 + ".jpg";
+    // Round 284 (2026-11-30): the variant URLs carry the round's
+    // version query. R282 repainted these files in place under the
+    // same names, and the server answers image requests with a
+    // 7-day cache — Emil's phone kept serving the pre-R282 bytes
+    // (name recolored, frame still lime) and the color change read
+    // as broken. A new query is a new cache key: the pick's bytes
+    // arrive. Bump this suffix whenever the variant files are
+    // regenerated in place.
+    return prefix279 + color279 + ".jpg?v=284";
   }
   return HF_SAMPLE_BACK264[st] || HF_SAMPLE_BACK264.brush;
 }
@@ -6120,7 +6128,7 @@ function hfPreloadSamples264() {
   // Round 279: warm the color variants too, so the first
   // color swap doesn't flash.
   for (const prefix279 of Object.values(HF_SAMPLE_COLOR279)) {
-    for (const l279 of HF_LETTERS256) { const im = new Image(); im.src = prefix279 + l279.name.toLowerCase() + ".jpg"; }
+    for (const l279 of HF_LETTERS256) { const im = new Image(); im.src = prefix279 + l279.name.toLowerCase() + ".jpg?v=284"; }
   }
 }
 function hfSamplePaint262(refs, view) {
