@@ -2,6 +2,29 @@
 // the Hype Frame studio's Review screen, plus cards-only
 // orders.
 //
+// Round 288 (2026-12-01) — the opt-in / totals fix, from live
+// verification of R287. Three defects, one root area: (1) the
+// pack read as pre-added — the totals rendered on arrival
+// with the pack counted, because the .hf-totals287 (grid) and
+// .hf-total-row287 (flex) display rules override the [hidden]
+// attribute, so every hidden toggle on the totals was inert
+// and the static placeholder lines ($159.99 / "Free") showed;
+// the same override kept rows for items not in the order on
+// screen (defect 2). (2) The shipping label was whatever the
+// last sync wrote — in hoodie mode it flipped to "Calculated
+// at checkout"; it is now derived from (mode, selection) on
+// every sync: hoodie mode always Free, cards-only Free only
+// for pack + Crown. (3) Tapping Add committed the pack
+// (mpAdded287 + preselected option + ADDED chip); now Add
+// only expands (mpOpen287) and an option pick commits. This
+// file is extended in place as the R288 suite: section C
+// checks REAL visibility (computed display / offsetParent),
+// not the hidden property alone, and section D pins the
+// arrival state, the per-selection row set, and the shipping
+// labels. Two R287 section-C assertions encoded the defects
+// (totals $159.99 immediately after the Add tap; "no shipping
+// line with the hoodie") and were rewritten with the flow.
+//
 // The build: between the hoodie summary and the totals, the
 // Review screen gains a Moment Pack card (collapsed button →
 // expanded fan of the four SAMPLE designs + three explicit
@@ -24,7 +47,8 @@
 // (the newest nightly backup's DB, copied — never the backup
 // itself). C. real Chromium: the card's states + totals, a
 // real submit → Thank You rows, and the browse session's
-// disabled card. Pins: app.js v287, styles v287.
+// disabled card. Pins: app.js v288, styles v287 (Round 288
+// changed app.js + index.html only; styles.css untouched).
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -47,9 +71,9 @@ const nights = fs.readdirSync(backupRoot).filter((d) => /^\d{4}-\d{2}-\d{2}$/.te
 const BACKUP = path.join(backupRoot, nights[nights.length - 1]);
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=287"'), "A: app.js pin is v287");
-assert(home.includes('href="styles.css?v=287"'), "A: styles pin is v287");
-for (const s of ['id="hfMpCard287"', 'id="hfMpAdd287"', "Add the Moment Pack · $49.99", 'id="hfMpBody287"', "Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour.", "Sample designs", 'id="hfMpOptPack287"', 'id="hfMpOptPackCrown287"', "Moment Pack + Crown Edition 1/1", 'id="hfMpOptCrown287"', "Crown Edition 1/1 only", "$99.99", "$64.99", "Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.", 'id="hfMpClaimed287"', "The Crown for this play has already been claimed.", "Pick your play first — every pack is made from one play.", 'id="hfMpWithHoodie287"', "Add to my hoodie order", 'id="hfMpCardsOnly287"', "Cards only — no hoodie", 'id="hfTotals287"', 'id="hfTotalGrand287"', 'id="hfTotalCrown287"', 'id="hfTotalPackRow287"', 'id="hfTotalShipRow287"', 'id="hfNoHoodie287"', "Hoodie — not included in this order"])
+assert(home.includes('src="app.js?v=288"'), "A: app.js pin is v288 (Round 288)");
+assert(home.includes('href="styles.css?v=287"'), "A: styles pin is v287 (unchanged in Round 288)");
+for (const s of ['id="hfMpCard287"', 'id="hfMpAdd287"', "Add the Moment Pack · $49.99", 'id="hfMpBody287"', "Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour.", "Sample designs", 'id="hfMpOptPack287"', 'id="hfMpOptPackCrown287"', "Moment Pack + Crown Edition 1/1", 'id="hfMpOptCrown287"', "Crown Edition 1/1 only", "$99.99", "$64.99", "Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.", 'id="hfMpClaimed287"', "The Crown for this play has already been claimed.", "Pick your play first — every pack is made from one play.", 'id="hfMpWithHoodie287"', "Add to my hoodie order", 'id="hfMpCardsOnly287"', "Cards only — no hoodie", 'id="hfTotals287"', 'id="hfTotalGrand287"', 'id="hfTotalCrown287"', 'id="hfTotalPackRow287"', 'id="hfTotalShipRow287"', 'id="hfNoHoodie287"', "Hoodie — not included in this order", 'id="hfMpAddedChip288"'])
   assert(home.includes(s), "A: Review markup carries " + s);
 for (const n of ["original", "chrome", "aftershock", "golden", "crown"]) {
   assert(home.includes(`/mp-sample-${n}.jpg`), `A: the ${n} sample image is referenced`);
@@ -59,7 +83,7 @@ for (const n of ["original", "chrome", "aftershock", "golden", "crown"]) {
 for (const s of ['id="hfThanksMpRow287"', 'id="hfThanksCrownRow287"', 'id="hfThanksShipRow287"', 'id="hfThanksTotalRow287"'])
   assert(home.includes(s), "A: Thank You markup carries " + s);
 assert(css.includes(".hf-mp-card287") && css.includes(".hf-mp-opt287.sel") && css.includes(".hf-totals287"), "A: styles.css carries the Round 287 card + totals rules");
-for (const s of ["function hfMpSync287", "function hfMpActive287", "function hfMpValidate287", "HF_MP_PRICE287 = 49.99", "HF_CROWN_STANDALONE287 = 64.99", "momentPack: mpPack287", "crown1of1: mpCrown287", "cardsOnly: mpCardsOnly287", 'err.code === "crown_claimed"', "The Crown for this play was just claimed — you can still order the pack without it.", 'mpOption287: "pack"'])
+for (const s of ["function hfMpSync287", "function hfMpActive287", "function hfMpValidate287", "HF_MP_PRICE287 = 49.99", "HF_CROWN_STANDALONE287 = 64.99", "momentPack: mpPack287", "crown1of1: mpCrown287", "cardsOnly: mpCardsOnly287", 'err.code === "crown_claimed"', "The Crown for this play was just claimed — you can still order the pack without it.", 'mpOption287: "pack"', "mpOpen287", "hfMpAddedChip288", 'textContent = !cardsOnly ? "Free"'])
   assert(appJs.includes(s), "A: app.js carries " + s);
 assert(appJs.includes("if (typeof hfMpSync287 === \"function\") hfMpSync287();") && appJs.slice(appJs.indexOf("function hfReviewSync206"), appJs.indexOf("async function hfSubmitOrder206")).includes("hfMpSync287"), "A: hfReviewSync206 paints the card with the Review sync");
 assert(appJs.includes("!mpCardsOnly287 && confirm256"), "A: the spelling-confirmation gate stands down for cards-only");
@@ -225,26 +249,67 @@ async function boot287(port, dir, mailFile) {
     await page.locator('#hfSizes [data-hf-size="YM"]').click();
     await page.locator("#hfReviewBtn215").click();
     await page.waitForFunction(() => { const r = document.querySelector("#hfReview215"); return !!r && r.offsetParent !== null; }, null, { timeout: 20000 });
-    const st0 = await page.evaluate(() => ({ add: !document.querySelector("#hfMpAdd287").hidden, body: !document.querySelector("#hfMpBody287").hidden, totals: !document.querySelector("#hfTotals287").hidden, off: !document.querySelector("#hfMpOff287").hidden }));
+    // Round 288: the snapshot reads REAL visibility (computed
+    // display + offsetParent), never the hidden property alone
+    // — the R287 suite read .hidden while the totals' display
+    // rules overrode it, and passed a broken screen.
+    const snap288 = () => page.evaluate(() => {
+      const V = (s) => { const el = document.querySelector(s); return !!el && getComputedStyle(el).display !== "none" && el.offsetParent !== null; };
+      const T = (s) => { const el = document.querySelector(s); return el ? el.textContent : ""; };
+      return {
+        add: V("#hfMpAdd287"), body: V("#hfMpBody287"), totals: V("#hfTotals287"), off: V("#hfMpOff287"),
+        chip: V("#hfMpAddedChip288"), hoodieRow: V("#hfTotalHoodieRow287"), packRow: V("#hfTotalPackRow287"),
+        crownRow: V("#hfTotalCrownRow287"), shipRow: V("#hfTotalShipRow287"),
+        grand: T("#hfTotalGrand287"), ship: T("#hfTotalShip287"), crownPrice: T("#hfTotalCrown287"),
+        fans: document.querySelectorAll(".hf-mp-fan287 img").length,
+        selPack: document.querySelector("#hfMpOptPack287").classList.contains("sel"),
+        selPackCrown: document.querySelector("#hfMpOptPackCrown287").classList.contains("sel"),
+        selCrown: document.querySelector("#hfMpOptCrown287").classList.contains("sel"),
+        head: document.querySelector("#hfReview215 .hf-review-head211").style.display,
+        noHoodie: V("#hfNoHoodie287"),
+      };
+    });
+    const st0 = await snap288();
     assert(st0.add && !st0.body && !st0.totals && !st0.off, "C: the card opens collapsed — one Add button, no totals (the Review screen as it was)");
+    assert(!st0.chip && st0.grand === "$110.00", "D(a): on arrival nothing is added — no ADDED chip, and the painted total is the hoodie alone ($110.00), the pack NOT counted");
     await page.locator("#hfMpAdd287").click();
-    const st1 = await page.evaluate(() => ({ body: !document.querySelector("#hfMpBody287").hidden, totals: !document.querySelector("#hfTotals287").hidden, grand: document.querySelector("#hfTotalGrand287").textContent, shipRow: !document.querySelector("#hfTotalShipRow287").hidden, crownRow: !document.querySelector("#hfTotalCrownRow287").hidden, fans: document.querySelectorAll(".hf-mp-fan287 img").length }));
+    const st1 = await snap288();
     assert(st1.body && st1.totals && st1.fans === 4, "C: tapping Add expands the card in place — the four sample designs fan out");
-    assert(st1.grand === "$159.99" && !st1.shipRow && !st1.crownRow, "C: pack in → total $159.99, no Crown line yet, and NO shipping line with the hoodie");
+    assert(!st1.chip && !st1.selPack && !st1.selPackCrown && !st1.selCrown && st1.grand === "$110.00" && st1.hoodieRow && !st1.packRow && !st1.crownRow && !st1.shipRow, "D: expanding is not adding — no ADDED chip, no option selected, the totals show the hoodie line alone at $110.00");
+    await page.locator("#hfMpOptPack287").click();
+    const st1b = await snap288();
+    assert(st1b.chip && st1b.selPack && st1b.packRow && !st1b.crownRow && st1b.grand === "$159.99", "C: picking the pack adds it — ADDED shows, total $159.99, and NO Crown line for a pack-only pick");
+    assert(st1b.shipRow && st1b.ship === "Free", "D(c): hoodie mode + pack → the shipping line reads Free (the cards ride in the hoodie box)");
     await page.locator("#hfMpOptPackCrown287").click();
-    const st2 = await page.evaluate(() => ({ grand: document.querySelector("#hfTotalGrand287").textContent, crownRow: !document.querySelector("#hfTotalCrownRow287").hidden, crownPrice: document.querySelector("#hfTotalCrown287").textContent, sel: document.querySelector("#hfMpOptPackCrown287").classList.contains("sel") }));
-    assert(st2.grand === "$209.99" && st2.crownRow && st2.crownPrice === "$50.00" && st2.sel, "C: pack + Crown → total $209.99, the Crown at its $50 with-pack price (the mock's money)");
+    const st2 = await snap288();
+    assert(st2.grand === "$209.99" && st2.crownRow && st2.crownPrice === "$50.00" && st2.selPackCrown, "C: pack + Crown → total $209.99, the Crown at its $50 with-pack price (the mock's money)");
+    assert(st2.ship === "Free", "D(c): hoodie mode + pack + Crown → shipping Free");
+    await page.evaluate(() => { hfMpSync287(); hfMpSync287(); });
+    const st2s = await snap288();
+    assert(st2s.ship === "Free" && st2s.grand === "$209.99", "D(c): the shipping label is stable across re-syncs — it moves only when the selection does");
+    await page.locator("#hfMpRemove287").click();
+    const stR = await snap288();
+    assert(stR.add && !stR.body && !stR.totals && stR.grand === "$110.00", "D: Remove collapses the card back to the arrival state (Add button, hoodie-only $110.00)");
+    await page.locator("#hfMpAdd287").click();
     await page.locator("#hfMpOptCrown287").click();
-    const st2b = await page.evaluate(() => ({ grand: document.querySelector("#hfTotalGrand287").textContent, crownPrice: document.querySelector("#hfTotalCrown287").textContent, packRow: !document.querySelector("#hfTotalPackRow287").hidden }));
+    const st2b = await snap288();
     assert(st2b.grand === "$174.99" && st2b.crownPrice === "$64.99" && !st2b.packRow, "C: Crown only → the pack line drops out, the Crown at its standalone $64.99, total $174.99");
+    assert(st2b.shipRow && st2b.ship === "Free", "D(c): hoodie mode + Crown only → shipping Free, never Calculated at checkout");
     await page.locator("#hfMpOptPackCrown287").click();
     await page.locator("#hfMpCardsOnly287").click();
-    const st3 = await page.evaluate(() => ({ grand: document.querySelector("#hfTotalGrand287").textContent, ship: document.querySelector("#hfTotalShip287").textContent, shipRow: !document.querySelector("#hfTotalShipRow287").hidden, hoodieRow: !document.querySelector("#hfTotalHoodieRow287").hidden, head: document.querySelector("#hfReview215 .hf-review-head211").style.display, noHoodie: !document.querySelector("#hfNoHoodie287").hidden }));
+    const st3 = await snap288();
     assert(st3.grand === "$99.99" && st3.ship === "Free" && st3.shipRow && !st3.hoodieRow, "C: cards-only + Crown → hoodie line drops out, total $99.99, shipping Free");
     assert(st3.head === "none" && st3.noHoodie, "C: cards-only collapses the hoodie summary to its one line");
+    await page.locator("#hfMpOptPack287").click();
+    const st3b = await snap288();
+    assert(st3b.grand === "$49.99" && st3b.ship === "Calculated at checkout" && !st3b.crownRow && !st3b.hoodieRow, "D(b/c): cards-only pack alone → no Crown line, no hoodie line, shipping Calculated at checkout, total $49.99");
+    await page.locator("#hfMpOptCrown287").click();
+    const st3c = await snap288();
+    assert(st3c.grand === "$64.99" && st3c.ship === "Calculated at checkout" && !st3c.packRow && st3c.crownPrice === "$64.99", "D(b/c): cards-only Crown alone → no pack line, shipping Calculated at checkout, total $64.99");
+    await page.locator("#hfMpOptPackCrown287").click();
     await page.locator("#hfMpWithHoodie287").click();
-    const st4 = await page.evaluate(() => ({ grand: document.querySelector("#hfTotalGrand287").textContent, head: document.querySelector("#hfReview215 .hf-review-head211").style.display }));
-    assert(st4.grand === "$209.99" && st4.head === "", "C: back to the hoodie order → the summary and the $209.99 total return");
+    const st4 = await snap288();
+    assert(st4.grand === "$209.99" && st4.head === "" && st4.ship === "Free", "C: back to the hoodie order → the summary and the $209.99 total return, shipping Free");
     // A real submit (confirm gate satisfied) → Thank You rows.
     await page.fill("#hfGuardianEmail", "browser287@example.com");
     await page.locator("#hfConfirm256").click();
