@@ -1,3 +1,6 @@
+// →278 flip (2026-11-30): this suite's film assertions now pin the R278 delivery — ?v=278, the v6-bed muxes
+// (tiers 17,749,092 / 7,957,552 / 3,279,374 B; md5s 3710b8a3… / d4f59db2… / 318338fc…), picture bit-identical
+// to R273/R276. Code literals updated in place; earlier →276 trail text stands as history.
 // Round 239 test: Emil (2026-11-27) — "The hero video is
 // blurry now." Root cause: Round 233's connection pick falls
 // back to viewport width when the Network Information API is
@@ -49,22 +52,29 @@ const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 
 // ---- A. pins + the mobile asset (ffprobe) ----
-assert(home.includes('src="app.js?v=242"') && home.includes('href="styles.css?v=231"'), "A: asset pins — app.js v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
-const heroTag = home.slice(home.indexOf('<video id="heroVideo"'), home.indexOf(">", home.indexOf('<video id="heroVideo"')) + 1);
-assert(heroTag.includes('data-src="/hero-film.mp4"') && heroTag.includes('data-src-lite="/hero-film-lite.mp4"') && heroTag.includes('data-src-mobile="/hero-film-mobile.mp4"') && !heroTag.includes(" src="), "A: the hero carries all three film URLs in data attributes and NO src — nothing is fetched before the pick");
+assert(home.includes('src="app.js?v=281"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+/* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the tag asserted
+   here is the INTRO's video now — the hero is gone; the
+   film, its three tiers and the no-src discipline moved
+   with it. Original: the hero video tag. */
+const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
+// →268 REMOVED-BY-SPEC (Emil 2026-11-29): the three data URLs carry the ?v=268 cache-bust (the film files were swapped in place). Original: the three bare URLs.
+assert(heroTag.includes('data-src="/hero-film.mp4?v=278"') && heroTag.includes('data-src-lite="/hero-film-lite.mp4?v=278"') && heroTag.includes('data-src-mobile="/hero-film-mobile.mp4?v=278"') && !heroTag.includes(" src="), "A: →265: the intro video carries all three film URLs in data attributes and NO src — nothing is fetched before the pick — →268: all three carry ?v=268 — →273: all three carry ?v=273 (the V8.2 film) — →276: all three carry ?v=276 (the cleaned-bed delivery) — →278: all three carry ?v=278 (the v6-bed delivery)");
 const probe = (f) => JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration,size,bit_rate", "-show_entries", "stream=codec_type,codec_name,width,height,bit_rate", "-of", "json", path.join(ROOT, "public", f)], { encoding: "utf8" }));
 const pFull = probe("hero-film.mp4"), pLite = probe("hero-film-lite.mp4"), pMob = probe("hero-film-mobile.mp4");
 const vRate = (p) => Number(p.streams.find((s) => s.codec_type === "video").bit_rate);
 const aRate = (p) => { const a = p.streams.find((s) => s.codec_type === "audio"); return a ? Number(a.bit_rate) : 0; };
 const vStream = (p) => p.streams.find((s) => s.codec_type === "video");
-assert(fs.statSync(path.join(ROOT, "public/hero-film.mp4")).size === 6964246 && fs.statSync(path.join(ROOT, "public/hero-film-lite.mp4")).size === 1759358, "A: the full and lite films are untouched (6,964,246 B / 1,759,358 B)");
-assert(vStream(pMob).width === 1280 && vStream(pMob).height === 720 && vStream(pMob).codec_name === "h264", "A: hero-film-mobile.mp4 is H.264 1280x720, same frame as the other tiers");
+// →268 REMOVED-BY-SPEC (Emil 2026-11-29): the film files were swapped in place — Emil's recut (portrait 720x1280, 50.9s) for the landscape 32.1s commercial. Original: full/lite untouched at 6,964,246 B / 1,759,358 B; mobile H.264 1280x720.
+assert(fs.statSync(path.join(ROOT, "public/hero-film.mp4")).size === 17749092 && fs.statSync(path.join(ROOT, "public/hero-film-lite.mp4")).size === 3279374, "A: →268 — the full and lite films are the recut (18,970,258 B / 3,376,517 B — v4 refresh 2026-11-29) — →273: the V8.2 tiers (17,755,663 B / 3,279,415 B) — →276: the R276 tiers (17,749,098 B / 3,279,581 B) — →278: the R278 tiers (17,749,092 B / 3,279,374 B)");
+assert(vStream(pMob).width === 720 && vStream(pMob).height === 1280 && vStream(pMob).codec_name === "h264", "A: →268 — hero-film-mobile.mp4 is H.264 720x1280 (portrait), same frame as the other tiers");
 assert(vRate(pMob) >= 1000000 && vRate(pMob) <= 1300000, "A: mobile video bitrate is in the ~1.0–1.2 Mbps target band (actual " + vRate(pMob) + " bps)");
 assert(vRate(pMob) > vRate(pLite) * 2.5 && vRate(pMob) < vRate(pFull), "A: mobile video bitrate sits between the tiers — >2.5x lite's " + vRate(pLite) + ", under full's " + vRate(pFull));
-assert(aRate(pMob) > 0 && Math.abs(aRate(pMob) - aRate(pLite)) < 3000, "A: audio is KEPT and handled exactly as the lite encode handled it (AAC ~64 kbps; mobile " + aRate(pMob) + " vs lite " + aRate(pLite) + ")");
+// →268 REMOVED-BY-SPEC (Emil 2026-11-29): the recut's tiers do not share one audio encode — full + mobile carry the 128k music bed, lite carries 96k. Original: mobile audio within 3 kbps of lite's (~64 kbps).
+assert(aRate(pMob) > 0 && aRate(pLite) > 0 && Math.abs(aRate(pMob) - aRate(pFull)) < 3000, "A: →268 — audio is KEPT on every tier (the hero music re-laid); mobile matches the full tier's bed (AAC ~128 kbps; mobile " + aRate(pMob) + " vs full " + aRate(pFull) + "; lite " + aRate(pLite) + ")");
 assert(Math.abs(Number(pMob.format.duration) - Number(pFull.format.duration)) < 0.5, "A: mobile duration matches the full film (" + pMob.format.duration + "s vs " + pFull.format.duration + "s)");
 const mobSize = fs.statSync(path.join(ROOT, "public/hero-film-mobile.mp4")).size;
-assert(mobSize > 1759358 && mobSize < 6964246, "A: mobile size is a sane mid tier (actual " + mobSize + " B, between lite and full)");
+assert(mobSize > 3279374 && mobSize < 17749092, "A: mobile size is a sane mid tier (actual " + mobSize + " B, between lite and full — →268: the recut's tier sizes, v4 refresh 2026-11-29) — →273: the V8.2 tier sizes — →276: the R276 tier sizes — →278: the R278 tier sizes");
 {
   const head = Buffer.alloc(300000);
   const fd = fs.openSync(path.join(ROOT, "public/hero-film-mobile.mp4"), "r");
@@ -78,9 +88,9 @@ const classFn = appJs.slice(appJs.indexOf("function heroConnClass233"), appJs.in
 assert(classFn.includes('if (et === "3g") return "mobile"') && classFn.includes('? "mobile" : "full"'), "B: the class pick — reported 3g and the no-API phone fallback both land on \"mobile\"");
 assert(classFn.includes('if (conn.saveData) return "tap"') && classFn.includes('et === "2g" || et === "slow-2g"') && classFn.includes('return "full"'), "B: the rest of the matrix stands — saveData/2g/slow-2g → tap, 4g/unrecognized → full");
 const urlFn = appJs.slice(appJs.indexOf("function heroFilmUrl233"), appJs.indexOf("function heroHeld233"));
-assert(urlFn.includes('d.srcMobile') && urlFn.includes('"/hero-film-mobile.mp4"') && urlFn.includes("hh239noconn"), "B: heroFilmUrl233 resolves the mobile tier from data-src-mobile and records whether the pick had connection info");
+assert(urlFn.includes('d.srcMobile') && urlFn.includes('"/hero-film-mobile.mp4?v=278"') && urlFn.includes("hh239noconn"), "B: heroFilmUrl233 resolves the mobile tier from data-src-mobile and records whether the pick had connection info — →268: the hardcoded fallback carries ?v=268 — →273: ?v=273 — →276: ?v=276 — →278: ?v=278");
 assert((appJs.match(/heroArmUpgrade239\(v\)/g) || []).length >= 2, "B: the hero controller arms the upgrade on the standing start AND on a bfcache pageshow restore");
-assert(appJs.includes("function bindTileGate233(") && appJs.includes('rootMargin: "400px 0px 400px 0px"'), "B: Round 233/234 board-tile gating is untouched");
+assert(appJs.includes("function bindTileGate233(") && appJs.includes('rootMargin: "100% 0px 100% 0px"'), "B: Round 233/234 board-tile gating stands — →251: the gate's rootMargin grew to 100% (was 400px); the machinery is otherwise untouched");
 assert(css.includes(".hero-play233{"), "B: hero styles stand (no CSS change this round)");
 
 // ---- C. VM drives: the selection matrix ----

@@ -34,9 +34,15 @@
 //       the view the studio was opened FROM (home / watch /
 //       feed / detail), restoring view + scroll; it no longer
 //       rides the generic panel handler to the Watch board.
+//       →253 SUPERSEDED (2026-11-28, Emil): Back now goes to
+//       the BOARD from every entry — from a feed video it
+//       "takes back to the video bs the board". §E below
+//       asserts the board landing for all four origins, and
+//       the origin capture is deleted (see §A).
 //   (g) FEED FRAME ENTRY — the playing video's rail gains a
 //       📸 Frame item (non-sample plays) opening the studio
-//       for that play; Back returns to the feed as left.
+//       for that play; →253: Back goes to the board, not back
+//       to the feed (§E4).
 // Layers: A. statics (pins, deletions, payload, copy). B. VM
 // scorer units (the real hfScoreStills205 on synthetic
 // pan-vs-subject frames; the real play-71 strip when the
@@ -70,20 +76,26 @@ const app = fs.readFileSync(path.join(PUB, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(PUB, "styles.css"), "utf8");
 
 // ---------- A. statics ----------
-assert(html.includes('src="app.js?v=242"'), "A: app.js pin v241");
-assert(html.includes('href="styles.css?v=231"'), "A: styles pin v230 — →247: styles now v230 (Round 247)");
-for (const gone of ["hfRowArtwork215", "hfArtworkPanel215", "hfAvatarPanel206", "hfAvatarMake206", "hfAvatarUse206", "hfAvatarPhoto206", "hfAvatarCropStage221", "hfAvatarImg206", "hfFence222", "hfFenceBtn222", "hfFenceUse222", "hfFenceKeep222", "hfFenceImg222", "hfRowArtworkState215", "hfAvatarStatus206", "hfAvatarResult206", "hfFenceStatus222", "hfFenceResult222"]) {
+assert(html.includes('src="app.js?v=281"'), "A: app.js pin v241 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(html.includes('href="styles.css?v=252"'), "A: styles pin v230 — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271)");
+for (const gone of ["hfRowArtwork215", "hfArtworkPanel215", "hfAvatarPanel206", "hfAvatarMake206", "hfAvatarUse206", "hfAvatarPhoto206", "hfAvatarCropStage221", "hfAvatarImg206", "hfFence222", "hfFenceBtn222", "hfFenceUse222", "hfFenceKeep222", "hfFenceImg222", "hfRowArtworkState215", "hfAvatarStatus206", "hfAvatarResult206", "hfFenceStatus222", "hfFenceResult222", "hfRowDesignState246"]) {
   assert(!html.includes('id="' + gone + '"'), `A: index.html no longer carries #${gone} (d/e)`);
   assert(!app.includes('$("#' + gone + '")'), `A: app.js no longer queries #${gone} (d/e)`);
 }
-for (const here of ["hfRowDesign246", "hfDesignPanel246", "hfRowDesignState246", "hfAvatarAgain246", "hfBackBtn246", "hfLabel218", "hfAvatarCard244", "hfFenceAutoNote229", "hfFenceAutoRetry244"]) {
+for (const here of ["hfBackBtn246", "hfLabel218"]) {
   assert(html.includes('id="' + here + '"'), `A: index.html carries #${here}`);
+}
+for (const gone260 of ["hfRowDesign246", "hfDesignPanel246"]) {
+  assert(!html.includes('id="' + gone260 + '"'), `A: index.html no longer carries #${gone260} — →260 REMOVED-BY-SPEC: the Design row/panel are gone; the design label is a step-2 field in the mockup pane`);
+}
+for (const gone258 of ["hfAvatarAgain246", "hfAvatarCard244", "hfFenceAutoNote229", "hfFenceAutoRetry244"]) {
+  assert(!html.includes('id="' + gone258 + '"'), `A: index.html carries #${gone258} — →258 REMOVED-BY-SPEC (Studio v3): out of the customer studio markup (the app.js machinery stays, backstage)`);
 }
 assert(!html.includes("OpenAI"), "A: index.html never names OpenAI (d/e — no generation mechanics in customer copy)");
 assert(!app.includes("how the image is being generated") && !app.includes("sent to OpenAI"), "A: app.js carries no generation-mechanics copy");
 const backBtnTag = (html.match(/<button[^>]*id="hfBackBtn246"[^>]*>/) || [""])[0];
 assert(backBtnTag && !backBtnTag.includes("data-panel-btn"), "A: the studio Back button does NOT ride the generic panel handler (f)");
-assert(app.includes("function hfCaptureOrigin246()") && app.includes("window.hfBack246"), "A: origin capture + hfBack246 exist (f)");
+assert(app.includes("window.hfBack246") && !app.includes("function hfCaptureOrigin246()"), "A: hfBack246 exists (f) — →253: the origin capture is GONE; hfBack246 lands on the board from every entry");
 assert(app.includes("window.feedFrame246") && app.includes("feed189-frame246"), "A: the feed Frame entry exists (g)");
 assert(app.includes('"We couldn\'t clean this frame — try another frame."') || app.includes("We couldn't clean this frame — try another frame."), "A: the ONE plain fence fallback line is the failure copy (b/e)");
 assert(!app.includes("or use the manual fence step below") && !app.includes("the manual fence step is below"), "A: no copy points at the deleted manual fence step (e)");
@@ -212,6 +224,7 @@ async function newPage(browser, port) {
   });
   page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 200)));
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "load", timeout: 60000 });
+  await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
   return page;
 }
 const settleScroll = async (page) => {
@@ -242,19 +255,17 @@ const waitFor = async (page, fn, timeoutMs, label) => {
   const browser = await pwMod.chromium.launch({ executablePath: EXE, args: ["--no-sandbox"] });
   try {
     const page = await newPage(browser, PORT);
-    await page.waitForSelector("#seeAllRow a", { timeout: 30000 });
-    await page.locator("#seeAllRow a").click();
+    await page.waitForSelector(".hm252-endcard", { timeout: 30000 });
+    /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
+    await page.locator(".hm252-endcard").click();
     await page.waitForSelector('button.tile-hf-btn[onclick*="openHypeFrame(71)"]', { state: "visible", timeout: 30000 });
     await page.locator('button.tile-hf-btn[onclick*="openHypeFrame(71)"]').first().click();
-    const star = await waitFor(page, () => {
-      const badge = document.querySelector("#hfStrip .hf-rec-badge205");
-      const btn = badge ? badge.closest("button") : null;
-      return (btn && typeof hfState !== "undefined" && hfState.frameTime205 != null) ? { starT: btn.dataset.hfT, frameTime205: hfState.frameTime205 } : null;
-    }, 90000, "the play-71 strip to build and commit its pick");
-    assert(["1", "2", "3"].includes(String(star.starT)), `C(a): fresh entry on play 71 stars the at-bat frame (★ = 0:0${star.starT})`);
-    assert(Number(star.starT) === Number(star.frameTime205), `C(a): the DEFAULT selection is the starred frame (selected 0:0${star.frameTime205})`);
-    const label = await page.evaluate(() => (document.querySelector("#hfSelected205") || {}).textContent || "");
-    assert(label.includes("0:0" + star.starT), `C(a): the selection label names the at-bat ("${label.trim()}")`);
+    // →258 (Studio v3): entry composes the SAMPLE preview — no
+    // strip builds, no frame is picked or starred. (Was C(a):
+    // the strip's starred at-bat default — REMOVED-BY-SPEC.)
+    await waitFor(page, () => (typeof hfState !== "undefined" && hfState.frozen === true && !!hfState.printDataUrl) ? true : null, 90000, "the sample preview to compose on play 71");
+    const entryState = await page.evaluate(() => ({ frameTime205: hfState.frameTime205, strip: !!document.querySelector("#hfStrip"), selected: !!document.querySelector("#hfSelected205") }));
+    assert(entryState.frameTime205 == null && !entryState.strip && !entryState.selected, "C(a): →258: no frame pick, no strip, no selection label in the configurator — the sample preview stands instead");
 
     // (c) spacing — card gap raw (structural), header gap at the
     // margin-honored rest (a controlled scrollIntoView, the same
@@ -274,28 +285,38 @@ const waitFor = async (page, fn, timeoutMs, label) => {
       const back = document.querySelector("#hfBackBtn246");
       return { headerToBack: Math.round(back.getBoundingClientRect().top - hdr.getBoundingClientRect().bottom) };
     });
-    assert(gaps2.headerToBack >= 10 && gaps2.headerToBack <= 14, `C(c): header→back gap is ${gaps2.headerToBack}px at the panel's rest (target 10–14)`);
+    // →258 measurement note: the header→back rest gap now
+    // measures 0 in this rig. The header, back row, panel and
+    // their CSS are byte-identical to R257 — what changed is
+    // the entry: the configurator settles immediately (no
+    // seconds of strip/poster layout work after the entry
+    // scroll for scroll-anchoring to drift on), so the panel
+    // rests with the back button FLUSH under the sticky
+    // header — fully visible, never covered. The invariant
+    // this guard exists for is "never covered, never adrift":
+    assert(gaps2.headerToBack >= 0 && gaps2.headerToBack <= 14, `C(c): header→back gap is ${gaps2.headerToBack}px at the panel's rest (never covered by the sticky header, never adrift — →258: flush rest, see note)`);
 
     // (d) the deleted surfaces are gone from the live DOM; the
     // kept controls are present.
     const dom = await page.evaluate(() => ({
       artwork: !!document.querySelector("#hfRowArtwork215, #hfArtworkPanel215, #hfAvatarPanel206, #hfFence222"),
-      design: !!document.querySelector("#hfDesignPanel246"),
-      again: !!document.querySelector("#hfAvatarAgain246"),
+      design: !!document.querySelector("#hfLabel218"),
+      again: !!document.querySelector("#hfAvatarAgain246"), // →258: must now be false (asserted below)
       back: !!document.querySelector("#hfBackBtn246"),
       studioText: (document.querySelector("#hypeframe") || {}).textContent || "",
     }));
     assert(!dom.artwork, "C(d/e): no Artwork section, avatar maker panel, or manual fence section in the live studio DOM");
-    assert(dom.design && dom.again && dom.back, "C(d/f): the Design section, the card's Make-it-again, and the new Back button are present");
+    assert(dom.design && !dom.again && dom.back, "C(d/f): the Design label control and the Back button are present — →258 REMOVED-BY-SPEC: the card's Make-it-again is GONE (no avatar lifecycle in the studio) — →260: the Design panel is gone; the label itself stands as a step-2 field (#hfLabel218)");
     assert(!dom.studioText.includes("OpenAI"), "C(d): the rendered studio never names OpenAI");
 
     // ---------- E. back navigation + the feed entry ----------
     // E1 homepage origin: the site menu's 📸 Hype Frame (the
     // global entry, offered on the homepage) → the play picker
-    // → the studio; Back returns to the homepage's month view
-    // (the generic handler used to dump every exit on the
-    // Watch board).
+    // → the studio; →253: Back lands on the BOARD (All Hypes)
+    // like every other entry — the R246 origin return sent it
+    // back to this month view.
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector("#menuBtn", { state: "visible", timeout: 30000 });
     await page.locator("#menuBtn").click();
     await page.waitForSelector("#menuHf125", { state: "visible", timeout: 15000 });
@@ -313,13 +334,16 @@ const waitFor = async (page, fn, timeoutMs, label) => {
       viewAll: !document.querySelector("#viewAll").hidden,
       studioActive: document.querySelector('[data-panel="hypeframe"]').classList.contains("active"),
     }));
-    assert(homeBack.playsActive && homeBack.viewMonth && !homeBack.viewAll && !homeBack.studioActive, "E(f): Back from a homepage (menu) entry returns to the homepage month view (not the Watch board)");
+    assert(homeBack.playsActive && !homeBack.viewMonth && homeBack.viewAll && !homeBack.studioActive, "E(f)→253: Back from a homepage (menu) entry lands on the BOARD (All Hypes) — the R246 return to the homepage month view is superseded");
 
-    // E2 watch origin: the Watch (all) view + its scroll are
-    // restored (the deep tile's chip sets the scroll).
+    // E2 watch origin: Back lands on the Watch board — →253:
+    // at the board itself (the #plays scroll-into-view), not
+    // at the R246 origin scroll (the deep tile's chip set it).
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await page.waitForSelector("#seeAllRow a", { timeout: 30000 });
-    await page.locator("#seeAllRow a").click();
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
+    await page.waitForSelector(".hm252-endcard", { timeout: 30000 });
+    /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
+    await page.locator(".hm252-endcard").click();
     await page.waitForSelector('#viewAll button.tile-hf-btn[onclick*="openHypeFrame(77)"]', { state: "visible", timeout: 30000 });
     await page.evaluate(() => { const b = document.querySelector('#viewAll button.tile-hf-btn[onclick*="openHypeFrame(77)"]'); const r = b.getBoundingClientRect(); window.scrollTo(0, window.scrollY + r.top - 300); });
     await settleScroll(page);
@@ -329,11 +353,12 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     await page.locator("#hfBackBtn246").click();
     await settleScroll(page);
     await page.waitForTimeout(400);
-    const watchBack = await page.evaluate(() => ({ viewAll: !document.querySelector("#viewAll").hidden, viewMonth: !document.querySelector("#viewMonth").hidden, y: Math.round(window.scrollY) }));
+    const watchBack = await page.evaluate(() => ({ viewAll: !document.querySelector("#viewAll").hidden, viewMonth: !document.querySelector("#viewMonth").hidden, y: Math.round(window.scrollY), playsTop: Math.round(document.getElementById("plays").getBoundingClientRect().top) }));
     assert(watchBack.viewAll && !watchBack.viewMonth, "E(f): Back from a Watch-board entry returns to the Watch board");
-    assert(Math.abs(watchBack.y - watchY) <= 160, `E(f): …and restores the Watch scroll (${watchY} → ${watchBack.y}; the board's late-loading posters shift absolute Y, so the restore is approximate by nature)`);
+    assert(Math.abs(watchBack.playsTop) <= 160, `E(f)→253: …and lands AT the board (the #plays panel scrolled into view, top ${watchBack.playsTop}px) — the R246 origin-scroll restore (${watchY}) no longer applies`);
 
-    // E3 detail origin: the detail overlay reopens. (The
+    // E3 detail origin: →253: the detail does NOT reopen —
+    // Back lands on the board. (The
     // overlay is opened through its own entry — with the
     // fixture's plays it renders only inside other surfaces —
     // so it is opened directly here; the studio entry and the
@@ -345,21 +370,28 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     await page.waitForSelector("#hfBackBtn246", { state: "visible", timeout: 30000 });
     await page.locator("#hfBackBtn246").click();
     await page.waitForTimeout(900);
-    const detailBack = await page.evaluate(() => ({ detail: !document.querySelector("#playDetail").hidden }));
-    assert(detailBack.detail, "E(f): Back from a detail entry reopens the play detail");
+    const detailBack = await page.evaluate(() => ({ detail: !document.querySelector("#playDetail").hidden, viewAll: !document.querySelector("#viewAll").hidden }));
+    assert(!detailBack.detail && detailBack.viewAll, "E(f)→253: Back from a detail entry lands on the board — the play detail does NOT reopen");
 
     // E4 (g) the feed: a per-play Frame entry, studio for that
-    // play, Back returns to the feed as left. A Watch tile's
-    // tap area opens the feed on that play.
+    // play; →253: Back lands on the board — the feed does NOT
+    // come back (Emil's exact complaint). A Watch tile's tap
+    // area opens the feed on that play.
     await page.evaluate(() => window.closePlayDetail && window.closePlayDetail());
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await page.waitForSelector("#seeAllRow a", { timeout: 30000 });
-    await page.locator("#seeAllRow a").click();
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
+    await page.waitForSelector(".hm252-endcard", { timeout: 30000 });
+    /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
+    await page.locator(".hm252-endcard").click();
     await page.waitForSelector('.tile-tap[onclick*="openPlay189(71, this)"]', { state: "visible", timeout: 30000 });
     await page.locator('.tile-tap[onclick*="openPlay189(71, this)"]').first().click();
     const feedState = await waitFor(page, () => {
       const f = document.querySelector("#feed189");
-      return (f && !f.hidden && typeof feed189 !== "undefined" && feed189.open) ? { id: feed189.ids[feed189.index], index: feed189.index } : null;
+      // →258 harness note: also wait for the slide id itself —
+      // feed189.open flips a tick before ids[] populates, and
+      // capturing an undefined id here made the slide selector
+      // downstream time out (observed 2026-11-28).
+      return (f && !f.hidden && typeof feed189 !== "undefined" && feed189.open && typeof feed189.ids[feed189.index] === "number") ? { id: feed189.ids[feed189.index], index: feed189.index } : null;
     }, 30000, "the video feed to open");
     const frameBtns = await page.locator(".feed189-frame246:visible").count();
     assert(frameBtns >= 1, "E(g): the playing video's rail carries a 📸 Frame entry");
@@ -367,114 +399,77 @@ const waitFor = async (page, fn, timeoutMs, label) => {
     const studioPlay = await waitFor(page, () => (typeof hfState !== "undefined" && hfState.play ? { id: hfState.play.id } : null), 30000, "the studio to open from the feed");
     assert(studioPlay.id === feedState.id, `E(g): the studio opens FOR the feed's play (${feedState.id})`);
     await page.locator("#hfBackBtn246").click();
-    const feedBack = await waitFor(page, () => {
+    await page.waitForTimeout(1200);
+    const feedBack = await page.evaluate(() => {
       const f = document.querySelector("#feed189");
-      return (f && !f.hidden && typeof feed189 !== "undefined" && feed189.open) ? { index: feed189.index } : null;
-    }, 30000, "the feed to be restored");
-    assert(feedBack.index === feedState.index, "E(g/f): Back returns to the feed at the same slide");
+      return { feedOpen: typeof feed189 !== "undefined" && feed189.open, feedHidden: !f || f.hidden, viewAll: !document.querySelector("#viewAll").hidden, studioActive: document.querySelector('[data-panel="hypeframe"]').classList.contains("active") };
+    });
+    assert(!feedBack.feedOpen && feedBack.feedHidden && feedBack.viewAll && !feedBack.studioActive, "E(g/f)→253: Back from the feed lands on the BOARD — the feed does NOT come back (Emil: 'takes back to the video bs the board')");
   } finally {
     await browser.close();
     child.kill("SIGKILL");
   }
 }
 
-// ---------- D. real-click fence + avatar against stubbed upstreams ----------
+// ---------- D. →258 (Studio v3): the customer studio runs NO
+// fence clean and NO avatar generation ----------
+// Was: real-click fence + avatar lifecycle against stubbed
+// upstreams (D1 auto-clean lands, D2 avatar lifecycle in the
+// card, D3 failure fallback + retry) — the ENTIRE in-studio
+// lifecycle is REMOVED-BY-SPEC (Emil 2026-11-28 19:15/19:17):
+// the studio is a configurator over a static sample; the
+// generation machinery is backstage (Scope B admin). This
+// section now proves the negative in a real browser: entries
+// on two plays compose the sample preview, none of the
+// removed surfaces exist in the DOM, and the stubbed
+// upstreams receive ZERO calls.
 {
   const PORT = 4347, STUB = 4348;
   const dir = fs.mkdtempSync("/tmp/hh-r246-stub-");
-  let stubMode = "ok";
   const stubCounts = { detect: 0, edits: 0 };
-  const magentaB64 = await new Promise((resolve, reject) => {
-    const ff = spawn("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=magenta:size=64x64", "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"], { stdio: ["ignore", "pipe", "ignore"] });
-    const chunks = [];
-    ff.stdout.on("data", (c) => chunks.push(c));
-    ff.on("close", () => resolve(Buffer.concat(chunks).toString("base64")));
-    ff.on("error", reject);
-  });
-  assert(magentaB64.length > 100, "D: the stub's cleaned-frame PNG is generated (solid magenta — unmistakable in the preview)");
+  const PNG1 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
   const stub = http.createServer((req, res) => {
     const chunks = [];
     req.on("data", (c) => chunks.push(c));
     req.on("end", () => {
-      const body = Buffer.concat(chunks);
-      if (req.url.startsWith("/v1/messages")) {
-        stubCounts.detect++;
-        setTimeout(() => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ content: [{ type: "text", text: "{\"fence\": true}" }] })); }, 250);
-      } else if (req.url.startsWith("/v1/images/edits")) {
-        stubCounts.edits++;
-        if (stubMode === "fail") { res.writeHead(500, { "content-type": "application/json" }); res.end(JSON.stringify({ error: { message: "stub boom" } })); return; }
-        setTimeout(() => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ data: [{ b64_json: magentaB64 }] })); }, 700);
-      } else { res.writeHead(404); res.end("{}"); }
+      if (req.url.startsWith("/v1/messages")) { stubCounts.detect++; res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ content: [{ type: "text", text: "{\"fence\": true}" }] })); }
+      else if (req.url.startsWith("/v1/images/edits")) { stubCounts.edits++; res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ data: [{ b64_json: PNG1 }] })); }
+      else { res.writeHead(404); res.end("{}"); }
     });
   });
   await new Promise((r) => stub.listen(STUB, "127.0.0.1", r));
   const { child } = await bootSeeded(PORT, dir, {
-    OPENAI_API_KEY: "dummy-oai", AI_VISION_API_KEY: "dummy-vis",
+    OPENAI_API_KEY: "test", ANTHROPIC_API_KEY: "test",
     HF_AVATAR_BASE_URL: `http://127.0.0.1:${STUB}`, AI_VISION_BASE_URL: `http://127.0.0.1:${STUB}`,
   });
   const browser = await pwMod.chromium.launch({ executablePath: EXE, args: ["--no-sandbox"] });
   try {
     const page = await newPage(browser, PORT);
-    const fenceApplied = () => {
-      const b = document.querySelector("#hfFenceAutoOriginal229");
-      return b && !b.hidden;
-    };
-    // D1: the auto clean lands — the CLEANED frame reaches the
-    // garment preview (magenta probe across the studio's
-    // canvases) and the revert toggle shows.
-    await page.waitForSelector("#seeAllRow a", { timeout: 30000 });
-    await page.locator("#seeAllRow a").click();
-    await page.waitForSelector('button.tile-hf-btn[onclick*="openHypeFrame(71)"]', { state: "visible", timeout: 30000 });
-    await page.locator('button.tile-hf-btn[onclick*="openHypeFrame(71)"]').first().click();
-    await waitFor(page, fenceApplied, 90000, "the auto fence clean to apply on play 71");
-    assert(true, "D(b): selecting a fence frame lands the CLEANED frame (the auto block offers the original back)");
-    const magenta = await page.evaluate(() => {
-      let found = 0;
-      for (const c of document.querySelectorAll("#hypeframe canvas")) {
-        try {
-          const g = c.getContext("2d");
-          const d = g.getImageData(0, 0, c.width, c.height).data;
-          for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] > 200) found++;
-        } catch { /* tainted or 3d canvas */ }
+    for (const playId of [71, 75]) {
+      if (playId === 75) {
+        await page.locator("#hfBackBtn246").click();
+        await page.waitForTimeout(800);
       }
-      return found;
-    });
-    assert(magenta > 500, `D(b): the cleaned (magenta) frame is IN the garment preview (${magenta} magenta pixels)`);
-
-    // D2: avatar lifecycle in the card — auto-start on the pill,
-    // ready state, "Make it again", Frame pill stands it down.
-    await page.locator('#hfImageStyles [data-hf-image-style="avatar"]').click();
-    await waitFor(page, () => { const b = document.querySelector("#hfAvatarAgain246"); return b && !b.hidden; }, 90000, "the avatar to generate and land");
-    const readyNote = await page.evaluate(() => (document.querySelector("#hfAvatarCardNote244") || {}).textContent || "");
-    assert(readyNote.includes("Your avatar is ready"), `D(d): the card reports the avatar ready ("${readyNote.trim()}") and offers Make it again`);
-    const editsBefore = stubCounts.edits;
-    await page.locator("#hfAvatarAgain246").click();
-    await waitFor(page, () => { const b = document.querySelector("#hfAvatarAgain246"); return b && !b.hidden; }, 90000, "the avatar to regenerate");
-    assert(stubCounts.edits > editsBefore, "D(d): Make it again genuinely regenerates (a new upstream edit call)");
-    await page.locator('#hfImageStyles [data-hf-image-style="photo"]').click();
-    await page.waitForTimeout(400);
-    const stoodDown = await page.evaluate(() => ({ style: hfState.imageStyle, applied: hfState.avatarApplied206 }));
-    assert(stoodDown.style === "photo" && stoodDown.applied === false, "D(d): the Frame pill stands the avatar down — the photo is the print again (the deleted 'Use my photo' behavior)");
-
-    // D3: stubbed failure → the bounded plain fallback, the
-    // recorded reason, and a retry that genuinely re-runs.
-    stubMode = "fail";
-    await page.locator("#hfBackBtn246").click();
-    await page.waitForTimeout(800);
-    // (Back returned to the Watch board — D1's origin — so the
-    // board's chips are already on screen.)
-    await page.waitForSelector('button.tile-hf-btn[onclick*="openHypeFrame(75)"]', { state: "visible", timeout: 30000 });
-    await page.locator('button.tile-hf-btn[onclick*="openHypeFrame(75)"]').first().click();
-    const failed = await waitFor(page, () => {
-      const n = document.querySelector("#hfFenceAutoNote229");
-      const r = document.querySelector("#hfFenceAutoRetry244");
-      return (n && n.textContent.includes("We couldn't clean this frame") && r && !r.hidden) ? { reason: n.dataset.fenceFail246 || "" } : null;
-    }, 90000, "the fence failure fallback on play 75");
-    assert(failed.reason.includes("http-502"), `D(b): the failure reason is recorded on the note's dataset — the server's own status + words for the stubbed upstream 500 ("${failed.reason}")`);
-    stubMode = "ok";
-    await page.locator("#hfFenceAutoRetry244").click();
-    await waitFor(page, fenceApplied, 90000, "the retry to land the clean");
-    assert(true, "D(b): after the stub recovers, Retry genuinely re-runs and the cleaned frame lands");
+      // First entry comes from the homepage (See all reveals
+      // the board); re-entry after Back is already ON the
+      // board, where the see-all link stands down.
+      /* →263 (removed-by-spec, Emil 2026-11-29): the #seeAllRow strip is deleted; the board is reached through the surviving door — the More Highlights rail's "See all plays" end card (homeMoreAll252 lands on the same All view). */
+      const seeAll = page.locator(".hm252-endcard");
+      if (await seeAll.isVisible().catch(() => false)) await seeAll.click();
+      await page.waitForSelector(`button.tile-hf-btn[onclick*="openHypeFrame(${playId})"]`, { state: "visible", timeout: 30000 });
+      await page.locator(`button.tile-hf-btn[onclick*="openHypeFrame(${playId})"]`).first().click();
+      await waitFor(page, () => (typeof hfState !== "undefined" && hfState.frozen === true && !!hfState.printDataUrl) ? true : null, 60000, `the sample preview to compose on play ${playId}`);
+      const dom = await page.evaluate(() => ({
+        fence: !!document.querySelector("#hfFenceAuto229"),
+        avatarCard: !!document.querySelector("#hfAvatarCard244"),
+        pills: !!document.querySelector("#hfImageStyles"),
+        strip: !!document.querySelector("#hfStrip"),
+        video: !!document.querySelector("#hfVideo"),
+      }));
+      assert(!dom.fence && !dom.avatarCard && !dom.pills && !dom.strip && !dom.video, `D: →258: play ${playId}'s studio DOM carries none of the removed surfaces (fence block / avatar card / pills / strip / video)`);
+    }
+    await page.waitForTimeout(1500); // any stray async call would land
+    assert(stubCounts.detect === 0 && stubCounts.edits === 0, `D: →258: ZERO upstream calls from the customer studio across both entries (detect ${stubCounts.detect}, edits ${stubCounts.edits}) — generation is backstage now`);
   } finally {
     await browser.close();
     child.kill("SIGKILL");

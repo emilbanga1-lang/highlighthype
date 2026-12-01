@@ -68,7 +68,7 @@ const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=231"') && home.includes('src="app.js?v=242"'), "A: asset pins — app.js now v232 (Round 236); styles now v223 (Round 236) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('href="styles.css?v=252"') && home.includes('src="app.js?v=281"'), "A: asset pins — app.js now v232 (Round 236); styles now v223 (Round 236) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 
 // ---- B. the tab control is gone from the homepage ----
 assert(!home.includes('class="viewseg"'), "B: no .viewseg tab control anywhere in the homepage markup");
@@ -86,9 +86,9 @@ assert(appJs.includes('const cs107 = $("#contestStrip"); if (cs107) cs107.hidden
 assert(appJs.includes('$("#contestStrip")?.addEventListener'), "C: the strip's click wiring remains on optional chaining — harmless without the element");
 
 // ---- D. the kept doors stay put ----
-assert(home.includes('id="seeAllRow"') && home.includes("See all plays →") && home.includes("seeAllPlays()"), "D: 'See all plays →' stays, wired to seeAllPlays()");
+assert(!home.includes('id="seeAllRow"') && !home.includes("See all plays →") && appJs.includes("See all plays") && appJs.includes("Every hype on the board"), "D: →263 REMOVED-BY-SPEC (Emil 2026-11-29): the second see-all strip is deleted with #boardUnder — the FIRST door stays: the More Highlights rail's end card ('See all plays / Every hype on the board', rendered by renderHomeMore252) (was: 'See all plays →' stays, wired to seeAllPlays())");
 assert(home.includes("Posting guidelines") && home.includes("openGuidelines()"), "D: 'Posting guidelines' stays, wired to openGuidelines()");
-assert(home.indexOf('id="viewAll"') < home.indexOf('id="seeAllRow"') && home.indexOf('id="viewBattles"') < home.indexOf('id="seeAllRow"'), "D: the see-all row still sits below the board views, in #boardUnder");
+assert(!home.includes('id="boardUnder"') && home.indexOf('id="viewAll"') < home.indexOf('class="foot-guidelines263"') && home.indexOf('id="viewBattles"') < home.indexOf('class="foot-guidelines263"'), "D: →263 REMOVED-BY-SPEC (Emil 2026-11-29): #boardUnder is gone; Posting guidelines now rides the FOOTER link row, below the board views (was: the see-all row sits below the board views, in #boardUnder)");
 
 // ---- E. the three board views + switchView machinery intact ----
 assert(home.includes('id="viewAll"') && home.includes('id="allBoard"') && home.includes('id="viewMonth"') && home.includes('id="viewBattles"') && home.includes('id="dailyCard"'), "E: the Watch, Month and Battles panels all remain in the markup with their core children");
@@ -111,7 +111,7 @@ const feedGoSrc = appJs.slice(appJs.indexOf("window.feedGo189"), appJs.indexOf("
 assert(feedGoSrc.includes('homeLbLanding232("month")') && feedGoSrc.includes('switchView(view)'), "F: the feed's Leaderboard landing still goes to the homepage leaderboard; its other tabs still switch views");
 const slimHandler = appJs.slice(appJs.indexOf('$("#contestSlim123")?.addEventListener'), appJs.indexOf('$("#contestSlim123")?.addEventListener') + 420);
 assert(slimHandler.includes('homeLbLanding232("month")') && slimHandler.includes('switchView("month")') && slimHandler.includes("scrollBoardIntoView122()"), "F: the slim line's tap now lands on the homepage leaderboard (homeLbLanding232), with the old Month-view switch as its fallback");
-assert(appJs.includes("function homeLbLanding232(tab)") && appJs.includes('document.getElementById("homeMore230")'), "F: homeLbLanding232 stands — it paints the leaderboard tab and scrolls the More Highlights section in");
+assert(appJs.includes("function homeLbLanding232(tab)") && appJs.includes('document.getElementById("homeMore230")'), "F: homeLbLanding232 stands — it paints the leaderboard tab and scrolls the leaderboard's section in (→255: #homeLb230 first, the More Highlights section as its fallback)");
 const advSrc = appJs.slice(appJs.indexOf("function applyDefaultView()"), appJs.indexOf("/* ---------------- media + cards"));
 assert(advSrc.includes('switchView((CONTEST.entries || []).length ? "month" : "all")'), "F: the default landing rule is unchanged (Month when the contest has entries, Watch otherwise)");
 const goSubmitSrc = appJs.slice(appJs.indexOf("function goSubmit()"), appJs.indexOf("function openUploadOverlay") > -1 ? appJs.indexOf("function goSubmit()") + 1400 : appJs.indexOf("function goSubmit()") + 1400);
@@ -194,9 +194,9 @@ assert(bootSrc.includes('const ap236 = document.querySelector(".panel.active")')
       await new Promise((r) => setTimeout(r, 400));
     }
     assert(served.length > 0, "H: the server serves the homepage from a scratch DATA_DIR");
-    assert(served.includes('src="app.js?v=242"') && served.includes('href="styles.css?v=231"'), "H: the served homepage carries the v232/v223 pins — →238: served pins now v234/v225 (Round 238) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+    assert(served.includes('src="app.js?v=281"') && served.includes('href="styles.css?v=252"'), "H: the served homepage carries the v232/v223 pins — →238: served pins now v234/v225 (Round 238) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
     assert(!served.includes('class="viewseg"') && !served.includes('id="contestStrip"'), "H: the served homepage has no tab control and no banner card");
-    assert(served.includes('id="seeAllRow"') && served.includes("See all plays →") && served.includes('id="homeLbRows230"'), "H: the served homepage keeps See all plays and the homepage leaderboard");
+    assert(!served.includes('id="seeAllRow"') && served.includes('class="foot-guidelines263"') && served.includes('id="homeLbRows230"'), "H: the served homepage keeps the homepage leaderboard — →263 REMOVED-BY-SPEC (Emil 2026-11-29): no see-all strip is served; Posting guidelines rides the footer instead (was: the served homepage keeps See all plays and the homepage leaderboard)");
   } finally {
     child.kill("SIGKILL");
     fs.rmSync(tmp, { recursive: true, force: true });

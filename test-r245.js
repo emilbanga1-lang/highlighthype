@@ -60,7 +60,7 @@ const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 const slice = (a, b) => appJs.slice(appJs.indexOf(a), b ? appJs.indexOf(b) : undefined);
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=242"') && home.includes('href="styles.css?v=231"'), "A: asset pins — app.js v240 / styles v228 (Round 245; styles unchanged this round) — →246: app.js now v241 / styles now v230 (Round 246) — →247: styles now v230 (Round 247)");
+assert(home.includes('src="app.js?v=281"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v240 / styles v228 (Round 245; styles unchanged this round) — →246: app.js now v241 / styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 const moreFn = slice("function homeLbMore240()", "function renderHomeLb230");
 assert(moreFn.includes("homeLbFull240 = true") && moreFn.includes("renderHomeLb230()") && !moreFn.includes("homeLbLanding232("), "A: the in-section expand sets the state and repaints WITHOUT the landing helper (the defect-1 mechanism is out of this path)");
 assert(moreFn.includes("homeLbReanchor245(topBefore245, false)"), "A: the expand re-anchors in place (growth downward, no courtesy scroll)");
@@ -254,6 +254,7 @@ assert(run("homeLbFull240") === true && rowCount($id("homeLbRows230").innerHTML)
     const pageErrors = [];
     page.on("pageerror", (e) => pageErrors.push(String(e)));
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
+    await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); }); /* →265 harness: a fresh device greets with the film intro — dismiss it before interacting */
     await page.waitForSelector("#homeLbRows230 .fame-row", { timeout: 30000 });
     await page.waitForTimeout(1000);
     await page.evaluate(() => {
@@ -313,7 +314,7 @@ assert(run("homeLbFull240") === true && rowCount($id("homeLbRows230").innerHTML)
     await page.locator("#homeLbRows230 button.hlb230-more240", { hasText: "Show less" }).click();
     await page.waitForTimeout(700);
     const after2 = await snap();
-    const atCenter = await page.evaluate(() => { const el = document.elementFromPoint(195, 300); return el ? (el.closest("#homeLbRows230") ? "leaderboard-rows" : el.closest("#homeMore230") ? "leaderboard-section" : el.closest("#deck") ? "deck" : el.tagName + "." + el.className) : "none"; });
+    const atCenter = await page.evaluate(() => { const el = document.elementFromPoint(195, 300); return el ? (el.closest("#homeLbRows230") ? "leaderboard-rows" : el.closest("#homeLb230") ? "leaderboard-section" : el.closest("#deck") ? "deck" : el.tagName + "." + el.className) : "none"; });
     assert(after2.rows === 3, "C: a REAL click on 'Show less' collapses back to the top 3");
     assert(Math.abs(after2.headTop) <= 3, `C: …and the leaderboard head settles at the top of the screen (${after2.headTop}) — the collapsed board is what fills the view`);
     assert(atCenter === "leaderboard-rows" || atCenter === "leaderboard-section", `C: …the viewport's center is leaderboard content, not the following sections (got: ${atCenter})`);
@@ -329,9 +330,9 @@ assert(run("homeLbFull240") === true && rowCount($id("homeLbRows230").innerHTML)
     const mid3 = await snap();
     assert(mid3.rows === 6, "C: the feed end-card landing (feedGo189) still lands EXPANDED (all 6 rows)");
     let secTop = null;
-    for (let i = 0; i < 16 && (secTop === null || Math.abs(secTop) > 2); i++) { await page.waitForTimeout(250); secTop = Math.round(await page.evaluate(() => document.getElementById("homeMore230").getBoundingClientRect().top)); }
-    assert(secTop !== null && Math.abs(secTop) <= 2, `C: …and still scrolls the section into view (section top ${secTop}) — arrivals unchanged`);
-    assert(mid3.log.some((l) => l.kind === "homeLbLanding232") && mid3.log.some((l) => l.kind === "scrollIntoView" && l.detail.includes("homeMore230")), "C: the arrival rode the landing helper — its call and its section scrollIntoView are both in the log (the exact signature the in-section controls no longer produce)");
+    for (let i = 0; i < 16 && (secTop === null || Math.abs(secTop) > 2); i++) { await page.waitForTimeout(250); secTop = Math.round(await page.evaluate(() => document.getElementById("homeLb230").getBoundingClientRect().top)); }
+    assert(secTop !== null && Math.abs(secTop) <= 2, `C: …and still scrolls the section into view (section top ${secTop}) — arrivals unchanged (→255: the landing target is the leaderboard's own section, #homeLb230)`);
+    assert(mid3.log.some((l) => l.kind === "homeLbLanding232") && mid3.log.some((l) => l.kind === "scrollIntoView" && l.detail.includes("homeLb230")), "C: the arrival rode the landing helper — its call and its section scrollIntoView are both in the log (the exact signature the in-section controls no longer produce)");
     assert(!pageErrors.some((e) => e.includes("homeLb") || e.includes("245")), "C: no leaderboard page errors across the whole real-click drive");
   } finally {
     await browser.close();
