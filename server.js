@@ -40,6 +40,15 @@ fs.mkdirSync(REEL_DIR, { recursive: true });
 // Studio compositions run ~170KB; 5MB is generous headroom without
 // letting one order payload park a huge file on the data disk.
 const HF_PRINT_IMAGE_MAX = 5 * 1024 * 1024;
+// Round 287 (2026-12-01, Emil): Moment Pack pricing — the pack
+// is a flat $49.99 add-on beside the hoodie (or on its own in a
+// cards-only order); the Crown Edition 1/1 is $50 when bought
+// WITH the pack (pack + Crown = $99.99) and $64.99 on its own.
+// The price is deterministic from the order's flags — no price
+// column is stored.
+const MOMENT_PACK_PRICE = 49.99;
+const CROWN_ADDON_PRICE = 50;
+const CROWN_STANDALONE_PRICE = 64.99;
 const DB_PATH = path.join(DATA_DIR, "highlighthype.db");
 
 // ---- Hardening (2026-11-04, security/infra review follow-up) ----
@@ -1192,6 +1201,24 @@ try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_token TEXT DEFAULT
 try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_note TEXT DEFAULT ''"); } catch {}
 try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_sent_at TEXT DEFAULT ''"); } catch {}
 try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_decision_at TEXT DEFAULT ''"); } catch {}
+// Round 287 (2026-12-01): the Moment Pack add-on — an order can
+// carry the play's four-card Moment Pack (moment_pack) and the
+// Crown Edition 1/1 add-on (crown_1of1). A cards-only order (no
+// hoodie) is marked cards_only and keeps design_status '' — it
+// never enters the hoodie design-approval flow. Added
+// additively, same pattern; older rows read 0.
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN moment_pack INTEGER DEFAULT 0"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN crown_1of1 INTEGER DEFAULT 0"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN cards_only INTEGER DEFAULT 0"); } catch {}
+// Round 287: the Crown registry — one row per play, EVER. The
+// PRIMARY KEY is the atomic lock: an order claiming a play's
+// Crown inserts its row inside the order transaction, and a
+// second claim fails the insert (and rolls the order back).
+db.exec(`CREATE TABLE IF NOT EXISTS crown_claims(
+  highlight_id INTEGER PRIMARY KEY,
+  order_id INTEGER,
+  claimed_at TEXT
+)`);
 const normIdentity = (s) => String(s || "").toLowerCase().trim().replace(/\s+/g, " ");
 function athleteDisplayName(raw) {
   const parts = String(raw || "").trim().split(/\s+/).filter(Boolean);
@@ -1934,7 +1961,7 @@ function notifyHypeFrameRequest(order, play, opts = {}) {
   const paid200 = !!opts.paid;
   smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to,
     subject: paid200 ? `HighlightHype: Hype Frame order PAID — ${play.title}` : `HighlightHype: new Hype Frame request — ${play.title}`,
-    body: `${paid200 ? `PAYMENT CONFIRMED on Shopify — this Hype Frame order is PAID and cleared for production.\nShopify order: ${order.shopify_order_id || "—"} · Site order #${order.id}` : "A family just submitted a Hype Frame order request on highlighthype.com."}\n\nPlay: ${play.title} (Play ID: ${play.id})\nPrint name: ${order.custom_name || "—"}${order.jersey ? ` · #${order.jersey}` : ""}\nBack text: ${hfBackTextToEmbroider197(order) || "NO BACK TEXT"}${order.back_text === "custom" ? " (custom words — review before production)" : ""}\nDesign (Round 218 format): name mode ${order.name_mode || order.back_text || "name"} · label "${order.design_label || ""}" — the name rides IN the print artwork now, not as separate embroidery\nHYPE FRAME branding: ${order.branding ? "yes" : "no"}\nApparel: ${order.apparel} · ${order.colorway} · Size: ${order.size || "YM"} · Print side: ${order.side === "front" ? "Front" : "Back"} · Image: ${order.design_status ? "Studio v3 configurator — the print image on file is the style-sample preview the family configured (their words on the sample), NOT the production design" : (order.image_style === "avatar" ? (order.avatar_generated ? "AI avatar — generated in the studio (OpenAI); the print image on file IS the finished avatar, no illustration step needed. The design sits on a black background — production knocks the black out for the DTF print (transparent), the same as the shop's transparent test files" : "Avatar — illustrate the frame before printing") : "Real photo")}\n${order.design_status ? `Design approval (Studio v3): ${order.design_status} — build the custom design in Owner view (Generate proof, or Attach a design made with the house maker), then Send proof; the family approves by email before anything prints.\n` : ""}${(() => { try { const p = JSON.parse(order.placement || ""); return p ? `Placement: ${p.cx}% / ${p.cy}% · ${p.size}% size\n` : ""; } catch { return ""; } })()}Parent/guardian: ${order.guardian_name ? order.guardian_name + " — " : ""}${order.guardian_email}\nStatus: ${paid200 ? "PAID — payment confirmed via Shopify; cleared for production." : "pending-guardian — nothing is printed until you confirm with the parent/guardian."}\n${order.print_image ? "Print image: on file — use Download print image on the request in Owner view." : "Print image: NOT on file for this request — the order was saved without one."}\n\nSee the request in Owner view: https://highlighthype.com/#owner\n` })
+    body: `${paid200 ? `PAYMENT CONFIRMED on Shopify — this Hype Frame order is PAID and cleared for production.\nShopify order: ${order.shopify_order_id || "—"} · Site order #${order.id}` : "A family just submitted a Hype Frame order request on highlighthype.com."}\n\nPlay: ${play.title} (Play ID: ${play.id})\n${order.cards_only ? "CARDS ONLY — no hoodie in this order; the garment lines below do not apply.\n" : ""}${order.moment_pack ? "Moment Pack: YES — 4 cards of this play ($49.99)\n" : ""}${order.crown_1of1 ? `Crown Edition 1/1: YES ($${order.moment_pack ? "50" : "64.99"}) — this order holds the play's one Crown claim\n` : ""}Print name: ${order.custom_name || "—"}${order.jersey ? ` · #${order.jersey}` : ""}\nBack text: ${hfBackTextToEmbroider197(order) || "NO BACK TEXT"}${order.back_text === "custom" ? " (custom words — review before production)" : ""}\nDesign (Round 218 format): name mode ${order.name_mode || order.back_text || "name"} · label "${order.design_label || ""}" — the name rides IN the print artwork now, not as separate embroidery\nHYPE FRAME branding: ${order.branding ? "yes" : "no"}\nApparel: ${order.apparel} · ${order.colorway} · Size: ${order.size || "YM"} · Print side: ${order.side === "front" ? "Front" : "Back"} · Image: ${order.cards_only ? "n/a — cards-only order; the pack is produced from the play itself" : (order.design_status ? "Studio v3 configurator — the print image on file is the style-sample preview the family configured (their words on the sample), NOT the production design" : (order.image_style === "avatar" ? (order.avatar_generated ? "AI avatar — generated in the studio (OpenAI); the print image on file IS the finished avatar, no illustration step needed. The design sits on a black background — production knocks the black out for the DTF print (transparent), the same as the shop's transparent test files" : "Avatar — illustrate the frame before printing") : "Real photo"))}\n${order.design_status ? `Design approval (Studio v3): ${order.design_status} — build the custom design in Owner view (Generate proof, or Attach a design made with the house maker), then Send proof; the family approves by email before anything prints.\n` : ""}${(() => { try { const p = JSON.parse(order.placement || ""); return p ? `Placement: ${p.cx}% / ${p.cy}% · ${p.size}% size\n` : ""; } catch { return ""; } })()}Parent/guardian: ${order.guardian_name ? order.guardian_name + " — " : ""}${order.guardian_email}\nStatus: ${paid200 ? "PAID — payment confirmed via Shopify; cleared for production." : "pending-guardian — nothing is printed until you confirm with the parent/guardian."}\n${order.cards_only ? "" : (order.print_image ? "Print image: on file — use Download print image on the request in Owner view." : "Print image: NOT on file for this request — the order was saved without one.")}\n\nSee the request in Owner view: https://highlighthype.com/#owner\n` })
     .catch((e) => console.error("notifyHypeFrameRequest failed:", e.message));
 }
 /* ================= Round 250 (2026-11-28, Emil): the order
@@ -1961,6 +1988,19 @@ function r250SizeLabel250(size) {
 }
 function r250OrderFacts250(order, play) {
   const athlete = String((play && play.player_name) || "").trim() || "Your athlete";
+  // Round 287: the Moment Pack facts — the pack/Crown flags off
+  // the order row, the Crown at its combination price ($50
+  // with the pack, $64.99 on its own), the cards-only shipping
+  // rule (free only for pack + Crown), the product the order
+  // is FOR (the copy's naming), and the order total in the
+  // Review screen's own math (hoodie $110 × quantity, skipped
+  // entirely for a cards-only order, + the card prices).
+  const momentPack287 = !!order.moment_pack;
+  const crown287f = !!order.crown_1of1;
+  const cardsOnly287f = !!order.cards_only;
+  const crownPrice287 = crown287f ? (momentPack287 ? CROWN_ADDON_PRICE : CROWN_STANDALONE_PRICE) : 0;
+  const total287 = (cardsOnly287f ? 0 : 110 * Math.max(1, Number(order.quantity) || 1))
+    + (momentPack287 ? MOMENT_PACK_PRICE : 0) + crownPrice287;
   return {
     athlete,
     athleteFirst: athlete.split(/\s+/)[0],
@@ -1971,12 +2011,32 @@ function r250OrderFacts250(order, play) {
     print: order.side === "front" ? "Front print" : "Back print",
     back: hfBackTextToEmbroider197(order) || "No back text",
     linkLive: linkLive249(play),
+    momentPack: momentPack287,
+    crown: crown287f,
+    cardsOnly: cardsOnly287f,
+    crownPrice: crownPrice287,
+    shipFree: cardsOnly287f && momentPack287 && crown287f,
+    product: cardsOnly287f ? (momentPack287 ? "Moment Pack" : "Crown Edition") : "Hype Frame",
+    productCaps: cardsOnly287f ? (momentPack287 ? "MOMENT PACK™" : "CROWN EDITION™") : "HYPE FRAME™",
+    total: total287,
   };
 }
 function r250OrderText250(f) {
-  let s = `Welcome to the HighlightHype family\n\nHi ${f.greeting},\n\n${f.athlete}'s "${f.title}" is becoming a HYPE FRAME™ — welcome to the family. Moments like this are exactly why HighlightHype exists: we believe every young athlete should be celebrated — and this one deserves more than a camera roll.\n\nHere's the order you requested:\n\nAthlete: ${f.athlete}\nGarment: ${f.garment}\nSize: ${f.size}\nPrint: ${f.print}\nBack text: ${f.back}\nPrice: $110 — no payment collected today\n\nWhat happens next:\n- A parent or guardian confirms first: we create the custom design from this highlight and email it to you for approval — nothing is printed until you approve it.\n- Every Hype Frame is made to order — once approved, it ships in 5–7 business days.\n- Final sale, except defects or damage — if anything arrives less than perfect, email hello@highlighthype.com and we'll make it right.\n`;
+  // Round 287: the facts block + next steps carry the Moment
+  // Pack when the order does. A hoodie order's text is
+  // byte-identical to before when no pack rides it; a
+  // cards-only order tells the cards story alone (the pack
+  // lines, its shipping note — free with the Crown, calculated
+  // at checkout without — and no hoodie lines at all).
+  const facts287 = f.cardsOnly
+    ? `Athlete: ${f.athlete}\n${f.momentPack ? "Moment Pack — 4 cards of this play · $49.99\n" : ""}${f.crown ? `Crown Edition 1/1 · $${f.crownPrice.toFixed(2)}\n` : ""}Shipping: ${f.shipFree ? "Free" : "Calculated at checkout"}\nTotal: $${f.total.toFixed(2)} — no payment collected today`
+    : `Athlete: ${f.athlete}\nGarment: ${f.garment}\nSize: ${f.size}\nPrint: ${f.print}\nBack text: ${f.back}\nPrice: $110 — no payment collected today${f.momentPack ? "\nMoment Pack — 4 cards of this play · $49.99" : ""}${f.crown ? `\nCrown Edition 1/1 · $${f.crownPrice.toFixed(2)}` : ""}${(f.momentPack || f.crown) ? `\nTotal: $${f.total.toFixed(2)} — no payment collected today; your cards ship in the same box as the hoodie` : ""}`;
+  const next287 = f.cardsOnly
+    ? `- A parent or guardian confirms first — nothing is made until they do.\n- Your ${f.product} is made to order from this play — once confirmed, it ships in 5–7 business days.\n- Final sale, except defects or damage — if anything arrives less than perfect, email hello@highlighthype.com and we'll make it right.\n`
+    : `- A parent or guardian confirms first: we create the custom design from this highlight and email it to you for approval — nothing is printed until you approve it.\n- Every Hype Frame is made to order — once approved, it ships in 5–7 business days.\n- Final sale, except defects or damage — if anything arrives less than perfect, email hello@highlighthype.com and we'll make it right.\n`;
+  let s = `Welcome to the HighlightHype family\n\nHi ${f.greeting},\n\n${f.athlete}'s "${f.title}" is becoming a ${f.productCaps} — welcome to the family. Moments like this are exactly why HighlightHype exists: we believe every young athlete should be celebrated — and this one deserves more than a camera roll.\n\nHere's the order you requested:\n\n${facts287}\n\nWhat happens next:\n${next287}`;
   if (f.linkLive) s += `\nOne more thing: production starts once this play clears its safety review.\n`;
-  s += `\nThanks for trusting us with this memory.\n\nYour moment. Your hype.\n\n— The HighlightHype Family\nhighlighthype.com\n\nAthletes — Strength — Memories — Motivation\nYou're receiving this email because a Hype Frame order was requested for ${f.athlete}'s play on HighlightHype.\n`;
+  s += `\nThanks for trusting us with this memory.\n\nYour moment. Your hype.\n\n— The HighlightHype Family\nhighlighthype.com\n\nAthletes — Strength — Memories — Motivation\nYou're receiving this email because a ${f.product} order was requested for ${f.athlete}'s play on HighlightHype.\n`;
   return s;
 }
 function r250OrderHtml250(f) {
@@ -1985,6 +2045,23 @@ function r250OrderHtml250(f) {
       <tr><td style="padding:7px 0;color:#B39B63;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:bold;white-space:nowrap;">${label}</td><td style="padding:7px 0 7px 18px;color:#ffffff;font-size:15px;">${escHtml(value)}</td></tr>`;
   const reviewRow = f.linkLive ? `
     <p style="margin:12px 0 0;">One more thing: production starts once this play clears its safety review.</p>` : "";
+  // Round 287: the fact rows + next steps carry the Moment
+  // Pack when the order does; a cards-only order's rows are
+  // the cards alone (pack, Crown, shipping, total — no hoodie
+  // rows). A hoodie order with no pack renders exactly as
+  // before.
+  const rows287 = f.cardsOnly
+    ? row("Athlete", f.athlete) + (f.momentPack ? row("Moment Pack", "4 cards of this play · $49.99") : "") + (f.crown ? row("Crown Edition 1/1", `$${f.crownPrice.toFixed(2)}`) : "") + row("Shipping", f.shipFree ? "Free" : "Calculated at checkout") + row("Total", `$${f.total.toFixed(2)} — no payment collected today`)
+    : row("Athlete", f.athlete) + row("Garment", f.garment) + row("Size", f.size) + row("Print", f.print) + row("Back text", f.back) + row("Price", "$110 — no payment collected today") + (f.momentPack ? row("Moment Pack", "4 cards of this play · $49.99") : "") + (f.crown ? row("Crown Edition 1/1", `$${f.crownPrice.toFixed(2)}`) : "") + ((f.momentPack || f.crown) ? row("Total", `$${f.total.toFixed(2)}`) : "");
+  const next287 = f.cardsOnly ? `
+    <p style="margin:0;">What happens next:</p>
+    <p style="margin:10px 0 0;">A parent or guardian confirms first — nothing is made until they do.</p>
+    <p style="margin:10px 0 0;">Your ${f.product} is made to order from this play — once confirmed, it ships in 5–7 business days.</p>
+    <p style="margin:10px 0 0;">Final sale, except defects or damage — if anything arrives less than perfect, email <a href="mailto:hello@highlighthype.com" style="color:#e8cf8f;">hello@highlighthype.com</a> and we'll make it right.</p>` : `
+    <p style="margin:0;">What happens next:</p>
+    <p style="margin:10px 0 0;">A parent or guardian confirms first: we create the custom design from this highlight and email it to you for approval — nothing is printed until you approve it.</p>
+    <p style="margin:10px 0 0;">Every Hype Frame is made to order — once approved, it ships in 5–7 business days.</p>
+    <p style="margin:10px 0 0;">Final sale, except defects or damage — if anything arrives less than perfect, email <a href="mailto:hello@highlighthype.com" style="color:#e8cf8f;">hello@highlighthype.com</a> and we'll make it right.</p>`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HighlightHype — Your Hype Frame order</title></head>
@@ -2000,20 +2077,16 @@ function r250OrderHtml250(f) {
   <tr><td style="padding:22px 40px 0;color:#e8e8e8;font-size:16px;line-height:1.6;font-family:Arial,Helvetica,sans-serif;">
     <div style="font-family:'Arial Narrow',Arial,sans-serif;font-size:25px;font-weight:bold;text-transform:uppercase;letter-spacing:.03em;color:#ffffff;line-height:1.2;">Welcome to the family</div>
     <p style="margin:14px 0 0;">Hi ${g},</p>
-    <p style="margin:12px 0 0;">${a}'s &ldquo;${t}&rdquo; is becoming a HYPE FRAME&trade; — welcome to the family. Moments like this are exactly why HighlightHype exists: <em style="color:#e8cf8f;">we believe every young athlete should be celebrated.</em></p>
+    <p style="margin:12px 0 0;">${a}'s &ldquo;${t}&rdquo; is becoming a ${f.cardsOnly ? (f.momentPack ? "MOMENT PACK&trade;" : "CROWN EDITION&trade;") : "HYPE FRAME&trade;"} — welcome to the family. Moments like this are exactly why HighlightHype exists: <em style="color:#e8cf8f;">we believe every young athlete should be celebrated.</em></p>
   </td></tr>
   <tr><td style="padding:22px 40px 0;">
     <div style="background:#141414;border:1px solid #2a2517;border-radius:10px;padding:16px 20px;">
     <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;">
-      ${row("Athlete", f.athlete)}${row("Garment", f.garment)}${row("Size", f.size)}${row("Print", f.print)}${row("Back text", f.back)}${row("Price", "$110 — no payment collected today")}
+      ${rows287}
     </table>
     </div>
   </td></tr>
-  <tr><td style="padding:24px 40px 0;color:#e8e8e8;font-size:15.5px;line-height:1.6;font-family:Arial,Helvetica,sans-serif;">
-    <p style="margin:0;">What happens next:</p>
-    <p style="margin:10px 0 0;">A parent or guardian confirms first: we create the custom design from this highlight and email it to you for approval — nothing is printed until you approve it.</p>
-    <p style="margin:10px 0 0;">Every Hype Frame is made to order — once approved, it ships in 5–7 business days.</p>
-    <p style="margin:10px 0 0;">Final sale, except defects or damage — if anything arrives less than perfect, email <a href="mailto:hello@highlighthype.com" style="color:#e8cf8f;">hello@highlighthype.com</a> and we'll make it right.</p>${reviewRow}
+  <tr><td style="padding:24px 40px 0;color:#e8e8e8;font-size:15.5px;line-height:1.6;font-family:Arial,Helvetica,sans-serif;">${next287}${reviewRow}
     <p style="margin:16px 0 0;">Thanks for trusting us with this memory.</p>
     <p style="margin:14px 0 0;color:#e8cf8f;font-style:italic;">Your moment. Your hype.</p>
     <p style="margin:14px 0 0;color:#ffffff;">— The HighlightHype Family<br><span style="font-size:13px;color:#9a958a;">highlighthype.com</span></p>
@@ -2022,7 +2095,7 @@ function r250OrderHtml250(f) {
     <div style="border-top:1px solid #2a2517;padding-top:16px;text-align:center;font-family:Arial,Helvetica,sans-serif;">
       <div style="font-size:10.5px;letter-spacing:.26em;color:#B39B63;text-transform:uppercase;">Athletes — Strength — Memories — Motivation</div>
       <div style="font-size:12px;color:#8a857a;line-height:1.6;margin-top:10px;">
-        You're receiving this email because a Hype Frame order was requested for ${a}'s play on HighlightHype.<br>
+        You're receiving this email because a ${f.cardsOnly ? f.product : "Hype Frame"} order was requested for ${a}'s play on HighlightHype.<br>
         HighlightHype · hello@highlighthype.com · <a href="https://highlighthype.com" style="color:#8a857a;">highlighthype.com</a>
       </div>
     </div>
@@ -2038,7 +2111,7 @@ function r250SendOrderSummary(order, play) {
   if (!user || !pass) return; // mailer unconfigured — silent no-op, the house rule
   const f = r250OrderFacts250(order, play);
   smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to: order.guardian_email,
-    subject: `Welcome to the family — ${f.athlete}'s Hype Frame order`,
+    subject: `Welcome to the family — ${f.athlete}'s ${f.product} order`,
     body: r250OrderText250(f), html: r250OrderHtml250(f) })
     .catch((e) => console.error("r250SendOrderSummary failed:", e.message));
 }
@@ -2454,6 +2527,14 @@ function awardCrown105(highlightId, kind, ref) {
 function crownsFor105(id) {
   try { return db.prepare("SELECT kind,title FROM play_crowns WHERE highlight_id=? ORDER BY id DESC").all(id).map((c) => ({ kind: c.kind, title: c.title })); } catch { return []; }
 }
+// Round 287: has this play's Crown Edition 1/1 been claimed?
+// (The crown_claims registry — distinct from the play_crowns
+// winner records above: this is the one authenticated Crown a
+// family can buy for the play, claimed atomically at order
+// time and never reissued.)
+function crownClaimed287(id) {
+  try { return !!db.prepare("SELECT 1 FROM crown_claims WHERE highlight_id=?").get(id); } catch { return false; }
+}
 // Per-play numbers for My Highlights (Feature 3): votes in the
 // current contest period, all-time views, finalized Daily wins.
 // Views are NOT a new counter: they sum the stat_events 'play_open'
@@ -2797,6 +2878,10 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     // can win a practice Daily) and never expire. The client shows
     // the latest everywhere and the full list on cards.
     crowns: crownsFor105(row.id),
+    // Round 287: the Crown Edition 1/1 claim state — a plain
+    // boolean, public and safe: the studio's Crown toggle
+    // stands down once the play's one Crown is claimed.
+    crownClaimed: crownClaimed287(row.id),
     // Round 105 numbers (Feature 3): rendered on My Highlights
     // cards — this month's votes, all-time views, Daily wins.
     votesMonth: monthlyVoteCount(row.id, currentPeriod()),
@@ -7473,6 +7558,23 @@ const server = http.createServer(async (req, res) => {
       const guardianEmail = String(body.guardianEmail || "").trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail))
         return sendJson(res, 400, { ok: false, message: "A parent/guardian email is required so we can confirm the order before printing." });
+      // Round 287 (2026-12-01): the Moment Pack add-on flags.
+      // The card offers three explicit options — the pack, pack
+      // + Crown, or the Crown on its own — so crown1of1 WITHOUT
+      // momentPack is a valid standalone Crown order (priced
+      // from the flags at email/total time). A cards-only order
+      // (no hoodie) skips every garment requirement below:
+      // colorway, back text / jersey, the print image.
+      const crown287 = body.crown1of1 === true;
+      const momentPack287 = body.momentPack === true;
+      const cardsOnly287 = body.cardsOnly === true && (momentPack287 || crown287);
+      // The Crown claim is checked BEFORE any work (in
+      // particular before the print image is written): a claimed
+      // Crown refuses the whole order with the 409 the client
+      // acts on. The atomic re-check inside the insert
+      // transaction below is the race-proof half of this.
+      if (crown287 && crownClaimed287(play.id))
+        return sendJson(res, 409, { ok: false, error: "crown_claimed", message: "The Crown for this play was just claimed — you can still order the pack without it." });
       // Back text (Round 197): the parent's choice for the words
       // embroidered across the back. An absent or unknown choice
       // reads 'name' — exactly the pre-R197 behavior. 'custom' is
@@ -7483,13 +7585,13 @@ const server = http.createServer(async (req, res) => {
       const backTextChoice = ["name", "name_number", "none", "custom", "number"].includes(String(body.backText || "").trim().toLowerCase())
         ? String(body.backText).trim().toLowerCase() : "name";
       let backTextCustom = "";
-      if (backTextChoice === "custom") {
+      if (backTextChoice === "custom" && !cardsOnly287) {
         const err197 = hfCustomTextError197(body.backTextCustom);
         if (err197) return sendJson(res, 400, { ok: false, message: err197 });
         backTextCustom = String(body.backTextCustom || "").trim();
       }
       let jersey197 = String(body.jersey || "").trim().slice(0, 8);
-      if (backTextChoice === "name_number" || backTextChoice === "number") {
+      if ((backTextChoice === "name_number" || backTextChoice === "number") && !cardsOnly287) {
         const digits197 = String(body.jersey || "").replace(/\D/g, "").slice(0, 3);
         if (!digits197) return sendJson(res, 400, { ok: false, message: backTextChoice === "number" ? "Add the jersey number — you picked number only for the design." : "Add the jersey number — you picked name + number for the back." });
         jersey197 = digits197;
@@ -7527,7 +7629,7 @@ const server = http.createServer(async (req, res) => {
       // longer exists. Orders already on file are untouched: the
       // owner email and Owner view keep printing the stored value.
       const colorway199 = String(body.colorway || "").trim();
-      if (!["Black", "Heather Gray"].includes(colorway199))
+      if (!cardsOnly287 && !["Black", "Heather Gray"].includes(colorway199))
         return sendJson(res, 400, { ok: false, message: "Pick a hoodie color — the Hype Frame hoodie comes in Black or Heather Gray." });
       // Print image (Round 128): the composed PNG rides on the order
       // and is stored as a file in HYPEFRAME_DIR (DATA_DIR/hype-frames
@@ -7539,9 +7641,12 @@ const server = http.createServer(async (req, res) => {
       // file" and the image endpoint 404s cleanly for that order.
       let imgName = "";
       let imgProblem = "";
-      const m = String(body.image || "").match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
-      if (!m) imgProblem = "no PNG data URL on the payload";
-      else {
+      // Round 287: a cards-only order carries no print image —
+      // the parse/save below stands down whole (no file written,
+      // no problem logged); the pack is produced from the play.
+      const m = cardsOnly287 ? null : String(body.image || "").match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
+      if (!cardsOnly287 && !m) imgProblem = "no PNG data URL on the payload";
+      else if (!cardsOnly287) {
         const imgBuf = Buffer.from(m[1], "base64");
         if (!imgBuf.length) imgProblem = "empty image payload";
         else if (imgBuf.length > HF_PRINT_IMAGE_MAX) imgProblem = `image over the 5MB cap (${imgBuf.length} bytes)`;
@@ -7615,9 +7720,51 @@ const server = http.createServer(async (req, res) => {
         // design-approval flow at its first step — the custom
         // design is built after the order and approved by email.
         design_status: "awaiting_design",
+        // Round 287: the Moment Pack flags (parsed above).
+        moment_pack: momentPack287 ? 1 : 0,
+        crown_1of1: crown287 ? 1 : 0,
+        cards_only: cardsOnly287 ? 1 : 0,
       };
-      const info = db.prepare(`INSERT INTO hype_frame_orders(highlight_id,athlete_id,print_image,custom_name,jersey,branding,apparel,side,image_style,avatar_generated,colorway,size,guardian_name,guardian_email,placement,back_text,back_text_custom,name_mode,design_label,quantity,design_style,lettering_color,design_status)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(order.highlight_id, order.athlete_id, order.print_image, order.custom_name, order.jersey, order.branding, order.apparel, order.side, order.image_style, order.avatar_generated, order.colorway, order.size, order.guardian_name, order.guardian_email, order.placement, order.back_text, order.back_text_custom, order.name_mode, order.design_label, order.quantity, order.design_style, order.lettering_color, order.design_status);
+      // Round 287: a cards-only order carries no garment — the
+      // garment fields sit at their column defaults/empty,
+      // quantity is 1, and design_status stays '' (the order
+      // never enters the hoodie design-approval flow; the
+      // cards_only flag is its owner-queue marker).
+      if (cardsOnly287) {
+        order.colorway = "";
+        order.size = "";
+        order.design_style = "";
+        order.lettering_color = "";
+        order.quantity = 1;
+        order.design_status = "";
+        order.print_image = "";
+        order.back_text = "name";
+        order.back_text_custom = "";
+        order.name_mode = "name";
+        order.design_label = "";
+        order.jersey = "";
+      }
+      // Round 287: the insert runs in a transaction so a Crown
+      // claim lands atomically WITH its order — the claim
+      // insert's PRIMARY KEY is the lock. If it fails (a racing
+      // order claimed this play's Crown first), the transaction
+      // rolls back, NO order exists, and the client gets the
+      // actionable 409. (The pre-check above refuses the common
+      // already-claimed case before any work happens.)
+      let info;
+      try {
+        db.exec("BEGIN IMMEDIATE");
+        try {
+          info = db.prepare(`INSERT INTO hype_frame_orders(highlight_id,athlete_id,print_image,custom_name,jersey,branding,apparel,side,image_style,avatar_generated,colorway,size,guardian_name,guardian_email,placement,back_text,back_text_custom,name_mode,design_label,quantity,design_style,lettering_color,design_status,moment_pack,crown_1of1,cards_only)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(order.highlight_id, order.athlete_id, order.print_image, order.custom_name, order.jersey, order.branding, order.apparel, order.side, order.image_style, order.avatar_generated, order.colorway, order.size, order.guardian_name, order.guardian_email, order.placement, order.back_text, order.back_text_custom, order.name_mode, order.design_label, order.quantity, order.design_style, order.lettering_color, order.design_status, order.moment_pack, order.crown_1of1, order.cards_only);
+          if (crown287) db.prepare("INSERT INTO crown_claims(highlight_id,order_id,claimed_at) VALUES(?,?,?)").run(play.id, Number(info.lastInsertRowid), new Date().toISOString());
+          db.exec("COMMIT");
+        } catch (txErr287) { try { db.exec("ROLLBACK"); } catch {} throw txErr287; }
+      } catch (e287) {
+        if (crown287 && /UNIQUE constraint/i.test(String((e287 && e287.message) || "")))
+          return sendJson(res, 409, { ok: false, error: "crown_claimed", message: "The Crown for this play was just claimed — you can still order the pack without it." });
+        throw e287;
+      }
       if (imgProblem) console.error(`hype-frame order ${Number(info.lastInsertRowid)} saved WITHOUT its print image: ${imgProblem}`);
       // Round 200: with the Shopify handoff ON, the order starts
       // as awaiting_payment and the owner email is DEFERRED to the
@@ -7626,7 +7773,10 @@ const server = http.createServer(async (req, res) => {
       // studio offers "Continue to payment". With the handoff OFF
       // (the dark-launch default), the flow below is byte-identical
       // to the pre-R200 behavior.
-      if (hfShopifyCheckoutOn200()) {
+      // Round 287: a cards-only order never enters the hoodie
+      // checkout handoff — there is no hoodie to check out; it
+      // rides the request flow below like the pack itself.
+      if (hfShopifyCheckoutOn200() && !cardsOnly287) {
         const newId200 = Number(info.lastInsertRowid);
         db.prepare("UPDATE hype_frame_orders SET payment_status='awaiting_payment' WHERE id=?").run(newId200);
         const saved200 = { ...order, id: newId200 };
@@ -7641,7 +7791,7 @@ const server = http.createServer(async (req, res) => {
       // review line in its confirmation copy — the request is
       // in, and production starts once the play clears its
       // safety review. Approved plays keep the classic line.
-      return sendJson(res, 201, { ok: true, id: Number(info.lastInsertRowid), status: "pending-guardian", designStatus: "awaiting_design", imageSaved: !!imgName, backTextToEmbroider: hfBackTextToEmbroider197(order), message: linkLive249(play) ? "Request received — we'll email the parent/guardian to confirm before anything is printed. Production starts once this play clears its safety review." : "Request received — we'll email the parent/guardian to confirm before anything is printed." });
+      return sendJson(res, 201, { ok: true, id: Number(info.lastInsertRowid), status: "pending-guardian", designStatus: order.design_status, momentPack: !!momentPack287, crown1of1: !!crown287, cardsOnly: !!cardsOnly287, imageSaved: !!imgName, backTextToEmbroider: hfBackTextToEmbroider197(order), message: linkLive249(play) ? "Request received — we'll email the parent/guardian to confirm before anything is printed. Production starts once this play clears its safety review." : "Request received — we'll email the parent/guardian to confirm before anything is printed." });
     }
 
     // ---- Round 100: Daily Battle ----
