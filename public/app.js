@@ -1430,6 +1430,15 @@ function tileGateLoad233(v) {
   if (v.getAttribute("src")) return;
   const url = v.getAttribute("data-src233");
   if (!url) return;
+  /* Round 283 (2026-11-30, Emil — a board tile autoplayed
+     WITH SOUND on his iPhone): the tile markup carries the
+     muted ATTRIBUTE, but iOS Safari does not reliably reflect
+     it onto the muted property for innerHTML-created elements
+     whose src is assigned later — exactly this gate's shape.
+     Force the property (and defaultMuted) in JS before the
+     src lands and before play(): a board preview must be
+     incapable of sound, not just marked silent. */
+  try { v.muted = true; v.defaultMuted = true; } catch (e) { /* the attribute still stands */ }
   const poster = v.getAttribute("data-poster233");
   if (poster && !v.getAttribute("poster")) v.setAttribute("poster", poster);
   v.setAttribute("src", url);
@@ -1455,6 +1464,10 @@ function bindTileGate233(root) {
   if (!scope || typeof scope.querySelectorAll !== "function") return;
   let vids = [];
   try { vids = Array.prototype.slice.call(scope.querySelectorAll("video[data-src233]:not(.vfill)")); } catch (e) { return; }
+  /* Round 283: same iOS guard as tileGateLoad233 — set the
+     muted property on every gated tile at bind time too, so
+     the element is silent from birth, not just from load. */
+  vids.forEach((v) => { try { v.muted = true; v.defaultMuted = true; } catch (e) { /* attribute fallback */ } });
   if (!vids.length) { if (tileGateObs233) { try { tileGateObs233.disconnect(); } catch (e) { /* fine */ } tileGateObs233 = null; } return; }
   if (typeof IntersectionObserver === "undefined") { vids.forEach(tileGateLoad233); return; }
   if (tileGateObs233) { try { tileGateObs233.disconnect(); } catch (e) { /* fine */ } tileGateObs233 = null; }
