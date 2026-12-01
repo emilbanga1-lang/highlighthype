@@ -80,7 +80,7 @@ const battles = read("public/battles.html");
 const rockets = read("public/demo-rockets.html");
 const gamechanger = read("public/gamechanger.html");
 
-assert(home.includes('src="app.js?v=281"') && home.includes('href="styles.css?v=252"') && !home.includes("app.js?v=263"),
+assert(home.includes('src="app.js?v=282"') && home.includes('href="styles.css?v=252"') && !home.includes("app.js?v=263"),
   "A: asset pins — app.js v264 (Round 277 changes it functionally) / styles v252 (unchanged)");
 assert(read("public/styles.css") === fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r276/public/styles.css", "utf8"),
   "A: styles.css is byte-identical to the R276 snapshot — untouched this round");
@@ -184,7 +184,7 @@ try {
   {
     const r = await fetch(`http://127.0.0.1:${PORT}/battles`);
     const served = await r.text();
-    assert(r.status === 200 && served.includes('src="app.js?v=281"') && served.includes('id="viewBattles"') && !served.includes('http-equiv="refresh"'),
+    assert(r.status === 200 && served.includes('src="app.js?v=282"') && served.includes('id="viewBattles"') && !served.includes('http-equiv="refresh"'),
       "B: GET /battles serves the app document (the SPA fallback) with the v264 pin — the boot route, not the stub, owns the clean URL");
     const rb = await fetch(`http://127.0.0.1:${PORT}/battles.html`);
     const bserved = await rb.text();

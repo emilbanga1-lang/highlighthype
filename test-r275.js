@@ -55,7 +55,7 @@ const home = read("public/index.html");
 const css = read("public/styles.css");
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=281"') && home.includes('href="styles.css?v=252"'),
+assert(home.includes('src="app.js?v=282"') && home.includes('href="styles.css?v=252"'),
   "A: pins unchanged — app.js v263 / styles v252 (the round touches index.html only) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 
 const TRUST_BLOCK = `<div class="trust view-home">
