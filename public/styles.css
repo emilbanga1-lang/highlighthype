@@ -5088,3 +5088,40 @@ body.a2hs-steps161 #hfReview215{padding-bottom:232px}
    images ride the existing garment-stage frame as-is.
    ================================================================ */
 .hf-pane260 .hf-style-thumbwrap256{aspect-ratio:7/6}
+
+/* ================================================================
+   Round 287 (2026-12-01, Emil): the Moment Pack add-on on the
+   Review screen — the card between the hoodie summary and the
+   totals (collapsed button / expanded fan + the three card
+   options + fulfillment choice), the cards-only stand-in line
+   for the collapsed hoodie summary, and the totals block that
+   appears under the card while an option is in.
+   ================================================================ */
+.hf-mp-card287{margin:18px 0 0;border:1px solid #2a2517;background:#141414;border-radius:12px;padding:14px 16px}
+.hf-mp-off287{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45}
+.hf-mp-add287{width:100%;background:linear-gradient(180deg,#f9e58c,#d4af37);color:#191204;border:none;border-radius:10px;padding:13px;font-size:15.5px;font-weight:800;cursor:pointer}
+.hf-mp-head287{display:flex;align-items:center;gap:10px}
+.hf-mp-title287{font-weight:800;color:#fff;font-size:15px}
+.hf-mp-added287{background:#1d3a1d;color:#8be08b;font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.hf-mp-remove287{margin-left:auto;background:none;border:none;color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;padding:2px}
+.hf-mp-fan287{display:flex;gap:8px;margin:12px 0 4px}
+.hf-mp-fan287 img{width:calc((100% - 24px)/4);border-radius:6px;display:block}
+.hf-mp-copy287{margin:8px 0 0;font-size:13.5px;color:#e8e8e8;line-height:1.45}
+.hf-mp-sample287{margin:5px 0 0;font-size:11.5px;color:var(--muted)}
+.hf-mp-slab287{width:40px;border-radius:5px;flex:none;display:block}
+.hf-mp-options287{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.hf-mp-opt287{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#1b1b1f;border:1.5px solid var(--line2);border-radius:10px;padding:11px 13px;cursor:pointer;color:#e8e8e8}
+.hf-mp-opt287.sel{border-color:var(--gold);background:#241d0d}
+.hf-mp-opt287[disabled]{opacity:.45;cursor:not-allowed}
+.hf-mp-opt-main287{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.4}
+.hf-mp-opt-main287 span{color:var(--muted);font-size:12px}
+.hf-mp-opt-price287{margin-left:auto;font-weight:800;color:#fff;font-size:15px;white-space:nowrap}
+.hf-mp-claimed287{margin:12px 0 0;font-size:13px;color:#f0c94f}
+.hf-mp-fulfill287{margin-top:14px;border-top:1px solid #26272c;padding-top:12px;display:flex;flex-direction:column;gap:7px;font-size:14px;color:#e8e8e8}
+.hf-mp-fulfill-label287{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.hf-mp-fulfill287 label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.hf-mp-fulfill287 input{accent-color:var(--gold);width:17px;height:17px;flex:none}
+.hf-nohoodie287{margin:18px 0 0;font-size:14px;font-weight:700;color:#fff}
+.hf-totals287{margin:14px 0 0;border-top:1px solid #26272c;padding-top:12px;display:grid;gap:6px}
+.hf-total-row287{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#e8e8e8}
+.hf-total-grand287{font-size:16px;font-weight:800;color:#fff;border-top:1px solid #26272c;padding-top:8px;margin-top:2px}

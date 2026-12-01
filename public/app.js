@@ -38,7 +38,11 @@ const setOwnerToken = (token) => { if (token) hhStorageSet("hh_owner_token", tok
 const api = async (path, opts = {}) => {
   const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(ownerToken() ? { "x-owner-token": ownerToken() } : {}) } });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.message || "Request failed");
+  // Round 287: the thrown error carries the status + the body's
+  // error code alongside the message — the Crown-claim 409 is
+  // the first caller that acts on them; every existing caller
+  // keeps reading .message exactly as before.
+  if (!r.ok) { const e = new Error(j.message || "Request failed"); e.status = r.status; e.code = j.error || ""; throw e; }
   return j;
 };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -3858,7 +3862,7 @@ const HF_PLACEMENT_DEFAULT = { cx: 50, cy: 42, size: 78 };
 // maker, null = not asked yet), and frameCanvas206 — the frozen
 // frame's canvas snapshot (the photo the avatar reverts to; a
 // canvas clone, so reverting never re-seeks the video).
-const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, browse281: false, attach281: false, keep281: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false };
+const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, browse281: false, attach281: false, keep281: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false, mpAdded287: false, mpOption287: "pack", mpCardsOnly287: false, mpCrownGone287: false };
 // Round 256 (Studio v2 Phase 1) state, on the line above:
 // style256 (Step 1: ombre / brush / vintage / varsity; Brush is
 // the fully-wired treatment, the others ride its artwork until
@@ -4044,6 +4048,12 @@ function hfScrollStudioTop248() {
    one hoodie, the Review confirmation unticked. */
 function initHfStudio(play) {
   hfState.play = play;
+  // Round 287: the Moment Pack card starts empty for every new
+  // studio session (no option in, hoodie fulfillment).
+  hfState.mpAdded287 = false;
+  hfState.mpOption287 = "pack";
+  hfState.mpCardsOnly287 = false;
+  hfState.mpCrownGone287 = false;
   hfState.browse281 = false; // Round 281: a play-seeded entry is never a browse session
   hfState.attach281 = false;
   hfState.keep281 = null;
@@ -7194,16 +7204,132 @@ function hfReviewSync206() {
   if (qtyEl) qtyEl.textContent = String(hfState.qty256 || 1);
   const priceEl = $("#hfReviewPrice256");
   if (priceEl) { const q256 = hfState.qty256 || 1; priceEl.textContent = q256 > 1 ? `$110 × ${q256} = $${110 * q256}` : "$110"; }
+  // Round 287: the Moment Pack card + totals paint with the
+  // rest of the Review sync (play state, Crown claim state,
+  // fulfillment choice, quantity).
+  if (typeof hfMpSync287 === "function") hfMpSync287();
 }
 /* Round 211 → 215: the Round 206 review stage became the
    studio's Review screen — hfOpenReview206 / hfCloseReview206
    are gone with the stage's markup. Entering the screen runs
    hfReviewSync206 (hfShowScreen215), and the form that lives
    on the screen submits the send directly. */
+/* Round 287 (2026-12-01, Emil): the Moment Pack add-on on the
+   Review screen. State lives on hfState (mpAdded287 /
+   mpOption287 / mpCardsOnly287 / mpCrownGone287) and resets in
+   initHfStudio with everything else. The card is live only
+   when a real (non-sample) play is attached and the session
+   is not a browse session still waiting on its play pick —
+   before that it shows the pick-first note. Inside, three
+   explicit options sit side by side (Emil's Dec 1 pricing,
+   applied uniformly): the pack $49.99 · pack + Crown $99.99
+   (the Crown at $50 with the pack) · the Crown alone $64.99.
+   Both Crown options stand down once the play's Crown is
+   claimed (the play payload's crownClaimed, or a 409 that
+   lands mid-send and sets mpCrownGone287); the pack alone
+   stays available. The chosen option is once per order — it
+   never multiplies with the hoodie quantity. Prices mirror
+   the server's MOMENT_PACK_PRICE / CROWN_ADDON_PRICE /
+   CROWN_STANDALONE_PRICE. */
+const HF_MP_PRICE287 = 49.99, HF_CROWN_PRICE287 = 50, HF_CROWN_STANDALONE287 = 64.99;
+function hfMpActive287() {
+  const p = hfState.play;
+  return !!(p && !p.isSample && !hfState.browse281);
+}
+function hfMpPack287() { return hfState.mpOption287 !== "crown"; }
+function hfMpCrownSel287() { return hfState.mpOption287 !== "pack"; }
+function hfMpCrownPrice287() { return hfMpPack287() ? HF_CROWN_PRICE287 : HF_CROWN_STANDALONE287; }
+function hfMpValidate287() {
+  // The cards-only send's whole gate: a real play and the
+  // guardian email. The hoodie gates (hfValidateOrder206) do
+  // not apply — there is no hoodie in the order.
+  if (!hfState.play) return "Pick a play on the board first — every pack is made from one play.";
+  if (!$("#hfGuardianEmail").value.trim()) return "A parent/guardian email is required so we can confirm the order.";
+  return "";
+}
+function hfMpSync287() {
+  const card = $("#hfMpCard287");
+  if (!card) return;
+  const active = hfMpActive287();
+  const added = !!(active && hfState.mpAdded287);
+  const cardsOnly = !!(added && hfState.mpCardsOnly287);
+  const crownClaimed = !!((hfState.play && hfState.play.crownClaimed) || hfState.mpCrownGone287);
+  // A claimed Crown pulls the selection back to the pack alone.
+  if (crownClaimed && hfMpCrownSel287()) hfState.mpOption287 = "pack";
+  const off = $("#hfMpOff287"); if (off) off.hidden = active;
+  const add = $("#hfMpAdd287"); if (add) add.hidden = !active || added;
+  const body = $("#hfMpBody287"); if (body) body.hidden = !added;
+  $$("#hfMpOptions287 [data-mp-opt287]").forEach((b) => {
+    const opt = b.dataset.mpOpt287;
+    const sel = opt === hfState.mpOption287;
+    b.classList.toggle("sel", sel);
+    b.setAttribute("aria-checked", sel ? "true" : "false");
+    if (crownClaimed && opt !== "pack") b.setAttribute("disabled", "");
+    else b.removeAttribute("disabled");
+  });
+  const claimedNote = $("#hfMpClaimed287"); if (claimedNote) claimedNote.hidden = !crownClaimed;
+  const rH = $("#hfMpWithHoodie287"); if (rH) rH.checked = !hfState.mpCardsOnly287;
+  const rC = $("#hfMpCardsOnly287"); if (rC) rC.checked = !!hfState.mpCardsOnly287;
+  const shipNote = $("#hfMpShipNote287");
+  if (shipNote) shipNote.textContent = cardsOnly ? "Ships on its own — no hoodie in this order." : "Ships in the same box as the hoodie.";
+  // The totals block exists only while an option is in — with
+  // nothing added the Review screen is exactly as it was.
+  const totals = $("#hfTotals287"); if (totals) totals.hidden = !added;
+  if (added) {
+    const hoodieTotal = 110 * (hfState.qty256 || 1);
+    const pack = hfMpPack287(), crownSel = hfMpCrownSel287();
+    const hoodieRow = $("#hfTotalHoodieRow287"); if (hoodieRow) hoodieRow.hidden = cardsOnly;
+    const hEl = $("#hfTotalHoodie287"); if (hEl) hEl.textContent = "$" + hoodieTotal.toFixed(2);
+    const packRow = $("#hfTotalPackRow287"); if (packRow) packRow.hidden = !pack;
+    const crownRowT = $("#hfTotalCrownRow287"); if (crownRowT) crownRowT.hidden = !crownSel;
+    const crownEl = $("#hfTotalCrown287"); if (crownEl) crownEl.textContent = "$" + hfMpCrownPrice287().toFixed(2);
+    // The shipping line lives only in cards-only mode: free
+    // for pack + Crown, calculated at checkout for the pack
+    // alone or the Crown alone. With the hoodie there is no
+    // shipping line — the cards ride in the hoodie box.
+    const shipRow = $("#hfTotalShipRow287"); if (shipRow) shipRow.hidden = !cardsOnly;
+    const shipEl = $("#hfTotalShip287");
+    if (shipEl) shipEl.textContent = (pack && crownSel) ? "Free" : "Calculated at checkout";
+    const grand = $("#hfTotalGrand287");
+    if (grand) grand.textContent = "$" + ((cardsOnly ? 0 : hoodieTotal) + (pack ? HF_MP_PRICE287 : 0) + (crownSel ? hfMpCrownPrice287() : 0)).toFixed(2);
+  }
+  // Cards-only: the hoodie summary collapses to its one line,
+  // and the spelling confirmation (a hoodie-only check) stands
+  // down — hfSubmitOrder206 skips its gate in this mode too.
+  const head = $("#hfReview215 .hf-review-head211");
+  if (head) head.style.display = cardsOnly ? "none" : "";
+  const noHoodie = $("#hfNoHoodie287"); if (noHoodie) noHoodie.hidden = !cardsOnly;
+  const confirmEl = $("#hfConfirm256");
+  const confirmLabel = confirmEl && confirmEl.closest ? confirmEl.closest("label") : null;
+  if (confirmLabel) confirmLabel.style.display = cardsOnly ? "none" : "";
+}
+(function wireHf287() {
+  const add = $("#hfMpAdd287");
+  if (add) add.addEventListener("click", () => { hfState.mpAdded287 = true; hfMpSync287(); });
+  const rem = $("#hfMpRemove287");
+  if (rem) rem.addEventListener("click", () => { hfState.mpAdded287 = false; hfState.mpOption287 = "pack"; hfState.mpCardsOnly287 = false; hfMpSync287(); });
+  $$("#hfMpOptions287 [data-mp-opt287]").forEach((b) => b.addEventListener("click", () => {
+    if (b.hasAttribute("disabled")) return;
+    hfState.mpOption287 = b.dataset.mpOpt287 || "pack";
+    hfMpSync287();
+  }));
+  const rH = $("#hfMpWithHoodie287");
+  if (rH) rH.addEventListener("change", () => { hfState.mpCardsOnly287 = false; hfMpSync287(); });
+  const rC = $("#hfMpCardsOnly287");
+  if (rC) rC.addEventListener("change", () => { hfState.mpCardsOnly287 = true; hfMpSync287(); });
+})();
 async function hfSubmitOrder206() {
   // Round 281 backstop: a browse session never sends against
   // its seed play — route to the play choice instead.
   if (hfState.browse281) { if (typeof hfGatePlay281 === "function") hfGatePlay281(); return; }
+  // Round 287: the Moment Pack state rides this send. A
+  // cards-only order skips the hoodie-only gates below (the
+  // spelling confirmation, hfValidateOrder206's design/size
+  // checks) — they belong to the hoodie alone.
+  const mpAdded287 = !!(hfMpActive287() && hfState.mpAdded287);
+  const mpPack287 = !!(mpAdded287 && hfMpPack287());
+  const mpCrown287 = !!(mpAdded287 && hfMpCrownSel287());
+  const mpCardsOnly287 = !!(mpAdded287 && hfState.mpCardsOnly287);
   const msg = $("#hfReviewMsg206") || $("#hfMsg");
   const formMsg = $("#hfMsg");
   // Round 256: the spelling confirmation is REQUIRED — the
@@ -7213,14 +7339,14 @@ async function hfSubmitOrder206() {
   // that drive this send without the Review markup are
   // unaffected — the gate is a Review-screen rule).
   const confirm256 = $("#hfConfirm256");
-  if (confirm256 && typeof confirm256.checked === "boolean" && !confirm256.checked) {
+  if (!mpCardsOnly287 && confirm256 && typeof confirm256.checked === "boolean" && !confirm256.checked) {
     const cm256 = $("#hfConfirmMsg256");
     if (cm256) { cm256.textContent = "Tick the confirmation first — it is your check that the spelling, number, design and size are right."; cm256.hidden = false; }
     if (msg) msg.textContent = "Tick the confirmation first — it is your check that the spelling, number, design and size are right.";
     if (typeof confirm256.scrollIntoView === "function") confirm256.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
-  const err206 = hfValidateOrder206();
+  const err206 = mpCardsOnly287 ? hfMpValidate287() : hfValidateOrder206();
   if (err206) { if (msg) msg.textContent = err206; return; }
   hfReviewSync206(); // the send always matches what the review shows now
   const guardianEmail = $("#hfGuardianEmail").value.trim();
@@ -7255,6 +7381,15 @@ async function hfSubmitOrder206() {
       quantity: hfState.qty256 || 1,
       designStyle: hfState.style256 || "brush",
       letteringColor: hfState.letter256 || "Blue",
+      // Round 287: the Moment Pack add-on flags — the chosen
+      // card option as its two flags (the Crown alone sends
+      // crown1of1 without momentPack: a valid standalone
+      // Crown) and the cards-only fulfillment choice. The
+      // server prices the Crown from the combination and
+      // claims it atomically.
+      momentPack: mpPack287,
+      crown1of1: mpCrown287,
+      cardsOnly: mpCardsOnly287,
     }) });
     // Round 200: when the server hands back a checkout URL, the
     // order is saved as awaiting payment and the end state is a
@@ -7281,7 +7416,22 @@ async function hfSubmitOrder206() {
     if (msg) msg.textContent = "";
     if (formMsg && formMsg !== msg) formMsg.textContent = "";
     hfShowThanks250(r, guardianEmail);
-  } catch (err) { if (msg) msg.textContent = "Error: " + err.message; }
+  } catch (err) {
+    // Round 287: the Crown race — another family claimed this
+    // play's Crown between the Review paint and the send. The
+    // server created NO order: stand the toggle down, mark the
+    // Crown claimed on the card, and let the parent resubmit
+    // with the pack alone.
+    if (err && err.status === 409 && err.code === "crown_claimed") {
+      hfState.mpOption287 = "pack";
+      hfState.mpCrownGone287 = true;
+      if (hfState.play) hfState.play.crownClaimed = true;
+      hfMpSync287();
+      if (msg) msg.textContent = "The Crown for this play was just claimed — you can still order the pack without it.";
+      return;
+    }
+    if (msg) msg.textContent = "Error: " + err.message;
+  }
 }
 /* Round 250: the Thank You screen's fill — the celebration
    first (the athlete is the hero), then the same summary
@@ -7302,7 +7452,32 @@ function hfShowThanks250(r, guardianEmail) {
   set("#hfThanksSize250", s ? (s.startsWith("Y") ? "Youth " + s.slice(1) : "Adult " + s) : "");
   set("#hfThanksPrint250", hfState.side === "back" ? "Back print" : "Front print");
   set("#hfThanksBackText250", r && r.backTextToEmbroider ? `“${r.backTextToEmbroider}”` : "No back text");
-  set("#hfThanksNext250", `Next step: we emailed ${guardianEmail} your order summary. We create your custom design from this highlight and email it for your approval — nothing is printed until you approve it. No payment was collected today.`);
+  // Round 287: the Moment Pack lines ride the Thank You screen
+  // when the order carries them (the server echoes the flags
+  // on the 201). A cards-only order hides the hoodie rows and
+  // the design-approval line — its story is the cards alone,
+  // with the same shipping note the Review totals showed.
+  const mpT287 = !!(r && r.momentPack), crownT287 = !!(r && r.crown1of1), cardsT287 = !!(r && r.cardsOnly);
+  const crownPriceT287 = crownT287 ? (mpT287 ? HF_CROWN_PRICE287 : HF_CROWN_STANDALONE287) : 0;
+  const rowOf287 = (sel) => { const el = $(sel); return el ? el.parentElement : null; };
+  for (const sel of ["#hfThanksGarment250", "#hfThanksSize250", "#hfThanksPrint250", "#hfThanksBackText250"]) {
+    const rowEl = rowOf287(sel); if (rowEl) rowEl.style.display = cardsT287 ? "none" : "";
+  }
+  const approveEl287 = $("#hfThanksApprove258");
+  if (approveEl287) approveEl287.style.display = cardsT287 ? "none" : "";
+  const mpRow287 = $("#hfThanksMpRow287"); if (mpRow287) mpRow287.hidden = !mpT287;
+  if (mpT287) set("#hfThanksMp287", "4 cards of this play · $49.99");
+  const crownRow287 = $("#hfThanksCrownRow287"); if (crownRow287) crownRow287.hidden = !crownT287;
+  if (crownT287) set("#hfThanksCrown287", "$" + crownPriceT287.toFixed(2));
+  // The shipping line shows only for cards-only orders (with
+  // the hoodie, the cards ride in the hoodie box — no line).
+  const shipRow287 = $("#hfThanksShipRow287"); if (shipRow287) shipRow287.hidden = !cardsT287;
+  if (cardsT287) set("#hfThanksShip287", (mpT287 && crownT287) ? "Free" : "Calculated at checkout");
+  const totalRow287 = $("#hfThanksTotalRow287"); if (totalRow287) totalRow287.hidden = !(mpT287 || crownT287);
+  if (mpT287 || crownT287) set("#hfThanksTotal287", "$" + ((cardsT287 ? 0 : 110 * (hfState.qty256 || 1)) + (mpT287 ? HF_MP_PRICE287 : 0) + crownPriceT287).toFixed(2) + " — no payment collected today");
+  set("#hfThanksNext250", cardsT287
+    ? `Next step: we emailed ${guardianEmail} your order summary. Your ${mpT287 ? "Moment Pack" : "Crown Edition"} is made to order from this play. No payment was collected today.`
+    : `Next step: we emailed ${guardianEmail} your order summary. We create your custom design from this highlight and email it for your approval — nothing is printed until you approve it. No payment was collected today.`);
   const rev250 = $("#hfThanksReview250");
   if (rev250) rev250.hidden = !(r && String(r.message || "").includes("safety review"));
   set("#hfThanksOrder250", r && r.id ? `Order request #${r.id} · HYPE FRAME™ by HIGHLIGHTHYPE™` : "HYPE FRAME™ by HIGHLIGHTHYPE™");
@@ -7613,6 +7788,8 @@ function hfSetQty256(q) {
   const v = $("#hfQtyVal256"); if (v) v.textContent = String(hfState.qty256);
   const v260 = $("#hfQtyVal260"); if (v260) v260.textContent = String(hfState.qty256); // Round 260: the Step 5 stepper mirrors the Review one
   const p = $("#hfReviewPrice256"); if (p) p.textContent = hfState.qty256 > 1 ? `$110 × ${hfState.qty256} = $${110 * hfState.qty256}` : "$110";
+  // Round 287: the Moment Pack totals ride the same quantity.
+  if (typeof hfMpSync287 === "function") hfMpSync287();
 }
 /* The send button follows the confirmation checkbox — the
    send is available exactly when the parent has made the
@@ -8817,7 +8994,7 @@ async function loadOwner() {
         hfHtml += `<div class="queue-item hf-req">
           ${src ? `<img class="hf-req-img" src="${src}" alt="Hype Frame print image">` : (o.print_image ? `<p><i>Print image on file (preview unavailable here).</i></p>` : `<p><i>No print image on file for this order.</i></p>`)}
           <div class="hf-req-body">
-            <b>${esc(o.play_title || "Play #" + o.highlight_id)}</b> — status: <b>${esc(o.status)}</b>${hfPayChip200(o.payment_status)}<br>
+            <b>${esc(o.play_title || "Play #" + o.highlight_id)}</b> — status: <b>${esc(o.status)}</b>${hfPayChip200(o.payment_status)}${o.cards_only ? ` <span class="tagchip" style="background:#3a2f10;color:#f0c94f">🎴 CARDS ONLY — no hoodie</span>` : ""}${o.moment_pack ? ` <span class="tagchip">🎴 Moment Pack${o.crown_1of1 ? " + 👑 Crown 1/1" : ""}</span>` : (o.crown_1of1 ? ` <span class="tagchip">👑 Crown Edition 1/1 only</span>` : "")}<br>
             Print: ${esc(o.custom_name || "—")}${o.jersey ? ` · #${esc(o.jersey)}` : ""} · HYPE FRAME branding: ${o.branding ? "yes" : "no"}<br>
             Back text: <b>${o.backTextToEmbroider ? esc(o.backTextToEmbroider) : "NO BACK TEXT"}</b>${o.back_text === "custom" ? (o.back_text_reviewed ? ` <span style="color:var(--muted)">(custom text — reviewed ✓)</span>` : ` <span class="tagchip" style="background:#7a1f1f;color:#fff">⚠ CUSTOM TEXT — REVIEW</span> <button type="button" class="mini-btn" onclick="hfMarkBackTextReviewed197(${o.id})">Mark reviewed</button>`) : ""}<br>
             Apparel: ${esc(o.apparel)} · ${esc(o.colorway)} · Size: ${esc(o.size || "YM")} · Print side: ${o.side === "front" ? "Front" : "Back"} · Image: ${o.image_style === "avatar" ? (o.avatar_generated ? "AI avatar (studio-generated — the print image IS the avatar)" : "Avatar (illustrate first)") : "Real photo"}<br>

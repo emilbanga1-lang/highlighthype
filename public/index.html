@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=286" />
+<link rel="stylesheet" href="styles.css?v=287" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1987,6 +1987,75 @@
                     </dl>
                   </div>
                 </div>
+        <!-- Round 287 (2026-12-01, Emil): the Moment Pack
+             add-on — between the hoodie summary and the totals.
+             Collapsed it is one button; tapping expands the card
+             in place: the four sample designs, the three card
+             options (pack / pack + Crown / Crown only), and the
+             fulfillment choice (ride with the hoodie, or cards
+             only — no hoodie). The card is live only with a
+             real play attached (hfMpSync287 paints every
+             state); in a browse session it waits for the play
+             pick. The designs shown are the site SAMPLES —
+             a family's own pack is made from their play after
+             the order. -->
+        <p class="hf-nohoodie287" id="hfNoHoodie287" hidden>Hoodie — not included in this order</p>
+        <div class="hf-mp-card287" id="hfMpCard287">
+          <p class="hf-mp-off287" id="hfMpOff287" hidden>🎴 <b>Moment Pack</b> — Pick your play first — every pack is made from one play.</p>
+          <button type="button" class="hf-mp-add287" id="hfMpAdd287">Add the Moment Pack · $49.99</button>
+          <div class="hf-mp-body287" id="hfMpBody287" hidden>
+            <div class="hf-mp-head287"><span class="hf-mp-title287">🎴 Moment Pack — this play</span><span class="hf-mp-added287">ADDED ✓</span><button type="button" class="hf-mp-remove287" id="hfMpRemove287">Remove</button></div>
+            <div class="hf-mp-fan287">
+              <img src="/mp-sample-original.jpg" alt="The Original — sample design">
+              <img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design">
+              <img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design">
+              <img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design">
+            </div>
+            <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. <span id="hfMpShipNote287">Ships in the same box as the hoodie.</span></p>
+            <p class="hf-mp-sample287">Sample designs</p>
+            <!-- The three card options, prices side by side —
+                 the pack, pack + Crown, or the Crown on its own
+                 (Emil's Dec 1 pricing, applied uniformly). The
+                 Crown options stand down once the play's one
+                 Crown is claimed. -->
+            <div class="hf-mp-options287" id="hfMpOptions287" role="radiogroup" aria-label="Moment Pack options">
+              <button type="button" class="hf-mp-opt287" id="hfMpOptPack287" data-mp-opt287="pack" role="radio" aria-checked="true">
+                <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
+                <span class="hf-mp-opt-price287">$49.99</span>
+              </button>
+              <button type="button" class="hf-mp-opt287" id="hfMpOptPackCrown287" data-mp-opt287="packcrown" role="radio" aria-checked="false">
+                <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+                <span class="hf-mp-opt-price287">$99.99</span>
+              </button>
+              <button type="button" class="hf-mp-opt287" id="hfMpOptCrown287" data-mp-opt287="crown" role="radio" aria-checked="false">
+                <img class="hf-mp-slab287" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
+                <span class="hf-mp-opt-main287"><b>Crown Edition 1/1 only</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+                <span class="hf-mp-opt-price287">$64.99</span>
+              </button>
+            </div>
+            <p class="hf-mp-claimed287" id="hfMpClaimed287" hidden>The Crown for this play has already been claimed.</p>
+            <div class="hf-mp-fulfill287">
+              <span class="hf-mp-fulfill-label287">How should it ship?</span>
+              <label><input type="radio" name="hfMpFulfill287" id="hfMpWithHoodie287" checked> Add to my hoodie order</label>
+              <label><input type="radio" name="hfMpFulfill287" id="hfMpCardsOnly287"> Cards only — no hoodie</label>
+            </div>
+          </div>
+        </div>
+        <!-- Round 287: the totals — shown only while a card
+             option is in (the screen is exactly as before
+             without it). The hoodie line drops out in
+             cards-only mode; the shipping line shows only in
+             cards-only mode (free for pack + Crown, calculated
+             at checkout otherwise) — with the hoodie, the cards
+             ride in the hoodie box and there is no shipping
+             line. -->
+        <div class="hf-totals287" id="hfTotals287" hidden>
+          <div class="hf-total-row287" id="hfTotalHoodieRow287"><span>Hype Frame hoodie</span><span id="hfTotalHoodie287">$110.00</span></div>
+          <div class="hf-total-row287" id="hfTotalPackRow287"><span>Moment Pack (4 cards)</span><span>$49.99</span></div>
+          <div class="hf-total-row287" id="hfTotalCrownRow287" hidden><span>Crown Edition 1/1</span><span id="hfTotalCrown287">$50.00</span></div>
+          <div class="hf-total-row287" id="hfTotalShipRow287" hidden><span>Shipping</span><span id="hfTotalShip287">Free</span></div>
+          <div class="hf-total-row287 hf-total-grand287"><span>Total</span><span id="hfTotalGrand287">$159.99</span></div>
+        </div>
         <h4 class="form-sec-title" style="margin-top:22px">Parent/guardian approval</h4>
         <form id="hfOrderForm">
                   <label>Parent/guardian name (optional) <input type="text" id="hfGuardianName" maxlength="80" autocomplete="name"></label>
@@ -2053,6 +2122,14 @@
             <div><dt>Size</dt><dd id="hfThanksSize250"></dd></div>
             <div><dt>Print</dt><dd id="hfThanksPrint250"></dd></div>
             <div><dt>Back text</dt><dd id="hfThanksBackText250"></dd></div>
+            <!-- Round 287: the Moment Pack rows — shown only
+                 when the order carries them; a cards-only order
+                 hides the hoodie rows above instead (the fill
+                 lives in hfShowThanks250). -->
+            <div id="hfThanksMpRow287" hidden><dt>Moment Pack</dt><dd id="hfThanksMp287"></dd></div>
+            <div id="hfThanksCrownRow287" hidden><dt>Crown Edition 1/1</dt><dd id="hfThanksCrown287"></dd></div>
+            <div id="hfThanksShipRow287" hidden><dt>Shipping</dt><dd id="hfThanksShip287"></dd></div>
+            <div id="hfThanksTotalRow287" hidden><dt>Total</dt><dd id="hfThanksTotal287"></dd></div>
           </dl>
           <p class="hf-thanks-line250" id="hfThanksNext250"></p>
           <p class="hf-thanks-line250" id="hfThanksApprove258">Next, we create your custom design from this highlight and email it for your approval — nothing is printed until you approve it.</p>
@@ -2935,6 +3012,6 @@
   </div>
 </div>
 
-<script src="app.js?v=286"></script>
+<script src="app.js?v=287"></script>
 </body>
 </html>
