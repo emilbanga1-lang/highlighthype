@@ -16,7 +16,7 @@
    retained; Brush Red frame blue 3,628 -> 3,410; Varsity Gold
    frame blue 8,779 -> 7,271; Ombré Pink frame blue 21,690 ->
    1,542 as the gradient rotated). This suite pins the round:
-   the v282 pin, the 2x asset geometry (R281), and that all
+   the v283 pin, the 2x asset geometry (R281), and that all
    32 variants exist, differ from their bases and each other.
    (Pixel-level color truth lives in the build script — the
    suites have no JPEG pixel decoder.) */
@@ -32,7 +32,7 @@ const idx = fs.readFileSync(path.join(PUB, "index.html"), "utf8");
 function jpegSize(f) { const b = fs.readFileSync(f); let i = 2; while (i < b.length) { if (b[i] !== 0xFF) { i++; continue; } const m = b[i + 1]; if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) }; i += 2 + b.readUInt16BE(i + 2); } return null; }
 const md5 = (f) => crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex");
 
-assert(idx.includes("app.js?v=282"), "pin: index.html loads app.js?v=282");
+assert(idx.includes("app.js?v=283"), "pin: index.html loads app.js?v=283");
 assert(!idx.includes("app.js?v=281"), "pin: no stale v281 app.js reference");
 assert(app.includes("openHfStudio281"), "R281 entry survives (function names keep their round suffix)");
 

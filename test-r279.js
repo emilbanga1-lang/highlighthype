@@ -59,7 +59,7 @@ const PREFIX279 = {
 const variant = (st, c) => PREFIX279[st] + c + ".jpg";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=282"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=283"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
 assert(appJs.includes("const HF_SAMPLE_COLOR279 = {"), "A: the color-variant prefix map ships");
 for (const st of Object.keys(PREFIX279)) {
   assert(appJs.includes(`${st}: "${PREFIX279[st]}"`), `A: the map names the ${st} variant prefix ${PREFIX279[st]}`);
@@ -246,7 +246,7 @@ function jpegSize(buf) {
     if (up) {
       const homeR = await fetch("http://127.0.0.1:12793/");
       const homeT = await homeR.text();
-      assert(homeR.status === 200 && homeT.includes('src="app.js?v=282"'), "C: the served homepage carries the v279 app.js pin");
+      assert(homeR.status === 200 && homeT.includes('src="app.js?v=283"'), "C: the served homepage carries the v279 app.js pin");
       for (const st of Object.keys(PREFIX279)) {
         for (const c of COLORS) {
           const r = await fetch("http://127.0.0.1:12793" + variant(st, c));

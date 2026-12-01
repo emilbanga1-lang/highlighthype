@@ -56,7 +56,7 @@ const css = read("public/styles.css");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=282"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v256 / styles v246 (Round 263) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=283"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v256 / styles v246 (Round 263) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): Mock A's first two
      markers (hero, Featured) are gone — the intro overlay
