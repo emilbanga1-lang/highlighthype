@@ -28,7 +28,7 @@ function assert(cond, msg) { if (cond) { oks++; console.log("ok -", msg); } else
 const app = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
 const idx = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
 
-assert(idx.includes("app.js?v=283"), "pin: index.html loads app.js?v=283");
+assert(idx.includes("app.js?v=284"), "pin: index.html loads app.js?v=284");
 assert(!idx.includes("app.js?v=282"), "pin: no stale v282 app.js reference");
 
 // The load path: muted property forced before src assignment and before play().

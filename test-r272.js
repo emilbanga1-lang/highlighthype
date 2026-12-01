@@ -75,7 +75,7 @@ function jpegSize(buf) {
 }
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=283"') && home.includes('href="styles.css?v=252"'),
+assert(home.includes('src="app.js?v=284"') && home.includes('href="styles.css?v=252"'),
   "A: asset pins stand — app.js v263 / styles v252 (this round changes neither file) — →273: the pins still stand; Round 273 changed only the film version strings inside app.js — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const md5 = (p) => crypto.createHash("md5").update(fs.readFileSync(p)).digest("hex");
