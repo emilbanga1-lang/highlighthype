@@ -50,6 +50,16 @@
 // disabled card. Pins: app.js v289, styles v289 (swept by
 // Round 289; Round 288 changed app.js + index.html only and
 // Round 287 is the round under test here).
+// Round 292 (2026-12-02) — retargets in place: the Round
+// 287 fulfillment radios (#hfMpWithHoodie287 /
+// #hfMpCardsOnly287) are REPLACED by the Hoodie · Cards ·
+// Both selector (#hfMpModeSegReview292). Section A's
+// statics now pin the selector's markers, and section C's
+// two fulfillment clicks land on the selector: "Cards"
+// for the old cards-only radio, and "Both" for the old
+// with-hoodie radio (in the new model Hoodie means NO
+// cards — a pick riding with the hoodie is Both). The
+// flows, totals and shipping assertions are unchanged.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -72,9 +82,9 @@ const nights = fs.readdirSync(backupRoot).filter((d) => /^\d{4}-\d{2}-\d{2}$/.te
 const BACKUP = path.join(backupRoot, nights[nights.length - 1]);
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=290"'), "A: app.js pin is v289 (swept by Round 289)");
-assert(home.includes('href="styles.css?v=290"'), "A: styles pin is v289 (swept by Round 289)");
-for (const s of ['id="hfMpCard287"', 'id="hfMpAdd287"', "Add the Moment Pack · $49.99", 'id="hfMpBody287"', "Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour.", "Sample designs", 'id="hfMpOptPack287"', 'id="hfMpOptPackCrown287"', "Moment Pack + Crown Edition 1/1", 'id="hfMpOptCrown287"', "Crown Edition 1/1 only", "$99.99", "$64.99", "Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.", 'id="hfMpClaimed287"', "The Crown for this play has already been claimed.", "Pick your play first — every pack is made from one play.", 'id="hfMpWithHoodie287"', "Add to my hoodie order", 'id="hfMpCardsOnly287"', "Cards only — no hoodie", 'id="hfTotals287"', 'id="hfTotalGrand287"', 'id="hfTotalCrown287"', 'id="hfTotalPackRow287"', 'id="hfTotalShipRow287"', 'id="hfNoHoodie287"', "Hoodie — not included in this order", 'id="hfMpAddedChip288"'])
+assert(home.includes('src="app.js?v=292"'), "A: app.js pin is v289 (swept by Round 289)");
+assert(home.includes('href="styles.css?v=292"'), "A: styles pin is v289 (swept by Round 289)");
+for (const s of ['id="hfMpCard287"', 'id="hfMpAdd287"', "Add the Moment Pack · $49.99", 'id="hfMpBody287"', "Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour.", "Sample designs", 'id="hfMpOptPack287"', 'id="hfMpOptPackCrown287"', "Moment Pack + Crown Edition 1/1", 'id="hfMpOptCrown287"', "Crown Edition 1/1 only", "$99.99", "$64.99", "Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.", 'id="hfMpClaimed287"', "The Crown for this play has already been claimed.", "Pick your play first — every pack is made from one play.", 'id="hfMpModeSegReview292"', 'data-mp-mode292="hoodie"', 'data-mp-mode292="cards"', 'data-mp-mode292="both"', "What are you ordering?", 'id="hfTotals287"', 'id="hfTotalGrand287"', 'id="hfTotalCrown287"', 'id="hfTotalPackRow287"', 'id="hfTotalShipRow287"', 'id="hfNoHoodie287"', "Hoodie — not included in this order", 'id="hfMpAddedChip288"'])
   assert(home.includes(s), "A: Review markup carries " + s);
 for (const n of ["original", "chrome", "aftershock", "golden", "crown"]) {
   assert(home.includes(`/mp-sample-${n}.jpg`), `A: the ${n} sample image is referenced`);
@@ -297,7 +307,8 @@ async function boot287(port, dir, mailFile) {
     assert(st2b.grand === "$174.99" && st2b.crownPrice === "$64.99" && !st2b.packRow, "C: Crown only → the pack line drops out, the Crown at its standalone $64.99, total $174.99");
     assert(st2b.shipRow && st2b.ship === "Free", "D(c): hoodie mode + Crown only → shipping Free, never Calculated at checkout");
     await page.locator("#hfMpOptPackCrown287").click();
-    await page.locator("#hfMpCardsOnly287").click();
+    // →292: the old cards-only radio is the selector's Cards position now.
+    await page.locator('#hfMpModeSegReview292 [data-mp-mode292="cards"]').click();
     const st3 = await snap288();
     assert(st3.grand === "$99.99" && st3.ship === "Free" && st3.shipRow && !st3.hoodieRow, "C: cards-only + Crown → hoodie line drops out, total $99.99, shipping Free");
     assert(st3.head === "none" && st3.noHoodie, "C: cards-only collapses the hoodie summary to its one line");
@@ -308,7 +319,9 @@ async function boot287(port, dir, mailFile) {
     const st3c = await snap288();
     assert(st3c.grand === "$64.99" && st3c.ship === "Calculated at checkout" && !st3c.packRow && st3c.crownPrice === "$64.99", "D(b/c): cards-only Crown alone → no pack line, shipping Calculated at checkout, total $64.99");
     await page.locator("#hfMpOptPackCrown287").click();
-    await page.locator("#hfMpWithHoodie287").click();
+    // →292: the old with-hoodie radio is the selector's Both position now
+    // (Hoodie alone would clear the cards from the order entirely).
+    await page.locator('#hfMpModeSegReview292 [data-mp-mode292="both"]').click();
     const st4 = await snap288();
     assert(st4.grand === "$209.99" && st4.head === "" && st4.ship === "Free", "C: back to the hoodie order → the summary and the $209.99 total return, shipping Free");
     // A real submit (confirm gate satisfied) → Thank You rows.
