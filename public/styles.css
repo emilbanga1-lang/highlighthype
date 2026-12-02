@@ -5170,3 +5170,10 @@ body.mp-sheet-open289{overflow:hidden}
 .hs-mp289 .hs-mp-prices289{font-size:14.5px;font-weight:800;color:#fff}
 .hs-mp289 .hs-mp-sample289{font-size:11.5px;color:var(--muted);margin-bottom:0}
 .hs-mp-cta289{margin-top:2px}
+/* Round 290 (2026-12-02): the board tile's Moment Pack button.
+   It carries the .tile-hf-btn class pair, so the gold styling
+   is the Frame button's own; this rule only pins the compact
+   tile size to the new class, keeping the four-control action
+   row (Vote / Frame / Pack / Share) on the row's rhythm —
+   .tile-votes already wraps when a narrow tile needs it. */
+.tile-mp-btn290{font-size:12px;padding:5px 10px}

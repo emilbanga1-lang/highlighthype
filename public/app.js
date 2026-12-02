@@ -702,7 +702,15 @@ function avatarDisc153(h) {
    behavior: file share sheet, link share, clipboard flip) —
    and the decorative ⋮ in the title row is GONE: it was an
    aria-hidden span that opened nothing, and no dead glyphs
-   stay on the card. */
+   stay on the card.
+   Round 290 (2026-12-02): the tile gains the Moment Pack
+   button Round 289 missed — the board grid renders tiles,
+   not the full/watch cards 289 wired, so placement (1) was
+   absent from the surface parents actually use. The button
+   rides the Frame button's slot and sample gate, in the
+   tile's compact idiom (🎴 Pack), and opens the shared
+   Round 289 sheet (openMpSheet289 resolves the play through
+   ALL_PLAYS — the very objects this grid renders). */
 function tileHtml(h, opts = {}) {
   const votes = opts.monthVotes != null ? opts.monthVotes : h.voteCount;
   const voteLabel = opts.monthVotes != null ? "this month" : "all-time";
@@ -723,6 +731,7 @@ function tileHtml(h, opts = {}) {
         <div class="tile-votes">
           ${h.isSample ? `<span class="vote-chip">${CROWN227} <b>${votes}</b> ${voteLabel} vote${votes === 1 ? "" : "s"}</span>` : `<button type="button" class="vote-chip vote-chip-btn vote-pill153${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"} · <b>${votes}</b></button>`}
           ${h.isSample ? "" : `<button type="button" class="mini-btn tile-hf-btn" onclick="event.stopPropagation();openHypeFrame(${h.id})" aria-label="Create a Hype Frame from this play">📸 Frame</button>`}
+          ${h.isSample ? "" : `<button type="button" class="mini-btn tile-hf-btn tile-mp-btn290" onclick="event.stopPropagation();openMpSheet289(${h.id})" aria-label="Moment Pack · $49.99 — order the Moment Pack for this play">🎴 Pack</button>`}
           <button type="button" class="mini-btn tile-share-btn248" onclick="event.stopPropagation();sharePlay(${h.id}, this)" aria-label="Share this play">🔗 Share</button>
         </div>
       </div>
