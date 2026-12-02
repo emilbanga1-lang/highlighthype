@@ -5125,3 +5125,48 @@ body.a2hs-steps161 #hfReview215{padding-bottom:232px}
 .hf-totals287{margin:14px 0 0;border-top:1px solid #26272c;padding-top:12px;display:grid;gap:6px}
 .hf-total-row287{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#e8e8e8}
 .hf-total-grand287{font-size:16px;font-weight:800;color:#fff;border-top:1px solid #26272c;padding-top:8px;margin-top:2px}
+
+/* ================================================================
+   Round 289 (2026-12-02, Emil): the Moment Pack's other three
+   placements — the shared order sheet overlay (opened from
+   the play view, My Plays, and routed to from the Store), the
+   play cards' mini fan, the My Plays Crown line, and the
+   Store section under the Hype Frame feature. The sheet
+   reuses the Round 287 option / totals rules (its fan has
+   its own class — see .mp-fan289 below); state
+   inside it is painted with inline visibility by
+   mpSheetSync289 (the Round 288 rule), never by [hidden]
+   alone.
+   ================================================================ */
+.mp-sheet289{position:fixed;inset:0;z-index:70;display:flex;overflow-y:auto;padding:24px 0}
+.mp-sheet289[hidden]{display:none}
+.mp-sheet-backdrop289{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+.mp-sheet-panel289{position:relative;margin:auto;width:calc(100% - 32px);max-width:560px;background:#101013;border:1px solid #2c2c33;border-radius:16px;padding:18px}
+.mp-sheet-head289{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mp-sheet-brand289{font-weight:900;font-style:italic;letter-spacing:.5px;font-size:14px;color:#fff}
+.mp-sheet-brand289 b{color:var(--gold)}
+.mp-sheet-title289{margin:14px 0 2px;font-size:19px;font-weight:800;color:#fff}
+.mp-sheet-sub289{margin:0;font-size:12.5px;color:var(--muted)}
+body.mp-sheet-open289{overflow:hidden}
+.mp-sheet-thanks-title289{margin:14px 0 4px;font-size:20px;font-weight:900;color:#fff}
+/* The sheet's sample fan carries its own class (not the
+   studio's .hf-mp-fan287): the Round 287 suite counts that
+   class document-wide, and the two fans must never merge. */
+.mp-fan289{display:flex;gap:8px;margin:12px 0 4px}
+.mp-fan289 img{width:calc((100% - 24px)/4);border-radius:6px;display:block}
+#mpSheetMsg289{color:#f0c94f;font-size:13.5px;min-height:1em;margin:10px 0 0}
+#mpSheetForm289 label{display:block;margin:0 0 10px;font-size:13.5px;color:#e8e8e8}
+#mpSheetForm289 input{width:100%;margin-top:5px}
+.mp-fanbtn289{display:inline-flex;gap:2px;margin-right:7px;vertical-align:middle}
+.mp-fanbtn289 img{height:18px;width:auto;border-radius:2px;display:block}
+.chip-crown289{background:rgba(240,180,0,.13);color:#ffd75e;border:1px solid #f0b400}
+.chip-crown289.claimed{background:rgba(18,183,106,.13);color:#4ade80;border-color:#12b76a}
+.hs-mp289{margin:26px 0 40px;border:1px solid #33302a;border-radius:16px;padding:20px 16px;background:linear-gradient(160deg,#1d1809,#121216 65%);text-align:center}
+.hs-mp289 h3{font-size:22px;font-weight:900;font-style:italic;letter-spacing:.4px;margin:6px 0 4px;color:#fff}
+.hs-mp289 p{font-size:13px;color:#c9c9ce;line-height:1.55;margin:7px 0 12px}
+.hs-mp-fan289{display:flex;justify-content:center;align-items:flex-end;gap:5px;margin:10px 0 4px}
+.hs-mp-fan289 img{width:52px;border-radius:6px;display:block;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.hs-mp-fan289 .hs-mp-slab289{width:54px}
+.hs-mp289 .hs-mp-prices289{font-size:14.5px;font-weight:800;color:#fff}
+.hs-mp289 .hs-mp-sample289{font-size:11.5px;color:var(--muted);margin-bottom:0}
+.hs-mp-cta289{margin-top:2px}

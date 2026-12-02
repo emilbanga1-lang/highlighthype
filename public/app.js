@@ -377,6 +377,7 @@ function cardHtml(h, opts = {}) {
       </div>
       <div class="card-actions">
         ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
+        ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openMpSheet289(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button>`}
         ${enterControl182(h, enteredNow179(h.id) ? ENTERED_BTN179 : "")}
         <button type="button" class="mini-btn" onclick="sharePlay(${h.id}, this)">🔗 Share</button>
         ${playHasVideo(h) ? `<button type="button" class="mini-btn" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
@@ -1650,6 +1651,20 @@ function guardianPlaysHtml121(plays) {
        public, so they get NO Share: the gate is the status
        alone. The actions row wraps (Round 169), so the extra
        button cannot reopen the phone overflow. */
+    /* Round 289: the Moment Pack line — this play's Crown
+       claim state plus the order door into the shared sheet.
+       The gate is the order endpoint's own rule (the same one
+       the Hype Frame flow answers to): an approved play, or a
+       pending play whose private link is live. Any other
+       pending or not-approved play gets no line — the server
+       would refuse its order. The play object registers in
+       MP_PLAYS289 so the sheet can resolve it by id (a lookup
+       play need not exist in any public list). */
+    if (typeof MP_PLAYS289 !== "undefined" && p && p.id != null) MP_PLAYS289.set(p.id, p);
+    const mpOrderable289 = p.status === "approved" || p.linkLive;
+    const mpChip289 = !mpOrderable289 ? "" : p.crownClaimed
+      ? ` <span class="status-chip chip-crown289 claimed">👑 Crown Edition 1/1 — claimed ✓</span>`
+      : ` <span class="status-chip chip-crown289">👑 Crown Edition 1/1 — still available</span>`;
     const actions = [
       p.status === "approved" && p.athlete_id ? `<button type="button" class="mini-btn" onclick="openAthlete('${esc(p.athlete_id)}')">See plays →</button>` : "",
       /* Round 249: Share belongs to link-live plays too — the
@@ -1662,13 +1677,18 @@ function guardianPlaysHtml121(plays) {
       /* Round 249 (Decision 5): the appeal — one ask, one human
          re-review, offered only while it is still available. */
       p.canAppeal ? `<button type="button" class="mini-btn" onclick="appealPlay249(${p.id}, this)">⚖️ Ask for another look</button>` : "",
+      /* Round 289: the Moment Pack order door — the pack
+         stays reorderable after a claim, so a claimed play's
+         button offers another pack (its sheet opens with the
+         Crown options already stood down). */
+      mpOrderable289 ? `<button type="button" class="mini-btn" onclick="openMpSheet289(${p.id})">${p.crownClaimed ? "🎴 Order another pack · $49.99" : "🎴 Get the Moment Pack · $49.99"}</button>` : "",
     ].filter(Boolean).join("");
     return `
     <div class="queue-item mine-play-row">
-      <div class="mine-play-main"><b>${esc(p.title)}</b><br><span style="color:var(--muted)">${esc(p.athlete_label || "")}${p.athlete_tag ? ` · <span class="tagchip">${esc(p.athlete_tag)}</span>` : ""} · ${esc(cap(p.sport))}${p.team ? ` · ${esc(p.team)}` : ""}${when(p.created_at) ? ` · posted ${esc(when(p.created_at))}` : ""}</span><br>${chip(p)}</div>
+      <div class="mine-play-main"><b>${esc(p.title)}</b><br><span style="color:var(--muted)">${esc(p.athlete_label || "")}${p.athlete_tag ? ` · <span class="tagchip">${esc(p.athlete_tag)}</span>` : ""} · ${esc(cap(p.sport))}${p.team ? ` · ${esc(p.team)}` : ""}${when(p.created_at) ? ` · posted ${esc(when(p.created_at))}` : ""}</span><br>${chip(p)}${mpChip289}</div>
       ${actions ? `<div class="mine-play-actions">${actions}</div>` : ""}
     </div>`;
-  }).join("");
+  }).join("") + (plays.some((p) => p.status === "approved" || p.linkLive) ? `<p class="mine-find-msg">🎴 Families can reorder packs any time. A Crown, once claimed, is never reissued.</p>` : "");
 }
 /* Round 130 (2026-11-13): withdraw from Hype of the Month, right
    where the guardian sees the entered chip. The email they just
@@ -2012,6 +2032,7 @@ function watchHtml107(h, entry) {
     </div>
     <div class="card-actions watch-actions">
       ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
+      ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openMpSheet289(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button>`}
       ${h.linkLive ? "" : enterControl182(h, entry ? ENTERED_BTN179 : "")}
       <button type="button" class="mini-btn" onclick="sharePlay(${h.id}, this)">🔗 Share</button>
       ${playHasVideo(h) ? `<button type="button" class="mini-btn" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
@@ -7569,6 +7590,198 @@ function hfShowThanks250(r, guardianEmail) {
     if (typeof hfSetRow215 === "function") hfSetRow215("photo", true);
     const target = ($("#hfStripWrap") && !$("#hfStripWrap").hidden) ? $("#hfStripWrap") : $("#hfVideoWrap127");
     if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+})();
+
+/* ============================================================
+   Round 289 (2026-12-02, Emil): the Moment Pack's other three
+   approved placements — (1) the play view, (3) My Plays,
+   (4) the Store — all opening ONE shared order sheet for a
+   specific play. The sheet is a cards-only order from top to
+   bottom: it rides the Round 287 endpoint with cardsOnly set,
+   so the atomic Crown claim, the 409 race answer, the prices
+   and the order emails are the studio's own — nothing here
+   rebuilds them. Its totals paint as a pure function of the
+   picked option with inline visibility (the Round 288 rule):
+   the pack line only for pack options, the Crown line only
+   for Crown options at its combination price ($50 with the
+   pack, $64.99 alone), shipping Free only for pack + Crown
+   and "Calculated at checkout" otherwise. Unlike the Review
+   card, the sheet has no un-picked state — opening it IS the
+   order flow, so the pack starts picked. The Thank You view
+   mirrors hfShowThanks250's cards-only story (same lines,
+   same next step) inside the sheet. A play's Crown state is
+   read off its payload (crownClaimed — the public serializer
+   and, new in this round, the My Plays lookup serializer).
+   ============================================================ */
+const MP_PLAYS289 = new Map();
+const mpSheetState289 = { play: null, option: "pack", crownGone: false, sending: false };
+function mpSheetPlay289(id) {
+  return MP_PLAYS289.get(id)
+    || (typeof ALL_PLAYS !== "undefined" ? ALL_PLAYS.find((p) => p.id === id) : null)
+    || ((typeof CONTEST !== "undefined" && CONTEST.entries) || []).find((p) => p.id === id)
+    || (typeof LINK_PLAYS249 !== "undefined" ? LINK_PLAYS249.get(id) : null)
+    || null;
+}
+function mpSheetClaimed289() { const s = mpSheetState289; return !!((s.play && s.play.crownClaimed) || s.crownGone); }
+function mpSheetPack289() { return mpSheetState289.option !== "crown"; }
+function mpSheetCrown289() { return mpSheetState289.option !== "pack"; }
+function mpSheetCrownPrice289() { return mpSheetPack289() ? HF_CROWN_PRICE287 : HF_CROWN_STANDALONE287; }
+window.openMpSheet289 = (id) => {
+  const play = (id && typeof id === "object") ? id : mpSheetPlay289(Number(id));
+  if (!play || play.isSample) return;
+  mpSheetState289.play = play;
+  mpSheetState289.option = "pack";
+  mpSheetState289.crownGone = false;
+  mpSheetState289.sending = false;
+  const title = $("#mpSheetTitle289");
+  if (title) { const who = (play.athlete_label || play.player_name || "").trim(); title.textContent = who ? `${who} — ${play.title || "Moment Pack"}` : (play.title || "Moment Pack"); }
+  const main = $("#mpSheetMain289"); if (main) { main.hidden = false; main.style.display = ""; }
+  const th = $("#mpSheetThanks289"); if (th) { th.hidden = true; th.style.display = "none"; }
+  const msg = $("#mpSheetMsg289"); if (msg) msg.textContent = "";
+  /* The guardian fields match the studio's — and a family
+     arriving from My Plays already typed their email into the
+     lookup, so it rides across instead of being asked twice. */
+  const em = $("#mpSheetGuardianEmail289");
+  if (em && !em.value) { const mine = $("#mineEmail"); if (mine && mine.value.trim()) em.value = mine.value.trim(); }
+  const sheet = $("#mpSheet289");
+  if (sheet) { sheet.hidden = false; sheet.style.display = ""; sheet.scrollTop = 0; }
+  if (document.body && document.body.classList) document.body.classList.add("mp-sheet-open289");
+  /* Round 158's invariant: only the surface being looked at
+     makes sound — the play detail falls silent behind the
+     sheet. */
+  if (typeof pauseMediaIn158 === "function") pauseMediaIn158($("#playDetail"), true);
+  mpSheetSync289();
+};
+window.closeMpSheet289 = () => {
+  const sheet = $("#mpSheet289");
+  if (sheet) { sheet.hidden = true; sheet.style.display = "none"; }
+  if (document.body && document.body.classList) document.body.classList.remove("mp-sheet-open289");
+};
+function mpSheetSync289() {
+  const s = mpSheetState289;
+  if (!s.play) return;
+  const claimed = mpSheetClaimed289();
+  // A claimed Crown pulls the selection back to the pack alone.
+  if (claimed && s.option !== "pack") s.option = "pack";
+  $$("#mpSheetOptions289 [data-mp-opt289]").forEach((b) => {
+    const opt = b.dataset.mpOpt289;
+    const sel = opt === s.option;
+    b.classList.toggle("sel", sel);
+    b.setAttribute("aria-checked", sel ? "true" : "false");
+    if (claimed && opt !== "pack") b.setAttribute("disabled", "");
+    else b.removeAttribute("disabled");
+  });
+  const vis = (el, show) => { if (!el) return; el.hidden = !show; el.style.display = show ? "" : "none"; };
+  vis($("#mpSheetClaimed289"), claimed);
+  const pack = mpSheetPack289(), crown = mpSheetCrown289();
+  vis($("#mpSheetPackRow289"), pack);
+  vis($("#mpSheetCrownRow289"), crown);
+  const cp = $("#mpSheetCrownPrice289"); if (cp) cp.textContent = "$" + mpSheetCrownPrice289().toFixed(2);
+  const ship = $("#mpSheetShip289"); if (ship) ship.textContent = (pack && crown) ? "Free" : "Calculated at checkout";
+  const grand = $("#mpSheetGrand289");
+  if (grand) grand.textContent = "$" + ((pack ? HF_MP_PRICE287 : 0) + (crown ? mpSheetCrownPrice289() : 0)).toFixed(2);
+}
+async function mpSheetSubmit289(ev) {
+  if (ev) ev.preventDefault();
+  const s = mpSheetState289;
+  if (!s.play || s.sending) return;
+  const msg = $("#mpSheetMsg289");
+  const emEl = $("#mpSheetGuardianEmail289");
+  const email = emEl ? emEl.value.trim() : "";
+  if (!email) { if (msg) msg.textContent = "A parent/guardian email is required so we can confirm the order."; return; }
+  s.sending = true;
+  if (msg) msg.textContent = "Sending your request…";
+  try {
+    const r = await api("/api/hype-frame/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
+      highlightId: s.play.id,
+      guardianName: ($("#mpSheetGuardianName289") || {}).value ? $("#mpSheetGuardianName289").value.trim() : "",
+      guardianEmail: email,
+      momentPack: mpSheetPack289(),
+      crown1of1: mpSheetCrown289(),
+      cardsOnly: true,
+    }) });
+    s.sending = false;
+    if (r && r.crown1of1) {
+      /* The claim is this play's fact now — every surface
+         holding the play learns it, and a rendered My Plays
+         list re-reads itself from the server (the withdraw /
+         appeal pattern), so its Crown line flips to claimed. */
+      s.play.crownClaimed = true;
+      if (typeof ALL_PLAYS !== "undefined") ALL_PLAYS.forEach((p) => { if (p.id === s.play.id) p.crownClaimed = true; });
+      const findForm = $("#mineFind");
+      if (findForm && $("#mineEmail") && $("#mineEmail").value.trim()) findForm.requestSubmit();
+    }
+    mpSheetThanks289(r, email);
+  } catch (err) {
+    s.sending = false;
+    /* The Crown race, same as the studio's: the server
+       created NO order — stand the Crown down, mark it
+       claimed on the sheet, and let the parent resubmit with
+       the pack alone. */
+    if (err && err.status === 409 && err.code === "crown_claimed") {
+      s.option = "pack";
+      s.crownGone = true;
+      if (s.play) s.play.crownClaimed = true;
+      mpSheetSync289();
+      if (msg) msg.textContent = "The Crown for this play was just claimed — you can still order the pack without it.";
+      return;
+    }
+    if (msg) msg.textContent = "Error: " + err.message;
+  }
+}
+function mpSheetThanks289(r, email) {
+  const s = mpSheetState289, play = s.play || {};
+  const athlete = (play.athlete_label || play.player_name || "").trim() || "Your athlete";
+  const title = String(play.title || "").trim();
+  const pack = !!(r && r.momentPack), crown = !!(r && r.crown1of1);
+  const crownPrice = crown ? (pack ? HF_CROWN_PRICE287 : HF_CROWN_STANDALONE287) : 0;
+  const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+  const vis = (el, show) => { if (!el) return; el.hidden = !show; el.style.display = show ? "" : "none"; };
+  set("#mpSheetThanksHero289", title ? `${athlete}'s “${title}” — packed for good.` : `${athlete} — packed for good.`);
+  set("#mpSheetThanksAthlete289", athlete);
+  vis($("#mpSheetThanksMpRow289"), pack);
+  if (pack) set("#mpSheetThanksMp289", "4 cards of this play · $49.99");
+  vis($("#mpSheetThanksCrownRow289"), crown);
+  if (crown) set("#mpSheetThanksCrown289", "$" + crownPrice.toFixed(2));
+  set("#mpSheetThanksShip289", (pack && crown) ? "Free" : "Calculated at checkout");
+  set("#mpSheetThanksTotal289", "$" + ((pack ? HF_MP_PRICE287 : 0) + crownPrice).toFixed(2) + " — no payment collected today");
+  set("#mpSheetThanksNext289", `Next step: we emailed ${email} your order summary. Your ${pack ? "Moment Pack" : "Crown Edition"} is made to order from this play. No payment was collected today.`);
+  vis($("#mpSheetThanksReview289"), !!(r && String(r.message || "").includes("safety review")));
+  set("#mpSheetThanksOrder289", r && r.id ? `Order request #${r.id} · HYPE FRAME™ by HIGHLIGHTHYPE™` : "HYPE FRAME™ by HIGHLIGHTHYPE™");
+  const main = $("#mpSheetMain289"); if (main) { main.hidden = true; main.style.display = "none"; }
+  const th = $("#mpSheetThanks289"); if (th) { th.hidden = false; th.style.display = ""; }
+  const sheet = $("#mpSheet289"); if (sheet) sheet.scrollTop = 0;
+}
+/* The Store section's one door: every pack is a specific
+   play, so the Store itself takes no order. A family that has
+   already found its plays (the My Plays list is rendered)
+   goes back to them; everyone else goes to the board to open
+   a play. */
+window.mpStorePick289 = () => {
+  const res = $("#mineFindResults");
+  const hasPlays = !!(res && res.querySelector(".mine-play-row"));
+  if (typeof showHome === "function") showHome();
+  showPanel(hasPlays ? "mine" : "plays");
+  if (hasPlays && res) res.scrollIntoView({ behavior: "smooth", block: "start" });
+  else window.scrollTo(0, 0);
+};
+(function wireMp289() {
+  $$("#mpSheetOptions289 [data-mp-opt289]").forEach((b) => b.addEventListener("click", () => {
+    if (b.hasAttribute("disabled")) return;
+    mpSheetState289.option = b.dataset.mpOpt289 || "pack";
+    mpSheetSync289();
+  }));
+  $$("[data-mp-close289]").forEach((el) => el.addEventListener("click", () => closeMpSheet289()));
+  const form = $("#mpSheetForm289");
+  if (form) form.addEventListener("submit", mpSheetSubmit289);
+  /* Guarded like the rest of the file's DOM touches: suites
+     that eval this block without a DOM (test-r206's vm
+     harness) must not throw. */
+  if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const sheet = $("#mpSheet289");
+    if (sheet && !sheet.hidden) closeMpSheet289();
   });
 })();
 

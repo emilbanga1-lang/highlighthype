@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=287" />
+<link rel="stylesheet" href="styles.css?v=289" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -2623,6 +2623,30 @@
       </figure>
     </div>
 
+    <!-- Round 289 (2026-12-02, Emil): the Moment Pack section —
+         directly under the Hype Frame feature, above the Drop
+         002 teaser (which stays last). Discovery only — the
+         Store has no cart: the fan of the four SAMPLE designs
+         plus the Crown slab, the three prices side by side,
+         and one door. Every pack is a specific play, so the
+         button routes to pick-a-play (mpStorePick289); the
+         order itself happens in the Moment Pack sheet. -->
+    <div class="hs-mp289" id="hsMpSection289">
+      <span class="sec-tag">New · Collect the moment</span>
+      <h3>Moment <span class="lime">Pack</span></h3>
+      <div class="hs-mp-fan289">
+        <img src="/mp-sample-original.jpg" alt="The Original — sample design" loading="lazy" decoding="async">
+        <img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design" loading="lazy" decoding="async">
+        <img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design" loading="lazy" decoding="async">
+        <img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design" loading="lazy" decoding="async">
+        <img class="hs-mp-slab289" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case" loading="lazy" decoding="async">
+      </div>
+      <p>Four cards of one play — plus the only Crown 1/1 that will ever be issued for it.</p>
+      <p class="hs-mp-prices289">Moment Pack $49.99 · Pack + Crown 1/1 $99.99 · Crown 1/1 only $64.99</p>
+      <button type="button" class="hfc-cta hs-mp-cta289" onclick="mpStorePick289()">Pick your play →</button>
+      <p class="hs-mp-sample289">Sample designs: Kameron A. — Walk-off Winner</p>
+    </div>
+
     <div class="hs-teaser" id="hsTeaser">
       <div class="hs-teaser-head">
         <span class="hs-teaser-badge">DROP 002 · COMING SOON</span>
@@ -2916,6 +2940,88 @@
   </div>
 </div>
 
+<!-- ============ MOMENT PACK SHEET (Round 289: the shared
+     cards-only order sheet for ONE play — opened from the play
+     view, from My Plays, and routed to from the Store. It rides
+     the Round 287 order endpoint with cardsOnly set, so the
+     Crown claim, the 409 race answer and the order emails are
+     the studio's own. The options / totals reuse the
+     Round 287 classes (the fan carries its own class — the
+     Round 287 suite counts the studio's fan document-wide);
+     every state paints from mpSheetSync289
+     with inline visibility, the Round 288 rule. The designs
+     shown are the site SAMPLES — a family's own pack is made
+     from their play after the order.) ============ -->
+<div class="mp-sheet289" id="mpSheet289" hidden role="dialog" aria-modal="true" aria-label="Moment Pack">
+  <div class="mp-sheet-backdrop289" data-mp-close289></div>
+  <div class="mp-sheet-panel289">
+    <div class="mp-sheet-head289">
+      <span class="mp-sheet-brand289">🎴 MOMENT <b>PACK</b></span>
+      <button type="button" class="mini-btn" data-mp-close289>✕ Close</button>
+    </div>
+    <div id="mpSheetMain289">
+      <h3 class="mp-sheet-title289" id="mpSheetTitle289"></h3>
+      <p class="mp-sheet-sub289">Four cards of this play, sealed in a foil pack</p>
+      <div class="mp-fan289">
+        <img src="/mp-sample-original.jpg" alt="The Original — sample design">
+        <img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design">
+        <img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design">
+        <img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design">
+      </div>
+      <p class="hf-mp-sample287">Sample designs — Kameron A. Every play gets its own four, made from its moment.</p>
+      <div class="hf-mp-options287" id="mpSheetOptions289" role="radiogroup" aria-label="Moment Pack options">
+        <button type="button" class="hf-mp-opt287" data-mp-opt289="pack" role="radio" aria-checked="true">
+          <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
+          <span class="hf-mp-opt-price287">$49.99</span>
+        </button>
+        <button type="button" class="hf-mp-opt287" data-mp-opt289="packcrown" role="radio" aria-checked="false">
+          <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+          <span class="hf-mp-opt-price287">$99.99</span>
+        </button>
+        <button type="button" class="hf-mp-opt287" data-mp-opt289="crown" role="radio" aria-checked="false">
+          <img class="hf-mp-slab287" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
+          <span class="hf-mp-opt-main287"><b>Crown Edition 1/1 only</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+          <span class="hf-mp-opt-price287">$64.99</span>
+        </button>
+      </div>
+      <p class="hf-mp-claimed287" id="mpSheetClaimed289" hidden>The Crown for this play has already been claimed.</p>
+      <div class="hf-totals287" id="mpSheetTotals289">
+        <div class="hf-total-row287" id="mpSheetPackRow289"><span>Moment Pack (4 cards)</span><span>$49.99</span></div>
+        <div class="hf-total-row287" id="mpSheetCrownRow289" hidden><span>Crown Edition 1/1</span><span id="mpSheetCrownPrice289">$50.00</span></div>
+        <div class="hf-total-row287" id="mpSheetShipRow289"><span>Shipping</span><span id="mpSheetShip289">Calculated at checkout</span></div>
+        <div class="hf-total-row287 hf-total-grand287"><span>Total</span><span id="mpSheetGrand289">$49.99</span></div>
+      </div>
+      <h4 class="form-sec-title" style="margin-top:22px">Parent/guardian approval</h4>
+      <form id="mpSheetForm289">
+        <label>Parent/guardian name (optional) <input type="text" id="mpSheetGuardianName289" maxlength="80" autocomplete="name"></label>
+        <label>Parent/guardian email * <input type="email" id="mpSheetGuardianEmail289" required placeholder="parent/guardian email" autocomplete="email"></label>
+        <p class="small">Private — never shown on the site.</p>
+        <button type="submit" class="btn btn-lime submit-btn" id="mpSheetSend289">Send order request</button>
+        <p class="small hf-review-sub206">No payment today. A parent or guardian confirms first.</p>
+        <p id="mpSheetMsg289" role="alert"></p>
+      </form>
+    </div>
+    <div id="mpSheetThanks289" hidden>
+      <h3 class="mp-sheet-thanks-title289">Welcome to the family</h3>
+      <p class="hf-thanks-credo250">We believe every young athlete should be celebrated.</p>
+      <p class="hf-thanks-hero250" id="mpSheetThanksHero289"></p>
+      <dl class="hf-review-rows206 hf-thanks-rows250">
+        <div><dt>Athlete</dt><dd id="mpSheetThanksAthlete289"></dd></div>
+        <div id="mpSheetThanksMpRow289" hidden><dt>Moment Pack</dt><dd id="mpSheetThanksMp289"></dd></div>
+        <div id="mpSheetThanksCrownRow289" hidden><dt>Crown Edition 1/1</dt><dd id="mpSheetThanksCrown289"></dd></div>
+        <div><dt>Shipping</dt><dd id="mpSheetThanksShip289"></dd></div>
+        <div><dt>Total</dt><dd id="mpSheetThanksTotal289"></dd></div>
+      </dl>
+      <p class="hf-thanks-line250" id="mpSheetThanksNext289"></p>
+      <p class="hf-thanks-line250">Made to order — ships in 5–7 business days.</p>
+      <p class="hf-thanks-line250" id="mpSheetThanksReview289" hidden>One more thing: production starts once this play clears its safety review.</p>
+      <p class="hf-thanks-sign250">Your moment. Your hype.</p>
+      <p class="hf-thanks-order250" id="mpSheetThanksOrder289"></p>
+      <button type="button" class="btn btn-lime" data-mp-close289>Done</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ WATCH FEED (Round 189, 2026-11-25: the
      TikTok-style full-screen feed Emil approved from the mock —
      a MODE inside Watch, not a replacement for the boards.
@@ -3019,6 +3125,6 @@
   </div>
 </div>
 
-<script src="app.js?v=288"></script>
+<script src="app.js?v=289"></script>
 </body>
 </html>
