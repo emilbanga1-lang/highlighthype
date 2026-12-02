@@ -6930,6 +6930,12 @@ const server = http.createServer(async (req, res) => {
           // from this, so a returning guardian sees "ready"
           // instead of sitting through a fake generation wait.
           reelReady: r.status === "approved" ? !!r165CachedPath(r) : false,
+          // Round 289: the Crown claim state rides the
+          // guardian's own list too — My Plays paints its
+          // Moment Pack Crown line from this flag, the same
+          // crown_claims registry read the public payload
+          // makes (crownClaimed287).
+          crownClaimed: crownClaimed287(r.id),
           created_at: r.created_at,
         }));
       }
