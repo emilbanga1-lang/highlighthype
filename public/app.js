@@ -7422,16 +7422,22 @@ function hfMpSync287() {
   // hoodie plus the option. The Review button is "Review
   // My Order" only in Cards mode — a cards-only order has
   // no hoodie to review.
+  // →293: the pane foot is a sticky Subtotal bar (Emil's
+  // mock) — the price line's element (#hfPriceTop222) now
+  // carries the Subtotal AMOUNT as a plain mode amount
+  // ($110.00 / the option's price / the combined total),
+  // and the Review button reads "Review order" in every
+  // mode, superseding the mode-split labels above.
   const mode292 = hfMpMode292();
   $$("[data-mp-mode292]").forEach((b) => {
     const sel = b.dataset.mpMode292 === mode292;
     b.classList.toggle("sel", sel);
     b.setAttribute("aria-checked", sel ? "true" : "false");
   });
-  const priceLine292 = $("#hfPriceTop222");
-  if (priceLine292) priceLine292.textContent = mode292 === "hoodie" ? "$110 · Made to order" : mode292 === "cards" ? "$" + hfMpCardsTotal292().toFixed(2) + " · Cards only" : "$" + (110 + hfMpCardsTotal292()).toFixed(2) + " · Hoodie + cards";
+  const subtotal293 = $("#hfPriceTop222");
+  if (subtotal293) subtotal293.textContent = "$" + (mode292 === "hoodie" ? 110 : mode292 === "cards" ? hfMpCardsTotal292() : 110 + hfMpCardsTotal292()).toFixed(2);
   const reviewBtn292 = $("#hfReviewBtn215");
-  if (reviewBtn292) reviewBtn292.textContent = mode292 === "cards" ? "Review My Order ›" : "Review My Hoodie ›";
+  if (reviewBtn292) reviewBtn292.textContent = "Review order ›";
   const bShip292 = $("#hfMpBuildShip292");
   if (bShip292) bShip292.textContent = mode292 === "cards" ? "Ships on its own — no hoodie in this order." : "Ships in the same box as the hoodie.";
   const bNote292 = $("#hfMpBuildNote292");
@@ -7492,6 +7498,50 @@ function hfMpSync287() {
     }
     hfMpSync287();
   }));
+})();
+/* Round 293 (2026-12-02, Emil's mock): tap-to-enlarge on
+   the build page's Moment Pack cards — the four grid cells
+   and the Crown row's slab. Enlarging is LOOKING, never
+   picking: each card's tap stops propagation before the
+   enclosing option's click can fire, so the selection
+   cannot move while a parent studies a design. The
+   overlay paints with inline display beside the hidden
+   property (the Round 288 rule) and closes on a tap
+   anywhere on it or on Esc. */
+const HF_MP_ZOOM293 = {
+  original: ["/mp-sample-original.jpg", "The Original"],
+  chrome: ["/mp-sample-chrome.jpg", "Chrome Hype"],
+  aftershock: ["/mp-sample-aftershock.jpg", "Aftershock"],
+  golden: ["/mp-sample-golden.jpg", "Golden Hour"],
+  crown: ["/mp-sample-crown.jpg", "Crown Edition 1/1"],
+};
+function hfMpZoomOpen293(key) {
+  const z = $("#hfMpZoom293"), item = HF_MP_ZOOM293[key || ""];
+  if (!z || !item) return;
+  const img = $("#hfMpZoomImg293"), cap = $("#hfMpZoomCap293");
+  if (img) { img.src = item[0]; img.alt = item[1] + " — sample design"; }
+  if (cap) cap.textContent = item[1];
+  z.hidden = false; z.style.display = "flex";
+  document.body.classList.add("hf-mp-zoom-open293");
+}
+function hfMpZoomClose293() {
+  const z = $("#hfMpZoom293");
+  if (!z || z.hidden) return;
+  z.hidden = true; z.style.display = "none";
+  document.body.classList.remove("hf-mp-zoom-open293");
+}
+(function wireHf293() {
+  $$("#hfMpBuild291 [data-mp-zoom293]").forEach((el) => el.addEventListener("click", (e) => {
+    e.stopPropagation();
+    hfMpZoomOpen293(el.dataset.mpZoom293);
+  }));
+  const z = $("#hfMpZoom293");
+  if (z) z.addEventListener("click", () => hfMpZoomClose293());
+  /* Guarded like the sheet's Esc wiring: suites that eval
+     blocks without a DOM must not throw. */
+  if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") hfMpZoomClose293();
+  });
 })();
 async function hfSubmitOrder206() {
   // Round 281 backstop: a browse session never sends against

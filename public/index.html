@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=292" />
+<link rel="stylesheet" href="styles.css?v=293" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1927,23 +1927,18 @@
              Crown options stand down when the attached play's
              Crown is claimed, exactly as on Review. The fan
              carries its own class — the Round 287 suite
-             counts .hf-mp-fan287 document-wide. -->
+             counts .hf-mp-fan287 document-wide.
+             →293 (2026-12-02, Emil's mock): the fan strip is
+             retired — the four designs stand in a 2×2 grid
+             INSIDE the pack option (each card tap-to-enlarge),
+             the Crown stands in its own option row at slab
+             size with a gold 1 OF 1 badge (the Round 292
+             showcase figure leaves the build section; it
+             stays on the Review card), and the pane foot
+             below becomes a sticky Subtotal bar. -->
         <section class="hf-sec260 hf-mp-sec291" id="hfMpBuild291">
           <h4 class="hf-sec-head260"><span class="hf-mp-badge291" aria-hidden="true">🎴</span><span class="hf-sec-name260">Moment Pack — cards of this play</span><span class="hf-mp-added287" id="hfMpBuildAdded291" hidden>ADDED ✓</span></h4>
           <div class="hf-sec-body260">
-            <div class="hf-mp-fan291">
-              <img src="/mp-sample-original.jpg" alt="The Original — sample design">
-              <img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design">
-              <img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design">
-              <img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design">
-            </div>
-            <!-- Round 292: the Crown showcase — the slab at
-                 fan-comparable size, directly under the fan,
-                 not only the option row's thumbnail. -->
-            <figure class="hf-mp-crown292">
-              <img src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
-              <figcaption>Crown Edition 1/1 — sample, in its slab case</figcaption>
-            </figure>
             <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. <span id="hfMpBuildShip292">Ships in the same box as the hoodie.</span></p>
             <p class="hf-mp-sample287">Sample designs</p>
             <!-- Round 292 (Emil): the Hoodie · Cards · Both
@@ -1959,17 +1954,37 @@
               </div>
             </div>
             <div class="hf-mp-options287" id="hfMpBuildOptions291" role="radiogroup" aria-label="Moment Pack options">
-              <button type="button" class="hf-mp-opt287" id="hfMpBuildOptPack291" data-mp-opt291="pack" role="radio" aria-checked="false">
-                <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
-                <span class="hf-mp-opt-price287">$49.99</span>
+              <!-- Round 293 (Emil's mock): the pack option
+                   carries the 2×2 grid of the four sample
+                   designs — each card big enough to tell
+                   apart, and tap-to-enlarge (wireHf293; a
+                   card tap is looking, never picking — it
+                   stops before the option's own click). -->
+              <button type="button" class="hf-mp-opt287 hf-mp-opt-pack293" id="hfMpBuildOptPack291" data-mp-opt291="pack" role="radio" aria-checked="false">
+                <span class="hf-mp-opt-head293">
+                  <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
+                  <span class="hf-mp-opt-price287">$49.99</span>
+                </span>
+                <span class="hf-mp-grid293">
+                  <span class="hf-mp-cell293" data-mp-zoom293="original"><img src="/mp-sample-original.jpg" alt="The Original — sample design"><span class="hf-mp-cell-name293">The Original</span></span>
+                  <span class="hf-mp-cell293" data-mp-zoom293="chrome"><img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design"><span class="hf-mp-cell-name293">Chrome Hype</span></span>
+                  <span class="hf-mp-cell293" data-mp-zoom293="aftershock"><img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design"><span class="hf-mp-cell-name293">Aftershock</span></span>
+                  <span class="hf-mp-cell293" data-mp-zoom293="golden"><img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design"><span class="hf-mp-cell-name293">Golden Hour</span></span>
+                </span>
+                <span class="hf-mp-zoomhint293">Tap a card to enlarge</span>
               </button>
+              <!-- Round 293 (Emil's mock): the Crown stands
+                   in its own row — the slab large at the
+                   left (tap it to enlarge, like the grid
+                   cards), the gold 1 OF 1 badge beside the
+                   heading. -->
               <button type="button" class="hf-mp-opt287" id="hfMpBuildOptCrown291" data-mp-opt291="crown" role="radio" aria-checked="false">
-                <img class="hf-mp-slab287" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
-                <span class="hf-mp-opt-main287"><b>Crown Edition 1/1 only</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+                <img class="hf-mp-slab293" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case" data-mp-zoom293="crown">
+                <span class="hf-mp-opt-main287"><b>Crown Edition <span class="hf-mp-badge293">👑 1 OF 1</span></b><span>One authenticated card for this play. Only one authenticated Crown will ever be issued for this play.</span></span>
                 <span class="hf-mp-opt-price287">$64.99</span>
               </button>
               <button type="button" class="hf-mp-opt287" id="hfMpBuildOptPackCrown291" data-mp-opt291="packcrown" role="radio" aria-checked="false">
-                <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+                <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>All 5 cards — the pack, plus the Crown in its slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
                 <span class="hf-mp-opt-price287">$99.99</span>
               </button>
             </div>
@@ -1981,10 +1996,24 @@
              the full-width gold Review button, as pictured.
              The Round 215 sticky bar is retired; its button,
              price and no-payment note live here now (same
-             button id, same wiring, same gate). -->
-        <div class="hf-pane-foot260">
-          <p class="hf-price-top222 hf-pane-price260" id="hfPriceTop222">$110 · Made to order</p>
-          <button type="button" class="hf-review-btn215 hf-review-btn260" id="hfReviewBtn215">Review My Hoodie ›</button>
+             button id, same wiring, same gate).
+             →293 (2026-12-02, Emil's mock): the foot is a
+             STICKY BAR — it stays pinned at the bottom of the
+             build view while the page scrolls. The price line
+             becomes a Subtotal row: the label "Subtotal" and
+             the line's own element (#hfPriceTop222, same id)
+             carrying the plain mode amount hfMpSync287
+             paints (the hoodie price alone / the option's
+             price / the combined total). The button reads "Review order"
+             in every mode. The bar lives inside #hfProduct215,
+             so it exists only while the build screen shows —
+             Review and Thank You keep their own actions. -->
+        <div class="hf-pane-foot260 hf-stickybar293">
+          <div class="hf-subtotal293">
+            <span class="hf-subtotal-label293">Subtotal</span>
+            <span class="hf-subtotal-amt293" id="hfPriceTop222">$110.00</span>
+          </div>
+          <button type="button" class="hf-review-btn215 hf-review-btn260" id="hfReviewBtn215">Review order ›</button>
           <p class="hf-pane-note260">No payment today — a parent or guardian confirms first</p>
         </div>
         </div>
@@ -3158,6 +3187,18 @@
   <img id="hfLightboxImg128" alt="Your frozen frame print, enlarged">
 </div>
 
+<!-- ============ MOMENT PACK CARD ENLARGE (Round 293: tap a
+     sample card in the studio build page's 2×2 grid — or the
+     Crown slab in its row — → see it big; tap anywhere or
+     Esc closes. Looking never picks: the card taps stop
+     before the option's own click, wireHf293.) ============ -->
+<div class="hf-mp-zoom293" id="hfMpZoom293" hidden role="dialog" aria-modal="true" aria-label="Sample card, enlarged">
+  <figure class="hf-mp-zoom-card293">
+    <img id="hfMpZoomImg293" alt="">
+    <figcaption id="hfMpZoomCap293"></figcaption>
+  </figure>
+</div>
+
 <!-- ============ DELETE-A-LIVE-PLAY CONFIRMATION (Round 145:
      deleting an APPROVED play from the Owner view takes this
      dedicated dialog — it names the play, its all-time votes
@@ -3210,6 +3251,6 @@
   </div>
 </div>
 
-<script src="app.js?v=292"></script>
+<script src="app.js?v=293"></script>
 </body>
 </html>

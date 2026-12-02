@@ -5189,8 +5189,9 @@ body.mp-sheet-open289{overflow:hidden}
    document-wide, and the two fans must never merge.
    ================================================================ */
 .hf-mp-badge291{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:13px;line-height:1}
-.hf-mp-fan291{display:flex;gap:8px;margin:12px 0 4px}
-.hf-mp-fan291 img{width:calc((100% - 24px)/4);border-radius:6px;display:block}
+/* →293: the fan strip is retired — the four designs stand
+   in the pack option's 2×2 grid (Round 293 block, end of
+   file). */
 .hf-mp-note291{margin:12px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
 
 /* ================================================================
@@ -5212,3 +5213,39 @@ body.mp-sheet-open289{overflow:hidden}
 .hf-mp-mode292{display:flex;gap:6px}
 .hf-mp-mode-btn292{flex:1;padding:9px 6px;border:1.5px solid var(--line2);border-radius:999px;background:#1b1b1f;color:#e8e8e8;font-size:13.5px;font-weight:700;cursor:pointer}
 .hf-mp-mode-btn292.sel{border-color:var(--gold);background:#241d0d;color:#fff}
+
+/* ================================================================
+   Round 293 (2026-12-02, Emil's mock): the build page's
+   Moment Pack section in its approved shape — the four
+   designs in a 2×2 grid inside the pack option (each card
+   tap-to-enlarge into #hfMpZoom293), the Crown in its own
+   row with the slab large at the left and a gold 1 OF 1
+   badge, and the pane foot as a sticky Subtotal bar. Build
+   page only: the Review card keeps the Round 292 layout.
+   ================================================================ */
+.hf-mp-opt-pack293{flex-direction:column;align-items:stretch;gap:10px;text-align:left}
+.hf-mp-opt-head293{display:flex;align-items:flex-start;gap:12px}
+.hf-mp-grid293{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hf-mp-cell293{display:block;cursor:zoom-in}
+.hf-mp-cell293 img{width:100%;display:block;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.hf-mp-cell-name293{display:block;margin-top:5px;font-size:12px;font-weight:700;color:#cfcfcf;text-align:center}
+.hf-mp-zoomhint293{display:block;font-size:12px;font-style:italic;color:var(--gold);text-align:center}
+.hf-mp-slab293{width:32%;max-width:160px;flex:none;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:zoom-in}
+.hf-mp-badge293{display:inline-block;vertical-align:2px;margin-left:6px;padding:2px 9px;border-radius:999px;background:linear-gradient(180deg,#ffd75e,#e8a812);color:#241a00;font-size:11px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
+.hf-mp-zoom293{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+.hf-mp-zoom293[hidden]{display:none}
+.hf-mp-zoom-card293{margin:0;text-align:center}
+.hf-mp-zoom-card293 img{max-width:92vw;max-height:84vh;width:auto;height:auto;object-fit:contain;border-radius:10px;background:#000;box-shadow:0 12px 48px rgba(0,0,0,.6)}
+.hf-mp-zoom-card293 figcaption{margin-top:12px;font-size:16px;font-weight:800;color:#fff}
+body.hf-mp-zoom-open293{overflow:hidden}
+/* The sticky bar: the pane foot pinned to the bottom of
+   the build view while the page scrolls. It sits in flow,
+   so it reserves its own space and can never cover the
+   section above it; its opaque pane background and top
+   shadow separate it from the content sliding under. It
+   lives inside #hfProduct215, so it shows only while the
+   build screen shows. */
+.hf-stickybar293{position:sticky;bottom:0;background:#17181c;z-index:40;padding-top:14px;box-shadow:0 -14px 28px rgba(0,0,0,.45)}
+.hf-subtotal293{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
+.hf-subtotal-label293{font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.hf-subtotal-amt293{font-size:17px;font-weight:900;color:#e8d5a3}
