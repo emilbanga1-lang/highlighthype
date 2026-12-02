@@ -6278,6 +6278,12 @@ function hfShowScreen215(name, instant) {
   if (thx) thx.hidden = !thanks;
   if (review) hfReviewSync206();
   else if (!thanks) hfGarmentSync206();
+  // Round 291: landing on the build screen repaints the
+  // Moment Pack state — a pick changed on the Review card
+  // (or resolved against a just-attached play) shows in the
+  // build page's section on the way back. One state, painted
+  // on every landing, whichever surface changed it.
+  if (!review && !thanks && typeof hfMpSync287 === "function") hfMpSync287();
   const studio = $("#hfStudio");
   if (studio && !instant) studio.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -7363,6 +7369,27 @@ function hfMpSync287() {
   const confirmEl = $("#hfConfirm256");
   const confirmLabel = confirmEl && confirmEl.closest ? confirmEl.closest("label") : null;
   if (confirmLabel) confirmLabel.style.display = cardsOnly ? "none" : "";
+  // Round 291: the BUILD page's Moment Pack section paints
+  // from the same state in the same sync — one selection, two
+  // surfaces. It paints the raw pick (mpAdded287 /
+  // mpOption287), not this card's `added`: the build section
+  // is live in every studio session, a browse session on the
+  // sample included, where this card still waits for its play
+  // (hfMpActive287) but the pick is already real state that
+  // the attach will carry into Review. Its Crown options
+  // stand down on the same claimed test as the card's, and
+  // the claimed resolution above has already run, so a Crown
+  // pick that met a claimed play arrives here as the pack.
+  const bChip291 = $("#hfMpBuildAdded291"); if (bChip291) bChip291.hidden = !hfState.mpAdded287;
+  $$("#hfMpBuildOptions291 [data-mp-opt291]").forEach((b) => {
+    const opt = b.dataset.mpOpt291;
+    const sel = !!hfState.mpAdded287 && opt === hfState.mpOption287;
+    b.classList.toggle("sel", sel);
+    b.setAttribute("aria-checked", sel ? "true" : "false");
+    if (crownClaimed && opt !== "pack") b.setAttribute("disabled", "");
+    else b.removeAttribute("disabled");
+  });
+  const bClaimed291 = $("#hfMpBuildClaimed291"); if (bClaimed291) bClaimed291.hidden = !crownClaimed;
 }
 (function wireHf287() {
   const add = $("#hfMpAdd287");
@@ -7379,6 +7406,30 @@ function hfMpSync287() {
   if (rH) rH.addEventListener("change", () => { hfState.mpCardsOnly287 = false; hfMpSync287(); });
   const rC = $("#hfMpCardsOnly287");
   if (rC) rC.addEventListener("change", () => { hfState.mpCardsOnly287 = true; hfMpSync287(); });
+})();
+/* Round 291 (2026-12-02, Emil): the build page's Moment Pack
+   options write the SAME state the Review card reads — there
+   is no second selection. A tap here is a hoodie-build
+   gesture, so it drives the ADD-ON selection: the option
+   enters the order in with-hoodie mode (mpCardsOnly287
+   clears; the cards-only fulfillment stays a Review-level
+   choice, and hfMpSync287 repaints both surfaces from the one
+   state whenever either is shown, so a Review-side mode or
+   option change is never corrupted or resurrected here).
+   Tapping the picked option again leaves the pack out
+   entirely, mirroring the Review card's Remove (the pick
+   resets to the pack, the mode to with-hoodie). */
+(function wireHf291() {
+  $$("#hfMpBuildOptions291 [data-mp-opt291]").forEach((b) => b.addEventListener("click", () => {
+    if (b.hasAttribute("disabled")) return;
+    const opt = b.dataset.mpOpt291 || "pack";
+    if (hfState.mpAdded287 && hfState.mpOption287 === opt) {
+      hfState.mpAdded287 = false; hfState.mpOption287 = "pack"; hfState.mpCardsOnly287 = false;
+    } else {
+      hfState.mpOption287 = opt; hfState.mpAdded287 = true; hfState.mpCardsOnly287 = false;
+    }
+    hfMpSync287();
+  }));
 })();
 async function hfSubmitOrder206() {
   // Round 281 backstop: a browse session never sends against
@@ -10404,6 +10455,7 @@ window.hfGatePlay281 = () => {
     custom: ($("#hfBackCustom197") ? $("#hfBackCustom197").value : ""),
     colorway: hfState.colorway, size: hfState.size, side: hfState.side,
     captionHide: hfState.captionHide256, qty: hfState.qty256,
+    mpAdded: hfState.mpAdded287, mpOption: hfState.mpOption287, mpCardsOnly: hfState.mpCardsOnly287,
     name: ($("#hfName") ? $("#hfName").value : ""), jersey: ($("#hfJersey") ? $("#hfJersey").value : ""),
     label: ($("#hfLabel218") ? $("#hfLabel218").value : ""),
     seedName: seedPlay ? (seedPlay.athlete_label || seedPlay.player_name || "") : "",
@@ -10431,6 +10483,14 @@ window.hfAttachPlay281 = (id) => {
     hfState.captionHide256 = keep.captionHide;
     const captionHideEl = $("#hfCaptionHide256"); if (captionHideEl) captionHideEl.checked = keep.captionHide;
     if (typeof hfSetQty256 === "function") hfSetQty256(keep.qty);
+    // Round 291: the Moment Pack pick made on the build page
+    // rides the same snapshot — openHypeFrame reset it with
+    // everything else; restore it here so Review opens with
+    // the cards already in. hfMpSync287 (via the Review sync
+    // below) resolves it against the picked play: a Crown
+    // pick that meets a claimed play lands as the pack alone
+    // with the claimed note, never a stale Crown in totals.
+    if (keep.mpAdded) { hfState.mpAdded287 = true; hfState.mpOption287 = keep.mpOption || "pack"; hfState.mpCardsOnly287 = !!keep.mpCardsOnly; }
     const nameEl = $("#hfName"); if (nameEl && keep.name !== keep.seedName) nameEl.value = keep.name;
     const jerseyEl = $("#hfJersey"); if (jerseyEl && keep.jersey !== keep.seedJersey) jerseyEl.value = keep.jersey;
     const labelEl = $("#hfLabel218"); if (labelEl && keep.label !== keep.seedLabel) labelEl.value = keep.label;

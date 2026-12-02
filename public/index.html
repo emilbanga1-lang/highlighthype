@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=290" />
+<link rel="stylesheet" href="styles.css?v=291" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1911,6 +1911,53 @@
           </div>
           </div>
         </section>
+        <!-- Round 291 (2026-12-02, Emil): the Moment Pack
+             stands on the BUILD page too — an optional block
+             after Step 5, before the pane's foot. The Kameron
+             sample cards are VISIBLE here (Emil asked to see
+             them while building, not only at Review), the
+             three options pick with one tap — tap the picked
+             one again to leave it out — and NO play pick is
+             asked: the block works in a browse session on the
+             sample exactly as with a play attached. It reads
+             and writes the SAME hfState the Round 287 Review
+             card uses (one state, two surfaces, both painted
+             by hfMpSync287); a pick made here rides the
+             Round 281 gate snapshot into Review, and the
+             Crown options stand down when the attached play's
+             Crown is claimed, exactly as on Review. The fan
+             carries its own class — the Round 287 suite
+             counts .hf-mp-fan287 document-wide. -->
+        <section class="hf-sec260 hf-mp-sec291" id="hfMpBuild291">
+          <h4 class="hf-sec-head260"><span class="hf-mp-badge291" aria-hidden="true">🎴</span><span class="hf-sec-name260">Moment Pack — cards of this play</span><span class="hf-mp-added287" id="hfMpBuildAdded291" hidden>ADDED ✓</span></h4>
+          <div class="hf-sec-body260">
+            <div class="hf-mp-fan291">
+              <img src="/mp-sample-original.jpg" alt="The Original — sample design">
+              <img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design">
+              <img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design">
+              <img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design">
+            </div>
+            <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. Ships in the same box as the hoodie.</p>
+            <p class="hf-mp-sample287">Sample designs</p>
+            <div class="hf-mp-options287" id="hfMpBuildOptions291" role="radiogroup" aria-label="Moment Pack options">
+              <button type="button" class="hf-mp-opt287" id="hfMpBuildOptPack291" data-mp-opt291="pack" role="radio" aria-checked="false">
+                <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
+                <span class="hf-mp-opt-price287">$49.99</span>
+              </button>
+              <button type="button" class="hf-mp-opt287" id="hfMpBuildOptPackCrown291" data-mp-opt291="packcrown" role="radio" aria-checked="false">
+                <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+                <span class="hf-mp-opt-price287">$99.99</span>
+              </button>
+              <button type="button" class="hf-mp-opt287" id="hfMpBuildOptCrown291" data-mp-opt291="crown" role="radio" aria-checked="false">
+                <img class="hf-mp-slab287" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
+                <span class="hf-mp-opt-main287"><b>Crown Edition 1/1 only</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+                <span class="hf-mp-opt-price287">$64.99</span>
+              </button>
+            </div>
+            <p class="hf-mp-claimed287" id="hfMpBuildClaimed291" hidden>The Crown for this play has already been claimed.</p>
+            <p class="hf-mp-note291">Optional — tap an option to add it to this hoodie order; tap it again to leave it out.</p>
+          </div>
+        </section>
         <!-- Round 260: the pane's foot — the price line and
              the full-width gold Review button, as pictured.
              The Round 215 sticky bar is retired; its button,
@@ -3125,6 +3172,6 @@
   </div>
 </div>
 
-<script src="app.js?v=290"></script>
+<script src="app.js?v=291"></script>
 </body>
 </html>
