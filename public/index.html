@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=291" />
+<link rel="stylesheet" href="styles.css?v=292" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1937,25 +1937,44 @@
               <img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design">
               <img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design">
             </div>
-            <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. Ships in the same box as the hoodie.</p>
+            <!-- Round 292: the Crown showcase — the slab at
+                 fan-comparable size, directly under the fan,
+                 not only the option row's thumbnail. -->
+            <figure class="hf-mp-crown292">
+              <img src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
+              <figcaption>Crown Edition 1/1 — sample, in its slab case</figcaption>
+            </figure>
+            <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. <span id="hfMpBuildShip292">Ships in the same box as the hoodie.</span></p>
             <p class="hf-mp-sample287">Sample designs</p>
+            <!-- Round 292 (Emil): the Hoodie · Cards · Both
+                 selector — directly above the options, one
+                 shared mode state with the Review card's
+                 selector (hfMpSetMode292 / hfMpSync287). -->
+            <div class="hf-mp-mode-wrap292">
+              <span class="hf-mp-mode-label292">What are you ordering?</span>
+              <div class="hf-mp-mode292" id="hfMpBuildMode292" role="radiogroup" aria-label="Hoodie, cards, or both">
+                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="hoodie" role="radio" aria-checked="true">Hoodie</button>
+                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="cards" role="radio" aria-checked="false">Cards</button>
+                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="both" role="radio" aria-checked="false">Both</button>
+              </div>
+            </div>
             <div class="hf-mp-options287" id="hfMpBuildOptions291" role="radiogroup" aria-label="Moment Pack options">
               <button type="button" class="hf-mp-opt287" id="hfMpBuildOptPack291" data-mp-opt291="pack" role="radio" aria-checked="false">
                 <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
                 <span class="hf-mp-opt-price287">$49.99</span>
-              </button>
-              <button type="button" class="hf-mp-opt287" id="hfMpBuildOptPackCrown291" data-mp-opt291="packcrown" role="radio" aria-checked="false">
-                <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
-                <span class="hf-mp-opt-price287">$99.99</span>
               </button>
               <button type="button" class="hf-mp-opt287" id="hfMpBuildOptCrown291" data-mp-opt291="crown" role="radio" aria-checked="false">
                 <img class="hf-mp-slab287" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
                 <span class="hf-mp-opt-main287"><b>Crown Edition 1/1 only</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
                 <span class="hf-mp-opt-price287">$64.99</span>
               </button>
+              <button type="button" class="hf-mp-opt287" id="hfMpBuildOptPackCrown291" data-mp-opt291="packcrown" role="radio" aria-checked="false">
+                <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+                <span class="hf-mp-opt-price287">$99.99</span>
+              </button>
             </div>
             <p class="hf-mp-claimed287" id="hfMpBuildClaimed291" hidden>The Crown for this play has already been claimed.</p>
-            <p class="hf-mp-note291">Optional — tap an option to add it to this hoodie order; tap it again to leave it out.</p>
+            <p class="hf-mp-note291" id="hfMpBuildNote292">Optional — tap an option to add it to this hoodie order; tap it again to leave it out.</p>
           </div>
         </section>
         <!-- Round 260: the pane's foot — the price line and
@@ -2060,33 +2079,52 @@
               <img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design">
               <img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design">
             </div>
+            <!-- Round 292: the Crown showcase — the slab at
+                 fan-comparable size, directly under the fan,
+                 not only the option row's thumbnail. -->
+            <figure class="hf-mp-crown292">
+              <img src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
+              <figcaption>Crown Edition 1/1 — sample, in its slab case</figcaption>
+            </figure>
             <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. <span id="hfMpShipNote287">Ships in the same box as the hoodie.</span></p>
             <p class="hf-mp-sample287">Sample designs</p>
             <!-- The three card options, prices side by side —
-                 the pack, pack + Crown, or the Crown on its own
-                 (Emil's Dec 1 pricing, applied uniformly). The
-                 Crown options stand down once the play's one
-                 Crown is claimed. -->
+                 the pack, the Crown on its own, or the two
+                 together (Emil's Dec 1 pricing, applied
+                 uniformly; →292: Emil's display order — pack ·
+                 Crown only · pack + Crown). The Crown options
+                 stand down once the play's one Crown is
+                 claimed. -->
             <div class="hf-mp-options287" id="hfMpOptions287" role="radiogroup" aria-label="Moment Pack options">
               <button type="button" class="hf-mp-opt287" id="hfMpOptPack287" data-mp-opt287="pack" role="radio" aria-checked="true">
                 <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
                 <span class="hf-mp-opt-price287">$49.99</span>
-              </button>
-              <button type="button" class="hf-mp-opt287" id="hfMpOptPackCrown287" data-mp-opt287="packcrown" role="radio" aria-checked="false">
-                <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
-                <span class="hf-mp-opt-price287">$99.99</span>
               </button>
               <button type="button" class="hf-mp-opt287" id="hfMpOptCrown287" data-mp-opt287="crown" role="radio" aria-checked="false">
                 <img class="hf-mp-slab287" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
                 <span class="hf-mp-opt-main287"><b>Crown Edition 1/1 only</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
                 <span class="hf-mp-opt-price287">$64.99</span>
               </button>
+              <button type="button" class="hf-mp-opt287" id="hfMpOptPackCrown287" data-mp-opt287="packcrown" role="radio" aria-checked="false">
+                <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+                <span class="hf-mp-opt-price287">$99.99</span>
+              </button>
             </div>
             <p class="hf-mp-claimed287" id="hfMpClaimed287" hidden>The Crown for this play has already been claimed.</p>
-            <div class="hf-mp-fulfill287">
-              <span class="hf-mp-fulfill-label287">How should it ship?</span>
-              <label><input type="radio" name="hfMpFulfill287" id="hfMpWithHoodie287" checked> Add to my hoodie order</label>
-              <label><input type="radio" name="hfMpFulfill287" id="hfMpCardsOnly287"> Cards only — no hoodie</label>
+            <!-- Round 292 (Emil): the Hoodie · Cards · Both
+                 selector REPLACES the Round 287 fulfillment
+                 radios — one shared mode state with the build
+                 page's selector (hfMpSetMode292 /
+                 hfMpSync287): Hoodie = no cards, Cards =
+                 cards-only, Both = the cards ride with the
+                 hoodie. -->
+            <div class="hf-mp-mode-wrap292">
+              <span class="hf-mp-mode-label292">What are you ordering?</span>
+              <div class="hf-mp-mode292" id="hfMpModeSegReview292" role="radiogroup" aria-label="Hoodie, cards, or both">
+                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="hoodie" role="radio" aria-checked="true">Hoodie</button>
+                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="cards" role="radio" aria-checked="false">Cards</button>
+                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="both" role="radio" aria-checked="false">Both</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2689,7 +2727,7 @@
         <img class="hs-mp-slab289" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case" loading="lazy" decoding="async">
       </div>
       <p>Four cards of one play — plus the only Crown 1/1 that will ever be issued for it.</p>
-      <p class="hs-mp-prices289">Moment Pack $49.99 · Pack + Crown 1/1 $99.99 · Crown 1/1 only $64.99</p>
+      <p class="hs-mp-prices289">Moment Pack $49.99 · Crown 1/1 only $64.99 · Pack + Crown 1/1 $99.99</p>
       <button type="button" class="hfc-cta hs-mp-cta289" onclick="mpStorePick289()">Pick your play →</button>
       <p class="hs-mp-sample289">Sample designs: Kameron A. — Walk-off Winner</p>
     </div>
@@ -3021,14 +3059,14 @@
           <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
           <span class="hf-mp-opt-price287">$49.99</span>
         </button>
-        <button type="button" class="hf-mp-opt287" data-mp-opt289="packcrown" role="radio" aria-checked="false">
-          <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
-          <span class="hf-mp-opt-price287">$99.99</span>
-        </button>
         <button type="button" class="hf-mp-opt287" data-mp-opt289="crown" role="radio" aria-checked="false">
           <img class="hf-mp-slab287" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
           <span class="hf-mp-opt-main287"><b>Crown Edition 1/1 only</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
           <span class="hf-mp-opt-price287">$64.99</span>
+        </button>
+        <button type="button" class="hf-mp-opt287" data-mp-opt289="packcrown" role="radio" aria-checked="false">
+          <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+          <span class="hf-mp-opt-price287">$99.99</span>
         </button>
       </div>
       <p class="hf-mp-claimed287" id="mpSheetClaimed289" hidden>The Crown for this play has already been claimed.</p>
@@ -3172,6 +3210,6 @@
   </div>
 </div>
 
-<script src="app.js?v=291"></script>
+<script src="app.js?v=292"></script>
 </body>
 </html>

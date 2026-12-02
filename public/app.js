@@ -7295,6 +7295,26 @@ function hfMpActive287() {
 function hfMpPack287() { return hfState.mpOption287 !== "crown"; }
 function hfMpCrownSel287() { return hfState.mpOption287 !== "pack"; }
 function hfMpCrownPrice287() { return hfMpPack287() ? HF_CROWN_PRICE287 : HF_CROWN_STANDALONE287; }
+/* Round 292 (2026-12-02, Emil): the Hoodie · Cards · Both
+   selector. The mode is a VIEW over the Round 287 state —
+   never a second state: no cards in the order (mpAdded287
+   false) is Hoodie; a pick with mpCardsOnly287 is Cards;
+   a pick without it is Both (the cards ride with the
+   hoodie). hfMpSetMode292 is the one writer both selector
+   surfaces call: →Hoodie clears the pick (the Round 287
+   Remove reset); entering Cards or Both with nothing
+   picked defaults the pick to the pack alone; Cards ↔ Both
+   keeps the picked option. In Cards and Both one option
+   is always in — the mode IS the commitment the old
+   fulfillment radios asked for after the pick. */
+function hfMpMode292() { return !hfState.mpAdded287 ? "hoodie" : (hfState.mpCardsOnly287 ? "cards" : "both"); }
+function hfMpCardsTotal292() { return (hfMpPack287() ? HF_MP_PRICE287 : 0) + (hfMpCrownSel287() ? hfMpCrownPrice287() : 0); }
+function hfMpSetMode292(mode) {
+  if (mode === "cards") { if (!hfState.mpAdded287) hfState.mpOption287 = "pack"; hfState.mpAdded287 = true; hfState.mpCardsOnly287 = true; }
+  else if (mode === "both") { if (!hfState.mpAdded287) hfState.mpOption287 = "pack"; hfState.mpAdded287 = true; hfState.mpCardsOnly287 = false; }
+  else { hfState.mpAdded287 = false; hfState.mpOption287 = "pack"; hfState.mpCardsOnly287 = false; }
+  hfMpSync287();
+}
 function hfMpValidate287() {
   // The cards-only send's whole gate: a real play and the
   // guardian email. The hoodie gates (hfValidateOrder206) do
@@ -7329,8 +7349,6 @@ function hfMpSync287() {
     else b.removeAttribute("disabled");
   });
   const claimedNote = $("#hfMpClaimed287"); if (claimedNote) claimedNote.hidden = !crownClaimed;
-  const rH = $("#hfMpWithHoodie287"); if (rH) rH.checked = !hfState.mpCardsOnly287;
-  const rC = $("#hfMpCardsOnly287"); if (rC) rC.checked = !!hfState.mpCardsOnly287;
   const shipNote = $("#hfMpShipNote287");
   if (shipNote) shipNote.textContent = cardsOnly ? "Ships on its own — no hoodie in this order." : "Ships in the same box as the hoodie.";
   // Round 288: the totals are painted on EVERY sync as a pure
@@ -7390,6 +7408,34 @@ function hfMpSync287() {
     else b.removeAttribute("disabled");
   });
   const bClaimed291 = $("#hfMpBuildClaimed291"); if (bClaimed291) bClaimed291.hidden = !crownClaimed;
+  // Round 292: the mode surfaces paint from the same raw
+  // state in the same sync — both Hoodie · Cards · Both
+  // selectors (build page + Review card), the build page's
+  // price line, the Review button's label, and the build
+  // section's ship sentence + helper note. Like the build
+  // options above, these read the RAW pick, not this card's
+  // `added`: the mode is chosen on the build page, in
+  // browse sessions included, long before this card is
+  // live. The price line is a pure function of (mode,
+  // picked option): Hoodie is the standing "$110 · Made to
+  // order"; Cards is the option's own price; Both is the
+  // hoodie plus the option. The Review button is "Review
+  // My Order" only in Cards mode — a cards-only order has
+  // no hoodie to review.
+  const mode292 = hfMpMode292();
+  $$("[data-mp-mode292]").forEach((b) => {
+    const sel = b.dataset.mpMode292 === mode292;
+    b.classList.toggle("sel", sel);
+    b.setAttribute("aria-checked", sel ? "true" : "false");
+  });
+  const priceLine292 = $("#hfPriceTop222");
+  if (priceLine292) priceLine292.textContent = mode292 === "hoodie" ? "$110 · Made to order" : mode292 === "cards" ? "$" + hfMpCardsTotal292().toFixed(2) + " · Cards only" : "$" + (110 + hfMpCardsTotal292()).toFixed(2) + " · Hoodie + cards";
+  const reviewBtn292 = $("#hfReviewBtn215");
+  if (reviewBtn292) reviewBtn292.textContent = mode292 === "cards" ? "Review My Order ›" : "Review My Hoodie ›";
+  const bShip292 = $("#hfMpBuildShip292");
+  if (bShip292) bShip292.textContent = mode292 === "cards" ? "Ships on its own — no hoodie in this order." : "Ships in the same box as the hoodie.";
+  const bNote292 = $("#hfMpBuildNote292");
+  if (bNote292) bNote292.textContent = mode292 === "cards" ? "Cards only — one option is always in; tap another to switch it." : "Optional — tap an option to add it to this hoodie order; tap it again to leave it out.";
 }
 (function wireHf287() {
   const add = $("#hfMpAdd287");
@@ -7402,10 +7448,15 @@ function hfMpSync287() {
     hfState.mpAdded287 = true;
     hfMpSync287();
   }));
-  const rH = $("#hfMpWithHoodie287");
-  if (rH) rH.addEventListener("change", () => { hfState.mpCardsOnly287 = false; hfMpSync287(); });
-  const rC = $("#hfMpCardsOnly287");
-  if (rC) rC.addEventListener("change", () => { hfState.mpCardsOnly287 = true; hfMpSync287(); });
+})();
+/* Round 292: the Hoodie · Cards · Both selectors — one
+   control on the build page, one mirrored on the Review
+   card where the Round 287 fulfillment radios stood. Both
+   write through hfMpSetMode292 and both paint in
+   hfMpSync287, so a mode change on either surface is the
+   same state change. */
+(function wireHf292() {
+  $$("[data-mp-mode292]").forEach((b) => b.addEventListener("click", () => { hfMpSetMode292(b.dataset.mpMode292 || "hoodie"); }));
 })();
 /* Round 291 (2026-12-02, Emil): the build page's Moment Pack
    options write the SAME state the Review card reads — there
@@ -7418,12 +7469,23 @@ function hfMpSync287() {
    option change is never corrupted or resurrected here).
    Tapping the picked option again leaves the pack out
    entirely, mirroring the Review card's Remove (the pick
-   resets to the pack, the mode to with-hoodie). */
+   resets to the pack, the mode to with-hoodie).
+   →292: the Hoodie · Cards · Both selector now owns the
+   mode on BOTH surfaces — a build tap made while Cards is
+   the standing mode switches the option inside cards-only
+   instead of clearing it to with-hoodie (see wireHf291). */
 (function wireHf291() {
   $$("#hfMpBuildOptions291 [data-mp-opt291]").forEach((b) => b.addEventListener("click", () => {
     if (b.hasAttribute("disabled")) return;
     const opt = b.dataset.mpOpt291 || "pack";
-    if (hfState.mpAdded287 && hfState.mpOption287 === opt) {
+    // Round 292: in Cards mode a tap SWITCHES the option —
+    // one option is always in, so the picked option cannot
+    // be tapped back out here (leaving the cards out is the
+    // selector's Hoodie position). Every other mode keeps
+    // the Round 291 tap / tap-again-to-leave-it-out rule.
+    if (hfMpMode292() === "cards") {
+      hfState.mpOption287 = opt; hfState.mpAdded287 = true;
+    } else if (hfState.mpAdded287 && hfState.mpOption287 === opt) {
       hfState.mpAdded287 = false; hfState.mpOption287 = "pack"; hfState.mpCardsOnly287 = false;
     } else {
       hfState.mpOption287 = opt; hfState.mpAdded287 = true; hfState.mpCardsOnly287 = false;
@@ -7883,7 +7945,10 @@ window.mpStorePick289 = () => {
     // there is one generation path.)
     // Round 222: the size gate — no size is preselected, so
     // Review holds here with a clear prompt until one is tapped.
-    if (!hfState.size) {
+    // Round 292: the gate stands down in Cards mode — size is
+    // a hoodie concept, and a cards-only order has no hoodie
+    // to size (its Review is reached with no size picked).
+    if (!hfState.size && hfMpMode292() !== "cards") {
       const m = $("#hfSizeMsg222");
       if (m) { m.textContent = "Pick a size first — tap one above, then Review."; m.hidden = false; }
       const sz = $("#hfSizes");
