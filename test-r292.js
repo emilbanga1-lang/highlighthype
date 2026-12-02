@@ -34,7 +34,19 @@
    newest nightly backup's DB in a throwaway DATA_DIR —
    the backup itself is never the server's DB. The video /
    AI pipeline stays off (HH_NO_* kill switches, blank
-   keys). */
+   keys).
+   →293 retargets (2026-12-02, Emil's mock): the build
+   section's standalone showcase figure is GONE (the slab
+   stands large in the Crown option row; the showcase
+   survives on the Review card only, so the document count
+   drops 2 → 1 and C1's build-showcase reads become a
+   build-absence read); the build price line's element now
+   carries the sticky bar's Subtotal amount, so every
+   price-line expectation below is the bare amount
+   ($110.00 / $49.99 / $99.99 / $159.99 / $174.99 /
+   $209.99); the Review button reads "Review order" in
+   every mode, superseding the mode-split labels. The new
+   layout itself is covered by test-r293.js. */
 
 import fs from "node:fs";
 import os from "node:os";
@@ -83,9 +95,9 @@ try {
 
   /* ---------- A. statics: pins + shipped markup / code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=292"'), "A: app.js pin is v292");
-  assert(home.includes('href="styles.css?v=292"'), "A: styles pin is v292");
-  assert((home.match(/class="hf-mp-crown292"/g) || []).length === 2, "A: the Crown showcase shipped on exactly two surfaces (build section + Review card)");
+  assert(home.includes('src="app.js?v=293"'), "A: app.js pin is v292");
+  assert(home.includes('href="styles.css?v=293"'), "A: styles pin is v292");
+  assert((home.match(/class="hf-mp-crown292"/g) || []).length === 1, "A: →293 the Crown showcase stands on the Review card only (the build section's figure moved into the Crown row)");
   assert(home.includes("Crown Edition 1/1 — sample, in its slab case"), "A: the showcase caption labels the slab a sample");
   assert(home.includes('id="hfMpBuildMode292"') && home.includes('id="hfMpModeSegReview292"'), "A: both Hoodie · Cards · Both selectors shipped");
   assert(home.includes('data-mp-mode292="hoodie"') && home.includes('data-mp-mode292="cards"') && home.includes('data-mp-mode292="both"'), "A: the selector carries its three modes");
@@ -98,7 +110,7 @@ try {
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function hfMpMode292") && appSrc.includes("function hfMpSetMode292") && appSrc.includes("function hfMpCardsTotal292"), "A: the mode is derived from the Round 287 state (hfMpMode292) with one writer (hfMpSetMode292)");
   assert(appSrc.includes('hfMpMode292() !== "cards"'), "A: the Review gate's size check stands down in Cards mode");
-  assert(appSrc.includes('"Review My Order ›"') && appSrc.includes('" · Cards only"') && appSrc.includes('" · Hoodie + cards"'), "A: the button label + price-line wordings shipped");
+  assert(appSrc.includes('"Review order ›"') && appSrc.includes("subtotal293"), "A: →293 the sticky bar's fixed Review-order label + Subtotal painting shipped (supersedes the mode-split labels + worded price line)");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes(".hf-mp-crown292 img{") && cssSrc.includes(".hf-mp-mode-btn292.sel{"), "A: the showcase + selector rules shipped in styles.css");
 
@@ -179,10 +191,10 @@ try {
   /* C1. from play 71 — the showcase, the option order, the Hoodie default. */
   await openStudio292(71);
   const c1a = await snap292();
-  assert(c1a.buildCrown.present && c1a.buildCrown.visible && c1a.buildCrown.w >= 100, "C1: the build page's Crown showcase stands large under the fan (rendered width " + c1a.buildCrown.w + "px, not the 40px option thumbnail)");
-  assert(c1a.buildCrown.cap.includes("Crown Edition 1/1 — sample, in its slab case"), "C1: the showcase caption labels the slab a sample");
+  assert(!c1a.buildCrown.present, "C1: →293 the build section carries NO standalone Crown showcase figure (the slab stands large in the Crown option row — test-r293.js)");
+  assert(c1a.revCrown.present, "C1: →293 the Review card keeps its Crown showcase figure");
   assert(JSON.stringify(c1a.buildOrder) === '["pack","crown","packcrown"]', "C1: the build options render pack · Crown only · pack + Crown");
-  assert(c1a.buildMode === "hoodie" && c1a.priceLine === "$110 · Made to order" && c1a.reviewBtn.startsWith("Review My Hoodie"), "C1: the default is Hoodie — the selector on Hoodie, the standing $110 line, the Hoodie button label");
+  assert(c1a.buildMode === "hoodie" && c1a.priceLine === "$110.00" && c1a.reviewBtn.startsWith("Review order"), "C1: the default is Hoodie — the selector on Hoodie, the standing $110 line, the Hoodie button label");
   await page.locator('#hfSizes [data-hf-size="YM"]').click();
   await toReview292();
   await page.locator("#hfMpAdd287").click();
@@ -205,7 +217,7 @@ try {
   await page.locator('#hfMpBuildMode292 [data-mp-mode292="cards"]').click();
   const c2a = await snap292();
   assert(c2a.browse && c2a.size === "" && c2a.mpAdded && c2a.mpCardsOnly && c2a.mpOption === "pack", "C2: Cards from browse with NO size picked — the pack defaults in, cards-only stands in the shared state");
-  assert(c2a.buildMode === "cards" && c2a.buildSel.pack && c2a.priceLine === "$49.99 · Cards only" && c2a.reviewBtn.startsWith("Review My Order"), "C2: the selector shows Cards, the price line reads the pack's $49.99 as Cards only, the button reads Review My Order");
+  assert(c2a.buildMode === "cards" && c2a.buildSel.pack && c2a.priceLine === "$49.99" && c2a.reviewBtn.startsWith("Review order"), "C2: the selector shows Cards, the price line reads the pack's $49.99 as Cards only, the button reads Review My Order");
   assert(c2a.buildShip.includes("Ships on its own"), "C2: the build section's ship sentence follows the mode (no hoodie in this order)");
   await page.locator("#hfReviewBtn215").click();
   await pickAtGate292(71);
@@ -220,10 +232,10 @@ try {
   await openStudio292(71);
   await page.locator('#hfMpBuildMode292 [data-mp-mode292="both"]').click();
   const c3a = await snap292();
-  assert(c3a.buildMode === "both" && c3a.mpOption === "pack" && c3a.priceLine === "$159.99 · Hoodie + cards", "C3: entering Both defaults to the pack — the line reads the combined $159.99");
+  assert(c3a.buildMode === "both" && c3a.mpOption === "pack" && c3a.priceLine === "$159.99", "C3: entering Both defaults to the pack — the line reads the combined $159.99");
   await page.locator("#hfMpBuildOptPackCrown291").click();
   const c3b = await snap292();
-  assert(c3b.priceLine === "$209.99 · Hoodie + cards" && c3b.reviewBtn.startsWith("Review My Hoodie"), "C3: Both + the combo — the line reads $209.99 and the button stays Review My Hoodie");
+  assert(c3b.priceLine === "$209.99" && c3b.reviewBtn.startsWith("Review order"), "C3: Both + the combo — the line reads $209.99 and the button stays Review My Hoodie");
   await page.locator('#hfSizes [data-hf-size="YM"]').click();
   await toReview292();
   const c3c = await snap292();
@@ -231,11 +243,11 @@ try {
   await toBuild292();
   await page.locator('#hfMpBuildMode292 [data-mp-mode292="cards"]').click();
   const c3d = await snap292();
-  assert(c3d.mpOption === "packcrown" && c3d.priceLine === "$99.99 · Cards only", "C3: Both → Cards keeps the combo picked — the line drops to the cards-only $99.99");
+  assert(c3d.mpOption === "packcrown" && c3d.priceLine === "$99.99", "C3: Both → Cards keeps the combo picked — the line drops to the cards-only $99.99");
   await page.locator('#hfMpBuildMode292 [data-mp-mode292="both"]').click();
   await page.locator("#hfMpBuildOptCrown291").click();
   const c3e = await snap292();
-  assert(c3e.priceLine === "$174.99 · Hoodie + cards" && c3e.mpOption === "crown", "C3: back to Both, Crown only picked — the line reads $174.99");
+  assert(c3e.priceLine === "$174.99" && c3e.mpOption === "crown", "C3: back to Both, Crown only picked — the line reads $174.99");
   await toReview292();
   const c3f = await snap292();
   assert(c3f.grand === "$174.99" && c3f.crownRow && !c3f.packRow, "C3: Review totals Both + Crown only at $174.99, Crown line only");
@@ -245,7 +257,7 @@ try {
   await page.locator('#hfMpBuildMode292 [data-mp-mode292="hoodie"]').click();
   const c4a = await snap292();
   assert(!c4a.mpAdded && !c4a.buildSel.pack && !c4a.buildSel.crown && !c4a.buildSel.packcrown && c4a.buildMode === "hoodie", "C4: switching to Hoodie clears the card pick entirely");
-  assert(c4a.priceLine === "$110 · Made to order" && c4a.reviewBtn.startsWith("Review My Hoodie"), "C4: the price line + button return to the hoodie alone");
+  assert(c4a.priceLine === "$110.00" && c4a.reviewBtn.startsWith("Review order"), "C4: the price line + button return to the hoodie alone");
   await toReview292();
   const c4b = await snap292();
   assert(c4b.grand === "$110.00" && !c4b.packRow && !c4b.crownRow, "C4: Review is back to the hoodie alone — $110.00, no card lines (real visibility)");
@@ -255,14 +267,14 @@ try {
   assert(c4c.revMode === "both" && c4c.mpOption === "pack" && c4c.grand === "$159.99", "C4: picking Both at Review defaults the pack in — $159.99");
   await toBuild292();
   const c4d = await snap292();
-  assert(c4d.buildMode === "both" && c4d.buildSel.pack && c4d.priceLine === "$159.99 · Hoodie + cards", "C4: the build page reflects the Review-side mode change (one shared state)");
+  assert(c4d.buildMode === "both" && c4d.buildSel.pack && c4d.priceLine === "$159.99", "C4: the build page reflects the Review-side mode change (one shared state)");
 
   /* C5. the claimed play in Cards mode — Crown stood down, the pack stands. */
   await openStudio292(claimedId);
   await page.locator('#hfMpBuildMode292 [data-mp-mode292="cards"]').click();
   const c5a = await snap292();
   assert(c5a.buildDis.packcrown && c5a.buildDis.crown && !c5a.buildDis.pack && c5a.buildClaimed, "C5: for a claimed play both Crown options are disabled in Cards mode, the claimed note shows, the pack is not disabled");
-  assert(c5a.mpOption === "pack" && c5a.priceLine === "$49.99 · Cards only" && c5a.size === "", "C5: Cards defaults to the pack at $49.99 — and still no size has been picked");
+  assert(c5a.mpOption === "pack" && c5a.priceLine === "$49.99" && c5a.size === "", "C5: Cards defaults to the pack at $49.99 — and still no size has been picked");
   await toReview292();
   const c5b = await snap292();
   assert(c5b.review && c5b.grand === "$49.99" && c5b.ship === "Calculated at checkout" && c5b.revClaimed && !c5b.crownRow && c5b.revMode === "cards", "C5: Review is reached with no size — the cards-only pack at $49.99 with the claimed note, no Crown line");

@@ -33,7 +33,14 @@
    Fixture discipline (house standard): a COPY of the newest
    nightly backup's DB in a throwaway DATA_DIR — the backup
    itself is never the server's DB. The video / AI pipeline
-   stays off (HH_NO_* kill switches, blank keys). */
+   stays off (HH_NO_* kill switches, blank keys).
+   →293 retargets (2026-12-02, Emil's mock): the build
+   section's fan strip became the pack option's 2×2 grid —
+   the fan reads below now read the grid (same four sample
+   images, same count); the pack-option clicks aim at the
+   option's head row, because the button's center now lands
+   on the grid (a card tap enlarges instead of picking —
+   the new layout is covered by test-r293.js). */
 
 import fs from "node:fs";
 import os from "node:os";
@@ -82,19 +89,19 @@ try {
 
   /* ---------- A. static: pins + shipped markup / code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=291"'), "A: app.js pin is v291");
-  assert(home.includes('href="styles.css?v=291"'), "A: styles pin is v291");
+  assert(home.includes('src="app.js?v=293"'), "A: app.js pin is v291");
+  assert(home.includes('href="styles.css?v=293"'), "A: styles pin is v291");
   assert(home.includes('id="hfMpBuild291"') && home.includes('id="hfMpBuildOptions291"'), "A: the build-page Moment Pack section shipped");
   assert(home.includes("Moment Pack — cards of this play") && home.includes('data-mp-opt291="pack"') && home.includes('data-mp-opt291="packcrown"') && home.includes('data-mp-opt291="crown"'), "A: the section's heading + three options shipped");
   assert(home.includes('id="hfMpBuildAdded291"') && home.includes('id="hfMpBuildClaimed291"') && home.includes("The Crown for this play has already been claimed."), "A: the section's ADDED chip + claimed note shipped");
-  assert(home.indexOf('data-hf-step256="size"') > -1 && home.indexOf('id="hfMpBuild291"') > home.indexOf('data-hf-step256="size"') && home.indexOf('id="hfMpBuild291"') < home.indexOf('class="hf-pane-foot260"'), "A: the section stands after Step 5 (Size) and before the pane's foot (price / Review button)");
+  assert(home.indexOf('data-hf-step256="size"') > -1 && home.indexOf('id="hfMpBuild291"') > home.indexOf('data-hf-step256="size"') && home.indexOf('id="hfMpBuild291"') < home.indexOf('hf-pane-foot260'), "A: the section stands after Step 5 (Size) and before the pane's foot (price / Review button) — →293: the foot's class list gained hf-stickybar293, so the search drops the closing quote");
   assert((home.match(/class="hf-sec260" data-hf-step256=/g) || []).length === 5, "A: the five numbered step sections are untouched (the Moment Pack block is not a numbered step)");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert((appSrc.match(/\$\$\("#hfMpBuildOptions291 \[data-mp-opt291\]"\)/g) || []).length >= 2, "A: hfMpSync287 paints the build options and wireHf291 wires them (one state, two surfaces)");
   assert(appSrc.includes("mpAdded: hfState.mpAdded287, mpOption: hfState.mpOption287, mpCardsOnly: hfState.mpCardsOnly287"), "A: the Round 281 gate snapshot carries the Moment Pack pick");
   assert(appSrc.includes("if (keep.mpAdded) { hfState.mpAdded287 = true; hfState.mpOption287 = keep.mpOption || \"pack\";"), "A: the attach restores the Moment Pack pick after the re-seed");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  assert(cssSrc.includes(".hf-mp-fan291{"), "A: the R291 fan rule shipped (its own class — the R287 fan count never merges)");
+  assert(cssSrc.includes(".hf-mp-grid293{"), "A: →293 the build grid rule shipped (the R291 fan retired into the pack option's 2×2 grid)");
 
   /* ---------- B. fixture: a fresh play with a claimed Crown ---------- */
   const up = await api291("POST", "/api/highlights", { title: "Claimed Crown Play", sport: "baseball", division: "boys", playerName: "Test Kid", videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", guardianConsent: "true", notifyEmail: "claimed291@example.com" });
@@ -127,8 +134,8 @@ try {
     const dis = (s) => { const el = document.querySelector(s); return !!el && el.hasAttribute("disabled"); };
     return {
       product: V("#hfProduct215"), review: V("#hfReview215"),
-      buildFanImgs: document.querySelectorAll("#hfMpBuild291 .hf-mp-fan291 img").length,
-      buildFanVisible: V("#hfMpBuild291 .hf-mp-fan291 img"),
+      buildFanImgs: document.querySelectorAll("#hfMpBuild291 .hf-mp-grid293 img").length,
+      buildFanVisible: V("#hfMpBuild291 .hf-mp-grid293 img"),
       buildSlab: !!document.querySelector('#hfMpBuildOptCrown291 img[src="/mp-sample-crown.jpg"]'),
       buildSampleLabel: T("#hfMpBuild291 .hf-mp-sample287"),
       buildPrices: ["#hfMpBuildOptPack291", "#hfMpBuildOptPackCrown291", "#hfMpBuildOptCrown291"].map((s) => T(s)),
@@ -168,8 +175,8 @@ try {
   /* C1. entered from play 71 — the section's content + default state. */
   await openStudio291(71);
   const c1 = await snap291();
-  assert(c1.product && c1.buildFanImgs === 4 && c1.buildFanVisible, "C1: the build page shows the four Kameron sample designs, visible");
-  assert(c1.buildSlab && c1.buildSampleLabel === "Sample designs", "C1: the Crown slab rides the Crown option and the fan is labeled “Sample designs”");
+  assert(c1.product && c1.buildFanImgs === 4 && c1.buildFanVisible, "C1: the build page shows the four Kameron sample designs, visible (→293: in the pack option's 2×2 grid)");
+  assert(c1.buildSlab && c1.buildSampleLabel === "Sample designs", "C1: the Crown slab rides the Crown option and the samples are labeled “Sample designs”");
   assert(c1.buildPrices[0].includes("$49.99") && c1.buildPrices[1].includes("$99.99") && c1.buildPrices[2].includes("$64.99"), "C1: the three options carry their prices ($49.99 / $99.99 / $64.99)");
   assert(c1.buildPrices[1].includes("Only one authenticated Crown will ever be issued for this play.") && c1.buildPrices[2].includes("Only one authenticated Crown will ever be issued for this play."), "C1: the authenticated-Crown line stands on both Crown options");
   assert(!c1.buildSel.pack && !c1.buildSel.packcrown && !c1.buildSel.crown && !c1.mpAdded && !c1.buildChip, "C1: the default is nothing selected — no option lit, no ADDED chip");
@@ -179,7 +186,7 @@ try {
   await page.evaluate(() => window.openHfStudio281());
   await page.waitForFunction(() => hfState.browse281 === true && hfState.frozen && !!hfState.printDataUrl, null, { timeout: 40000 });
   const c2a = await snap291();
-  assert(c2a.browse && c2a.buildFanVisible, "C2: browse mode (no play attached) — the build section stands with the samples visible");
+  assert(c2a.browse && c2a.buildFanVisible, "C2: browse mode (no play attached) — the build section stands with the samples visible (→293: the grid)");
   await page.locator("#hfMpBuildOptPackCrown291").click();
   const c2b = await snap291();
   assert(c2b.buildSel.packcrown && c2b.mpAdded && c2b.mpOption === "packcrown" && c2b.buildChip, "C2: tapping pack + Crown on the build page selects it in the shared state — no play was picked");
@@ -192,13 +199,13 @@ try {
 
   /* C3. entered from a play — the pack alone, then un-picked on the build page. */
   await openStudio291(71);
-  await page.locator("#hfMpBuildOptPack291").click();
+  await page.locator("#hfMpBuildOptPack291 .hf-mp-opt-head293").click(); /* →293: the head row — the button center is the grid now */
   await page.locator('#hfSizes [data-hf-size="YM"]').click();
   await toReview291();
   const c3a = await snap291();
   assert(c3a.grand === "$159.99" && c3a.packRow && !c3a.crownRow && c3a.revSel.pack, "C3: a build-page pack pick totals $159.99 on Review, pack line only");
   await toBuild291();
-  await page.locator("#hfMpBuildOptPack291").click();
+  await page.locator("#hfMpBuildOptPack291 .hf-mp-opt-head293").click(); /* →293: the head row — the button center is the grid now */
   const c3b = await snap291();
   assert(!c3b.mpAdded && !c3b.buildSel.pack && !c3b.buildChip, "C3: tapping the picked option again on the build page leaves the pack out");
   await toReview291();
@@ -219,7 +226,7 @@ try {
   const c5a = await snap291();
   assert(c5a.buildDis.packcrown && c5a.buildDis.crown && !c5a.buildDis.pack, "C5: for a claimed play both Crown options are disabled on the build page; the pack is not");
   assert(c5a.buildClaimed, "C5: the claimed note shows on the build page");
-  await page.locator("#hfMpBuildOptPack291").click();
+  await page.locator("#hfMpBuildOptPack291 .hf-mp-opt-head293").click(); /* →293: the head row — the button center is the grid now */
   await page.locator('#hfSizes [data-hf-size="YM"]').click();
   await toReview291();
   const c5b = await snap291();
