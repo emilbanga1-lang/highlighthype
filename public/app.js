@@ -1574,6 +1574,35 @@ function bindTileGate233(root) {
    reach this renderer (the contest query excludes them,
    renderFame filters them), and the standing rule is
    samples get no vote affordance (Round 108). */
+/* Round 297 (2026-12-02, Emil): the Hall of Fame row's
+   champion marker. R296's live verification found the Fame
+   board's rows carried no crown at all — Kameron's row read
+   name / title / 14 votes while his play page wore the
+   "Hype of the Month · November 2026" crown — and now that
+   the board DEFAULTS to Hall of Fame in a thin month, the
+   champion's row must read as the champion. The marker is
+   the play's MONTHLY crowns only (play_crowns also holds
+   Daily Winner crowns, which are not what this board
+   celebrates), in crownsHtml105's compact language: the
+   latest crown as a .crown-chip with the CROWN227 icon,
+   plus the "+N more" chip when the play holds further
+   monthly crowns. The payload's crowns arrive latest-first
+   (crownsFor105 orders by id DESC — the same order
+   crownsHtml105 reads), so the first monthly entry is the
+   latest. It rides the row's meta line inline, beside the
+   moment chip — no new line, the row's rhythm untouched.
+   Fame rows ONLY: fameRowHtml134 renders it when the
+   caller passes opts.fame297 (renderFame and renderHomeLb230's
+   fame tab do; the Month boards never pass it), so a This
+   Month row stays exactly as it was even for a play that
+   also holds a crown. */
+function fameCrownHtml297(h) {
+  if (!h || !Array.isArray(h.crowns)) return "";
+  const monthly297 = h.crowns.filter((c) => c && c.kind === "monthly");
+  if (!monthly297.length) return "";
+  const more297 = monthly297.length > 1 ? ` <span class="crown-chip crown-more">+${monthly297.length - 1} more</span>` : "";
+  return `<span class="crown-chip fame-crown297">${CROWN227} ${esc(monthly297[0].title)}</span>${more297}`;
+}
 function fameRowHtml134(h, i, opts = {}) {
   const name = firstNameOf(h);
   const poster = posterUrlFor134(h);
@@ -1599,10 +1628,13 @@ function fameRowHtml134(h, i, opts = {}) {
   const pill220 = h.isSample
     ? `<span class="fame-votes-pill134">Vote · ${h.voteCount} vote${h.voteCount === 1 ? "" : "s"}</span>`
     : `<button type="button" class="fame-votes-pill134 fame-vote-btn220${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)" onkeydown="event.stopPropagation()">${h.hasVoted ? "Voted" : "Vote"} · ${h.voteCount} vote${h.voteCount === 1 ? "" : "s"}</button>`;
+  /* Round 297: the champion marker, Hall of Fame rows only
+     (opts.fame297 — see fameCrownHtml297 above). */
+  const crown297 = opts && opts.fame297 && typeof fameCrownHtml297 === "function" ? fameCrownHtml297(h) : "";
   return `<div class="fame-row${i === 0 ? " top" : ""}" data-tile-id="${h.id}" role="button" tabindex="0" title="See this play's card" onclick="${tap134}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${tap134}}">
       <span class="fame-rank">${i + 1}</span>
       <span class="fame-thumb fame-thumb134">${thumb}</span>
-      <div class="fame-info"><h4>${esc(name ? `${name} · ` : "")}${esc(shortTitle(h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}</p>${pill220}</div>
+      <div class="fame-info"><h4>${esc(name ? `${name} · ` : "")}${esc(shortTitle(h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}${crown297 ? ` · ${crown297}` : ""}</p>${pill220}</div>
     </div>`;
 }
 function renderFame() {
@@ -1622,7 +1654,7 @@ function renderFame() {
      (renderHomeLb230 computes the same ranking). Guarded write:
      a no-op in the shipped page; the computation above stays
      for its other readers. */
-  const flEl232 = $("#fameList"); if (flEl232) flEl232.innerHTML = ranked.length ? ranked.map((h, i) => fameRowHtml134(h, i)).join("") : `<p style="color:var(--muted)">${rankedAll.length ? "No plays in this sport yet — try All Sports." : "No plays yet — the Hall of Fame fills in as plays are posted and voted on."}</p>`;
+  const flEl232 = $("#fameList"); if (flEl232) flEl232.innerHTML = ranked.length ? ranked.map((h, i) => fameRowHtml134(h, i, { fame297: true })).join("") : `<p style="color:var(--muted)">${rankedAll.length ? "No plays in this sport yet — try All Sports." : "No plays yet — the Hall of Fame fills in as plays are posted and voted on."}</p>`;
 }
 /* Round 167 (2026-11-14): renderMine is GONE. It populated
    the "Athletes on the board" directory (#mineAthletes) that
@@ -15497,7 +15529,7 @@ function renderHomeLb230() {
        here, into the home section's own rows. */
     const rankedAll = homeLbFameRanked243();
     const ranked = lbFull240 ? rankedAll : rankedAll.slice(0, 3);
-    rows.innerHTML = ranked.length ? ranked.map((h, i) => fameRowHtml134(h, i, { home232: true })).join("") + homeLbTailHtml243(rankedAll.length, ranked.length) : `<p class="hlb230-empty">No plays yet — the Hall of Fame fills in as plays are posted and voted on.</p>`;
+    rows.innerHTML = ranked.length ? ranked.map((h, i) => fameRowHtml134(h, i, { home232: true, fame297: true })).join("") + homeLbTailHtml243(rankedAll.length, ranked.length) : `<p class="hlb230-empty">No plays yet — the Hall of Fame fills in as plays are posted and voted on.</p>`;
     homeLbSyncSection255(rankedAll.length > 0);
     return rankedAll.length > 0;
   }

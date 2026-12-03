@@ -5263,3 +5263,8 @@ body.hf-mp-zoom-open293{overflow:hidden}
 .hf-subtotal293{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
 .hf-subtotal-label293{font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .hf-subtotal-amt293{font-size:17px;font-weight:900;color:#e8d5a3}
+/* Round 297 (2026-12-02): the Hall of Fame row's champion
+   chip (fameCrownHtml297) rides the row's meta line — give
+   it the same 1px lift .fame-info gives the moment chip so
+   it sits on the text line, not under it. */
+.fame-info .fame-crown297{vertical-align:1px}
