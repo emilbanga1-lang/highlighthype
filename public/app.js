@@ -244,6 +244,31 @@ function prevPeriodOf(period) {
 function applyDefaultView() {
   if (!defaultViewPending) return;
   defaultViewPending = false;
+  /* Round 296 (2026-12-02, Emil): the homepage leaderboard's
+     default tab. homeLbTab230 starts every load on "month"
+     (This Month) — right for a live race, but in a fresh
+     month the board holds a single entry while the Hall of
+     Fame already has a crowned champion, and the thin board
+     reads as a dead site. The default is decided HERE, with
+     the rest of the landing decision (live data just landed,
+     the first render has not run): when this month's contest
+     has FEWER THAN 3 entries AND at least one crowned Hype of
+     the Month winner stands among the board's plays — a
+     monthly crown (play_crowns, R105) on a non-sample play,
+     read over the same ALL_PLAYS set renderFame ranks — the
+     leaderboard opens on Hall of Fame instead. Otherwise the
+     tab stays on This Month, exactly as before. A default
+     only: the toggle's own taps set the tab themselves, and
+     explicit landings (homeLbLanding232 — ?view=fame, the
+     feed's doors) run after this and still win. Guarded like
+     every cross-round state write in this file: a slice
+     without the R230 tab state keeps the month default. */
+  try {
+    const entries296 = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
+    const plays296 = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
+    const champion296 = plays296.some((h) => h && !h.isSample && Array.isArray(h.crowns) && h.crowns.some((c) => c && c.kind === "monthly"));
+    if (entries296.length < 3 && champion296) homeLbTab230 = "fame";
+  } catch (e) { /* the R230 leaderboard state is not initialized in this context — the This Month default stands */ }
   if (bootHashTarget) return;
   switchView((CONTEST.entries || []).length ? "month" : "all");
 }
