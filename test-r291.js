@@ -89,8 +89,8 @@ try {
 
   /* ---------- A. static: pins + shipped markup / code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=293"'), "A: app.js pin is v291");
-  assert(home.includes('href="styles.css?v=293"'), "A: styles pin is v291");
+  assert(home.includes('src="app.js?v=301"'), "A: app.js pin is v291");
+  assert(home.includes('href="styles.css?v=301"'), "A: styles pin is v291");
   assert(home.includes('id="hfMpBuild291"') && home.includes('id="hfMpBuildOptions291"'), "A: the build-page Moment Pack section shipped");
   assert(home.includes("Moment Pack — cards of this play") && home.includes('data-mp-opt291="pack"') && home.includes('data-mp-opt291="packcrown"') && home.includes('data-mp-opt291="crown"'), "A: the section's heading + three options shipped");
   assert(home.includes('id="hfMpBuildAdded291"') && home.includes('id="hfMpBuildClaimed291"') && home.includes("The Crown for this play has already been claimed."), "A: the section's ADDED chip + claimed note shipped");

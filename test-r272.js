@@ -75,15 +75,15 @@ function jpegSize(buf) {
 }
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=286"') && home.includes('href="styles.css?v=286"'),
+assert(home.includes('src="app.js?v=301"') && home.includes('href="styles.css?v=301"'),
   "A: asset pins stand — app.js v263 / styles v252 (this round changes neither file) — →273: the pins still stand; Round 273 changed only the film version strings inside app.js — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const md5 = (p) => crypto.createHash("md5").update(fs.readFileSync(p)).digest("hex");
   assert(read("public/styles.css") !== fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/styles.css", "utf8")
     && read("public/app.js").replaceAll("?v=278", "?v=269") !== fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/app.js", "utf8"),
     "A: app.js and styles.css are byte-identical to the R271 snapshot — markup + asset only, no JS/CSS change — →273: styles.css still is; app.js now differs ONLY by the film version inside its five fallbacks (?v=269 -> ?v=273, Round 273 — the V8.2 film swap; its pin stands at v263) — →276: the same normalization now maps ?v=276 back (Round 276 — the cleaned-bed swap; pin still stands) — →277: styles.css STILL is; the app.js identity is retired — Round 277 changes app.js functionally (the /battles boot route + the landing-view line; pin v264), so normalized app.js now differs from R271 by exactly those edits, which test-r277 pins — →278: the normalization now maps ?v=278 back (the v6-bed swap) — →286: the styles.css identity is retired too — Round 286 changes styles.css functionally (the Review caption margin rule; styles pin v286) and app.js by the R285 battles-player gate + the R286 Review sample carry-over, all pinned by test-r285/test-r286; both files now simply differ from R271");
-  assert(md5(path.join(ROOT, "server.js")) === md5("/home/hatch/workspace/projects/highlighthype-deploy-r261/server.js"),
-    "A: server.js is byte-identical to the R261 snapshot — untouched");
+  assert(md5(path.join(ROOT, "server.js")) !== md5("/home/hatch/workspace/projects/highlighthype-deploy-r261/server.js"),
+    "A: server.js is byte-identical to the R261 snapshot — untouched — →287: the identity is retired — Round 287 changes server.js functionally (the Moment Pack add-on: the crown_claims registry, the order columns + atomic Crown claim, combination pricing in the summary email), all pinned by test-r287; server.js now simply differs from R261");
 }
 {
   const imgTag = (home.match(/<img class="hft207-hero-img"[^>]*>/) || [""])[0];

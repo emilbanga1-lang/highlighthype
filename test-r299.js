@@ -43,6 +43,14 @@
    fame crownline copy is the visible one on its own line
    with the full title; the studio bar is fixed to the
    viewport bottom.
+   R301 ADDENDUM (2026-12-03): Round 301 supersedes this
+   round's desktop feed geometry (C4/C5/D) — the feed is
+   vertical now, the stage min(88vh, 920px), the card its
+   fill at height × 2/3 capped 600px wide, the next card
+   stacked below the stage instead of peeking at its right
+   edge, and the arrows stepping scrollTop. Those three
+   spots assert the R301 behavior now, each marked inline;
+   every other assertion in this suite is unmodified.
    Fixture discipline (house standard): a COPY of the
    2026-12-02 nightly backup's DB in a throwaway DATA_DIR
    — the backup itself is never the server's DB. The
@@ -96,8 +104,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=299"'), "A: app.js pin is v299");
-  assert(home.includes('href="styles.css?v=299"'), "A: styles pin is v299");
+  assert(home.includes('src="app.js?v=301"'), "A: app.js pin is v299");
+  assert(home.includes('href="styles.css?v=301"'), "A: styles pin is v299");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("Round 299"), "A: the Round 299 block shipped");
   assert(cssSrc.includes(".wrap{max-width:1180px}"), "A: the desktop column cap shipped (1180px at ≥1024)");
@@ -185,19 +193,27 @@ try {
     const img = cards[0].querySelector(".hfeed265-media img");
     return { w: r0.width, h: r0.height, cx: r0.left + r0.width / 2,
       fit: img ? getComputedStyle(img).objectFit : null,
-      peekL: r1.left, peekR: r1.right, trackR: tr.right };
+      nextTop: r1.top, trackBottom: tr.bottom };
   });
-  assert(Math.abs(feed.w - 480) <= 8, "C4 (1440): the feed card is 480px wide (got " + Math.round(feed.w) + ")");
-  assert(feed.h <= 0.80 * 900 + 2 && feed.h > feed.w, "C4 (1440): the feed card is portrait-bounded (height " + Math.round(feed.h) + " ≤ 80vh and > width " + Math.round(feed.w) + ")");
+  /* R301 supersedes R299's stage geometry: the desktop feed
+     is vertical now — the stage stands min(88vh, 920px) tall
+     (792 at this viewport) and the card fills it, its width
+     the height × 2/3 (528 here), capped at 600. */
+  assert(Math.abs(feed.h - 792) <= 6 && Math.abs(feed.w - feed.h * 2 / 3) <= 6, "C4 (1440): the feed card fills the R301 vertical stage (got " + Math.round(feed.w) + "×" + Math.round(feed.h) + ", stage 792 tall, width = height × 2/3)");
+  assert(feed.h > feed.w, "C4 (1440): the feed card is portrait (height " + Math.round(feed.h) + " > width " + Math.round(feed.w) + ")");
   assert(Math.abs(feed.cx - 720) <= 40, "C4 (1440): the first feed card is roughly centered (center " + Math.round(feed.cx) + " vs page center 720)");
   assert(feed.fit === "contain", "C4 (1440): the feed media letterboxes (object-fit \"" + feed.fit + "\")");
-  assert(feed.peekL < feed.trackR && feed.peekR > feed.trackR, "C4 (1440): the next card peeks — it starts inside the track (" + Math.round(feed.peekL) + " < " + Math.round(feed.trackR) + ") and extends past its right edge");
+  /* R301: no side peek anymore — the next card stacks BELOW
+     the stage, fully outside its box. */
+  assert(feed.nextTop >= feed.trackBottom - 1, "C4 (1440): the next card sits fully below the stage (top " + Math.round(feed.nextTop) + " ≥ stage bottom " + Math.round(feed.trackBottom) + ") — R301's vertical stack, no side peek");
 
-  const sl0 = await pageC.evaluate(() => document.querySelector("#homeFeedTrack265").scrollLeft);
+  /* R301: the arrow still navigates — along the vertical
+     axis now (scrollTop, not scrollLeft). */
+  const sl0 = await pageC.evaluate(() => document.querySelector("#homeFeedTrack265").scrollTop);
   await pageC.click("#homeFeedNext266");
   await sleep(700);
-  const sl1 = await pageC.evaluate(() => document.querySelector("#homeFeedTrack265").scrollLeft);
-  assert(sl1 > sl0 + 100, "C5 (1440): the feed's next arrow still navigates (scrollLeft " + Math.round(sl0) + " → " + Math.round(sl1) + ")");
+  const sl1 = await pageC.evaluate(() => document.querySelector("#homeFeedTrack265").scrollTop);
+  assert(sl1 > sl0 + 100, "C5 (1440): the feed's next arrow still navigates (scrollTop " + Math.round(sl0) + " → " + Math.round(sl1) + ")");
 
   await pageC.evaluate(() => window.switchView && switchView("all"));
   await pageC.waitForFunction(() => document.querySelectorAll("#allBoard .tile").length >= 4, null, { timeout: 20000 });
@@ -282,7 +298,10 @@ try {
     const r0 = document.querySelector("#homeFeedTrack265 .hfeed265-card").getBoundingClientRect();
     return { w: r0.width, h: r0.height };
   });
-  assert(Math.abs(feedD.h - 720) <= 4 && Math.abs(feedD.w - 480) <= 8, "D (1920): the feed card sits at its 480×720 cap (got " + Math.round(feedD.w) + "×" + Math.round(feedD.h) + ")");
+  /* R301 supersedes the 480×720 cap: at 1920×1080 the
+     vertical stage stands at its 920px cap and the card
+     fills it at the 600px width cap. */
+  assert(Math.abs(feedD.h - 920) <= 6 && Math.abs(feedD.w - 600) <= 8, "D (1920): the feed card sits at its R301 stage fill (got " + Math.round(feedD.w) + "×" + Math.round(feedD.h) + ", want 600×920)");
   const d75 = await rowGeom(pageD, 75);
   assert(!!d75 && d75.pillCx !== null && d75.pillCx > d75.rowLeft + (d75.rowW * 2) / 3, "D (1920): the fame Vote pill is in the row's right third");
   await ctxD.close();

@@ -39,6 +39,16 @@
    is full opacity, the card spans the track's content box
    as shipped; plus the R298 spot-checks (fame crownline
    on its own line; the studio bar fixed at the bottom).
+   R301 ADDENDUM (2026-12-03): Round 301 supersedes this
+   round's desktop treatment — the feed is vertical now,
+   so the clip window, the slivers and the dim this suite
+   was written to verify are GONE at ≥1024px, replaced by
+   the one-at-a-time vertical stage. Sections C and D
+   assert the R301 behavior now (each spot marked inline);
+   the statics in A still pass because the R300 block
+   remains in the file, stood down by R301's later block,
+   and section E (phone) is unmodified — below 1024px
+   R300's world is exactly what R301 kept.
    Fixture discipline (house standard): a COPY of the
    2026-12-02 nightly backup's DB in a throwaway DATA_DIR
    — the backup itself is never the server's DB, and the
@@ -92,8 +102,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=300"'), "A: app.js pin is v300");
-  assert(home.includes('href="styles.css?v=300"'), "A: styles pin is v300");
+  assert(home.includes('src="app.js?v=301"'), "A: app.js pin is v300");
+  assert(home.includes('href="styles.css?v=301"'), "A: styles pin is v300");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(cssSrc.includes("Round 300"), "A: the Round 300 block shipped");
@@ -138,28 +148,30 @@ try {
     return { h4Text: h4 ? h4.textContent.trim() : "", h4ClientH: h4 ? h4.clientHeight : 0, h4ScrollH: h4 ? h4.scrollHeight : 0,
       chips, visibleChips: chips.filter((c) => c.w > 0 && c.h > 0) };
   }, id);
-  /* The feed's geometry against the R300 window: the window
-     is the track's center ±308px; a card's VISIBLE width is
-     its rect intersected with that window (what the clip
-     actually paints). */
+  /* The feed's geometry against the R301 VERTICAL stage:
+     a card's VISIBLE height is its rect intersected with
+     the track's box (what the stage actually shows) —
+     under R301 a neighbor's visible height is 0: it waits
+     fully above or below the stage. (This helper measured
+     the R300 clip window's horizontal slivers until R301
+     superseded that geometry.) */
   const feedGeom = (page) => page.evaluate(() => {
     const track = document.querySelector("#homeFeedTrack265");
     const cards = [...track.querySelectorAll(".hfeed265-card")];
     const tr = track.getBoundingClientRect();
     const cx = tr.left + tr.width / 2;
-    const winL = cx - 308, winR = cx + 308;
-    const vis = (r) => Math.max(0, Math.min(r.right, winR) - Math.max(r.left, winL));
+    const visV = (r) => Math.max(0, Math.min(r.bottom, tr.bottom) - Math.max(r.top, tr.top));
     return {
       clip: getComputedStyle(track).clipPath,
-      trackCx: cx, winL, winR, scrollLeft: track.scrollLeft,
+      trackCx: cx, trackTop: tr.top, trackBottom: tr.bottom, trackLeft: tr.left, trackRight: tr.right, scrollTop: track.scrollTop,
       cards: cards.map((c) => {
         const r = c.getBoundingClientRect();
         return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height,
-          cx: r.left + r.width / 2, cy: r.top + r.height / 2, vis: vis(r),
+          cx: r.left + r.width / 2, cy: r.top + r.height / 2, visV: visV(r),
           op: parseFloat(getComputedStyle(c).opacity), on: c.classList.contains("hfeed265-on300") };
       }),
       endText: cards.length ? (cards[cards.length - 1].querySelector(".hfeed265-end-big") || {}).textContent || "" : "",
-      endBtn: (() => { const b = cards.length ? cards[cards.length - 1].querySelector(".hfeed265-end-btn") : null; if (!b) return null; const r = b.getBoundingClientRect(); return { left: r.left, right: r.right, w: r.width }; })(),
+      endBtn: (() => { const b = cards.length ? cards[cards.length - 1].querySelector(".hfeed265-end-btn") : null; if (!b) return null; const r = b.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width }; })(),
     };
   });
   const hitCard = (page, x, y) => page.evaluate(([hx, hy]) => {
@@ -169,16 +181,16 @@ try {
     return card ? cards.indexOf(card) : -1;
   }, [x, y]);
   /* The settle condition (probe-verified against this
-     fixture): under R299's padding formula the snap rest
-     for card w is exactly w * step — the padding percent
-     resolves against the wrap's content box while the
-     track bleeds 20px wider, and the two effects cancel.
-     The dot must agree with the scroll position. */
+     fixture): the snap rest for card w is exactly
+     w * step on the feed's axis — scrollTop since R301
+     turned the desktop feed vertical (it was scrollLeft
+     through R300). The dot must agree with the scroll
+     position. */
   const waitFeedIdx = (page, want) => page.waitForFunction((w) => {
     const track = document.getElementById("homeFeedTrack265");
     const card = track.querySelector(".hfeed265-card");
-    const step = card.offsetWidth + 12;
-    return Math.abs(track.scrollLeft - w * step) < 3
+    const step = card.offsetHeight + 12;
+    return Math.abs(track.scrollTop - w * step) < 3
       && [...document.querySelectorAll("#homeFeedDots265 .hfeed265-dot")].findIndex((d) => d.classList.contains("on")) === w;
   }, want, { timeout: 15000 });
 
@@ -191,47 +203,52 @@ try {
   await sleep(400);
 
   const g0 = await feedGeom(pageC);
-  assert(g0.clip !== "none" && g0.clip.includes("inset"), "C1 (1440): the track wears the clip window (clip-path \"" + g0.clip + "\")");
+  /* R301 supersedes C1–C3's window/sliver/dim checks: no
+     clip, no dim — the neighbor waits below the stage. */
+  assert(g0.clip === "none", "C1 (1440): the track wears NO clip window under R301 (clip-path \"" + g0.clip + "\")");
   assert(g0.cards.length === 2 && g0.cards[0].op === 1 && g0.cards[0].on, "C1 (1440): the first card is the active one at full opacity (op " + (g0.cards[0] && g0.cards[0].op) + ")");
-  assert(g0.cards.length === 2 && g0.cards[1].op <= 0.55 && !g0.cards[1].on, "C1 (1440): the next card is dimmed (op " + (g0.cards[1] && g0.cards[1].op) + " ≤ 0.55)");
+  assert(g0.cards.length === 2 && g0.cards[1].op === 1 && !g0.cards[1].on, "C1 (1440): the next card is NOT dimmed under R301 — it waits below the stage at full strength (op " + (g0.cards[1] && g0.cards[1].op) + ")");
   assert(Math.abs(g0.cards[0].cx - g0.trackCx) <= 4, "C2 (1440): the active card is centered on the column (card center " + Math.round(g0.cards[0].cx) + " vs track center " + Math.round(g0.trackCx) + ")");
-  assert(g0.cards[1].vis >= 40 && g0.cards[1].vis <= 72, "C3 (1440): the next card's visible sliver is slim (" + Math.round(g0.cards[1].vis) + "px, target ~56, band 40–72)");
-  const hitIn = await hitCard(pageC, g0.winR - 28, g0.cards[0].cy);
-  assert(hitIn === 1, "C3 (1440): a point inside the sliver hits the next card (hit card #" + hitIn + ")");
-  const hitOut = await hitCard(pageC, g0.trackCx + 420, g0.cards[0].cy);
-  assert(hitOut !== 1, "C3 (1440): a point past the window does NOT hit the clipped neighbor (hit card #" + hitOut + ")");
+  assert(g0.cards[0].top >= g0.trackTop - 1 && g0.cards[0].bottom <= g0.trackBottom + 1 && g0.cards[0].visV >= g0.cards[0].h - 2, "C2 (1440): the active card fills the stage box vertically (card " + Math.round(g0.cards[0].top) + "–" + Math.round(g0.cards[0].bottom) + " in stage " + Math.round(g0.trackTop) + "–" + Math.round(g0.trackBottom) + ")");
+  assert(g0.cards[1].visV === 0 && g0.cards[1].top >= g0.trackBottom - 1, "C3 (1440): the next card shows nothing inside the stage — it stacks fully below it (visible " + Math.round(g0.cards[1].visV) + "px)");
+  const hitIn = await hitCard(pageC, g0.cards[0].cx, g0.cards[0].cy);
+  assert(hitIn === 0, "C3 (1440): a point at the stage center hits the active card (hit card #" + hitIn + ")");
+  const hitOut = await hitCard(pageC, g0.cards[0].cx, g0.trackBottom + 30);
+  assert(hitOut !== 1, "C3 (1440): a point below the stage does NOT hit the next card (hit card #" + hitOut + ")");
 
   await pageC.click("#homeFeedNext266");
   await waitFeedIdx(pageC, 1);
   await sleep(500);
   const g1 = await feedGeom(pageC);
-  assert(g1.cards[1].op === 1 && g1.cards[1].on && g1.cards[0].op <= 0.55 && !g1.cards[0].on, "C4 (1440): after Next, the end card is active at full opacity and the first card is dimmed (ops " + g1.cards[0].op + " / " + g1.cards[1].op + ")");
+  assert(g1.cards[1].op === 1 && g1.cards[1].on && g1.cards[0].op === 1 && !g1.cards[0].on, "C4 (1440): after Next, the end card is the active one — both cards full opacity under R301, the mirror riding the end card (ops " + g1.cards[0].op + " / " + g1.cards[1].op + ")");
   assert(Math.abs(g1.cards[1].cx - g1.trackCx) <= 4, "C4 (1440): the end card is centered (center " + Math.round(g1.cards[1].cx) + " vs " + Math.round(g1.trackCx) + ")");
-  assert(g1.cards[1].left >= g1.winL - 1 && g1.cards[1].right <= g1.winR + 1, "C4 (1440): the end card sits fully inside the window (" + Math.round(g1.cards[1].left) + "–" + Math.round(g1.cards[1].right) + " within " + Math.round(g1.winL) + "–" + Math.round(g1.winR) + ")");
+  assert(g1.cards[1].top >= g1.trackTop - 1 && g1.cards[1].bottom <= g1.trackBottom + 1, "C4 (1440): the end card sits fully inside the stage (" + Math.round(g1.cards[1].top) + "–" + Math.round(g1.cards[1].bottom) + " within " + Math.round(g1.trackTop) + "–" + Math.round(g1.trackBottom) + ")");
   assert(g1.endText.toLowerCase().includes("every play in the race"), "C4 (1440): the end card's headline is whole (\"" + g1.endText.trim() + "\")");
-  assert(!!g1.endBtn && g1.endBtn.left >= g1.winL - 1 && g1.endBtn.right <= g1.winR + 1, "C4 (1440): the end card's leaderboard button is fully inside the window (not chopped)");
-  assert(g1.cards[0].vis >= 40 && g1.cards[0].vis <= 72, "C4 (1440): the previous card's sliver on the left is slim (" + Math.round(g1.cards[0].vis) + "px, band 40–72)");
+  assert(!!g1.endBtn && g1.endBtn.left >= g1.trackLeft - 1 && g1.endBtn.right <= g1.trackRight + 1 && g1.endBtn.top >= g1.trackTop - 1 && g1.endBtn.bottom <= g1.trackBottom + 1, "C4 (1440): the end card's leaderboard button is fully inside the stage (not chopped)");
+  assert(g1.cards[0].visV === 0 && g1.cards[0].bottom <= g1.trackTop + 1, "C4 (1440): the first card now waits fully ABOVE the stage (visible " + Math.round(g1.cards[0].visV) + "px)");
 
   await pageC.click("#homeFeedPrev266");
   await waitFeedIdx(pageC, 0);
   await sleep(400);
-  /* The R266 mouse-drag technique: press on the card, travel
-     left in steps, release — the snap settles one card over. */
+  /* The R266 mouse-drag technique, on R301's vertical axis:
+     press on the card, travel UP in steps, release — the
+     snap settles one card over. */
   const box0 = await pageC.evaluate(() => {
     const r = document.querySelector("#homeFeedTrack265 .hfeed265-card").getBoundingClientRect();
     return { x: r.left, y: r.top, width: r.width, height: r.height };
   });
   await pageC.mouse.move(box0.x + box0.width / 2, box0.y + box0.height / 2);
   await pageC.mouse.down();
-  /* Travel past half a step (246px): the mandatory snap
-     settles on the NEAREST card, so a short drag falls
-     back — 320px lands the release nearer card 1. */
-  await pageC.mouse.move(box0.x + box0.width / 2 - 320, box0.y + box0.height / 2, { steps: 16 });
+  /* Travel past half a step (the vertical step is 804px
+     here, half is 402): the mandatory snap settles on
+     the NEAREST card, so a short drag falls back — 500px
+     up lands the release nearer card 1. */
+  await pageC.mouse.move(box0.x + box0.width / 2, box0.y + box0.height / 2 - 500, { steps: 20 });
   await pageC.mouse.up();
   await waitFeedIdx(pageC, 1);
   await sleep(500);
   const g2 = await feedGeom(pageC);
-  assert(g2.cards[1].on && g2.cards[1].op === 1 && Math.abs(g2.cards[1].cx - g2.trackCx) <= 4, "C5 (1440): a mouse drag still advances the feed one card, and the dim follows the new active card");
+  assert(g2.cards[1].on && g2.cards[1].op === 1 && Math.abs(g2.cards[1].cx - g2.trackCx) <= 4, "C5 (1440): a vertical mouse drag still advances the feed one card, and the active mirror follows the new card");
   assert(await noOverflow(pageC), "C6 (1440): the homepage has no horizontal overflow");
   await ctxC.close();
 
@@ -243,11 +260,12 @@ try {
   await pageD.locator("#homeFeed265").scrollIntoViewIfNeeded();
   await sleep(400);
   const gD = await feedGeom(pageD);
-  assert(gD.clip !== "none" && gD.clip.includes("inset"), "D (1920): the track wears the clip window");
-  assert(Math.abs(gD.cards[0].w - 480) <= 8 && Math.abs(gD.cards[0].h - 720) <= 4, "D (1920): the feed card sits at its 480×720 cap (got " + Math.round(gD.cards[0].w) + "×" + Math.round(gD.cards[0].h) + ")");
+  /* R301 supersedes D's window/sliver/cap checks, same as C. */
+  assert(gD.clip === "none", "D (1920): the track wears no clip window under R301");
+  assert(Math.abs(gD.cards[0].w - 600) <= 8 && Math.abs(gD.cards[0].h - 920) <= 6, "D (1920): the feed card fills the R301 stage at its caps (got " + Math.round(gD.cards[0].w) + "×" + Math.round(gD.cards[0].h) + ", want 600×920)");
   assert(Math.abs(gD.cards[0].cx - gD.trackCx) <= 4, "D (1920): the active card is centered (center " + Math.round(gD.cards[0].cx) + " vs " + Math.round(gD.trackCx) + ")");
-  assert(gD.cards[0].op === 1 && gD.cards[1].op <= 0.55, "D (1920): active full opacity, neighbor dimmed (ops " + gD.cards[0].op + " / " + gD.cards[1].op + ")");
-  assert(gD.cards[1].vis >= 40 && gD.cards[1].vis <= 72, "D (1920): the next card's visible sliver is slim (" + Math.round(gD.cards[1].vis) + "px, band 40–72)");
+  assert(gD.cards[0].op === 1 && gD.cards[1].op === 1, "D (1920): both cards full opacity — no dim under R301 (ops " + gD.cards[0].op + " / " + gD.cards[1].op + ")");
+  assert(gD.cards[1].visV === 0 && gD.cards[1].top >= gD.trackBottom - 1, "D (1920): the next card stacks fully below the stage (visible " + Math.round(gD.cards[1].visV) + "px)");
   assert(await noOverflow(pageD), "D (1920): the homepage has no horizontal overflow");
   await ctxD.close();
 
