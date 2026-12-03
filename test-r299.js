@@ -104,8 +104,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=301"'), "A: app.js pin is v299");
-  assert(home.includes('href="styles.css?v=301"'), "A: styles pin is v299");
+  assert(home.includes('src="app.js?v=302"'), "A: app.js pin is v299");
+  assert(home.includes('href="styles.css?v=302"'), "A: styles pin is v299");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("Round 299"), "A: the Round 299 block shipped");
   assert(cssSrc.includes(".wrap{max-width:1180px}"), "A: the desktop column cap shipped (1180px at ≥1024)");
@@ -170,50 +170,48 @@ try {
   await loadLb(pageC);
 
   const col = await pageC.evaluate(() => {
-    const w = document.querySelector(".home-lb230 .wrap").getBoundingClientRect();
+    const w = document.querySelector(".home-desk302 .wrap").getBoundingClientRect();
     return { left: w.left, right: w.right, width: w.width };
   });
+  /* R302 (2026-12-03): the column measured here is the DESK
+     homepage's wrap — the R299 cap (1180px, centered) still
+     governs the serving section; the old leaderboard section
+     stands down on desktop (see C3). */
   assert(col.width <= 1181, "C1 (1440): the leaderboard column caps at ≤1180px (got " + Math.round(col.width) + ")");
   assert(Math.abs(col.left - (1440 - col.right)) <= 2, "C1 (1440): the column is centered (left " + Math.round(col.left) + " vs right margin " + Math.round(1440 - col.right) + ")");
   assert(await noOverflow(pageC), "C2 (1440): the homepage has no horizontal overflow");
 
-  const c75 = await rowGeom(pageC, 75);
-  assert(!!c75 && c75.h4Text.includes("Walk-off game winner to make the playoffs") && c75.h4ScrollH <= c75.h4ClientH + 2, "C3 (1440): Kameron's fame title is full and unclipped");
-  assert(!!c75 && c75.visibleChips.length === 1 && c75.visibleChips[0].inMeta && c75.visibleChips[0].text === "Hype of the Month · November 2026" && c75.visibleChips[0].h <= 30, "C3 (1440): the crown chip rides the meta line, one line, reading \"Hype of the Month · November 2026\"");
-  assert(!!c75 && c75.pillCx !== null && c75.pillCx > c75.rowLeft + (c75.rowW * 2) / 3, "C3 (1440): the Vote pill sits in the row's right third (center " + (c75 && Math.round(c75.pillCx)) + ", row " + (c75 && Math.round(c75.rowLeft)) + "–" + (c75 && Math.round(c75.rowLeft + c75.rowW)) + ")");
-  assert(!!c75 && c75.thumbW >= 200, "C3 (1440): the fame thumb is desktop-sized (width " + (c75 && Math.round(c75.thumbW)) + "px ≥ 200)");
-
-  await pageC.waitForFunction(() => document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length >= 2, null, { timeout: 20000 });
-  const feed = await pageC.evaluate(() => {
-    const cards = [...document.querySelectorAll("#homeFeedTrack265 .hfeed265-card")];
-    const track = document.querySelector("#homeFeedTrack265");
-    const tr = track.getBoundingClientRect();
-    const r0 = cards[0].getBoundingClientRect();
-    const r1 = cards[1].getBoundingClientRect();
-    const img = cards[0].querySelector(".hfeed265-media img");
-    return { w: r0.width, h: r0.height, cx: r0.left + r0.width / 2,
-      fit: img ? getComputedStyle(img).objectFit : null,
-      nextTop: r1.top, trackBottom: tr.bottom };
+  /* R302 supersedes the desktop fame-row geometry: the old
+     leaderboard section stands down at >=1024px (display:none)
+     and the desk card serves the standings instead — its top
+     row is the champion's, with his 14-vote pill. (The old
+     rows' geometry is still proven at phone width in section
+     E, where the section serves; the desk card is proven in
+     test-r302.) */
+  const deskLb = await pageC.evaluate(() => {
+    const sec = document.querySelector("#homeLb230");
+    const row = document.querySelector("#hd302Lb .hd302-row");
+    const pill = row ? row.querySelector(".hd302-votepill") : null;
+    const name = row ? row.querySelector(".hd302-name") : null;
+    return { lbDisplay: sec ? getComputedStyle(sec).display : "missing",
+      name: name ? name.textContent.trim() : "", pill: pill ? pill.textContent.trim() : "" };
   });
-  /* R301 supersedes R299's stage geometry: the desktop feed
-     is vertical now — the stage stands min(88vh, 920px) tall
-     (792 at this viewport) and the card fills it, its width
-     the height × 2/3 (528 here), capped at 600. */
-  assert(Math.abs(feed.h - 792) <= 6 && Math.abs(feed.w - feed.h * 2 / 3) <= 6, "C4 (1440): the feed card fills the R301 vertical stage (got " + Math.round(feed.w) + "×" + Math.round(feed.h) + ", stage 792 tall, width = height × 2/3)");
-  assert(feed.h > feed.w, "C4 (1440): the feed card is portrait (height " + Math.round(feed.h) + " > width " + Math.round(feed.w) + ")");
-  assert(Math.abs(feed.cx - 720) <= 40, "C4 (1440): the first feed card is roughly centered (center " + Math.round(feed.cx) + " vs page center 720)");
-  assert(feed.fit === "contain", "C4 (1440): the feed media letterboxes (object-fit \"" + feed.fit + "\")");
-  /* R301: no side peek anymore — the next card stacks BELOW
-     the stage, fully outside its box. */
-  assert(feed.nextTop >= feed.trackBottom - 1, "C4 (1440): the next card sits fully below the stage (top " + Math.round(feed.nextTop) + " ≥ stage bottom " + Math.round(feed.trackBottom) + ") — R301's vertical stack, no side peek");
+  assert(deskLb.lbDisplay === "none", "C3 (1440): the R299 leaderboard section stands down on desktop under R302 (display \"" + deskLb.lbDisplay + "\")");
+  assert(deskLb.name === "Kameron" && deskLb.pill.includes("14"), "C3 (1440): the desk card's top fame row is Kameron's with his 14-vote pill (name \"" + deskLb.name + "\", pill \"" + deskLb.pill + "\")");
 
-  /* R301: the arrow still navigates — along the vertical
-     axis now (scrollTop, not scrollLeft). */
-  const sl0 = await pageC.evaluate(() => document.querySelector("#homeFeedTrack265").scrollTop);
-  await pageC.click("#homeFeedNext266");
-  await sleep(700);
-  const sl1 = await pageC.evaluate(() => document.querySelector("#homeFeedTrack265").scrollTop);
-  assert(sl1 > sl0 + 100, "C5 (1440): the feed's next arrow still navigates (scrollTop " + Math.round(sl0) + " → " + Math.round(sl1) + ")");
+  /* R302 supersedes the desktop feed geometry too: the
+     swipe feed stands down at >=1024px (its cards still
+     render, inert, under the desk homepage). The stage the
+     earlier rounds built still ships (section A) and still
+     serves below 1024px; test-r302 proves the screen that
+     replaced it here. */
+  const feedSup = await pageC.evaluate(() => {
+    const sec = document.querySelector("#homeFeed265");
+    return { display: sec ? getComputedStyle(sec).display : "missing",
+      cards: document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length };
+  });
+  assert(feedSup.display === "none" && feedSup.cards >= 2, "C4 (1440): R302 supersession — the swipe feed stands down on desktop, its cards rendered but inert (display \"" + feedSup.display + "\", cards " + feedSup.cards + ")");
+  assert(await noOverflow(pageC), "C5 (1440): the homepage has no horizontal overflow after the supersession");
 
   await pageC.evaluate(() => window.switchView && switchView("all"));
   await pageC.waitForFunction(() => document.querySelectorAll("#allBoard .tile").length >= 4, null, { timeout: 20000 });
@@ -288,23 +286,18 @@ try {
   pageD.on("pageerror", (e) => console.log("  [pageerror:1920]", String(e).slice(0, 200)));
   await loadLb(pageD);
   const colD = await pageD.evaluate(() => {
-    const w = document.querySelector(".home-lb230 .wrap").getBoundingClientRect();
+    const w = document.querySelector(".home-desk302 .wrap").getBoundingClientRect();
     return { left: w.left, right: w.right, width: w.width };
   });
   assert(colD.width <= 1181 && Math.abs(colD.left - (1920 - colD.right)) <= 2, "D (1920): the column still caps at ≤1180px and stays centered (width " + Math.round(colD.width) + ", left " + Math.round(colD.left) + ")");
   assert(await noOverflow(pageD), "D (1920): the homepage has no horizontal overflow");
-  await pageD.waitForFunction(() => document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length >= 1, null, { timeout: 20000 });
-  const feedD = await pageD.evaluate(() => {
-    const r0 = document.querySelector("#homeFeedTrack265 .hfeed265-card").getBoundingClientRect();
-    return { w: r0.width, h: r0.height };
+  /* R302: at 1920 the feed and the old leaderboard section
+     stand down with the rest of the replaced home sections. */
+  const supD299 = await pageD.evaluate(() => {
+    const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+    return { feed: disp("#homeFeed265"), lb: disp("#homeLb230"), desk: disp("#homeDesk302") };
   });
-  /* R301 supersedes the 480×720 cap: at 1920×1080 the
-     vertical stage stands at its 920px cap and the card
-     fills it at the 600px width cap. */
-  assert(Math.abs(feedD.h - 920) <= 6 && Math.abs(feedD.w - 600) <= 8, "D (1920): the feed card sits at its R301 stage fill (got " + Math.round(feedD.w) + "×" + Math.round(feedD.h) + ", want 600×920)");
-  const d75 = await rowGeom(pageD, 75);
-  assert(!!d75 && d75.pillCx !== null && d75.pillCx > d75.rowLeft + (d75.rowW * 2) / 3, "D (1920): the fame Vote pill is in the row's right third");
-  await ctxD.close();
+  assert(supD299.feed === "none" && supD299.lb === "none" && supD299.desk !== "none", "D (1920): R302 supersession — feed and leaderboard section stand down, the desk homepage serves (feed \"" + supD299.feed + "\", lb \"" + supD299.lb + "\", desk \"" + supD299.desk + "\")");
 
   /* ----- E. phone: 390×844 — R298 spot-checks ----- */
   const ctxE = await browser.newContext({ viewport: { width: 390, height: 844 } });

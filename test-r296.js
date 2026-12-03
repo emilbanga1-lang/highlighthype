@@ -90,8 +90,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=301"'), "A: app.js pin is v296");
-  assert(home.includes('href="styles.css?v=301"'), "A: styles pin is v296");
+  assert(home.includes('src="app.js?v=302"'), "A: app.js pin is v296");
+  assert(home.includes('href="styles.css?v=302"'), "A: styles pin is v296");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("entries296.length < 3 && champion296") && appSrc.includes('homeLbTab230 = "fame"'), "A: applyDefaultView carries the R296 conditional (thin month + a crowned champion → fame default)");
   assert(appSrc.includes('c.kind === "monthly"') && appSrc.includes("Array.isArray(h.crowns)"), "A: the champion check reads monthly crowns off the plays payload");
@@ -157,11 +157,12 @@ try {
   assert(!!strip && !strip.hidden && strip.text.includes("Last month (November)"), "C2 regression: the last-month winner strip still renders November's winner");
   const feedLead = await page.evaluate(() => { const m = document.querySelector("#homeFeedTrack265 .hfeed265-card .hfeed265-media"); const oc = m ? m.getAttribute("onclick") || "" : ""; const mm = /homeLbOpenPlay243\((\d+)\)/.exec(oc); return mm ? Number(mm[1]) : null; });
   assert(feedLead === 79, "C2 regression: the swipe feed still leads with THIS month's entry (play 79) — got " + feedLead);
-  await page.click("#homeLbTabMonth230");
+  /* R302: at this suite's 1280px default viewport the old leaderboard section stands down on desktop (display:none), so its tabs are driven through the DOM — the same click handlers fire; the section's desktop visibility is test-r302's subject. */
+  await page.evaluate(() => document.getElementById("homeLbTabMonth230").click());
   await page.waitForFunction(() => homeLbTab230 === "month" && !!document.querySelector('#homeLbRows230 [data-tile-id="79"]'), null, { timeout: 10000 });
   const s2b = await lbState();
   assert(s2b.rowIds.length === 1 && s2b.rowIds[0] === 79, "C2: tapping This Month switches the board to December's play 79");
-  await page.click("#homeLbTabFame230");
+  await page.evaluate(() => document.getElementById("homeLbTabFame230").click());
   await page.waitForFunction(() => homeLbTab230 === "fame" && !!document.querySelector('#homeLbRows230 [data-tile-id="75"]'), null, { timeout: 10000 });
   const s2c = await lbState();
   assert(s2c.rowIds[0] === 75, "C2: tapping Hall of Fame switches back to the champion's rows");

@@ -68,8 +68,8 @@ try {
 
   /* ---------- A. static: pins + the tile button in source ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=301"'), "A: app.js pin is v290");
-  assert(home.includes('href="styles.css?v=301"'), "A: styles pin is v290");
+  assert(home.includes('src="app.js?v=302"'), "A: app.js pin is v290");
+  assert(home.includes('href="styles.css?v=302"'), "A: styles pin is v290");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const tileFn = appSrc.slice(appSrc.indexOf("function tileHtml"), appSrc.indexOf("function tileHtml") + 6000);
   assert(tileFn.includes("tile-mp-btn290"), "A: tileHtml carries the tile-mp-btn290 button");

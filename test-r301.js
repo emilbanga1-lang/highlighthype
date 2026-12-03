@@ -111,8 +111,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=301"'), "A: app.js pin is v301");
-  assert(home.includes('href="styles.css?v=301"'), "A: styles pin is v301");
+  assert(home.includes('src="app.js?v=302"'), "A: app.js pin is v301");
+  assert(home.includes('href="styles.css?v=302"'), "A: styles pin is v301");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(cssSrc.includes("Round 301"), "A: the Round 301 block shipped");
@@ -190,115 +190,35 @@ try {
   const pageC = await ctxC.newPage();
   pageC.on("pageerror", (e) => console.log("  [pageerror:1440]", String(e).slice(0, 200)));
   await loadLb(pageC);
-  await pageC.locator("#homeFeed265").scrollIntoViewIfNeeded();
   await sleep(400);
 
-  const g0 = await feedGeom(pageC);
-  assert(g0.flexDir === "column" && g0.ovY === "auto" && g0.ovX === "hidden" && g0.snap.includes("y"), "C1 (1440): the track is a vertical snap column (flex \"" + g0.flexDir + "\", overflow " + g0.ovX + "/" + g0.ovY + ", snap \"" + g0.snap + "\")");
-  assert(g0.clip === "none", "C1 (1440): the track wears NO clip window (clip-path \"" + g0.clip + "\")");
-  assert(g0.trackH >= 0.84 * 900 && g0.trackH <= 0.92 * 900, "C1 (1440): the stage height is inside 84–92vh (" + g0.trackH + "px of 900)");
-  assert(Math.abs(g0.trackH - 792) <= 6, "C1 (1440): the stage stands at min(88vh, 920px) = 792 (got " + g0.trackH + ")");
-  assert(g0.cards.length === 2 && Math.abs(g0.cards[0].h - g0.trackH) <= 2 && g0.cards[0].visV >= g0.cards[0].h - 2, "C2 (1440): the active card fills the stage (card height " + Math.round(g0.cards[0].h) + " vs stage " + g0.trackH + ")");
-  assert(Math.abs(g0.cards[0].w - g0.cards[0].h * 2 / 3) <= 6, "C2 (1440): the card's width is its height × 2/3 (" + Math.round(g0.cards[0].w) + " vs " + Math.round(g0.cards[0].h * 2 / 3) + ")");
-  assert(Math.abs(g0.cards[0].cx - g0.trackCx) <= 4, "C2 (1440): the active card is centered on the column (card center " + Math.round(g0.cards[0].cx) + " vs track center " + Math.round(g0.trackCx) + ")");
-  assert(g0.cards[1].visV === 0 && g0.cards[1].top >= g0.trackBottom - 1, "C2 (1440): exactly one card is inside the stage — the next card shows 0px inside it and stacks fully below (top " + Math.round(g0.cards[1].top) + " ≥ stage bottom " + Math.round(g0.trackBottom) + ")");
-  assert(g0.dotOn === 0 && g0.cards[0].on && !g0.cards[1].on, "C3 (1440): the first card is the tracked active one (dot 0 on, the mirror on card 0)");
-  assert(!g0.cards.some((c) => c.hasVideo) || (g0.cards[0].videoPaused === false && g0.cards.slice(1).every((c) => !c.hasVideo || c.videoPaused)), "C3 (1440): if a feed card carries a video, the active card's is the playing one");
-
-  /* C4 — the wheel steps exactly one card, each way. */
-  const stageCx = g0.cards[0].cx, stageCy = g0.cards[0].cy;
-  await pageC.mouse.move(stageCx, stageCy);
-  await pageC.mouse.wheel(0, 600);
-  await waitFeedIdx(pageC, 1);
-  await sleep(400);
-  const g1 = await feedGeom(pageC);
-  assert(g1.dotOn === 1 && g1.cards[1].on && !g1.cards[0].on, "C4 (1440): one wheel-down advanced exactly one card — the end card is active (dot 1)");
-  assert(g1.cards[1].top >= g1.trackTop - 1 && g1.cards[1].bottom <= g1.trackBottom + 1 && g1.cards[1].visV >= g1.cards[1].h - 2, "C4 (1440): the end card sits fully inside the stage (" + Math.round(g1.cards[1].top) + "–" + Math.round(g1.cards[1].bottom) + " within " + Math.round(g1.trackTop) + "–" + Math.round(g1.trackBottom) + ")");
-  assert(g1.endText.toLowerCase().includes("every play in the race"), "C4 (1440): the end card's headline is whole (\"" + g1.endText.trim() + "\")");
-  assert(!!g1.endBtn && g1.endBtn.left >= g1.trackLeft - 1 && g1.endBtn.right <= g1.trackRight + 1 && g1.endBtn.top >= g1.trackTop - 1 && g1.endBtn.bottom <= g1.trackBottom + 1, "C4 (1440): the end card's leaderboard button is fully inside the stage (not chopped)");
-  assert(g1.cards[0].visV === 0 && g1.cards[0].bottom <= g1.trackTop + 1, "C4 (1440): the first card now waits fully above the stage");
-  assert(!g1.cards.some((c) => c.hasVideo) || (g1.cards[1].videoPaused === false && g1.cards[0].videoPaused !== false), "C4 (1440): if a feed card carries a video, the NEW active card's is the playing one");
-  await pageC.mouse.wheel(0, -600);
-  await waitFeedIdx(pageC, 0);
-  await sleep(300);
-  assert((await feedGeom(pageC)).dotOn === 0, "C4 (1440): one wheel-up stepped back exactly one card (dot 0)");
-
-  /* C5 — the up/down arrow pair. */
-  const arrows = await pageC.evaluate(() => {
-    const stage = document.querySelector(".hfeed265-stage266").getBoundingClientRect();
-    const prev = document.querySelector("#homeFeedPrev266").getBoundingClientRect();
-    const next = document.querySelector("#homeFeedNext266").getBoundingClientRect();
-    return { stageR: stage.right, stageCy: stage.top + stage.height / 2,
-      prev: { w: prev.width, h: prev.height, cy: prev.top + prev.height / 2, right: prev.right },
-      next: { w: next.width, h: next.height, cy: next.top + next.height / 2, right: next.right } };
+  /* R302 supersession (2026-12-03): Emil's mock homepage
+     stands the desktop swipe feed down — at >=1024px on the
+     home route the feed section is display:none and
+     #homeDesk302 serves instead (test-r302 proves the new
+     screen). The desktop feed geometry that stood here is
+     retired with the behavior; the feed's rules still ship
+     (section A) and its phone behavior is section E. */
+  const supC = await pageC.evaluate(() => {
+    const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+    return { feed: disp("#homeFeed265"), desk: disp("#homeDesk302"), tiles: document.querySelectorAll("#hd302WatchGrid .hd302-tile").length, cards: document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length };
   });
-  assert(Math.abs(arrows.prev.w - 56) <= 2 && Math.abs(arrows.prev.h - 56) <= 2 && Math.abs(arrows.next.w - 56) <= 2 && Math.abs(arrows.next.h - 56) <= 2, "C5 (1440): the arrows are 56px circles (prev " + Math.round(arrows.prev.w) + "×" + Math.round(arrows.prev.h) + ", next " + Math.round(arrows.next.w) + "×" + Math.round(arrows.next.h) + ")");
-  assert(arrows.stageR - arrows.next.right >= 8 && arrows.stageR - arrows.next.right <= 24, "C5 (1440): the pair hugs the stage's right edge (" + Math.round(arrows.stageR - arrows.next.right) + "px in from it)");
-  assert(arrows.prev.cy < arrows.stageCy && arrows.next.cy > arrows.stageCy && Math.abs((arrows.prev.cy + arrows.next.cy) / 2 - arrows.stageCy) <= 6, "C5 (1440): the pair is vertically centered as a pair (centers " + Math.round(arrows.prev.cy) + " / " + Math.round(arrows.next.cy) + " around stage center " + Math.round(arrows.stageCy) + ")");
-  await pageC.click("#homeFeedNext266");
-  await waitFeedIdx(pageC, 1);
-  assert((await feedGeom(pageC)).dotOn === 1, "C5 (1440): the DOWN arrow stepped one card (dot 1)");
-  await pageC.click("#homeFeedPrev266");
-  await waitFeedIdx(pageC, 0);
-  assert((await feedGeom(pageC)).dotOn === 0, "C5 (1440): the UP arrow stepped back one card (dot 0)");
-
-  /* C6 — the keyboard door. */
-  await pageC.keyboard.press("ArrowDown");
-  await waitFeedIdx(pageC, 1);
-  assert((await feedGeom(pageC)).dotOn === 1, "C6 (1440): ArrowDown stepped one card (dot 1)");
-  await pageC.keyboard.press("ArrowUp");
-  await waitFeedIdx(pageC, 0);
-  assert((await feedGeom(pageC)).dotOn === 0, "C6 (1440): ArrowUp stepped back one card (dot 0)");
-
-  /* C7 — the R266 mouse drag on the vertical axis. */
-  const box0 = await pageC.evaluate(() => {
-    const r = document.querySelector("#homeFeedTrack265 .hfeed265-card").getBoundingClientRect();
-    return { x: r.left, y: r.top, width: r.width, height: r.height };
-  });
-  await pageC.mouse.move(box0.x + box0.width / 2, box0.y + box0.height / 2);
-  await pageC.mouse.down();
-  /* 500px up: past half the 804px step, so the mandatory
-     snap settles on card 1 instead of falling back. */
-  await pageC.mouse.move(box0.x + box0.width / 2, box0.y + box0.height / 2 - 500, { steps: 20 });
-  await pageC.mouse.up();
-  await waitFeedIdx(pageC, 1);
-  await sleep(300);
-  assert((await feedGeom(pageC)).dotOn === 1, "C7 (1440): a vertical mouse drag advanced the feed one card (dot 1)");
-
-  /* C8 — the wheel never traps the page at the feed's ends. */
-  const yBefore1 = await pageC.evaluate(() => window.scrollY);
-  await pageC.mouse.wheel(0, 600);
-  await sleep(700);
-  const yAfter1 = await pageC.evaluate(() => window.scrollY);
-  assert(yAfter1 > yBefore1 + 40, "C8 (1440): wheel-down on the LAST card scrolled the page on (" + Math.round(yBefore1) + " → " + Math.round(yAfter1) + ")");
-  assert((await feedGeom(pageC)).dotOn === 1, "C8 (1440): the feed stayed on the last card while the page scrolled");
-  await pageC.locator("#homeFeed265").scrollIntoViewIfNeeded();
-  await sleep(300);
-  await pageC.click("#homeFeedPrev266");
-  await waitFeedIdx(pageC, 0);
-  const gBack = await feedGeom(pageC);
-  const yBefore2 = await pageC.evaluate(() => window.scrollY);
-  assert(yBefore2 > 40, "C8 (1440): setup — the page stands scrolled above the feed (scrollY " + Math.round(yBefore2) + ")");
-  await pageC.mouse.move(gBack.cards[0].cx, gBack.cards[0].cy);
-  await pageC.mouse.wheel(0, -600);
-  await sleep(700);
-  const yAfter2 = await pageC.evaluate(() => window.scrollY);
-  assert(yAfter2 < yBefore2 - 40, "C8 (1440): wheel-up on the FIRST card scrolled the page back up (" + Math.round(yBefore2) + " → " + Math.round(yAfter2) + ")");
-  assert(await noOverflow(pageC), "C9 (1440): the homepage has no horizontal overflow");
+  assert(supC.feed === "none" && supC.desk !== "none", "C (1440): R302 supersession — the swipe feed stands down on desktop and the desk homepage serves (feed \"" + supC.feed + "\", desk \"" + supC.desk + "\")");
+  assert(supC.cards >= 2 && supC.tiles === 4, "C (1440): the feed still renders its cards underneath (inert), and the desk grid serves its 4 plays (cards " + supC.cards + ", tiles " + supC.tiles + ")");
+  assert(await noOverflow(pageC), "C (1440): the homepage has no horizontal overflow");
   await ctxC.close();
 
-  /* ----- D. desktop: 1920×1080 ----- */
+  /* ----- D. desktop: 1920x1080 ----- */
   const ctxD = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const pageD = await ctxD.newPage();
   pageD.on("pageerror", (e) => console.log("  [pageerror:1920]", String(e).slice(0, 200)));
   await loadLb(pageD);
-  await pageD.locator("#homeFeed265").scrollIntoViewIfNeeded();
   await sleep(400);
-  const gD = await feedGeom(pageD);
-  assert(gD.trackH >= 0.84 * 1080 && gD.trackH <= 0.92 * 1080 && Math.abs(gD.trackH - 920) <= 6, "D (1920): the stage stands at its 920px cap, inside 84–92vh (got " + gD.trackH + ")");
-  assert(Math.abs(gD.cards[0].w - 600) <= 8 && Math.abs(gD.cards[0].h - 920) <= 6, "D (1920): the feed card fills the stage at its caps (got " + Math.round(gD.cards[0].w) + "×" + Math.round(gD.cards[0].h) + ", want 600×920)");
-  assert(Math.abs(gD.cards[0].cx - gD.trackCx) <= 4, "D (1920): the active card is centered (center " + Math.round(gD.cards[0].cx) + " vs " + Math.round(gD.trackCx) + ")");
-  assert(gD.cards[1].visV === 0 && gD.cards[1].top >= gD.trackBottom - 1, "D (1920): exactly one card is inside the stage — the next stacks fully below it");
+  const supD = await pageD.evaluate(() => {
+    const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+    return { feed: disp("#homeFeed265"), desk: disp("#homeDesk302") };
+  });
+  assert(supD.feed === "none" && supD.desk !== "none", "D (1920): R302 supersession — the feed stands down and the desk homepage serves at 1920 too (feed \"" + supD.feed + "\", desk \"" + supD.desk + "\")");
   assert(await noOverflow(pageD), "D (1920): the homepage has no horizontal overflow");
   await ctxD.close();
 

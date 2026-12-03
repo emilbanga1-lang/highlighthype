@@ -94,8 +94,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=301"'), "A: app.js pin is v297");
-  assert(home.includes('href="styles.css?v=301"'), "A: styles pin is v297");
+  assert(home.includes('src="app.js?v=302"'), "A: app.js pin is v297");
+  assert(home.includes('href="styles.css?v=302"'), "A: styles pin is v297");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function fameCrownHtml297") && appSrc.includes('c.kind === "monthly"') && appSrc.includes("monthly297[0].title"), "A: fameCrownHtml297 shipped — monthly crowns only, the latest one's title");
   assert(appSrc.includes("opts.fame297") && appSrc.includes("fameCrownHtml297(h)"), "A: fameRowHtml134 renders the marker only under opts.fame297");
@@ -148,7 +148,7 @@ try {
   /* C0. baseline: the fame tab by hand, before any crowning —
      play 75's row carries no marker. */
   await loadLb(1);
-  await page.click("#homeLbTabFame230");
+  await page.evaluate(() => document.getElementById("homeLbTabFame230").click());
   await page.waitForFunction(() => homeLbTab230 === "fame" && !!document.querySelector('#homeLbRows230 [data-tile-id="75"]'), null, { timeout: 10000 });
   const r0 = await rowInfo(75);
   assert(!!r0 && !r0.anyChip && !r0.text.includes("Hype of the Month · November 2026"), "C0: before crowning, play 75's fame row has no crown marker");
@@ -174,7 +174,8 @@ try {
   assert(!!strip && !strip.hidden && strip.text.includes("Last month (November)"), "C1 regression: the last-month winner strip still renders November's winner");
 
   /* C3. This Month is unchanged. */
-  await page.click("#homeLbTabMonth230");
+  /* R302: at this suite's 1280px default viewport the old leaderboard section stands down on desktop (display:none), so its tabs are driven through the DOM — the same click handlers fire; the section's desktop visibility is test-r302's subject. */
+  await page.evaluate(() => document.getElementById("homeLbTabMonth230").click());
   await page.waitForFunction(() => homeLbTab230 === "month" && !!document.querySelector('#homeLbRows230 [data-tile-id="79"]'), null, { timeout: 10000 });
   const r79 = await rowInfo(79);
   assert(!!r79 && !r79.anyChip && !r79.text.includes("Hype of the Month ·"), "C3: Charlotte's This Month row carries no monthly-crown marker");

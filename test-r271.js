@@ -66,7 +66,7 @@ const SHOTS = process.env.HH_SHOTS271 || "/tmp/hh-r271-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=301"') && home.includes('href="styles.css?v=301"'),
+assert(home.includes('src="app.js?v=302"') && home.includes('href="styles.css?v=302"'),
   "A: asset pins — app.js v263 / styles v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
@@ -148,13 +148,13 @@ try {
   {
     const r = await fetch(`http://127.0.0.1:${PORT}/`);
     const served = await r.text();
-    assert(r.status === 200 && served.includes('src="app.js?v=301"') && served.includes('href="styles.css?v=301"'),
+    assert(r.status === 200 && served.includes('src="app.js?v=302"') && served.includes('href="styles.css?v=302"'),
       "B: the served homepage carries the round's pins — app.js v263 / styles v252 — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
     const sIntro = served.slice(served.indexOf('id="homeIntro265"'), served.indexOf('id="homeFeed265"'));
     const sBottom = sIntro.slice(sIntro.indexOf("intro265-bottom"));
     assert(sIntro.indexOf('id="introSound265"') > -1 && sIntro.indexOf('id="introSound265"') < sIntro.indexOf('id="introSkip265"') && !sBottom.includes('id="introSound265"'),
       "B: as served, the sound toggle sits in the top bar before Skip and nowhere in the rail");
-    const rApp = await fetch(`http://127.0.0.1:${PORT}/app.js?v=301`);
+    const rApp = await fetch(`http://127.0.0.1:${PORT}/app.js?v=302`);
     const servedApp = await rApp.text();
     assert(rApp.status === 200 && !servedApp.includes("function introChrome") && !servedApp.includes('classList.add("chrome-hidden269")'),
       "B: the served app.js carries no fade driver and no path that hides the chrome");

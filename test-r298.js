@@ -129,8 +129,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=301"'), "A: app.js pin is v298");
-  assert(home.includes('href="styles.css?v=301"'), "A: styles pin is v298");
+  assert(home.includes('src="app.js?v=302"'), "A: app.js pin is v298");
+  assert(home.includes('href="styles.css?v=302"'), "A: styles pin is v298");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("fame-row-hof298") && appSrc.includes('opts.fame297 ? " fame-row-hof298" : ""'), "A: fameRowHtml134 marks fame rows with fame-row-hof298 (fame297 rows only)");
   assert(appSrc.includes("fame-crownwrap298") && appSrc.includes("fame-crownline298"), "A: the separator wrap + the full-width crown line shipped in the row markup");
@@ -233,10 +233,23 @@ try {
   const tabD = await pageD.evaluate(() => homeLbTab230);
   assert(tabD === "fame", "D (desktop): the leaderboard opens on Hall of Fame (R296 default) — got \"" + tabD + "\"");
   const d75 = await rowGeom(pageD, 75);
-  assert(!!d75 && d75.visibleChips.length === 1, "D (desktop): exactly one crown chip is visible (got " + (d75 && d75.visibleChips.length) + ")");
-  const dc = d75 && d75.visibleChips[0];
-  assert(!!dc && dc.text === "Hype of the Month · November 2026" && dc.inMeta && !dc.inLine, "D (desktop): the visible chip is the meta-line copy, reading \"Hype of the Month · November 2026\"");
-  assert(!!dc && dc.h > 0 && dc.h <= 30 && dc.inside, "D (desktop): the chip is one line (height " + (dc && Math.round(dc.h)) + "px) and fully inside the row");
+  /* R302 supersession (2026-12-03): at desktop widths the old
+     leaderboard section stands down (display:none) and the
+     desk homepage serves the standings — so no chip is
+     VISIBLE in the old row here anymore. What still holds at
+     this width: the chip renders in the champion's row DOM
+     with its text, and the desk card's top fame row is the
+     champion himself. The visible-chip geometry is proven at
+     phone width in section C, where the section serves. */
+  const dSup = await pageD.evaluate(() => {
+    const sec = document.querySelector("#homeLb230");
+    const row = document.querySelector("#hd302Lb .hd302-row");
+    const name = row ? row.querySelector(".hd302-name") : null;
+    return { lbDisplay: sec ? getComputedStyle(sec).display : "missing", deskName: name ? name.textContent.trim() : "" };
+  });
+  assert(dSup.lbDisplay === "none" && dSup.deskName === "Kameron", "D (desktop): R302 supersession — the leaderboard section stands down and the desk card's top fame row is the champion (section \"" + dSup.lbDisplay + "\", desk row \"" + dSup.deskName + "\")");
+  assert(!!d75 && d75.chips.some((c) => c.text === "Hype of the Month · November 2026"), "D (desktop): the champion's row still renders its crown chip in the DOM, reading \"Hype of the Month · November 2026\"");
+  assert(!!d75 && d75.visibleChips.length === 0, "D (desktop): no chip is visible inside the stood-down section (got " + (d75 && d75.visibleChips.length) + ")");
   assert(!!d75 && d75.rowScrollW <= d75.rowClientW, "D (desktop): the row has no horizontal overflow (scrollWidth " + (d75 && d75.rowScrollW) + " ≤ clientWidth " + (d75 && d75.rowClientW) + ")");
   assert(!!d75 && d75.h4Text.includes("Walk-off game winner to make the playoffs") && d75.h4ScrollH <= d75.h4ClientH + 2, "D (desktop): the title is full and unclipped");
   const d71 = await rowGeom(pageD, 71);
