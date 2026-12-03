@@ -5230,7 +5230,21 @@ body.mp-sheet-open289{overflow:hidden}
 .hf-mp-cell293 img{width:100%;display:block;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .hf-mp-cell-name293{display:block;margin-top:5px;font-size:12px;font-weight:700;color:#cfcfcf;text-align:center}
 .hf-mp-zoomhint293{display:block;font-size:12px;font-style:italic;color:var(--gold);text-align:center}
-.hf-mp-slab293{width:32%;max-width:160px;flex:none;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:zoom-in}
+/* →294 (2026-12-02, Emil, from his phone): the Crown slab
+   in the build row renders THE SAME SIZE as a grid card —
+   the grid's own formula, calc((100% - 8px)/2): the row's
+   content box is the grid's width (both options share the
+   container, padding and border), less the grid's 8px gap,
+   halved. No max-width cap — a cap is what left it small.
+   The height follows the slab's natural aspect; the text
+   column takes what remains and the row grows as needed. */
+.hf-mp-slab293{width:calc((100% - 8px)/2);flex:none;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:zoom-in}
+/* →294: at phone widths the same-size slab plus the text
+   column's minimum plus the price outgrow the Crown row —
+   the price wraps under the text, right-aligned, instead
+   of being pushed past the row's edge. Wide rows never
+   wrap, so the desktop row is unchanged. */
+#hfMpBuildOptCrown291{flex-wrap:wrap}
 .hf-mp-badge293{display:inline-block;vertical-align:2px;margin-left:6px;padding:2px 9px;border-radius:999px;background:linear-gradient(180deg,#ffd75e,#e8a812);color:#241a00;font-size:11px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
 .hf-mp-zoom293{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
 .hf-mp-zoom293[hidden]{display:none}
