@@ -5327,3 +5327,124 @@ body.hf-mp-zoom-open293{overflow:hidden}
   .hf-stickybar293{position:fixed;left:0;right:0;bottom:0;padding-left:54px;padding-right:54px}
   #hfProduct215{padding-bottom:200px}
 }
+
+/* ================================================================
+   Round 299 (2026-12-03, Emil): the DESKTOP layout pass. His
+   screenshots of the live site on a wide monitor: leaderboard
+   rows stretching edge-to-edge with their content hugging the
+   left and dead black space to the right, and the swipe feed
+   blowing one play up into a huge wide, soft rectangle. The
+   site was built mobile-first and desktop never got a pass —
+   this is that pass: layout and crispness only, in the site's
+   own black/gold system. No content, order, or behavior moves.
+
+   Discipline: EVERY rule lives at ≥1024px (the codebase's own
+   desktop breakpoint — the studio grid and step heads already
+   switch there). Between 641–1023px the shipped rules stand
+   exactly as they were; at ≤640px nothing in this block can
+   match, so R298's phone fame row and fixed studio bar render
+   byte-for-byte as R298 left them.
+
+   The moves:
+   1. THE COLUMN. .wrap caps at 1220 today; on desktop it
+      tightens to 1180 and every section already lives inside
+      it (nav, hero content, panels, footer), so the whole
+      site composes on one centered column — nothing stretches
+      edge-to-edge on a wide monitor.
+   2. LEADERBOARD ROWS USE THEIR WIDTH. The fame row's thumb
+      grows 128 → 216px, the rank and title step up, and the
+      info cell becomes a two-column grid so the Vote pill —
+      which rode under the meta line at the left, leaving the
+      row's right half empty — right-aligns in its own column,
+      vertically centered against title + meta. Markup is
+      untouched (h4 / p / pill are the info cell's three
+      children, placed by element). R297/R298 crown behavior
+      is unchanged: the chip still rides the meta line here;
+      the ≤640px full-width crown line is in R298's block.
+   3. THE SWIPE FEED BECOMES A PORTRAIT STAGE. Cards were
+      flex 0 0 100% of an 820px track with 16/9 cover media —
+      one wide, upscaled rectangle. On desktop a card is a
+      480px portrait card, height-capped at min(78vh, 720px),
+      centered in the track by symmetric padding (the padding
+      formula re-centers the first card on the wrap's center:
+      50% of the wrap content box, minus half the card, plus
+      the track's 20px bleed), snap-aligns center, and the
+      next cards peek in from the sides. Media fills the
+      card's flexible middle with object-fit:contain over a
+      dark radial backdrop (the studio card's treatment), so
+      landscape plays letterbox whole and portrait plays show
+      their full frame — nothing is cropped, stretched, or
+      rendered wider than ~480px, which is what makes the
+      posters crisp. The R266 arrows re-flank the centered
+      card (card half 240 + a 62px stand-off). Dots, hint,
+      drag and the tap-to-open behavior are untouched.
+   4. THE WATCH BOARD IS A GRID AGAIN. The class-level
+      .tile-grid grid (4-across from 1150px) has been inert
+      for months: the Watch redesign's ID rules
+      (#viewAll .tile-grid{display:block} and its column-flex
+      .tile-deck) stack every play full-column at EVERY
+      width — the same huge-wide-rectangle problem as the
+      feed, one row per play. On desktop the grid stands
+      back up: 3-across in the column, 4-across from
+      1440px, the featured slot's tile spanning the full
+      row (its standing grid-column:1/-1 rule finally has a
+      grid to act on), the slot and deck wrappers back to
+      display:contents so the tiles are the grid items.
+      Tile internals (transparent ground, 16/9 media, the
+      blurred-fill treatment for vertical clips) are the
+      Watch design's own and stay. Phones keep the swipe
+      deck; 641–1023px keeps the single-column feed.
+   5. THE BATTLE TEASER COMPOSES. The hb255 card spanned the
+      full column, its two posters ~560px wide each; capped
+      at 920px centered, the posters render ~440px — nearer
+      their source size, visibly sharper.
+   6. READABLE MEASURE. My Plays' intro note ran the full
+      column (~150 characters a line); capped at 860px.
+   7. TYPE. The leaderboard section title steps 26 → 30px;
+      the fame title 15.5 → 19px (inside move 2).
+   Reviewed and deliberately left: the studio's two-pane
+   shell (545px stage / flexible steps at ≥1024, R260) and
+   the R293 sticky bar; Review proofs (280px stages fed by
+   2x art — bounded and crisp already); the Store grids
+   (hs-grid and prod-grid already run 3-across in the
+   column); the Battles view (daily card already capped at 560px centered, its player with
+   it); the play detail page (820px panel, contain player);
+   the hero and .final bands (full-bleed by design, their
+   content in the column); the static pages (Terms/Privacy
+   carry their own 760px shell, Our Story its own 640px —
+   they never shared this stylesheet).
+   ================================================================ */
+@media (min-width:1024px){
+  /* 1 — the column */
+  .wrap{max-width:1180px}
+  /* 2 — leaderboard rows use their width */
+  .fame-row{grid-template-columns:64px 216px minmax(0,1fr);gap:22px;padding:18px 6px}
+  .fame-rank{font-size:44px}
+  .fame-thumb{border-radius:12px}
+  .fame-info{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:22px;align-items:center}
+  .fame-info h4{grid-column:1;font-size:19px;line-height:1.25}
+  .fame-info p{grid-column:1;font-size:14.5px}
+  .fame-info .fame-votes-pill134{grid-column:2;grid-row:1/3;align-self:center;justify-self:end;margin-top:0;font-size:13.5px;padding:8px 14px}
+  /* 3 — the swipe feed as a portrait stage */
+  .hfeed265-track{max-width:none;margin:18px -20px 0;padding:0 calc(50% - 220px)}
+  .hfeed265-card{flex-basis:480px;height:min(78vh,720px);scroll-snap-align:center}
+  .hfeed265-media{aspect-ratio:auto;flex:1 1 auto;min-height:0;background:radial-gradient(130% 110% at 50% 0%,#1d1e22 0%,#000 68%)}
+  .hfeed265-media img{object-fit:contain}
+  .hfeed265-body{flex:0 0 auto}
+  .hfeed265-prev266{left:max(10px,calc(50% - 302px))}
+  .hfeed265-next266{right:max(10px,calc(50% - 302px))}
+  /* 4 — the Watch board grid stands back up */
+  #viewAll .tile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  #viewAll .tile-featured-slot{display:contents}
+  #viewAll .tile-deck{display:contents}
+  /* 5 — the battle teaser composes */
+  .hb255-teaser{max-width:920px;margin-left:auto;margin-right:auto}
+  /* 6 — readable measure */
+  #mine .mine-note{max-width:860px}
+  /* 7 — type */
+  .hlb230-title{font-size:30px}
+}
+@media (min-width:1440px){
+  /* 4 (wide) — the Watch board runs four across */
+  #viewAll .tile-grid{grid-template-columns:repeat(4,1fr)}
+}
