@@ -26,7 +26,7 @@
    Review button, which reads "Review order" in EVERY
    mode. The bar lives inside the build screen, so it
    shows only there.
-   A. statics: pins v293; the grid / badge / overlay /
+   A. statics: pins v294; the grid / badge / overlay /
    sticky rules shipped; the fan + build showcase gone.
    B. fixture: a fresh approved play whose Crown is
    claimed through the API.
@@ -45,7 +45,15 @@
    newest nightly backup's DB in a throwaway DATA_DIR —
    the backup itself is never the server's DB. The video /
    AI pipeline stays off (HH_NO_* kill switches, blank
-   keys). */
+   keys).
+   →294 (2026-12-02, Emil, from his phone): the Crown slab
+   in the build row is THE SAME SIZE as the grid cards —
+   sized with the grid's own formula, calc((100% - 8px)/2),
+   no cap (the 32%/160px cap is what left it small). C1
+   asserts the width equality at the suite's desktop width;
+   C8 proves it at a phone-width viewport (390px), with the
+   Crown row's heading, badge, lines and price fully inside
+   the row — no overflow, no truncation — at both. */
 
 import fs from "node:fs";
 import os from "node:os";
@@ -94,8 +102,8 @@ try {
 
   /* ---------- A. statics: pins + shipped markup / code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=293"'), "A: app.js pin is v293");
-  assert(home.includes('href="styles.css?v=293"'), "A: styles pin is v293");
+  assert(home.includes('src="app.js?v=294"'), "A: app.js pin is v294");
+  assert(home.includes('href="styles.css?v=294"'), "A: styles pin is v294");
   assert(home.includes('class="hf-mp-grid293"'), "A: the 2×2 grid shipped in the build section");
   assert((home.match(/data-mp-zoom293=/g) || []).length === 5, "A: five tap-to-enlarge targets shipped (four grid cards + the Crown slab)");
   assert(home.includes("Tap a card to enlarge"), "A: the enlarge hint shipped (the mock's wording)");
@@ -111,6 +119,9 @@ try {
   assert(appSrc.includes('"Review order ›"'), "A: the fixed Review-order label painting shipped");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes(".hf-mp-grid293{") && cssSrc.includes(".hf-mp-badge293{") && cssSrc.includes(".hf-stickybar293{") && cssSrc.includes(".hf-mp-zoom293{"), "A: the grid / badge / sticky bar / overlay rules shipped in styles.css");
+  assert(cssSrc.includes(".hf-mp-slab293{width:calc((100% - 8px)/2);flex:none"), "A: →294 the slab is sized with the grid's own formula — the same width as a grid card, no cap");
+  assert(cssSrc.includes("#hfMpBuildOptCrown291{flex-wrap:wrap}"), "A: →294 the Crown row wraps its price under the text at phone widths rather than overflowing");
+  assert(!cssSrc.includes(".hf-mp-slab293{width:32%"), "A: →294 the old capped slab rule (32% / max-width 160px) is retired");
   assert(!cssSrc.includes(".hf-mp-fan291{"), "A: the fan rule is retired from styles.css");
 
   /* ---------- B. fixture: a fresh play with a claimed Crown ---------- */
@@ -141,6 +152,12 @@ try {
     const crownBtn = document.querySelector("#hfMpBuildOptCrown291");
     const comboBtn = document.querySelector("#hfMpBuildOptPackCrown291");
     const slab = document.querySelector("#hfMpBuildOptCrown291 .hf-mp-slab293");
+    const gridImg = grid ? grid.querySelector("img") : null;
+    const crownMain = crownBtn ? crownBtn.querySelector(".hf-mp-opt-main287") : null;
+    const crownPrice = crownBtn ? crownBtn.querySelector(".hf-mp-opt-price287") : null;
+    const crownBadge = crownBtn ? crownBtn.querySelector(".hf-mp-badge293") : null;
+    const within294 = (el, box) => { if (!el || !box) return false; const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1 && r.top >= b.top - 1 && r.bottom <= b.bottom + 1; };
+    const noHOver294 = (el) => !!el && el.scrollWidth <= el.clientWidth + 1;
     const bar = document.querySelector(".hf-stickybar293");
     const zoom = document.querySelector("#hfMpZoom293");
     return {
@@ -155,6 +172,9 @@ try {
       copy: T("#hfMpBuild291 .hf-mp-copy287"),
       order: [...document.querySelectorAll("#hfMpBuildOptions291 [data-mp-opt291]")].map((b) => b.getAttribute("data-mp-opt291")),
       slabW: slab ? slab.offsetWidth : 0,
+      slabRectW: slab ? slab.getBoundingClientRect().width : 0,
+      gridImgW: gridImg ? gridImg.getBoundingClientRect().width : 0,
+      crownNoOverflow: !!crownBtn && noHOver294(crownBtn) && noHOver294(crownMain) && noHOver294(crownBadge) && noHOver294(crownPrice) && within294(crownMain, crownBtn) && within294(crownBadge, crownBtn) && within294(crownPrice, crownBtn) && within294(slab, crownBtn),
       badge: T("#hfMpBuildOptCrown291 .hf-mp-badge293"),
       crownText: crownBtn ? crownBtn.textContent : "",
       comboText: comboBtn ? comboBtn.textContent : "",
@@ -209,7 +229,8 @@ try {
   assert(c1.hint === "Tap a card to enlarge", "C1: the hint under the grid reads “Tap a card to enlarge”");
   assert(c1.sampleLabel === "Sample designs" && c1.copy.includes("Four cards of this play"), "C1: the Sample designs labeling and the pack copy stand");
   assert(JSON.stringify(c1.order) === '["pack","crown","packcrown"]', "C1: the option order is pack · Crown only · pack + Crown");
-  assert(c1.slabW >= 100, "C1: the Crown row's slab renders at showcase size (" + c1.slabW + "px wide — the old option thumbnail was 40px)");
+  assert(Math.abs(c1.slabRectW - c1.gridImgW) <= 4 && c1.gridImgW > 0, "C1: →294 the Crown slab renders THE SAME width as a grid card (" + Math.round(c1.slabRectW) + "px vs " + Math.round(c1.gridImgW) + "px)");
+  assert(c1.crownNoOverflow, "C1: →294 the Crown row's heading, badge, lines and price stay fully inside the row at this width — no overflow");
   assert(c1.badge.includes("1 OF 1"), "C1: the Crown row carries the gold 1 OF 1 badge");
   assert(c1.crownText.includes("One authenticated card for this play.") && c1.crownText.includes("Only one authenticated Crown will ever be issued for this play.") && c1.crownText.includes("$64.99"), "C1: the Crown row carries both Crown lines and its $64.99");
   assert(c1.comboText.includes("All 5 cards") && c1.comboText.includes("$99.99") && c1.comboH < c1.crownH, "C1: the combo row stays slim (rendered " + c1.comboH + "px vs the Crown row's " + c1.crownH + "px) with All 5 cards at $99.99");
@@ -312,6 +333,20 @@ try {
   const c7 = await snap293();
   assert(c7.buildDis.crown && c7.buildDis.packcrown && !c7.buildDis.pack && c7.buildClaimed, "C7: on the claimed play the Crown + combo rows disable with the claimed note — the pack stays live");
   assert(c7.gridInPack && c7.gridImgs === 4 && c7.slabW >= 100 && c7.badge.includes("1 OF 1"), "C7: the new layout stands whole on the claimed play (grid, large slab, badge)");
+
+  /* C8. →294 at a phone-width viewport — the slab EQUALS a
+     grid card, and the Crown row's text fits its narrower
+     column whole: no overflow, no truncation. */
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
+  await page.waitForFunction(() => typeof ALL_PLAYS !== "undefined" && ALL_PLAYS.some((p) => p.id === 71) && typeof openHypeFrame === "function", null, { timeout: 20000 });
+  await openStudio293(71);
+  const c8 = await snap293();
+  assert(c8.gridVisible && c8.gridImgW > 0 && c8.gridCols === 2, "C8: →294 phone width (390px) — the 2×2 grid renders, one card " + Math.round(c8.gridImgW) + "px wide");
+  assert(Math.abs(c8.slabRectW - c8.gridImgW) <= 4, "C8: →294 the slab's rendered width EQUALS a grid card's at phone width (" + Math.round(c8.slabRectW) + "px vs " + Math.round(c8.gridImgW) + "px, tolerance 4px)");
+  assert(c8.crownNoOverflow, "C8: →294 the Crown row's heading, badge, lines and price remain fully visible at phone width — no overflow");
+  assert(c8.badge.includes("1 OF 1") && c8.crownText.includes("One authenticated card for this play.") && c8.crownText.includes("Only one authenticated Crown will ever be issued for this play.") && c8.crownText.includes("$64.99"), "C8: →294 the Crown row still reads whole at phone width (badge, both lines, $64.99)");
 
   console.log(`\ntest-r293: ${ok} passed, ${failed} failed`);
   if (failed) process.exitCode = 1;
