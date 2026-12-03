@@ -5650,8 +5650,16 @@ body.hf-mp-zoom-open293{overflow:hidden}
   .hd302-seeall{color:var(--gold);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
   .hd302-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
   .hd302-tile{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-  .hd302-tile-media{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer}
-  .hd302-tile-media img{width:100%;height:100%;object-fit:cover;display:block}
+  .hd302-tile-media{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer;overflow:hidden}
+  /* Round 303 (2026-12-03, Emil's laptop photo of the live R302 grid): the
+     poster sits ABSOLUTE. In flow, a loaded poster's intrinsic height sized
+     the box past its 16/9 ratio (the media div is a flex item; its automatic
+     minimum is its content), so the two portrait posters stretched their
+     tiles to 482px while the landscape pair stayed at 152-206px, the grid
+     stretched every tile to the tallest, and the short tiles carried a black
+     void between the title and the name row. Out of flow, the box is the
+     ratio and the poster cover-crops into it, like the hero image. */
+  .hd302-tile-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .hd302-tile-media .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .hd302-tile-play{position:absolute;left:10px;bottom:10px;width:30px;height:30px;border-radius:999px;background:rgba(0,0,0,.55);display:grid;place-items:center;pointer-events:none}
   .hd302-tile-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
@@ -5670,7 +5678,7 @@ body.hf-mp-zoom-open293{overflow:hidden}
   .hd302-battle-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;color:var(--gold);font-size:22px;margin:0 0 14px}
   .hd302-battle-row{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
   .hd302-side{position:relative;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:16/10;display:block;width:100%}
-  .hd302-side img{width:100%;height:100%;object-fit:cover;display:block}
+  .hd302-side img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block} /* Round 303: absolute, same reason as the tile media — an in-flow portrait poster could inflate the 16/10 side. */
   .hd302-side .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .hd302-side-name{position:absolute;left:10px;bottom:8px;color:#fff;font-weight:700;font-size:13.5px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
   .hd302-side-play{position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:999px;background:rgba(0,0,0,.55);display:grid;place-items:center}
