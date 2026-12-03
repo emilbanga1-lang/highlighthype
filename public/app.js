@@ -382,7 +382,7 @@ function cardHtml(h, opts = {}) {
         <button type="button" class="mini-btn" onclick="sharePlay(${h.id}, this)">🔗 Share</button>
         ${playHasVideo(h) ? `<button type="button" class="mini-btn" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
         <button type="button" class="mini-btn" onclick="reportPlay(${h.id})">🚩 Report</button>
-        ${ownerToken() && opts.inContest ? `<button type="button" class="mini-btn" onclick="markWinner(${h.id})">Mark winner (owner)</button>` : ""}
+        ${ownerToken() && opts.inContest ? `<button type="button" class="mini-btn" onclick="markWinner(${h.id}, '${opts.period || ""}')">Mark winner (owner)</button>` : ""}
       </div>
       <div class="card-msg" data-enter-msg${ENTER_MSGS.has(h.id) ? "" : " hidden"}>${ENTER_MSGS.get(h.id) || ""}</div>
       <div class="card-msg" data-report-msg${REPORT_MSGS.has(h.id) ? "" : " hidden"}>${REPORT_MSGS.get(h.id) || ""}</div>
@@ -975,7 +975,16 @@ window.sendReport = async (id, btn) => {
     setReportMsg(id, `<p class="card-msg-text err">${esc(e.message)}</p>`);
   }
 };
-window.markWinner = async (id) => { try { const r = await api("/api/contest/winner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ highlightId: id }) }); if (r.warning) alert(r.warning); await loadData(); } catch (e) { alert(e.message); } };
+/* Round 295 (2026-12-02): markWinner takes the period of the
+   contest the button belongs to and sends it explicitly. The
+   winner endpoint defaults a missing period to the CURRENT
+   month, so the old no-period call could only ever crown this
+   month's entries — crowning LAST month's winner (the normal
+   case: the month has rolled before the owner crowns it)
+   bounced with "not entered in this month's contest". An
+   empty period keeps the old body shape, and the server's
+   current-month default with it. */
+window.markWinner = async (id, period) => { try { const r = await api("/api/contest/winner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(period ? { highlightId: id, period } : { highlightId: id }) }); if (r.warning) alert(r.warning); await loadData(); } catch (e) { alert(e.message); } };
 /* Round 34 (2026-11-07, Emil): grab-the-video sharing. Save clip
    downloads the play's video file outright. Share now prefers handing
    the phone's share sheet the VIDEO FILE itself — that's what posts
@@ -1997,7 +2006,7 @@ let detailEndedHandler = null;
    Mark winner ride in one slim actions row under the vote. The
    full cardHtml card itself is untouched — athlete pages still
    render it. */
-function watchHtml107(h, entry) {
+function watchHtml107(h, entry, markPeriod) {
   const votes = h.voteCount;
   const voteLabel = entry ? "this month" : "all-time";
   const label = h.athlete_label || h.player_name || "";
@@ -2046,7 +2055,7 @@ function watchHtml107(h, entry) {
       <button type="button" class="mini-btn" onclick="sharePlay(${h.id}, this)">🔗 Share</button>
       ${playHasVideo(h) ? `<button type="button" class="mini-btn" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
       <button type="button" class="mini-btn" onclick="reportPlay(${h.id})">🚩 Report</button>
-      ${ownerToken() && entry ? `<button type="button" class="mini-btn" onclick="markWinner(${h.id})">Mark winner (owner)</button>` : ""}
+      ${ownerToken() && (entry || markPeriod) ? `<button type="button" class="mini-btn" onclick="markWinner(${h.id}, '${markPeriod || ""}')">Mark winner (owner)</button>` : ""}
     </div>
     <div class="card-msg" data-enter-msg${ENTER_MSGS.has(h.id) ? "" : " hidden"}>${ENTER_MSGS.get(h.id) || ""}</div>
     <div class="card-msg" data-report-msg${REPORT_MSGS.has(h.id) ? "" : " hidden"}>${REPORT_MSGS.get(h.id) || ""}</div>
@@ -2056,12 +2065,25 @@ function renderPlayDetail() {
   const body = $("#playDetailBody");
   if (!body || detailPlayId == null) return;
   const entry = (CONTEST.entries || []).find((p) => p.id === detailPlayId);
+  /* Round 295: the period the owner Mark-winner button in the
+     watch view crowns. A current-month entry crowns
+     CONTEST.period. A play whose entry belongs to LAST_MONTH
+     gets the button too while that period still has no winner
+     (LAST_MONTH.winnerId null) — before this round no
+     Mark-winner button rendered anywhere for a previous-month
+     entry, and the button on current entries sent no period,
+     so a rolled-over month could never be crowned from the
+     site at all. The `entry` passed down stays current-month
+     only: the watch view's vote label and enter state are
+     this month's, untouched. */
+  const lmEntry295 = !entry && typeof LAST_MONTH !== "undefined" && !LAST_MONTH.winnerId ? (LAST_MONTH.entries || []).find((p) => p.id === detailPlayId) : null;
+  const markPeriod295 = entry ? CONTEST.period : (lmEntry295 ? LAST_MONTH.period : "");
   const play = entry || ALL_PLAYS.find((p) => p.id === detailPlayId) || (typeof LINK_PLAYS249 !== "undefined" ? LINK_PLAYS249.get(detailPlayId) : undefined);
   if (!play) { hidePlayDetail(); return; }
   /* Round 249: a link-live play renders WITHOUT the Up Next
      rail — that rail is a public-listing surface, and the
      link page stands alone until approval. */
-  body.innerHTML = watchHtml107(entry || play, entry) + (play.linkLive ? "" : upNextHtml(play));
+  body.innerHTML = watchHtml107(entry || play, entry, markPeriod295) + (play.linkLive ? "" : upNextHtml(play));
   hydrateDurPills();
   if (typeof wireWatchVertical113 === "function") wireWatchVertical113(body);
   /* Round 123: the watch player joins the Round 118/119 pattern —
