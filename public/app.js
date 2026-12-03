@@ -15787,6 +15787,10 @@ function renderHome230() {
       const sec = document.getElementById("homeBattle230"); if (sec) sec.hidden = true;
       if (!homeDailyKicked230 && typeof loadDaily100 === "function") { homeDailyKicked230 = true; loadDaily100(); }
     }
+    /* Round 302: the desktop homepage paints with the same
+       pass (its own guard — a desk hiccup never reaches the
+       tile gate below or the board). */
+    try { renderHomeDesk302(); } catch (e) { /* the desk home is decoration — a hiccup here never breaks the board load */ }
     /* Round 234: document-wide tile-gate bind — the home
        sections render after the board in renderAll, and
        loadDaily100 lands here too; binding the gate against
@@ -15809,6 +15813,192 @@ function renderHome230() {
     bind("homeLbTabFame230", "fame");
   } catch (e) { /* no DOM in this context — the tabs simply stay unwired */ }
 })();
+
+/* ================================================================
+   Round 302 (2026-12-03, Emil's mock): the DESKTOP homepage —
+   hero + Hype of the Month card, Watch Highlights grid,
+   Today's Battle beside the Hype Frame card — painted here
+   from the same state every other home surface reads
+   (CONTEST, ALL_PLAYS, d100.daily). No new endpoints, no
+   parallel data. The gate is the body class set below plus
+   the ≥1024px rules in styles.css: this renderer runs at
+   every width (the section is display:none below 1024px, so
+   the paint is inert there), and the sections it replaces on
+   desktop keep their own renderers and state — they are
+   hidden by CSS on desktop, never unpainted, so crossing the
+   breakpoint in either direction always finds both ready.
+   ================================================================ */
+const hd302 = { tab: null, full: false };
+(function hd302MarkHome() {
+  try {
+    if (typeof document === "undefined" || !document.body || typeof location === "undefined") return;
+    const p = (location.pathname || "").replace(/\/+$/, "");
+    if ((p === "" || p === "/battles") && !document.body.classList.contains("page-sub")) document.body.classList.add("desk-home302");
+  } catch (e) { /* no DOM in this context — the class simply never sets */ }
+})();
+/* The desk card's tab: Emil's own tab state once he touches
+   it; until then it mirrors the homepage leaderboard's tab
+   (homeLbTab230), so the Round 296 default (Hall of Fame
+   while the month is thin and a champion exists) and every
+   fame/month landing paint the same tab on both surfaces. */
+function hd302Tab() {
+  if (hd302.tab) return hd302.tab;
+  return (typeof homeLbTab230 !== "undefined" && homeLbTab230 === "fame") ? "fame" : "month";
+}
+function hd302SetTab(tab) { hd302.tab = tab === "fame" ? "fame" : "month"; hd302.full = false; renderHomeDesk302(); }
+function hd302SetFull(full) { hd302.full = !!full; renderHomeDesk302(); }
+/* The hero's featured play: the standing monthly champion —
+   the play holding the latest monthly crown (the Round 296
+   champion test, with the crown's own "Month Year" title as
+   the clock). Before any crowning exists, the current
+   contest leader features; before that, the first play. */
+function hd302Champion() {
+  const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
+  const champs = plays.filter((h) => h && !h.isSample && Array.isArray(h.crowns) && h.crowns.some((c) => c && c.kind === "monthly"));
+  if (!champs.length) return null;
+  const MONTHS302 = { january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11 };
+  const when = (h) => {
+    let best = 0;
+    for (const c of h.crowns.filter((x) => x && x.kind === "monthly")) {
+      const m = String(c.title || "").match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/i);
+      if (m) { const v = Number(m[2]) * 12 + MONTHS302[m[1].toLowerCase()]; if (v > best) best = v; }
+    }
+    return best;
+  };
+  return [...champs].sort((a, b) => when(b) - when(a) || b.id - a.id)[0];
+}
+function hd302Featured() {
+  const champ = hd302Champion();
+  if (champ) return champ;
+  const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
+  if (entries.length) return entries[0];
+  const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
+  return plays.length ? plays[0] : null;
+}
+function hd302HeroHtml(h) {
+  const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
+  const media = poster ? `<img class="hd302-hero-img" src="${esc(poster)}" alt="" fetchpriority="high" decoding="async">` : homePosterMedia230(h);
+  return `${media}<div class="hd302-hero-scrim" aria-hidden="true"></div>
+    <div class="hd302-hero-body">
+      <h2 class="hd302-hero-title">Your Moment.<br><span class="gold">Your Hype.</span></h2>
+      <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
+      <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Play featured highlight</button>
+    </div>
+    <p class="hd302-hero-cap">${esc(firstNameOf(h))} · ${esc(shortTitle(h.title))}</p>`;
+}
+/* The desk rows' play tap: the Round 243 contract (the
+   leaderboard supplies its OWN ordered ids) on the desk
+   card's tab — swiping moves through the desk standings. */
+window.hd302OpenPlay = (id) => {
+  const nid = Number(id);
+  try {
+    if (typeof feedEnabled189 === "function" && feedEnabled189() && typeof window.openFeed189 === "function") {
+      const ids = homeLbIds243(hd302Tab());
+      if (ids && ids.indexOf(nid) > -1 && window.openFeed189(ids, nid, null)) return;
+    }
+  } catch (e) { /* the detail below is the fallback, exactly as in homeLbOpenPlay243 */ }
+  if (typeof window.openPlayDetail === "function") window.openPlayDetail(id);
+};
+function hd302VotePill(h) {
+  const label = `${h.voteCount} vote${h.voteCount === 1 ? "" : "s"}`;
+  if (h.isSample) return `<span class="hd302-votepill is-static">Vote · ${label}</span>`;
+  return `<button type="button" class="hd302-votepill${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"} · ${label}</button>`;
+}
+function hd302RowHtml(h, i) {
+  const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
+  const thumb = poster ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async">` : `<span class="home-poster-fallback232">${esc(cap(h.sport || "Hype"))}</span>`;
+  return `<div class="hd302-row">
+    <span class="hd302-rank">#${i + 1}</span>
+    <button type="button" class="hd302-thumb" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="hd302OpenPlay(${h.id})">${thumb}</button>
+    <button type="button" class="hd302-name" onclick="hd302OpenPlay(${h.id})">${esc(firstNameOf(h))}</button>
+    ${hd302VotePill(h)}
+  </div>`;
+}
+function hd302LbHtml() {
+  const tab = hd302Tab();
+  const all = tab === "fame" ? homeLbFameRanked243() : ((typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || []);
+  const shown = hd302.full ? all : all.slice(0, 3);
+  const rows = all.length ? shown.map((h, i) => hd302RowHtml(h, i)).join("") : `<p class="hd302-lb-empty">${tab === "fame" ? "No plays yet — the Hall of Fame fills in as plays are posted and voted on." : "No entries yet this month — post a play, and once it's approved and entered it competes here."}</p>`;
+  const tail = all.length > 3 ? (hd302.full ? `<button type="button" class="hd302-more" onclick="hd302SetFull(false)">Show less</button>` : `<button type="button" class="hd302-more" onclick="hd302SetFull(true)">View full leaderboard <span aria-hidden="true">→</span></button>`) : "";
+  return `<div class="hd302-lb-head">${CROWN227}<h3 class="hd302-lb-title">Hype of the Month</h3></div>
+    <div class="hd302-lb-tabs" role="group" aria-label="Leaderboard — this month or the Hall of Fame">
+      <button type="button" class="hd302-lb-tab${tab !== "fame" ? " on" : ""}" aria-pressed="${tab !== "fame"}" onclick="hd302SetTab('month')">This Month</button>
+      <button type="button" class="hd302-lb-tab${tab === "fame" ? " on" : ""}" aria-pressed="${tab === "fame"}" onclick="hd302SetTab('fame')">Hall of Fame</button>
+    </div>
+    <div class="hd302-rows">${rows}</div>
+    ${tail}`;
+}
+function hd302TileHtml(h) {
+  const pill = h.isSample
+    ? `<span class="hd302-votebtn is-static">Vote</span>`
+    : `<button type="button" class="hd302-votebtn${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "✓ Voted" : "Vote"}</button>`;
+  return `<article class="hd302-tile">
+    <div class="hd302-tile-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${homePosterMedia230(h, ' decoding="async"')}<span class="hd302-tile-play"><svg width="11" height="12" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
+    <div class="hd302-tile-body"><h4 class="hd302-tile-title">${esc(shortTitle(h.title))}</h4>
+    <div class="hd302-tile-row"><p class="hd302-tile-sub">${esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>${pill}</div></div>
+  </article>`;
+}
+/* The grid's four: the current contest leader first, then
+   the all-time ranking — the hero's featured play never
+   repeats in the grid (it owns the hero). This is the order
+   Emil's mock shows: Charlotte (December's leader), then
+   Nicholas, Christian, Juliana by standing. */
+function hd302WatchPlays(featured) {
+  const picks = [];
+  const seen = new Set();
+  const push = (h) => { if (h && !seen.has(h.id)) { seen.add(h.id); picks.push(h); } };
+  const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
+  if (entries.length && (!featured || entries[0].id !== featured.id)) push(entries[0]);
+  for (const h of homeLbFameRanked243()) { if (picks.length >= 4) break; if (featured && h.id === featured.id) continue; push(h); }
+  if (picks.length < 4) {
+    const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
+    for (const h of plays) { if (picks.length >= 4) break; if (featured && h.id === featured.id) continue; push(h); }
+  }
+  return picks.slice(0, 4);
+}
+function hd302BattleHtml() {
+  let r = null;
+  try { r = (typeof d100 !== "undefined" && d100) ? d100.daily : null; } catch (e) { /* battles block not initialized in this slice */ }
+  if (!r || !r.available || !r.a || !r.b) return "";
+  const side = (p, other) => `<button type="button" class="hd302-side" aria-label="Today's battle — ${esc(homeAthleteLabel230(p))} versus ${esc(homeAthleteLabel230(other))}" onclick="hd302GoBattles()">${homePosterMedia230(p, ' fetchpriority="high" decoding="async"')}<span class="hd302-side-play"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span><span class="hd302-side-name">${esc(homeAthleteLabel230(p))}</span></button>`;
+  return `<h3 class="hd302-battle-title">Today's Battle</h3>
+    <div class="hd302-battle-row">${side(r.a, r.b)}<span class="hd302-vs" aria-hidden="true">VS</span>${side(r.b, r.a)}</div>
+    <button type="button" class="hd302-battle-cta" onclick="hd302GoBattles()">Watch &amp; pick a winner <span aria-hidden="true">→</span></button>`;
+}
+/* The battle card's door: the Battles view, in place — the
+   Round 252 "See all plays" landing mirrored (home reset,
+   plays panel, the battles view, scroll to the board). */
+function hd302GoBattles() {
+  try { if (typeof closeMenu === "function") closeMenu(false); } catch (e) { /* no menu in this context */ }
+  try { if (typeof showHome === "function") showHome(); } catch (e) { /* already home */ }
+  try { if (typeof showPanel === "function") showPanel("plays"); } catch (e) { /* the panel stands */ }
+  try { if (typeof switchView === "function") switchView("battles"); } catch (e) { /* the view stands */ }
+  try { const p = document.getElementById("plays"); if (p && typeof p.scrollIntoView === "function") p.scrollIntoView({ behavior: "smooth" }); } catch (e) { /* scrolling is a courtesy */ }
+}
+function renderHomeDesk302() {
+  const sec = document.getElementById("homeDesk302");
+  if (!sec) return;
+  try {
+    const p = (location.pathname || "").replace(/\/+$/, "");
+    if ((p === "" || p === "/battles") && document.body && !document.body.classList.contains("page-sub")) document.body.classList.add("desk-home302");
+  } catch (e) { /* the boot-time marker above is the primary set */ }
+  const featured = hd302Featured();
+  const heroEl = document.getElementById("hd302Hero");
+  if (heroEl) heroEl.innerHTML = featured ? hd302HeroHtml(featured) : "";
+  const lbEl = document.getElementById("hd302Lb");
+  if (lbEl) lbEl.innerHTML = hd302LbHtml();
+  const tiles = hd302WatchPlays(featured);
+  const gridEl = document.getElementById("hd302WatchGrid");
+  if (gridEl) gridEl.innerHTML = tiles.map(hd302TileHtml).join("");
+  const watchSec = sec.querySelector(".hd302-watch");
+  if (watchSec) watchSec.style.display = tiles.length ? "" : "none";
+  const battleEl = document.getElementById("hd302Battle");
+  const battleHtml = hd302BattleHtml();
+  if (battleEl) { battleEl.innerHTML = battleHtml; battleEl.hidden = !battleHtml; }
+  const bottom = sec.querySelector(".hd302-bottom");
+  if (bottom) bottom.classList.toggle("solo", !battleHtml);
+  sec.hidden = !(featured || tiles.length);
+}
 
 /* ---------------- Round 252 (2026-11-28): the More Highlights
    SWIPE RAIL — Emil asked whether the section should swipe
