@@ -5268,3 +5268,62 @@ body.hf-mp-zoom-open293{overflow:hidden}
    it the same 1px lift .fame-info gives the moment chip so
    it sits on the text line, not under it. */
 .fame-info .fame-crown297{vertical-align:1px}
+
+/* Round 298 (2026-12-02): the Hall of Fame row at phone
+   width (Emil's screenshot of the live board): the
+   champion's title clipped mid-word under the .fame-info
+   h4 2-line clamp, and the R297 crown pill fragmented
+   across two lines inside the meta line. Fame rows only —
+   .fame-row-hof298 is added by fameRowHtml134 under
+   opts.fame297 (renderFame + the leaderboard's fame tab);
+   Month rows never carry it and render exactly as before.
+   - The title loses the clamp and wraps in full.
+   - The crown chip can never fragment: inline-block +
+     nowrap (the moment chip already had both; the crown
+     chip did not). Its "+N more" sibling gets the same.
+   - The pill's natural width (~243px at 10.5px) exceeds
+     the phone meta column (~158px at 390px, ~140px at
+     360px), so at ≤640px the meta-line copy steps aside
+     (separator wrapped with it) and the same chip renders
+     on its own full-width line under the row
+     (.fame-crownline298), at its natural size, on one
+     line, inside the row. Above 640px the line stays
+     hidden and the meta-line copy shows, as R297 shipped. */
+.fame-row-hof298 .fame-info h4{display:block;-webkit-line-clamp:none;overflow:visible}
+.fame-row-hof298 .fame-info .crown-chip{display:inline-block;white-space:nowrap}
+.fame-crownline298{display:none}
+@media (max-width:640px){
+  .fame-row-hof298 .fame-crownwrap298{display:none}
+  .fame-row-hof298 .fame-crownline298{display:block;grid-column:1/-1}
+  .fame-row-hof298 .fame-crownline298 .crown-chip{display:inline-block;white-space:nowrap}
+}
+
+/* Round 298 part 2 (2026-12-02): the build page's Subtotal
+   bar on phones (Emil's screenshot: the R293 sticky bar
+   floating under the Step 1 style cards instead of pinned
+   to the viewport bottom). Root cause, two layers:
+   (1) position:sticky + bottom:0 can never pin a box above
+   its containing block's top edge — the bar is the last
+   child of the steps pane, which starts ~700px into the
+   page, so near the top of the scroll the bar parks at the
+   pane's top region instead of the viewport bottom
+   (measured in Chromium: at scrollY 0 the bar's bottom sat
+   35px BELOW the fold; it only engaged after scrolling).
+   (2) The studio's panel keeps the panelIn animation's
+   fill-both transform (translateY(0) computes to an
+   identity matrix, not none), which would make a fixed
+   bar position against the PANEL instead of the viewport
+   — the same trap Round 22 fenced for the upload form.
+   At ≤640px, studio open only: the panel's entry animation
+   is retired so no transformed ancestor exists, the bar
+   goes position:fixed full viewport width with its content
+   inset by the pane's own padding stack (wrap 16 + studio
+   card 14 + steps pane 22 + two 1px borders = 54px), and
+   the build pane gains bottom padding so its last section
+   can always scroll fully clear of the bar. Desktop keeps
+   the R293 sticky bar exactly as shipped. */
+@media (max-width:640px){
+  body.hf-studio-open205 .panel.active{animation:none}
+  .hf-stickybar293{position:fixed;left:0;right:0;bottom:0;padding-left:54px;padding-right:54px}
+  #hfProduct215{padding-bottom:200px}
+}

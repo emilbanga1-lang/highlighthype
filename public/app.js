@@ -1631,10 +1631,27 @@ function fameRowHtml134(h, i, opts = {}) {
   /* Round 297: the champion marker, Hall of Fame rows only
      (opts.fame297 — see fameCrownHtml297 above). */
   const crown297 = opts && opts.fame297 && typeof fameCrownHtml297 === "function" ? fameCrownHtml297(h) : "";
-  return `<div class="fame-row${i === 0 ? " top" : ""}" data-tile-id="${h.id}" role="button" tabindex="0" title="See this play's card" onclick="${tap134}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${tap134}}">
+  /* Round 298 (2026-12-02): phone-width fame rows. Emil's
+     screenshot of the LIVE board at ~390px: the champion's
+     title clipped mid-word ("...to make…") under the
+     .fame-info h4 2-line clamp, and the crown pill split
+     across two lines inside the meta line (a plain inline
+     span fragments; worse, the pill's natural width —
+     ~243px at 10.5px — exceeds the phone meta column,
+     ~158px, so no in-column size can hold it whole).
+     Fame rows (opts.fame297) therefore carry the
+     fame-row-hof298 class, and the crown renders twice:
+     the meta-line copy (separator wrapped with it in
+     fame-crownwrap298) for wide screens, and a
+     fame-crownline298 copy — a full-width line under the
+     row, shown only at ≤640px (CSS). Month rows never
+     carry the class or either copy. */
+  const hof298 = opts && opts.fame297 ? " fame-row-hof298" : "";
+  return `<div class="fame-row${i === 0 ? " top" : ""}${hof298}" data-tile-id="${h.id}" role="button" tabindex="0" title="See this play's card" onclick="${tap134}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${tap134}}">
       <span class="fame-rank">${i + 1}</span>
       <span class="fame-thumb fame-thumb134">${thumb}</span>
-      <div class="fame-info"><h4>${esc(name ? `${name} · ` : "")}${esc(shortTitle(h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}${crown297 ? ` · ${crown297}` : ""}</p>${pill220}</div>
+      <div class="fame-info"><h4>${esc(name ? `${name} · ` : "")}${esc(shortTitle(h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}${crown297 ? `<span class="fame-crownwrap298"> · ${crown297}</span>` : ""}</p>${pill220}</div>
+      ${crown297 ? `<div class="fame-crownline298" aria-hidden="true">${crown297}</div>` : ""}
     </div>`;
 }
 function renderFame() {
