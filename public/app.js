@@ -15181,7 +15181,21 @@ function homeFeedDots265(count, plays) {
   dots.innerHTML = Array.from({ length: count }, (_, i) => `<button type="button" class="hfeed265-dot" data-feed-dot266="${i}" aria-label="${plays != null && i >= plays ? "Go to the end of the feed" : `Go to play ${i + 1}`}"></button>`).join("");
   homeFeedSyncDots265();
 }
+/* Round 300 (2026-12-03): the active card's name tag for
+   the desktop feed dim (styles, ≥1024px only — below that
+   no rule reads the class and the feed renders exactly as
+   before). homeFeedSyncDots265 already runs on every
+   index change — scroll settle, dot jumps, arrow steps,
+   the vote-refresh restore — so mirroring the class here
+   keeps the dim honest however the visitor moves, with no
+   new listeners. */
+function homeFeedSyncActive300() {
+  const track = document.getElementById("homeFeedTrack265");
+  if (!track || !track.children) return;
+  for (let i = 0; i < track.children.length; i++) { const c = track.children[i]; if (c && c.classList) c.classList.toggle("hfeed265-on300", i === homeFeedIdx265); }
+}
 function homeFeedSyncDots265() {
+  homeFeedSyncActive300();
   const dots = document.getElementById("homeFeedDots265");
   if (!dots || !dots.children) return;
   for (let i = 0; i < dots.children.length; i++) { const d = dots.children[i]; if (d && d.classList) d.classList.toggle("on", i === homeFeedIdx265); }

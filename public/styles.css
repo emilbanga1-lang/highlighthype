@@ -5448,3 +5448,63 @@ body.hf-mp-zoom-open293{overflow:hidden}
   /* 4 (wide) — the Watch board runs four across */
   #viewAll .tile-grid{grid-template-columns:repeat(4,1fr)}
 }
+
+/* ================================================================
+   Round 300 (2026-12-03, Emil): the desktop feed's peek is
+   slimmed and dimmed. Measured live after R299: at desktop
+   the neighboring card showed ~338px of its 480 — 70% of a
+   card — and the column edge sliced its content mid-word
+   (the end card's headline cut at "THAT'S EVERY PLAY IN
+   THE R…", its leaderboard button chopped flat). It read
+   as a broken second card, not a peek. Emil picked the
+   fix: slim the peek, and dim what peeks.
+
+   THE WINDOW. A clip-path inset on the track narrows the
+   feed's visible window to 616px, centered: the 480px
+   active card plus a 56px sliver of each neighbor
+   (308 window half − 240 card half − 12 gap = 56). The
+   technique is paint-only — clip-path participates in no
+   layout, so the track's scroll geometry, the R299
+   centering padding, the mandatory snap and the R266
+   mouse-drag (which drives scrollLeft directly) are all
+   untouched; the clip simply ends the neighbor's paint
+   282px sooner than the column edge did. Hit-testing
+   follows the clip, so a grab starts on what is visible:
+   the active card, a sliver, or the arrows (the arrows
+   are the stage's children, outside the track, and are
+   never clipped).
+
+   THE DIM. Non-active cards sit at opacity .45, the
+   active card at full strength. The hook is one class,
+   hfeed265-on300, which homeFeedSyncDots265 now mirrors
+   onto the cards (app.js) — that sync already runs on
+   every index change (scroll settle, dot jump, arrow
+   step, the vote-refresh restore), so the dim follows
+   the feed with no new listeners. A .35s opacity
+   transition crossfades the outgoing and incoming cards
+   as the index flips mid-gesture: no flash, no jump.
+   Text caught inside a 56px sliver is dimmed background,
+   not cut content — and the end card, when IT is the
+   active card, sits fully inside the window at full
+   opacity, its headline and leaderboard button whole.
+
+   THE ARROWS step outboard to flank the window instead
+   of the card (stage center ±360, a 6px gap past the
+   window's edge): at their R299 ±302 the 46px buttons
+   would have sat almost exactly on top of the 56px
+   slivers and hidden the peek this round creates. Their
+   behavior is unchanged — same buttons, same steps.
+
+   Discipline: every rule at ≥1024px, like R299. Below
+   that nothing here matches — no clip, no dim (the JS
+   class still toggles, but no rule reads it), so the
+   phone and tablet feeds render exactly as R299 left
+   them.
+   ================================================================ */
+@media (min-width:1024px){
+  .hfeed265-track{clip-path:inset(0 calc(50% - 308px))}
+  .hfeed265-card{opacity:.45;transition:opacity .35s ease}
+  .hfeed265-card.hfeed265-on300{opacity:1}
+  .hfeed265-prev266{left:max(10px,calc(50% - 360px))}
+  .hfeed265-next266{right:max(10px,calc(50% - 360px))}
+}
