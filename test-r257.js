@@ -102,7 +102,7 @@ const DESIGN_CYAN = solidPng(24, 30, 0, 200, 255).toString("base64");    // vars
 const DESIGN_GREEN = solidPng(24, 30, 0, 200, 80).toString("base64");    // vintage
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=301"') && home.includes('href="styles.css?v=301"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=302"') && home.includes('href="styles.css?v=302"'), "A: asset pins — app.js v252 / styles v241 (Round 258; the per-round pin bump) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // Pink: the lettering set is the shipped seven PLUS Pink.
 {
   const letters = appJs.slice(appJs.indexOf("const HF_LETTERS256"), appJs.indexOf("];", appJs.indexOf("const HF_LETTERS256")));

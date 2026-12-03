@@ -83,7 +83,7 @@ const dhashDist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (
 
 // ================= A. statics =================
 {
-  assert(home.includes('src="app.js?v=301"') && home.includes('href="styles.css?v=301"'), "A: asset pins — app.js v248 / styles v237 (Round 254) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+  assert(home.includes('src="app.js?v=302"') && home.includes('href="styles.css?v=302"'), "A: asset pins — app.js v248 / styles v237 (Round 254) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
   // Workstream A machinery.
   assert(serverJs.includes("async function r254Repick71()") && serverJs.includes("R254_REPICK = { id: 71, t: 2.0 }") && serverJs.includes('"repick-r254"'), "A: the r254 migration, its re-pick spec (play 71 @ 2.0s) and the repick-r254 marker ship in server.js");
   const fnAt = serverJs.indexOf("async function r254Repick71()");

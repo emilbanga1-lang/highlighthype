@@ -46,7 +46,7 @@ const SHOTS = process.env.HH_SHOTS266 || "/tmp/hh-r266-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=301"') && home.includes('href="styles.css?v=301"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=302"') && home.includes('href="styles.css?v=302"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const prev = home.indexOf('id="homeFeedPrev266"'), track = home.indexOf('id="homeFeedTrack265"'), next = home.indexOf('id="homeFeedNext266"');
   assert(prev > -1 && track > prev && next > track, "A(4): the stage wraps the track — prev arrow, track, next arrow in DOM order");
@@ -219,77 +219,24 @@ async function boot(port, dir) {
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
     await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
     await page.locator("#introSkip265").click();
-    await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
-    await page.waitForSelector("#homeFeedTrack265 .hfeed265-card", { timeout: 30000 });
+    await page.waitForFunction(() => document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length >= 2, null, { timeout: 30000 });
     await page.waitForTimeout(900);
-    // (g) arrows at desktop width
-    const arrows = await page.evaluate(() => {
-      const p = document.getElementById("homeFeedPrev266"), n = document.getElementById("homeFeedNext266");
-      const vis = (el) => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return cs.display !== "none" && r.width > 0; };
-      return { prevVis: vis(p), nextVis: vis(n), prevDis: p.disabled, nextDis: n.disabled };
+    /* R302 supersession (2026-12-03): the desktop mouse drive
+       that stood here (arrows, dot clicks, drags at 1280px)
+       is retired with the desktop feed itself — Emil's mock
+       homepage stands the feed down at >=1024px and
+       #homeDesk302 serves instead. The feed's mechanics stay
+       proven where the feed serves: the stub-DOM drive
+       (section B), the phone drive below, and test-r301's
+       phone section. What this context still proves is the
+       supersession itself, plus the 720px arrow split just
+       under the desktop gate. */
+    const sup266 = await page.evaluate(() => {
+      const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+      return { feed: disp("#homeFeed265"), desk: disp("#homeDesk302") };
     });
-    assert(arrows.prevVis && arrows.nextVis, "C(g): at 1280px both arrows are visible, flanking the track");
-    assert(arrows.prevDis === true && arrows.nextDis === false, "C(g): on the first card prev starts disabled, next live");
+    assert(sup266.feed === "none" && sup266.desk !== "none", "C(g): R302 supersession — at 1280px the feed stands down and the desk homepage serves (feed \"" + sup266.feed + "\", desk \"" + sup266.desk + "\")");
     await page.screenshot({ path: path.join(SHOTS, "r266-feed-desktop-arrows.png") });
-    // (f) dot clicks — a middle card, then the end card's dot
-    await page.locator("#homeFeedDots265 .hfeed265-dot").nth(2).click();
-    await waitIdx(2);
-    assert(true, "C(f): clicking dot 3 smooth-scrolls the track to card 3 and the active dot follows");
-    await page.locator("#homeFeedDots265 .hfeed265-dot").nth(6).click();
-    await waitIdx(6);
-    const atEnd = await page.evaluate(() => document.getElementById("homeFeedNext266").disabled);
-    assert(atEnd === true, "C(f): the end card's dot behaves the same — and next disables on the end card");
-    // (g) arrows retreat and advance one card
-    await page.locator("#homeFeedPrev266").click();
-    await waitIdx(5);
-    assert(true, "C(g): the prev arrow retreats exactly one card");
-    await page.locator("#homeFeedNext266").click();
-    await waitIdx(6);
-    assert(true, "C(g): the next arrow advances exactly one card");
-    await page.locator("#homeFeedDots265 .hfeed265-dot").nth(0).click();
-    await waitIdx(0);
-    // (a)+(b) a mouse drag on the card body advances one card — no vote, no Watch
-    const votesBefore = await contestStr();
-    await trackInView();
-    const bodyBox = await page.locator("#homeFeedTrack265 .hfeed265-card .hfeed265-body").first().boundingBox();
-    await mouseDragLeft(bodyBox, 0.55);
-    await waitIdx(1);
-    const afterA = await feedState();
-    assert(afterA.idx === 1 && afterA.dotOn === 1, "C(a): a mouse drag left on the track advances exactly one card and the active dot follows");
-    assert((await contestStr()) === votesBefore, "C(b): that drag cast NO vote (counts byte-identical)");
-    assert(afterA.feedOpen === false, "C(b): that drag did not open Watch on release");
-    await page.screenshot({ path: path.join(SHOTS, "r266-feed-after-mouse-drag.png") });
-    // (c) a mouse drag starting on the media advances too — still no Watch, no vote
-    await trackInView();
-    const mediaBox = await page.locator("#homeFeedTrack265 .hfeed265-card .hfeed265-media").nth(1).boundingBox();
-    await mouseDragLeft(mediaBox, 0.55);
-    await waitIdx(2);
-    const afterC = await feedState();
-    assert(afterC.idx === 2, "C(c): a mouse drag starting on the media also advances the feed");
-    assert(afterC.feedOpen === false && (await contestStr()) === votesBefore, "C(c): the media drag neither opened Watch nor cast a vote");
-    // (d) a clean mouse click on the media still opens Watch
-    await page.locator("#homeFeedDots265 .hfeed265-dot").nth(0).click();
-    await waitIdx(0);
-    await trackInView();
-    const media0 = await page.locator("#homeFeedTrack265 .hfeed265-card .hfeed265-media").first().boundingBox();
-    await page.mouse.move(media0.x + media0.width / 2, media0.y + media0.height / 2);
-    await page.mouse.down();
-    await page.mouse.up();
-    await page.waitForSelector("#feed189:not([hidden])", { timeout: 20000 });
-    assert(true, "C(d): a clean mouse click on the media (no move) still opens the play in Watch");
-    await page.locator("#feedClose189").click();
-    await page.waitForFunction(() => document.getElementById("feed189").hidden, { timeout: 10000 });
-    // (e) a clean mouse click on the Vote button still votes
-    await trackInView();
-    const voteBox = await page.locator("#homeFeedTrack265 .hfeed265-card .feat-vote134").first().boundingBox();
-    await page.mouse.move(voteBox.x + voteBox.width / 2, voteBox.y + voteBox.height / 2);
-    await page.mouse.down();
-    await page.mouse.up();
-    await page.waitForFunction(() => {
-      const b = document.querySelector("#homeFeedTrack265 .hfeed265-card .feat-vote134");
-      return b && b.textContent.includes("13 votes");
-    }, { timeout: 20000 });
-    assert(true, "C(e): a clean mouse click on the Vote button still votes (12 → 13)");
     // (g) the 720px split, both sides of the line
     await page.setViewportSize({ width: 719, height: 800 });
     await page.waitForTimeout(400);
