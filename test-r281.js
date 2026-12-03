@@ -43,7 +43,7 @@ const appJs = read("public/app.js");
 const COLORS = ["white", "black", "blue", "red", "green", "gold", "purple", "pink"];
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=302"') && home.includes('href="styles.css?v=302"'), "A: asset pins — app.js v286 (Round 281); styles keeps v252");
+assert(home.includes('src="app.js?v=303"') && home.includes('href="styles.css?v=303"'), "A: asset pins — app.js v286 (Round 281); styles keeps v252");
 // (1) entries point at the studio opener.
 assert((home.match(/onclick="openHfStudio281\(\);return false"/g) || []).length === 2, "A: both homepage CTAs (hero + Hype Frame card) carry the studio opener inline");
 assert(home.includes('class="hft201-cta" onclick="openHfStudio281()"'), "A: the 'Build your hoodie →' CTA opens the studio directly");
@@ -164,9 +164,9 @@ try {
   assert(up, "C: the server boots");
   if (up) {
     const html = await (await fetch(`http://127.0.0.1:${PORT}/`)).text();
-    assert(html.includes('src="app.js?v=302"'), "C: the served homepage pins app.js v286");
+    assert(html.includes('src="app.js?v=303"'), "C: the served homepage pins app.js v286");
     assert(!html.includes('onclick="openHfChoice()"'), "C: the served homepage has no choice-card entry left");
-    const js = await (await fetch(`http://127.0.0.1:${PORT}/app.js?v=302`)).text();
+    const js = await (await fetch(`http://127.0.0.1:${PORT}/app.js?v=303`)).text();
     assert(js.includes("window.openHfStudio281") && js.includes("window.hfGatePlay281") && js.includes("window.hfAttachPlay281"), "C: the served app.js carries the browse flow");
   }
 } finally { srv.kill("SIGKILL"); fs.rmSync(DATA, { recursive: true, force: true }); }

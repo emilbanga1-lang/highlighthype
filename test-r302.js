@@ -48,6 +48,14 @@
    displays, the swipe feed serves as R301 left it, the
    desktop nav stays hidden.
 
+   Round 303 addendum (2026-12-03, Emil's photo of the live
+   grid): the fixture ALSO copies the night's uploads, so the
+   posters really load — without them every poster 404s and
+   the tile geometry below passes vacuously. C4/D assert the
+   four tile media boxes are one uniform 16/9 height (the
+   portrait posters cover-crop instead of stretching their
+   tiles), and C5 asserts the battle sides match heights.
+
    Fixture discipline (house standard): a COPY of the
    2026-12-02 nightly backup's DB in a throwaway DATA_DIR —
    the backup itself is never the server's DB, and the
@@ -70,6 +78,7 @@ assert(fs.existsSync(FIXTURE), "fixture: the 2026-12-02 nightly backup DB exists
 
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "hh-r302-"));
 fs.copyFileSync(FIXTURE, path.join(DATA_DIR, "highlighthype.db"));
+fs.cpSync(path.join(NIGHTLY, "2026-12-02", "uploads"), path.join(DATA_DIR, "uploads"), { recursive: true });
 const PORT = 9003, BASE = `http://127.0.0.1:${PORT}`;
 const OWNER = "r302-owner-token";
 
@@ -100,8 +109,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=302"'), "A: app.js pin is v302");
-  assert(home.includes('href="styles.css?v=302"'), "A: styles pin is v302");
+  assert(home.includes('src="app.js?v=303"'), "A: app.js pin is v302");
+  assert(home.includes('href="styles.css?v=303"'), "A: styles pin is v302");
   assert(home.includes('id="homeDesk302"') && home.includes('id="hd302Hero"') && home.includes('id="hd302Lb"') && home.includes('id="hd302WatchGrid"') && home.includes('id="hd302Battle"'), "A: the desk section and its hosts shipped");
   const navSeg = (home.match(/<div class="desk-nav"[\s\S]*?<\/div>/) || [""])[0];
   assert(navSeg.includes('href="/battles"') && navSeg.includes('href="/?view=fame"') && navSeg.includes("desk-nav-hf302"), "A: the desktop nav carries Battles, Leaderboard and the Hype Frame button");
@@ -111,6 +120,7 @@ try {
   assert(cssSrc.includes("Round 302") && cssSrc.includes(".home-desk302{display:none}"), "A: the Round 302 CSS block shipped (the section is display:none by default)");
   assert(cssSrc.includes("body.desk-home302 .home-desk302{display:block") && cssSrc.includes("body.desk-home302 #homeFeed265"), "A: the desk-home gate shipped (desk section in, replaced sections out)");
   assert(appSrc.includes("function renderHomeDesk302()") && appSrc.includes("function hd302Champion()") && appSrc.includes("renderHomeDesk302();"), "A: the desk renderer shipped and is wired into the home render pass");
+  assert(cssSrc.includes(".hd302-tile-media img{position:absolute;inset:0") && cssSrc.includes(".hd302-side img{position:absolute;inset:0"), "A: the Round 303 posters sit absolute — a loaded poster cannot size its ratio box");
 
   /* ---------- B. fixture sanity ---------- */
   const nov = await api302("GET", "/api/contest?period=2026-11");
@@ -208,25 +218,35 @@ try {
   assert(true, "C3 (1440): a second tap takes the vote back (14)");
 
   /* C4. the watch grid */
+  await pageC.waitForFunction(() => [...document.querySelectorAll("#hd302WatchGrid .hd302-tile-media img")].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 20000 });
   const grid = await pageC.evaluate(() => [...document.querySelectorAll("#hd302WatchGrid .hd302-tile")].map((t) => ({
     sub: t.querySelector(".hd302-tile-sub").textContent.trim(),
     title: t.querySelector(".hd302-tile-title").textContent.trim(),
     hasVote: !!t.querySelector(".hd302-votebtn"),
     hasImg: !!t.querySelector(".hd302-tile-media img"),
+    mediaW: t.querySelector(".hd302-tile-media").getBoundingClientRect().width,
+    mediaH: t.querySelector(".hd302-tile-media").getBoundingClientRect().height,
+    imgNat: (t.querySelector(".hd302-tile-media img") || {}).naturalWidth || 0,
   })));
   assert(grid.length === 4, "C4 (1440): the watch grid holds exactly 4 tiles (got " + grid.length + ")");
   assert(grid[0].sub.startsWith("Charlotte") && grid[1].sub.startsWith("Nicholas") && grid[2].sub.startsWith("christian") && grid[3].sub.startsWith("Juliana"), "C4 (1440): the grid order is the mock's — Charlotte, Nicholas, christian, Juliana (" + grid.map((g) => g.sub).join(" | ") + ")");
   assert(grid.every((g) => g.hasVote && g.hasImg && g.title.length > 0), "C4 (1440): every tile carries a poster, a title and a Vote button");
   assert(grid[1].title.toLowerCase().includes("double"), "C4 (1440): Nicholas's tile is his Double (\"" + grid[1].title + "\")");
+  assert(grid.every((g) => g.imgNat > 0), "C4 (1440): every tile poster really loaded (naturalWidth > 0) — the geometry below is not vacuous");
+  const mhs = grid.map((g) => g.mediaH);
+  assert(Math.max(...mhs) - Math.min(...mhs) <= 2, "C4 (1440): the four tile media boxes share one height (R303 — got " + mhs.map((h) => Math.round(h)).join("/") + ")");
+  assert(grid.every((g) => Math.abs(g.mediaH - (g.mediaW * 9) / 16) <= 3), "C4 (1440): every tile media box is true 16/9 (R303)");
 
   /* C5. battle + hype frame + nav */
   await pageC.waitForFunction(() => document.querySelectorAll("#hd302Battle .hd302-side").length === 2, null, { timeout: 20000 });
   const battle = await pageC.evaluate(() => ({
     sides: [...document.querySelectorAll("#hd302Battle .hd302-side")].map((s) => (s.querySelector(".hd302-side-name") || {}).textContent || ""),
+    sideHs: [...document.querySelectorAll("#hd302Battle .hd302-side")].map((s) => Math.round(s.getBoundingClientRect().height)),
     vs: !!document.querySelector("#hd302Battle .hd302-vs"),
     cta: (document.querySelector("#hd302Battle .hd302-battle-cta") || {}).textContent || "",
   }));
   assert(battle.sides.length === 2 && battle.sides.every((s) => s.length > 0) && battle.vs, "C5 (1440): the battle card shows the daily pair with the VS badge (" + battle.sides.join(" vs ") + ")");
+  assert(battle.sideHs.length === 2 && Math.abs(battle.sideHs[0] - battle.sideHs[1]) <= 2, "C5 (1440): the two battle sides stand the same height (R303 — " + battle.sideHs.join("/") + ")");
   assert(battle.cta.includes("pick a winner"), "C5 (1440): the battle footer reads Watch & pick a winner");
   const hf = await pageC.evaluate(() => ({
     hoodie: (document.querySelector("#hd302Hf .hd302-hf-hoodie") || {}).getAttribute ? document.querySelector("#hd302Hf .hd302-hf-hoodie").getAttribute("src") : "",
@@ -258,9 +278,11 @@ try {
     const tops = tiles.map((t) => Math.round(t.getBoundingClientRect().top));
     return { desk: getComputedStyle(document.querySelector("#homeDesk302")).display,
       heroH: document.querySelector("#hd302Hero").getBoundingClientRect().height,
+      mediaHs: [...document.querySelectorAll("#hd302WatchGrid .hd302-tile-media")].map((m) => Math.round(m.getBoundingClientRect().height)),
       sameRow: tops.length === 4 && Math.max(...tops) - Math.min(...tops) <= 2 };
   });
   assert(lap.desk !== "none" && lap.sameRow, "D (1280): the desk homepage serves and the grid runs 4 across on one row");
+  assert(lap.mediaHs.length === 4 && Math.max(...lap.mediaHs) - Math.min(...lap.mediaHs) <= 2, "D (1280): the four tile media boxes share one height on the laptop viewport (R303 — got " + lap.mediaHs.join("/") + ")");
   assert(lap.heroH >= 300, "D (1280): the hero stands at least 300px tall on the laptop viewport (" + Math.round(lap.heroH) + "px)");
   assert(await noOverflow(pageD), "D (1280): no horizontal overflow");
   await ctxD.close();

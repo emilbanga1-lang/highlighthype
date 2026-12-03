@@ -43,14 +43,14 @@ const appJs = read("public/app.js");
 const BACKUP = path.join(ROOT, "..", "highlighthype-backups", "nightly", "2026-11-28");
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=302"'), "A: app.js pin is v286");
+assert(home.includes('src="app.js?v=303"'), "A: app.js pin is v286");
 const sync = appJs.slice(appJs.indexOf("function hfReviewSync206"), appJs.indexOf("async function hfSubmitOrder206"));
 assert(sync.includes("const sample286 = (layered256 || !printSrc256)"), "A: the sample branch keys on the layered rule / no-print session");
 assert((sync.match(/hfSamplePaint262\(/g) || []).length >= 2, "A: both proofs paint through the stage's sample painter");
 assert(sync.includes("hfGarmentPaint211({"), "A: the garment composite still stands for direct prints / applied designs");
 assert(sync.indexOf("sample286") < sync.indexOf("hfGarmentPaint211({"), "A: the sample branch is decided before the garment calls");
 const css = read("public/styles.css");
-assert(home.includes('href="styles.css?v=302"'), "A: styles pin is v286 (the caption fix must reach cached phones)");
+assert(home.includes('href="styles.css?v=303"'), "A: styles pin is v286 (the caption fix must reach cached phones)");
 assert(css.includes("#hfOrderForm .hf-review-sub206{margin:10px 0 0}"), "A: the caption's scoped margin beats the upload card's .small pull-up (-6px) that slid it under the send button");
 
 /* ================= B. VM drive — the three branches ================= */
