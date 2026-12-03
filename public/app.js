@@ -15142,6 +15142,10 @@ let homeFeedSwallow265 = 0;
    a mouse press currently driving the track (see the
    Round 266 block below homeFeedBind265). */
 let homeFeedMouse266 = null;
+/* Round 301 (2026-12-03): the desktop wheel's step
+   lockout — one card per gesture, ~600ms between steps
+   (see the wheel door in homeFeedBind265). */
+let homeFeedWheelAt301 = 0;
 function homeFeedCard265(h, i) {
   const label = homeAthleteLabel230(h);
   const votes = h.voteCount;
@@ -15201,6 +15205,39 @@ function homeFeedSyncDots265() {
   for (let i = 0; i < dots.children.length; i++) { const d = dots.children[i]; if (d && d.classList) d.classList.toggle("on", i === homeFeedIdx265); }
   homeFeedSyncArrows266();
 }
+/* Round 301 (2026-12-03, Emil): the desktop feed goes
+   VERTICAL — one play at a time, the YouTube Shorts /
+   TikTok desktop pattern (styles, ≥1024px: the track
+   turns column, the stage stands ~88vh tall, the arrows
+   become an up/down pair). Every feed mechanism that
+   reads or writes the track's scroll position — the
+   scroll sync, the go-to, the vote-restore, the R266
+   mouse drag — derives its axis from this one helper,
+   keyed to the same 1024px breakpoint the styles use,
+   so the two halves can never disagree about which way
+   the feed moves. Below 1024px every caller takes the
+   horizontal branch and the feed behaves exactly as
+   Round 300 left it. */
+function homeFeedVertical301() {
+  try { return typeof matchMedia === "function" && matchMedia("(min-width: 1024px)").matches; } catch (e) { return false; }
+}
+/* Round 301: is a modal / sheet / overlay up over the
+   page? The keyboard door stands down while one is —
+   the arrows belong to whatever is on top. The app
+   marks its open overlays two ways: body classes
+   (detail-open, store-open, hf-studio-open205) and
+   role="dialog" elements whose hidden attribute lifts
+   while they are open; a dialog only counts when it
+   actually paints (a client rect exists). */
+function homeFeedOverlayOpen301() {
+  try {
+    const cl = document.body && document.body.classList;
+    if (cl && (cl.contains("detail-open") || cl.contains("store-open") || cl.contains("hf-studio-open205"))) return true;
+    const dlg = document.querySelector('[role="dialog"]:not([hidden])');
+    if (dlg && typeof dlg.getClientRects === "function" && dlg.getClientRects().length) return true;
+  } catch (e) { /* no verdict — the keyboard door treats it as closed */ }
+  return false;
+}
 function renderHomeFeed265() {
   const sec = document.getElementById("homeFeed265");
   const track = document.getElementById("homeFeedTrack265");
@@ -15241,8 +15278,11 @@ function renderHomeFeed265() {
   const restore265 = () => {
     try {
       const card = track.querySelector(".hfeed265-card");
-      const step = card ? card.offsetWidth + 12 : track.clientWidth;
-      if (step) track.scrollLeft = homeFeedIdx265 * step;
+      /* Round 301: the restore follows the feed's axis —
+         scrollTop on desktop, scrollLeft below it. */
+      const vertical = homeFeedVertical301();
+      const step = card ? (vertical ? card.offsetHeight + 12 : card.offsetWidth + 12) : (vertical ? track.clientHeight : track.clientWidth);
+      if (step) { if (vertical) track.scrollTop = homeFeedIdx265 * step; else track.scrollLeft = homeFeedIdx265 * step; }
     } catch (e) { /* the feed still reads from the top */ }
     homeFeedSyncDots265();
   };
@@ -15270,7 +15310,12 @@ function homeFeedBind265() {
          on release the class comes off and the mandatory
          snap settles the track on the nearest card. */
       if (e.pointerType === "mouse") {
-        homeFeedMouse266 = { id: e.pointerId, x0: e.clientX, sl0: track.scrollLeft };
+        /* Round 301: the press also records its vertical
+           start and the feed's axis at press time, so the
+           drag drives scrollTop on desktop and scrollLeft
+           below it — one gesture, one axis, decided when
+           the press lands. */
+        homeFeedMouse266 = { id: e.pointerId, x0: e.clientX, y0: e.clientY, sl0: track.scrollLeft, st0: track.scrollTop, v: homeFeedVertical301() };
         try { track.classList.add("hfeed265-dragging266"); } catch (err) { /* the drag still drives — snap may tug */ }
       }
     });
@@ -15280,7 +15325,7 @@ function homeFeedBind265() {
     if (typeof window !== "undefined" && window && typeof window.addEventListener === "function") {
       window.addEventListener("pointermove", (e) => {
         const m = homeFeedMouse266; if (!m || e.pointerId !== m.id) return;
-        try { track.scrollLeft = m.sl0 - (e.clientX - m.x0); } catch (err) { /* the snap still settles the card */ }
+        try { if (m.v) track.scrollTop = m.st0 - (e.clientY - m.y0); else track.scrollLeft = m.sl0 - (e.clientX - m.x0); } catch (err) { /* the snap still settles the card */ }
       });
       const mend266 = (e) => {
         const m = homeFeedMouse266; if (!m) return;
@@ -15309,6 +15354,55 @@ function homeFeedBind265() {
     if (prevB && typeof prevB.addEventListener === "function") prevB.addEventListener("click", () => homeFeedStep266(-1));
     const nextB = document.getElementById("homeFeedNext266");
     if (nextB && typeof nextB.addEventListener === "function") nextB.addEventListener("click", () => homeFeedStep266(1));
+    /* Round 301: two more desktop doors, both keyed to the
+       vertical feed (≥1024px) and both stepping through
+       homeFeedStep266 like every other door.
+       THE WHEEL: a wheel over the stage steps exactly ONE
+       card per gesture — the handler claims the event
+       (passive:false + preventDefault, so the track never
+       free-scrolls under the pointer) and a ~600ms lockout
+       (homeFeedWheelAt301) absorbs the rest of the gesture,
+       trackpad momentum included. At the feed's ends the
+       handler does NOT claim the event: wheel up on the
+       first card and wheel down on the last fall through
+       to the page, so the feed never traps page scroll.
+       THE KEYS: ArrowDown / ArrowUp step one card while
+       the stage is on screen (its box crossing the
+       viewport's middle band), focus is not in a form
+       field, and no overlay is up (homeFeedOverlayOpen301).
+       Below 1024px both doors stay shut — the horizontal
+       feed keeps its native wheel and page keys. */
+    track.addEventListener("wheel", (e) => {
+      if (!homeFeedVertical301()) return;
+      const max = track.children ? track.children.length - 1 : 0;
+      if (max <= 0) return;
+      const dy = e && typeof e.deltaY === "number" ? e.deltaY : 0;
+      if (!dy) return;
+      if (dy > 0 && homeFeedIdx265 >= max) return;
+      if (dy < 0 && homeFeedIdx265 <= 0) return;
+      try { e.preventDefault(); } catch (err) { /* the step still lands */ }
+      const now = Date.now();
+      if (now < homeFeedWheelAt301) return;
+      homeFeedWheelAt301 = now + 600;
+      homeFeedStep266(dy > 0 ? 1 : -1);
+    }, { passive: false });
+    if (typeof window !== "undefined" && window && typeof window.addEventListener === "function") {
+      window.addEventListener("keydown", (e) => {
+        if (!e || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+        if (!homeFeedVertical301()) return;
+        const sec = document.getElementById("homeFeed265");
+        if (!sec || sec.hidden) return;
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || ae.isContentEditable)) return;
+        if (homeFeedOverlayOpen301()) return;
+        const stage = typeof track.closest === "function" ? track.closest(".hfeed265-stage266") : null;
+        const r = (stage || track).getBoundingClientRect();
+        const vh = window.innerHeight || 0;
+        if (!r || !(r.bottom > vh * 0.25 && r.top < vh * 0.75)) return;
+        try { e.preventDefault(); } catch (err) { /* the step still lands */ }
+        homeFeedStep266(e.key === "ArrowDown" ? 1 : -1);
+      });
+    }
     track.addEventListener("pointermove", (e) => {
       const d = homeFeedDrag265; if (!d || e.pointerId !== d.id) return;
       if (Math.abs(e.clientX - d.x0) > 8 || Math.abs(e.clientY - d.y0) > 8) d.moved = true;
@@ -15323,10 +15417,13 @@ function homeFeedBind265() {
     track.addEventListener("scroll", () => {
       const card = track.querySelector(".hfeed265-card");
       if (!card) return;
-      const step = card.offsetWidth + 12;
+      /* Round 301: the index derives from the feed's axis —
+         scrollTop on desktop, scrollLeft below it. */
+      const vertical = homeFeedVertical301();
+      const step = vertical ? card.offsetHeight + 12 : card.offsetWidth + 12;
       if (!step) return;
       const max = track.children ? track.children.length - 1 : 0;
-      const idx = Math.max(0, Math.min(max, Math.round(track.scrollLeft / step)));
+      const idx = Math.max(0, Math.min(max, Math.round((vertical ? track.scrollTop : track.scrollLeft) / step)));
       if (idx !== homeFeedIdx265) { homeFeedIdx265 = idx; homeFeedSyncDots265(); }
     }, { passive: true });
   } catch (e) { /* the feed still scrolls — taps keep the browser's own discrimination */ }
@@ -15377,15 +15474,19 @@ function homeFeedGoTo266(i) {
   const track = document.getElementById("homeFeedTrack265");
   if (!track) return;
   const card = typeof track.querySelector === "function" ? track.querySelector(".hfeed265-card") : null;
-  const step = card ? card.offsetWidth + 12 : track.clientWidth;
+  /* Round 301: the go-to follows the feed's axis — top on
+     desktop, left below it. */
+  const vertical = homeFeedVertical301();
+  const step = card ? (vertical ? card.offsetHeight + 12 : card.offsetWidth + 12) : (vertical ? track.clientHeight : track.clientWidth);
   if (!step) return;
   const max = track.children ? track.children.length - 1 : 0;
   const idx = Math.max(0, Math.min(max, i));
   homeFeedIdx265 = idx;
   homeFeedSyncDots265();
   const rm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  try { track.scrollTo({ left: idx * step, behavior: rm ? "auto" : "smooth" }); }
-  catch (e) { try { track.scrollLeft = idx * step; } catch (err) { /* the dots still name the place */ } }
+  const behavior = rm ? "auto" : "smooth";
+  try { if (vertical) track.scrollTo({ top: idx * step, behavior }); else track.scrollTo({ left: idx * step, behavior }); }
+  catch (e) { try { if (vertical) track.scrollTop = idx * step; else track.scrollLeft = idx * step; } catch (err) { /* the dots still name the place */ } }
 }
 function homeFeedStep266(dir) { homeFeedGoTo266(homeFeedIdx265 + (dir < 0 ? -1 : 1)); }
 function homeFeedSyncArrows266() {

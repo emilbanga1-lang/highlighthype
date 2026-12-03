@@ -5508,3 +5508,66 @@ body.hf-mp-zoom-open293{overflow:hidden}
   .hfeed265-prev266{left:max(10px,calc(50% - 360px))}
   .hfeed265-next266{right:max(10px,calc(50% - 360px))}
 }
+
+/* ================================================================
+   Round 301 (2026-12-03, Emil): the desktop swipe feed goes
+   VERTICAL — one play at a time, the YouTube Shorts / TikTok
+   desktop pattern. Emil had both feeds checked live
+   (2026-12-03, measured at a 1919px window): Shorts shows
+   exactly one video, 507×902 (~90% of the viewport height),
+   its only peek a ~16px sliver of the NEXT video at the
+   bottom because the feed moves vertically; TikTok shows
+   one video, 545×966 (~97% of the height), no neighbor in
+   any direction; both step one video per action from
+   up/down arrows at the right edge. R299 gave this feed a
+   bounded portrait stage and R300 slimmed its side peek;
+   Emil's verdict after both: still not good. The sideways
+   axis itself was the difference — on desktop the feed
+   now moves the way the phone feed already does.
+
+   WHAT FLIPS (every rule at ≥1024px, the R299/R300
+   discipline; below that nothing here matches, and the
+   feed renders and behaves exactly as R300 left it):
+   - THE TRACK TURNS COLUMN. Cards stack above/below,
+     scroll-snap y mandatory, vertical overflow only. The
+     track's height IS the stage: min(88vh, 920px) — the
+     Shorts/TikTok ~90%-of-the-screen measure, capped.
+   - A CARD FILLS THE STAGE. flex-basis 100% of the
+     track's height; width = the stage height × 2/3 (the
+     R299 card proportion, 480×720) capped at 600px,
+     centered by align-items. Card internals are
+     untouched — the R299 media/body rules still shape
+     what is inside, the media letterboxing as before.
+   - THE R300 TREATMENT STANDS DOWN. No clip-path window,
+     no 56px slivers, no .45 dim: neighbors sit above and
+     below OUTSIDE the stage box, hidden by the track's
+     own overflow — the one-at-a-time read both platforms
+     give. (homeFeedSyncActive300's hfeed265-on300 class
+     still toggles in app.js; no rule reads it at ≥1024
+     anymore — every card is full strength, so the mirror
+     is inert on desktop and unread below it, as before.)
+   - THE ARROWS BECOME AN UP/DOWN PAIR. The same R266
+     buttons, grown to 56px circles (the Shorts measure)
+     and rotated 90° so ‹ reads as an up chevron and › as
+     a down chevron, stacked at the stage's right edge,
+     vertically centered as a pair (56 + 16 gap + 56 =
+     128 tall, half 64). Their step behavior is unchanged
+     — homeFeedStep266, one card per click.
+   THE JS HALF (app.js, Round 301): the scroll sync, the
+   go-to, the vote-restore and the R266 mouse drag all
+   derive their axis from this same 1024px breakpoint
+   (homeFeedVertical301); a wheel over the stage steps
+   exactly one card per gesture and never traps the
+   page's scroll at the feed's ends; ArrowUp/ArrowDown
+   step the feed while its stage is on screen.
+   ================================================================ */
+@media (min-width:1024px){
+  .hfeed265-track{flex-direction:column;align-items:center;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;clip-path:none;height:min(88vh,920px);padding:0}
+  .hfeed265-card{flex:0 0 100%;width:min(600px,58.6667vh,613.33px);opacity:1;transition:none}
+  .hfeed265-arrow266{width:56px;height:56px;padding:0}
+  .hfeed265-prev266{left:auto;right:14px;top:calc(50% - 64px);transform:rotate(90deg)}
+  .hfeed265-next266{left:auto;right:14px;top:calc(50% + 8px);transform:rotate(90deg)}
+}
+@media (min-width:1024px) and (prefers-reduced-motion:reduce){
+  .hfeed265-track{scroll-snap-type:y proximity}
+}
