@@ -102,8 +102,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=303"'), "A: app.js pin is v295");
-  assert(home.includes('href="styles.css?v=303"'), "A: styles pin is v295");
+  assert(home.includes('src="app.js?v=304"'), "A: app.js pin is v295");
+  assert(home.includes('href="styles.css?v=304"'), "A: styles pin is v295");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("window.markWinner = async (id, period)"), "A: markWinner takes (id, period)");
   assert(appSrc.includes("period ? { highlightId: id, period } : { highlightId: id }"), "A: markWinner sends the period explicitly when one is given");
