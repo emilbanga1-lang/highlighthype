@@ -62,8 +62,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=311"'), "A: app.js pin is v306");
-  assert(home.includes('href="styles.css?v=311"'), "A: styles pin is v306");
+  assert(home.includes('src="app.js?v=312"'), "A: app.js pin is v306");
+  assert(home.includes('href="styles.css?v=312"'), "A: styles pin is v306");
   assert(home.includes('id="feedNext306"') && home.includes('id="feedPrev306"'), "A: the feed arrow buttons shipped in the feed markup");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("(100dvh - 256px) * 0.709") && cssSrc.indexOf("(100dvh - 256px) * 0.709") > cssSrc.indexOf("(100dvh - 320px) * 0.709"), "A: the R306 stage-cap override ships after the R304 rule");
