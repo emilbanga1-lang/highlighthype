@@ -5857,11 +5857,10 @@ body.page-battles304 #deck.view-home{display:block}
 /* ================================================================
    Round 309 (2026-12-04, Emil): the arrival swipe page + the
    mobile hero carousel.
-   (1) THE CONTINUE PILL: the feed top bar's labeled exit.
-   Gold, the site's primary-action color; the bar's other
-   chrome is untouched. On phones the bar wraps and the pill
-   takes its own row under the crest/tabs row — the tabs,
-   sound and close keep their places and sizes.
+   (1) THE CONTINUE PILL — REMOVED by Round 310 with the
+   arrival swipe page it served (its rules stood here and
+   in the ≤640px block below the hero section; both are
+   gone, and the feed top bar is back to one row).
    (2) THE MOBILE HERO (max-width:1023px): the homepage's top
    section is the hero carousel (markup shared with the desk
    hero via hd302HeroHtml's "hm309" prefix; the styles mirror
@@ -5879,12 +5878,11 @@ body.page-battles304 #deck.view-home{display:block}
    The hoodie photo keeps cover here (see the R309 note at
    the hd307-zoom rule).
    ================================================================ */
-.feed309-continue{flex:none;background:var(--gold);color:#171200;border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
-.feed309-continue:hover{filter:brightness(1.07)}
-@media (max-width:640px){
-  .feed189-top{flex-wrap:wrap}
-  .feed309-continue{order:99;margin-right:auto}
-}
+/* Round 310: the .feed309-continue pill styles and the
+   ≤640px feed-bar wrap that carried its second row are
+   REMOVED with the arrival swipe page (see the R310 note
+   in the feed's top bar markup). The bar is back to its
+   pre-R309 single row at every width. */
 .home-hero309{display:none}
 @media (max-width:1023px){
   .home-hero309{display:block;padding:14px 0 2px}
@@ -5930,4 +5928,39 @@ body.page-battles304 #deck.view-home{display:block}
   .hm309-hero .hd307-fan figure{height:auto;flex:0 0 22.5%}
   .hm309-hero .hd307-fan figure.hd307-crown{height:auto;flex-basis:31%}
   .hm309-hero .hd307-fan img{width:100%;height:auto}
+  /* Round 310 (2026-12-04, Emil): slide 1 rebuilt — the
+     walk-off clip is landscape GameChanger footage. In the
+     R309 tall cover crop the play sat small behind the
+     headline, the caption collided with the Play button,
+     and the burned-in GAMECHANGER banner rode across the
+     top. Now: a wide frame at the slide's top, the copy
+     stacked below it on the slide's black ground.
+     THE CROP: the frame's aspect is 1280/620 — the stream
+     encode is 1280×720, so a cover fit is width-driven
+     and, anchored to the bottom (object-position 50%
+     100%), the top 100px of the footage (13.9%) falls
+     outside the frame. The banner (measured on the master:
+     the slate ends at y≈48 of 1080 = 4.4%, ≈32px of the
+     720 encode) is out with ~68px of sky to spare, and the
+     bottom of the frame — home plate, the batter — is
+     never touched. The same rules crop the poster and the
+     still fallbacks (any 16:9 source crops identically,
+     since the frame's aspect sets the fraction). */
+  .hm309-hero .hm310-slide1{display:flex;flex-direction:column}
+  .hm309-hero .hm310-frame{position:relative;flex:none;width:100%;aspect-ratio:1280/620;max-height:280px;overflow:hidden;background:#000}
+  /* on slide 1 the arrows flank the VIDEO frame, not the
+     copy block (the hero's mid-height lands on the headline
+     in the stacked layout); hm309Paint stamps the active
+     index on the hero as data-slide for this. On the wide
+     end of the mobile range the frame's height is capped
+     (max-height above) so the copy block keeps its room —
+     the cover crop deepens there, still bottom-anchored,
+     the banner long out of frame. */
+  .hm309-hero[data-slide="0"] .hd306-arrow{top:25%}
+  .hm309-hero .hm310-frame .hd302-hero-img,
+  .hm309-hero .hm310-frame img,
+  .hm309-hero .hm310-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block}
+  .hm309-hero .hm310-frame .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .hm309-hero .hm310-body{position:static;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;max-width:100%;padding:14px 18px 42px}
+  .hm309-hero .hm310-cap{position:static;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;margin:14px 0 0;text-shadow:none;color:rgba(255,255,255,.72)}
 }

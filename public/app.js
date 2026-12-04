@@ -10298,7 +10298,7 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      storm; every explicit target above disqualifies the load. */
   if (typeof hhPlainHomeLoad261 === "function" && hhPlainHomeLoad261(bootPath, bootPathTarget)) hhArmTopGuard261();
   syncFilterUI();
-  loadData().then(() => { if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); if (hm) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); /* Round 309: the arrival swipe page — a plain homepage load opens the feed over the homepage (its own gate inside decides; every deep link above fails it). It hangs off THIS load only: in-session navigation and later data refreshes never re-open it. */ if (typeof maybeOpenArrivalFeed309 === "function") maybeOpenArrivalFeed309(); });
+  loadData().then(() => { if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); if (hm) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); /* Round 310: no arrival surface hangs off this load — the Round 309 arrival swipe page was removed the same morning it shipped (Emil, on his phone: it doesn't look good; take them directly to the homepage). A plain load lands on the homepage itself, the R307 state. */ });
   if (location.hash === "#shop") { bootHashTarget = true; showStore(); }
   /* Round 108: the pre-108 homepage anchor #stories (shared links,
      old bookmarks) lands on the Stories panel now that the section
@@ -13960,8 +13960,7 @@ function feedEndCardHtml189() {
     <div class="feed189-end-inner">
       <p class="feed189-end-big">You're all caught up</p>
       <p class="feed189-credo">We believe every young athlete should be celebrated.</p>
-      <p class="feed189-end-btns"><button type="button" class="btn btn-lime" onclick="feedContinue309()">Continue to homepage</button>
-      <button type="button" class="btn btn-lime" onclick="closeFeed189()">Back to the board</button>
+      <p class="feed189-end-btns"><button type="button" class="btn btn-lime" onclick="closeFeed189()">Back to the board</button>
       <button type="button" class="mini-btn" onclick="feedGo189('month')">See the Leaderboard</button></p>
     </div>
   </section>`;
@@ -14277,19 +14276,12 @@ function feedHome253() {
   if (typeof goHome === "function") goHome();
 }
 if (typeof window !== "undefined") window.feedHome253 = feedHome253;
-/* Round 309 (2026-12-04, Emil): the swipe page's labeled
-   exit — "Continue to homepage." The arrival feed opens
-   over the homepage, and the ✕ alone never told a first-time
-   visitor where it lands; this button (the feed's top bar,
-   visible from the first slide, and the end card) names the
-   destination. It rides feedHome253's exact road — the feed
-   closes (its videos stop with it, in closeFeed189) and the
-   home reset lands the homepage at its top. */
-function feedContinue309() {
-  if (typeof window.closeFeed189 === "function") window.closeFeed189();
-  if (typeof goHome === "function") goHome();
-}
-if (typeof window !== "undefined") window.feedContinue309 = feedContinue309;
+/* Round 310 (2026-12-04, Emil): feedContinue309 — the
+   arrival swipe page's "Continue to homepage" exit — is
+   REMOVED with the arrival page itself (Round 309 reversed
+   the same morning). The feed's own ways home stand as they
+   always have: the crest (feedHome253 above), the ✕, and
+   the end card's "Back to the board." */
 /* A hype from the feed IS a hype: the same toggleVote (the real
    vote endpoint, the same voter token, the same in-flight
    guard and refresh) as the boards and the watch view. After
@@ -15996,7 +15988,28 @@ function hd302HeroHtml(h, pfx309) {
   const media1 = playable
     ? `<video class="hd302-hero-img hd306-video" src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted loop playsinline preload="metadata" aria-label="${esc(firstNameOf(h))} — ${esc(shortTitle(h.title))}"></video>`
     : (poster ? `<img class="hd302-hero-img" src="${esc(poster)}" alt="" fetchpriority="high" decoding="async">` : homePosterMedia230(h));
-  const slide1 = `<section class="hd306-slide">${media1}<div class="hd302-hero-scrim" aria-hidden="true"></div>
+  /* Round 310 (2026-12-04, Emil): on the MOBILE hero
+     (the "hm309" instance only — the desktop slide above
+     stays byte-for-byte the R306/R307 markup) slide 1 is
+     rebuilt: the walk-off clip is landscape GameChanger
+     footage, and the tall portrait crop buried the play
+     behind the headline with the burned-in GAMECHANGER
+     banner across the top. The clip now sits in a wide
+     frame at the top of the slide, cropped from the top
+     (styles: .hm310-frame — bottom-anchored cover, the
+     banner's band out of frame), and the headline, sub,
+     Play button and caption stack BELOW it on the slide's
+     own background, the caption on its own line (in the
+     R309 layout it sat on top of the Play button). */
+  const slide1 = P === "hm309"
+    ? `<section class="hd306-slide hm310-slide1"><div class="hm310-frame">${media1}</div>
+    <div class="hd302-hero-body hm310-body">
+      <h2 class="hd302-hero-title">Your Moment.<br><span class="gold">Your Hype.</span></h2>
+      <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
+      <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Play featured highlight</button>
+      <p class="hd302-hero-cap hm310-cap">${esc(firstNameOf(h))} · ${esc(shortTitle(h.title))}</p>
+    </div></section>`
+    : `<section class="hd306-slide">${media1}<div class="hd302-hero-scrim" aria-hidden="true"></div>
     <div class="hd302-hero-body">
       <h2 class="hd302-hero-title">Your Moment.<br><span class="gold">Your Hype.</span></h2>
       <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
@@ -16261,18 +16274,14 @@ function renderHomeDesk302() {
    below is the hd306 controller's twin — same durations,
    same hold rules (intro open, tab hidden, off-screen, and
    now the feed open), its own state — scoped to #hm309Hero.
-   (2) THE ARRIVAL SWIPE PAGE: a fresh page load of the
-   homepage (direct visit, refresh, external link — the
-   Round 261 plain-load test, the same one that used to
-   greet with the film) opens the full-screen swipe feed
-   on its own: Kameron's walk-off (play 75) first, then the
-   board's own order. Internal navigation never re-opens it
-   (the hook hangs off the boot load only, and fires once);
-   deep links keep their landings because the plain-load
-   test fails for every explicit target. The feed's own
-   chrome carries the way out: the "Continue to homepage"
-   control (feedContinue309) in the top bar from the first
-   slide, and on the end card.
+   (2) THE ARRIVAL SWIPE PAGE — REMOVED by Round 310 the
+   same morning: Emil tested it on his phone and reversed
+   it ("take them directly to homepage"). The mobile hero
+   (1) stands; the arrival hook, its gate and the
+   "Continue to homepage" exit are gone, and a fresh load
+   lands on the homepage itself (the R307 state). The
+   controller's feed-open hold stays: it now governs only
+   tile-opened feed viewing.
    ================================================================ */
 const hm309 = { idx: 0, timer: null, paused: false, deadline: 0, remaining: 9000, visible: true, obs: null, visBound: false, DUR: [9000, 5000, 5000] };
 function hm309Els() {
@@ -16291,6 +16300,11 @@ function hm309Blocked() {
 }
 function hm309Paint() {
   const e = hm309Els(); if (!e) return;
+  /* Round 310: the active index rides the hero as
+     data-slide — the mobile styles seat slide 1's arrows
+     on its video frame (the stacked R310 layout puts the
+     hero's mid-height on the headline otherwise). */
+  try { e.hero.dataset.slide = String(hm309.idx); } catch (err) { /* a cosmetic hook */ }
   e.track.style.transform = `translateX(${-hm309.idx * 100}%)`;
   e.dots.forEach((d, i) => {
     d.classList.toggle("on", i === hm309.idx);
@@ -16376,59 +16390,16 @@ function renderHomeHero309() {
   sec.hidden = !featured;
   try { if (featured && typeof hm309Start === "function") hm309Start(); } catch (e) { /* the hero stands static without it */ }
 }
-/* The arrival feed's order: the Watch board's own order,
-   read off its rendered DOM exactly like feedBoardIds189
-   reads a tapped tile's board — the feed inherits the
-   board's order and never computes one of its own — with
-   Kameron's walk-off (play 75, the standing champion's
-   play) rotated to the front, per Emil's spec. A board
-   that has not rendered yet falls back to the payload
-   order, which is the order the board itself renders. */
-function arrivalFeedIds309() {
-  try {
-    let ids = null;
-    if (typeof document !== "undefined" && document && typeof document.querySelector === "function") {
-      const host = document.querySelector("#allBoard");
-      if (host && typeof host.querySelectorAll === "function") {
-        const found = [...host.querySelectorAll("[data-tile-id]")].map((n) => Number(typeof n.getAttribute === "function" ? n.getAttribute("data-tile-id") : 0)).filter((n) => n > 0);
-        if (found.length) ids = found;
-      }
-    }
-    if (!ids && typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ids = ALL_PLAYS.map((h) => h && Number(h.id)).filter((n) => n > 0);
-    if (!ids || !ids.length) return null;
-    const at = ids.indexOf(75);
-    if (at > 0) { ids.splice(at, 1); ids.unshift(75); }
-    return ids;
-  } catch (e) { return null; }
-}
-/* The arrival gate: the Round 261 plain-load test, read the
-   same way introShouldShow265 reads it for the film — a
-   plain homepage landing only. Every explicit target (a
-   #play- deep link, /battles, /store, ?view=, the Shopify
-   return, a sub-page) fails it, so deep links land exactly
-   as they always have. */
-function arrivalFeedShouldShow309() {
-  try {
-    if (typeof hhPlainHomeLoad261 !== "function" || typeof location === "undefined" || !location) return false;
-    const path = String(location.pathname || "/").replace(/\/+$/, "") || "/";
-    let target = false;
-    try { const sp = new URLSearchParams(location.search || ""); if (sp.has("view") || sp.has("hf_order")) target = true; } catch (e) { /* the hash checks inside the plain-load test still stand */ }
-    return hhPlainHomeLoad261(path, target);
-  } catch (e) { return false; }
-}
-let arrivalFeedDone309 = false;
-function maybeOpenArrivalFeed309() {
-  if (arrivalFeedDone309) return;
-  arrivalFeedDone309 = true;
-  try {
-    if (!arrivalFeedShouldShow309()) return;
-    if (typeof feedEnabled189 === "function" && !feedEnabled189()) return;
-    const ids = arrivalFeedIds309();
-    if (!ids || !ids.length) return;
-    if (typeof window.openFeed189 === "function") window.openFeed189(ids, ids[0], null);
-  } catch (e) { /* the arrival is a welcome mat — a hiccup here never breaks the homepage behind it */ }
-}
-if (typeof window !== "undefined") window.maybeOpenArrivalFeed309 = maybeOpenArrivalFeed309;
+/* Round 310 (2026-12-04, Emil): the Round 309 arrival
+   block — arrivalFeedIds309, arrivalFeedShouldShow309 and
+   maybeOpenArrivalFeed309 — is REMOVED. Emil tested the
+   arrival swipe page on his phone the morning it shipped
+   and reversed it: a fresh load lands directly on the
+   homepage on desktop and mobile alike (the R307 state).
+   The feed itself is untouched: it still opens from a play
+   tile / Watch exactly as before, and the one-video-at-a-
+   time hold (hd306Blocked / hm309Blocked, openFeed189's
+   pause) still governs tile-opened viewing. */
 
 /* ---------------- Round 252 (2026-11-28): the More Highlights
    SWIPE RAIL — Emil asked whether the section should swipe
