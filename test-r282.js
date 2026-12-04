@@ -32,7 +32,7 @@ const idx = fs.readFileSync(path.join(PUB, "index.html"), "utf8");
 function jpegSize(f) { const b = fs.readFileSync(f); let i = 2; while (i < b.length) { if (b[i] !== 0xFF) { i++; continue; } const m = b[i + 1]; if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) }; i += 2 + b.readUInt16BE(i + 2); } return null; }
 const md5 = (f) => crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex");
 
-assert(idx.includes("app.js?v=314"), "pin: index.html loads app.js?v=314");
+assert(idx.includes("app.js?v=315"), "pin: index.html loads app.js?v=315");
 assert(!idx.includes("app.js?v=284"), "pin: no stale v284 app.js reference");
 assert(app.includes("openHfStudio281"), "R281 entry survives (function names keep their round suffix)");
 
