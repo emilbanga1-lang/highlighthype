@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=307" />
+<link rel="stylesheet" href="styles.css?v=308" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -2491,7 +2491,14 @@
      holding the SAME cover / video / handler; ✕, a
      backdrop tap or Escape closes it and pauses the film.
      The in-place hfHomeFilmBox207 reveal is retired. -->
-<div class="merch-teaser125 view-home" id="merchTeaser125">
+<!-- Round 308 (2026-12-03, Emil): the section starts HIDDEN
+     like every other home section — it was the one home
+     block painted before the app boots, so a phone landing
+     flashed this hoodie card before the feed replaced it
+     ("flashed a hoodie then goes to the home page").
+     renderHome230 lifts the hidden flag in the same pass
+     that paints the other home sections. -->
+<div class="merch-teaser125 view-home" id="merchTeaser125" hidden>
   <div class="wrap">
     <div class="hft201-card">
       <!-- Round 212 (2026-11-26, Emil's mockup): the section is
@@ -3321,6 +3328,6 @@
   </div>
 </div>
 
-<script src="app.js?v=307"></script>
+<script src="app.js?v=308"></script>
 </body>
 </html>

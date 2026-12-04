@@ -15847,6 +15847,13 @@ function renderHomeMore230() {
    Highlights' exclusion set) settles from the real state. */
 function renderHome230() {
   try {
+    /* Round 308: the merch teaser (the homepage Hype Frame
+       card) joins the pass — it starts hidden in the markup
+       so a landing never paints it before the app boots
+       (Emil's hoodie flash), and this pass lifts the flag
+       with the rest of the home sections. */
+    const merch308 = document.getElementById("merchTeaser125");
+    if (merch308) merch308.hidden = false;
     renderHomeFeed265();
     renderHomeMore230();
     let daily = null;
