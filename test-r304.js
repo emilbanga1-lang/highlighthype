@@ -136,8 +136,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=305"'), "A: app.js pin is v304");
-  assert(home.includes('href="styles.css?v=305"'), "A: styles pin is v304");
+  assert(home.includes('src="app.js?v=306"'), "A: app.js pin is v304");
+  assert(home.includes('href="styles.css?v=306"'), "A: styles pin is v304");
   assert(home.includes('class="intro265-blur"'), "A: the intro blur layer shipped in the markup");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
@@ -226,7 +226,10 @@ try {
     const sr = st.getBoundingClientRect(), ir = im.getBoundingClientRect();
     return { h: Math.round(sr.height), bottom: Math.round(sr.bottom), top: Math.round(sr.top), imgInside: ir.bottom <= sr.bottom + 1 && ir.top >= sr.top - 1, fits: sr.bottom <= window.innerHeight + 1 && sr.top >= 0 };
   });
-  assert(!studioC.missing && studioC.h <= 520, "C4 (1280): the garment stage is height-capped (was ~768px tall)");
+  /* Round 306 raised the cap (Emil: "the hoodie image is too
+     small") — the stage now takes the full height to the fold
+     (~544px at 800px tall), still capped, still whole. */
+  assert(!studioC.missing && studioC.h <= 560, "C4 (1280): the garment stage is height-capped (was ~768px tall; R306 raised the cap to the fold)");
   assert(studioC.imgInside, "C4 (1280): the garment image sits whole inside its stage");
   assert(studioC.fits, "C4 (1280): the whole stage fits the laptop viewport via the real entry path");
 
