@@ -5614,7 +5614,7 @@ body.hf-mp-zoom-open293{overflow:hidden}
   .hd302-hero .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .hd302-hero-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.84) 0%,rgba(0,0,0,.58) 44%,rgba(0,0,0,.06) 78%)}
   .hd302-hero-body{position:absolute;left:30px;bottom:26px;max-width:57%}
-  .hd302-hero-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:clamp(38px,4.2vw,58px);line-height:1.02;margin:0;color:#fff}
+  .hd302-hero-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:clamp(30px,3.2vw,44px);line-height:1.02;margin:0;color:#fff}
   .hd302-hero-title .gold{color:var(--gold)}
   .hd302-hero-sub{color:#ecece5;font-size:15px;font-weight:600;line-height:1.45;margin:12px 0 17px;max-width:320px}
   .hd302-hero-btn{background:var(--gold);color:#171200;border:0;border-radius:999px;padding:12px 21px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;gap:9px;align-items:center}
@@ -5841,10 +5841,22 @@ body.page-battles304 #deck.view-home{display:block}
    height is capped in px so a taller hero never lets the
    spread grow into the copy. */
 .hd307-zoom{object-fit:contain;transform:none}
+/* Round 311 (2026-12-04, Emil, desktop): slide 3's fan shrinks
+   (330px → 240px tall) and its copy block narrows (300px →
+   240px) — at the R309 size the fan's first column reached
+   into the sub-line and hid its middle at every desktop
+   width (the fan measured ~469px wide against a ~449px
+   clear zone). The five pieces stay fully in frame and
+   clear of the copy; test-r311 measures the boxes. */
 .hd307-cards{background:radial-gradient(120% 130% at 78% 40%, #232329 0%, #101013 55%, #0a0a0b 100%)}
-.hd307-cards .hd302-hero-body{top:20px;bottom:auto;left:24px;max-width:300px}
-.hd307-cards .hd302-hero-title{font-size:40px}
-.hd307-fan{position:absolute;top:50%;transform:translateY(-50%);right:14px;height:min(330px,calc(100% - 24px));display:flex;flex-direction:column;flex-wrap:wrap;gap:12px;z-index:1}
+.hd307-cards .hd302-hero-body{top:20px;bottom:auto;left:24px;max-width:240px}
+/* The same slide's copy also ran under the carousel's
+   Prev arrow (its circle covered the sub-line's left
+   edge at the arrow's height) — the copy block indents
+   past the arrow instead. Scoped to the cards slide. */
+#hd302Hero .hd307-cards .hd302-hero-body{padding-left:36px}
+.hd307-cards .hd302-hero-title{font-size:34px}
+.hd307-fan{position:absolute;top:50%;transform:translateY(-50%);right:14px;height:min(240px,calc(100% - 24px));display:flex;flex-direction:column;flex-wrap:wrap;gap:12px;z-index:1}
 .hd307-fan figure{height:calc(50% - 6px);margin:0;flex:none}
 .hd307-fan img{display:block;height:100%;width:auto;border-radius:10px;border:1px solid #3a3b41;box-shadow:0 18px 42px rgba(0,0,0,.6);background:#151517}
 .hd307-fan figure:nth-child(1) img{transform:rotate(-3deg)}
@@ -5963,4 +5975,113 @@ body.page-battles304 #deck.view-home{display:block}
   .hm309-hero .hm310-frame .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .hm309-hero .hm310-body{position:static;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;max-width:100%;padding:14px 18px 42px}
   .hm309-hero .hm310-cap{position:static;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;margin:14px 0 0;text-shadow:none;color:rgba(255,255,255,.72)}
+}
+
+/* ================================================================
+   Round 311 (2026-12-04, Emil's mobile mock): the phone
+   homepage rebuild. Order below 1024px is now: the
+   permanent hero → More Plays → the Hype of the Month
+   card → the merch pair → the board → Today's Battle →
+   the brand band → footer. The Round 265 swipe-feed
+   section and the Round 125 merch teaser stand down on
+   phones (their renderers still run; the desktop home
+   hides both under desk-home302 as before, and the
+   feed's ≥1024 forms are untouched). The merch pair is
+   mobile-only at every width.
+   ================================================================ */
+#homePair311{display:none}
+.hm311-badge{display:none}
+@media (max-width:1023px){
+  #homeFeed265{display:none}
+  #merchTeaser125{display:none}
+  #homePair311{display:block}
+  #homePair311[hidden]{display:none}
+
+  /* The permanent hero: the wide crop frame (the R310
+     banner crop, deepened — the media box is 125% of the
+     frame's height, bottom-anchored, so the top fifth of
+     the footage falls outside the frame), the scrim, and
+     the overlay stack at the frame's lower-left. */
+  .hm309-hero .hm311-frame{position:relative;width:100%;aspect-ratio:8/5;max-height:340px;border-radius:18px;overflow:hidden;background:#000}
+  /* The carousel-era box comes off the hero host: its
+     height:min(600px,148vw) / min-height:470px sized the
+     swipe stage, and under the permanent hero it left a
+     tall black well beneath the frame. The mock's hero
+     is full-bleed besides — the frame runs edge to edge,
+     and its overlay type runs a step smaller than the
+     desktop hero's so the play reads first. */
+  #hm309Hero{height:auto;min-height:0}
+  #homeHero309 .wrap{padding-left:0;padding-right:0}
+  #hm309Hero .hm311-frame{border-radius:0}
+  #hm309Hero .hm311-overlay .hd302-hero-title{font-size:34px}
+  #hm309Hero .hm311-overlay .hd302-hero-sub{font-size:12.5px;max-width:330px}
+  #hm309Hero .hm311-overlay .hd302-hero-btn{padding:11px 18px;font-size:14px}
+  .hm309-hero .hm311-frame .hd302-hero-img{position:absolute;left:0;bottom:0;top:auto;width:100%;height:125%;object-fit:cover;object-position:50% 50%;display:block}
+  .hm309-hero .hm311-frame .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .hm311-scrim{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.48) 48%,rgba(0,0,0,0) 80%);z-index:1}
+  .hm311-overlay{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+  .hm311-overlay .hd302-hero-sub{color:#ecece5;font-size:13.5px;font-weight:600;line-height:1.4;margin:8px 0 12px;max-width:300px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+  .hm311-overlay .hd302-hero-btn{background:var(--gold);color:#171200;border:0;border-radius:999px;padding:11px 19px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+
+  /* More Plays: the mock's head (title + View all) and the
+     overlay tiles — the title rides the poster's lower
+     edge over a gradient, the play badge sits at the
+     media's lower-right, and the athlete line + vote pill
+     stand down (voting lives in the Hype of the Month
+     card and on the board in this design). */
+  .home-more230 .hm230-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .hm311-viewall{color:var(--gold);font-weight:800;font-size:14.5px;text-decoration:none;white-space:nowrap}
+  .home-more230 .hm230-title{font-size:34px}
+  #homeMore230 .hm230-tile{position:relative}
+  #homeMore230 .hm230-body{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:30px 12px 10px;background:linear-gradient(0deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,0) 100%);pointer-events:none}
+  #homeMore230 .hm230-body h4{color:#fff;font-size:19px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+  #homeMore230 .hm230-body p,#homeMore230 .hm230-votebtn{display:none}
+  #homeMore230 .hm230-watches{display:none}
+  #homeMore230 .hm311-badge{display:grid;place-items:center;position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(10,10,10,.55);border:1.5px solid rgba(255,255,255,.85);z-index:2}
+
+  /* The Hype of the Month card: gold hairline, the month
+     under the title, pill tabs, the rows' vote pills
+     pinned to the rows' right edge (the mock's counts),
+     then the Vote button and the entry line. */
+  .home-lb230{margin-top:26px}
+  .hlb311-card{border:1px solid rgba(240,180,0,.5);border-radius:18px;background:linear-gradient(180deg,#161206 0%,#0e0e10 78%);padding:16px 14px 18px}
+  .hlb311-head{margin:0 0 4px;align-items:flex-start}
+  .hlb311-title{color:var(--gold);font-size:26px;line-height:1.05}
+  .hlb311-trophy{font-size:20px;font-style:normal}
+  .hlb311-month{margin:4px 0 0;font-size:12px;font-weight:800;letter-spacing:.22em;color:rgba(255,255,255,.78);text-transform:uppercase}
+  .hlb230-tabs{gap:0;background:#1d1d20;border-radius:999px;padding:3px;flex:none}
+  .hlb230-tabs>span{display:none}
+  .hlb230-tabs button{padding:7px 13px;border-radius:999px;border-bottom:0;color:#b9b9b2;font-size:13.5px}
+  .hlb230-tabs button[aria-pressed="true"]{background:var(--gold);color:#171200;border-bottom:0}
+  #homeLb230 .fame-row{position:relative;grid-template-columns:26px 64px 1fr}
+  #homeLb230 .fame-thumb134{width:64px;height:64px;aspect-ratio:auto}
+  #homeLb230 .fame-info{padding-right:84px}
+  #homeLb230 .fame-votes-pill134{position:absolute;right:2px;top:50%;transform:translateY(-50%);margin:0}
+  .hlb311-vote{display:block;margin:16px auto 0;background:var(--gold);color:#171200;border:0;border-radius:999px;padding:13px 34px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+  .hlb311-enter{text-align:center;margin:12px 0 0;color:var(--muted);font-size:13.5px;font-weight:600}
+  .hlb311-enter-btn{background:none;border:0;color:var(--gold);font:inherit;font-weight:800;cursor:pointer;padding:0}
+
+  /* The merch pair: one headline, two cards. The hoodie
+     photo fills its card whole; the pack card fronts the
+     Crown slab over the four designs. */
+  #homePair311{padding:28px 0 6px}
+  .hp311-headline{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:29px;line-height:1.1;margin:0 0 14px;color:#fff}
+  .hp311-headline .gold{color:var(--gold)}
+  .hp311-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hp311-card{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#101013;aspect-ratio:7/8}
+  .hp311-hoodie{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
+  .hp311-pack{position:absolute;inset:0}
+  .hp311-pack img{position:absolute;width:42%;border-radius:7px;border:1px solid #3a3b41;box-shadow:0 10px 24px rgba(0,0,0,.55);background:#151517}
+  .hp311-pack .pk-l1{left:-5%;top:52%;transform:translateY(-50%) rotate(-7deg);z-index:1}
+  .hp311-pack .pk-l2{left:12%;top:49%;transform:translateY(-50%) rotate(-3deg);z-index:2}
+  .hp311-pack .pk-r1{right:12%;top:49%;transform:translateY(-50%) rotate(3deg);z-index:2}
+  .hp311-pack .pk-r2{right:-5%;top:52%;transform:translateY(-50%) rotate(7deg);z-index:1}
+  .hp311-pack .pk-crown{left:50%;top:47%;transform:translate(-50%,-50%);width:57%;z-index:4;border:2px solid var(--gold);border-radius:9px;box-shadow:0 0 0 4px rgba(240,180,0,.16),0 16px 34px rgba(0,0,0,.6)}
+  .hp311-btn{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:5;background:rgba(10,10,10,.42);border:1.5px solid var(--gold);color:#fff;border-radius:999px;padding:9px 15px;font:inherit;font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer}
+}
+@media (max-width:640px){
+  /* More Plays at phone width: one large tile and a peek
+     of the next — the thumbnails stay big enough to read
+     the action (Emil's note on the mock), the rail swipes. */
+  .hm230-grid.hm252-rail .hm230-tile,.hm230-grid.hm252-rail .hm252-endcard{flex-basis:66%}
 }

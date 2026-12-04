@@ -15611,7 +15611,7 @@ function homeMoreTile230(h) {
     ? `<span class="hm230-votebtn is-static">Vote</span>`
     : `<button type="button" class="hm230-votebtn${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "✓ Voted" : "Vote"}</button>`;
   return `<article class="hm230-tile">
-    <div class="hm230-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${homePosterMedia230(h, ' decoding="async"')}${Number(h.viewCount) >= 1 ? `<span class="hm230-watches">▶ ${fmtCount151(h.viewCount)}</span>` : ""}</div>
+    <div class="hm230-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${homePosterMedia230(h, ' decoding="async"')}${Number(h.viewCount) >= 1 ? `<span class="hm230-watches">▶ ${fmtCount151(h.viewCount)}</span>` : ""}<span class="hm311-badge" aria-hidden="true"><svg width="13" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
     <div class="hm230-body"><h4>${esc(shortTitle(h.title))}</h4><p>${esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>${pill}</div>
   </article>`;
 }
@@ -15745,6 +15745,16 @@ function renderHomeLb230() {
   const mBtn = document.getElementById("homeLbTabMonth230"), fBtn = document.getElementById("homeLbTabFame230");
   if (mBtn) mBtn.setAttribute("aria-pressed", String(homeLbTab230 !== "fame"));
   if (fBtn) fBtn.setAttribute("aria-pressed", String(homeLbTab230 === "fame"));
+  /* Round 311 (2026-12-04, Emil's mobile mock): the card
+     carries the contest month under its title — the line
+     the Round 261 prize banner used to own, taken from
+     the live contest period exactly as the banner took
+     it, so it rolls forward on its own each month. */
+  const month311 = document.getElementById("homeLbMonth311");
+  if (month311) {
+    const pp311 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
+    month311.textContent = pp311[0] && pp311[1] && typeof MONTHS !== "undefined" ? MONTHS[pp311[1] - 1] : "";
+  }
   if (homeLbTab230 === "fame") {
     /* The Hall of Fame ranking, computed exactly as renderFame
        computes it (samples never take a Fame slot) — rendered
@@ -15845,7 +15855,13 @@ function renderHomeMore230() {
   if (feat) excluded.push(feat);
   if (daily && daily.available) { if (daily.a) excluded.push(daily.a); if (daily.b) excluded.push(daily.b); }
   const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
-  const tiles = plays.filter((h) => !excluded.some((x) => homeSameAthlete230(x, h))).slice(0, 4);
+  /* Round 311 (2026-12-04, Emil's mobile mock): the rail is
+     the homepage's MORE PLAYS row now — three plays, the
+     next three in board order under the standing exclusions
+     (the featured athlete + the daily battle pair), so the
+     cap drops from four to three. The "See all plays" end
+     card still closes the rail. */
+  const tiles = plays.filter((h) => !excluded.some((x) => homeSameAthlete230(x, h))).slice(0, 3);
   /* Round 252: the tiles ride the swipe rail (the host's markup
      carries .hm252-rail) and the rail ENDS with the "See all
      plays" card — appended only when there are tiles to swipe
@@ -15875,6 +15891,14 @@ function renderHome230() {
        with the rest of the home sections. */
     const merch308 = document.getElementById("merchTeaser125");
     if (merch308) merch308.hidden = false;
+    /* Round 311: the mobile merch pair (His walk-off /
+       His hoodie / His 1-of-1) joins the pass the same
+       way — it starts hidden in the markup and this pass
+       lifts the flag; styles.css displays it only below
+       1024px, where it takes the merch teaser's place in
+       the flow (the teaser itself stands down there). */
+    const pair311 = document.getElementById("homePair311");
+    if (pair311) pair311.hidden = false;
     renderHomeFeed265();
     renderHomeMore230();
     let daily = null;
@@ -16262,34 +16286,36 @@ function renderHomeDesk302() {
 }
 
 /* ================================================================
-   Round 309 (2026-12-04, Emil): the arrival swipe page + the
-   carousel on mobile.
-   (1) THE MOBILE HERO: below 1024px the homepage's top
-   section is the SAME hero carousel as the desktop homepage
-   (the R306/R307 lineup, hd302HeroHtml with the "hm309"
-   controller prefix) — it replaces the Round 265 swipe-feed
-   card strip at the top of the mobile home (the strip's
-   chrome stands down in the R309 styles; the prize banner
-   that rides in that section is untouched). The controller
-   below is the hd306 controller's twin — same durations,
-   same hold rules (intro open, tab hidden, off-screen, and
-   now the feed open), its own state — scoped to #hm309Hero.
-   (2) THE ARRIVAL SWIPE PAGE — REMOVED by Round 310 the
-   same morning: Emil tested it on his phone and reversed
-   it ("take them directly to homepage"). The mobile hero
-   (1) stands; the arrival hook, its gate and the
-   "Continue to homepage" exit are gone, and a fresh load
-   lands on the homepage itself (the R307 state). The
-   controller's feed-open hold stays: it now governs only
-   tile-opened feed viewing.
+   Round 311 (2026-12-04, Emil's mobile mock): the mobile
+   hero is PERMANENT — the carousel retires on mobile.
+   Rounds 309/310 put the desktop carousel on the phone
+   homepage; Emil's own mock replaces it with one hero:
+   the featured play (the standing champion — Kameron's
+   walk-off) in a wide frame, the headline and sub over
+   its lower corner, and one button that names the play
+   ("Watch Kameron's Walk-Off") and opens it in the feed.
+   The R310 banner crop carries over, deepened: the
+   frame is taller than R310's (aspect 8/5, the mock's
+   proportions), so the media renders in a box 125% of
+   the frame's height, bottom-anchored — the top fifth
+   of the footage, the GAMECHANGER slate's band
+   included, falls outside the frame, and the play
+   renders larger than it did in the R310 frame. The
+   hm309 carousel controller (rotation, arrows, dots,
+   pause) is GONE; what remains is the video's
+   play/pause discipline: it plays while the hero is on
+   screen and the feed is closed, and openFeed189's
+   .hd306-video pause + closeFeed189's hm309Paint
+   repaint keep the one-video-at-a-time rule exactly as
+   the carousel era left it. The desktop hero is
+   untouched — hd302HeroHtml's default prefix still
+   paints it; its "hm309" branch simply has no caller
+   now.
    ================================================================ */
-const hm309 = { idx: 0, timer: null, paused: false, deadline: 0, remaining: 9000, visible: true, obs: null, visBound: false, DUR: [9000, 5000, 5000] };
-function hm309Els() {
+const hm311 = { visible: true, obs: null, visBound: false };
+function hm311Video() {
   const hero = document.getElementById("hm309Hero");
-  if (!hero) return null;
-  const track = hero.querySelector(".hd306-track");
-  if (!track) return null;
-  return { hero, track, video: hero.querySelector(".hd306-video"), dots: [...hero.querySelectorAll(".hd306-dot")], pause: hero.querySelector(".hd306-pause") };
+  return hero ? hero.querySelector(".hd306-video") : null;
 }
 function hm309Blocked() {
   const ov = document.getElementById("homeIntro265");
@@ -16298,97 +16324,70 @@ function hm309Blocked() {
   try { if (typeof document !== "undefined" && document.hidden) return true; } catch (e) { /* visibility is a courtesy */ }
   return false;
 }
+/* closeFeed189 calls this by name (the Round 309
+   contract): with the carousel gone it simply re-syncs
+   the hero video — play when the hero is on screen and
+   nothing blocks it, pause otherwise. */
 function hm309Paint() {
-  const e = hm309Els(); if (!e) return;
-  /* Round 310: the active index rides the hero as
-     data-slide — the mobile styles seat slide 1's arrows
-     on its video frame (the stacked R310 layout puts the
-     hero's mid-height on the headline otherwise). */
-  try { e.hero.dataset.slide = String(hm309.idx); } catch (err) { /* a cosmetic hook */ }
-  e.track.style.transform = `translateX(${-hm309.idx * 100}%)`;
-  e.dots.forEach((d, i) => {
-    d.classList.toggle("on", i === hm309.idx);
-    const f = d.querySelector(".hd306-fill");
-    if (f) {
-      f.style.transition = "none";
-      f.style.width = i === hm309.idx && hm309.paused ? "100%" : "0%";
-      if (i === hm309.idx && !hm309.paused) { void f.offsetWidth; f.style.transition = `width ${hm309.remaining}ms linear`; f.style.width = "100%"; }
-    }
-  });
-  if (e.pause) {
-    const ip = e.pause.querySelector(".hd306-ic-pause"), il = e.pause.querySelector(".hd306-ic-play");
-    if (ip) ip.hidden = hm309.paused;
-    if (il) il.hidden = !hm309.paused;
-    e.pause.setAttribute("aria-label", hm309.paused ? "Play the hero rotation" : "Pause the hero rotation");
-  }
-  if (e.video) {
-    if (hm309.idx === 0 && !hm309.paused && hm309.visible && !hm309Blocked()) { const p = e.video.play(); if (p && p.catch) p.catch(() => {}); }
-    else { try { e.video.pause(); } catch (err) { /* a still hero is a fine hero */ } }
-  }
+  const v = hm311Video(); if (!v) return;
+  if (hm311.visible && !hm309Blocked()) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  else { try { v.pause(); } catch (e) { /* a still hero is a fine hero */ } }
 }
-function hm309Arm(ms) {
-  if (hm309.timer) clearTimeout(hm309.timer);
-  hm309.timer = null;
-  hm309.remaining = ms;
-  hm309.deadline = Date.now() + ms;
-  if (!hm309.paused) {
-    hm309.timer = setTimeout(() => {
-      if (hm309Blocked() || !hm309.visible) { hm309Arm(hm309.DUR[hm309.idx]); return; }
-      hm309Go((hm309.idx + 1) % 3);
-    }, ms);
+function hm311Start() {
+  const hero = document.getElementById("hm309Hero");
+  if (!hero) return;
+  if (!hm311.obs && typeof IntersectionObserver === "function") {
+    hm311.obs = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        const vis = !!en.isIntersecting;
+        if (vis === hm311.visible) continue;
+        hm311.visible = vis;
+        hm309Paint();
+      }
+    }, { threshold: 0.25 });
+    hm311.obs.observe(hero);
+  }
+  if (!hm311.visBound) {
+    hm311.visBound = true;
+    try { document.addEventListener("visibilitychange", () => { if (!document.hidden) hm309Paint(); }); } catch (e) { /* a courtesy listener */ }
   }
   hm309Paint();
 }
-window.hm309Go = (n) => { hm309.idx = Math.min(Math.max(Number(n) || 0, 0), 2); hm309Arm(hm309.DUR[hm309.idx]); };
-window.hm309Step = (dir) => { hm309Go((hm309.idx + (Number(dir) || 0) + 3) % 3); };
-window.hm309TogglePause = () => {
-  hm309.paused = !hm309.paused;
-  if (hm309.paused) {
-    if (hm309.timer) clearTimeout(hm309.timer);
-    hm309.timer = null;
-    hm309.remaining = Math.max(600, hm309.deadline - Date.now());
-    hm309Paint();
-  } else hm309Arm(hm309.remaining);
-};
-function hm309Start() {
-  const e = hm309Els(); if (!e) return;
-  hm309.idx = 0;
-  hm309.paused = false;
-  if (!hm309.obs && typeof IntersectionObserver === "function") {
-    hm309.obs = new IntersectionObserver((entries) => {
-      for (const en of entries) {
-        const vis = !!en.isIntersecting;
-        if (vis === hm309.visible) continue;
-        hm309.visible = vis;
-        if (!vis) {
-          if (hm309.timer) { clearTimeout(hm309.timer); hm309.timer = null; }
-          hm309.remaining = Math.max(600, hm309.deadline - Date.now());
-          const v = hm309Els();
-          if (v && v.video) { try { v.video.pause(); } catch (err) { /* already still */ } }
-        } else if (!hm309.paused) hm309Arm(hm309.remaining);
-      }
-    }, { threshold: 0.25 });
-    hm309.obs.observe(e.hero);
-  }
-  if (!hm309.visBound) {
-    hm309.visBound = true;
-    try { document.addEventListener("visibilitychange", () => { if (!document.hidden) hm309Paint(); }); } catch (e) { /* a courtesy listener */ }
-  }
-  hm309Arm(hm309.DUR[0]);
+/* The hero's own markup — Emil's mock, built from the
+   featured play: the clip (or its poster) in the wide
+   crop frame, a bottom scrim, and the overlay stack —
+   headline, sub, and the button that names the play.
+   The button rides homeOpenPlay232, the same door the
+   earlier heroes' Play buttons rode. */
+function hm311HeroHtml(h) {
+  const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
+  const src = typeof playSrc192 === "function" ? playSrc192(h) : "";
+  const playable = !!(src && h && h.media_kind === "file");
+  const media = playable
+    ? `<video class="hd302-hero-img hd306-video" src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted loop playsinline preload="metadata" aria-label="${esc(firstNameOf(h))} — ${esc(shortTitle(h.title))}"></video>`
+    : (poster ? `<img class="hd302-hero-img" src="${esc(poster)}" alt="" fetchpriority="high" decoding="async">` : homePosterMedia230(h));
+  const name = firstNameOf(h);
+  const btnLabel = /walk[- ]off/i.test(String(h.title || "")) ? `Watch ${esc(name)}’s Walk-Off` : `Watch ${esc(name)}’s Highlight`;
+  return `<div class="hm311-frame">${media}<div class="hm311-scrim" aria-hidden="true"></div>
+    <div class="hm311-overlay">
+      <h2 class="hd302-hero-title">Your Moment.<br><span class="gold">Your Hype.</span></h2>
+      <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
+      <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> ${btnLabel}</button>
+    </div></div>`;
 }
-/* The mobile hero's paint: the same featured play and the
-   same markup as the desk hero, driven by the hm309
-   controller. Runs inside the renderHome230 pass at every
-   width (its section is display:none at ≥1024px, so the
-   paint is inert there), exactly like renderHomeDesk302. */
+/* The mobile hero's paint (Round 311: the permanent
+   hero — see the block above). Runs inside the
+   renderHome230 pass at every width (its section is
+   display:none at ≥1024px, so the paint is inert
+   there), exactly like renderHomeDesk302. */
 function renderHomeHero309() {
   const sec = document.getElementById("homeHero309");
   const heroEl = document.getElementById("hm309Hero");
   if (!sec || !heroEl) return;
   const featured = typeof hd302Featured === "function" ? hd302Featured() : null;
-  heroEl.innerHTML = featured ? hd302HeroHtml(featured, "hm309") : "";
+  heroEl.innerHTML = featured ? hm311HeroHtml(featured) : "";
   sec.hidden = !featured;
-  try { if (featured && typeof hm309Start === "function") hm309Start(); } catch (e) { /* the hero stands static without it */ }
+  try { if (featured && typeof hm311Start === "function") hm311Start(); } catch (e) { /* the hero stands static without it */ }
 }
 /* Round 310 (2026-12-04, Emil): the Round 309 arrival
    block — arrivalFeedIds309, arrivalFeedShouldShow309 and
