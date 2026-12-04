@@ -1,13 +1,15 @@
 /* Round 309 (2026-12-04, Emil): the arrival swipe page +
    the carousel on mobile + the carousel fixes from his
    laptop photos.
-   (1) ARRIVAL: a fresh page load of the homepage opens the
-   full-screen swipe feed on its own — Kameron's walk-off
-   (play 75) first, then the board's own order. The
-   "Continue to homepage" control rides the feed's top bar
-   from the first slide (and the end card); it closes the
-   feed (video stopped) and lands on the homepage. Internal
-   navigation never re-opens it; deep links keep their
+   →310 REPAIR (Emil, 2026-12-04, later the same morning):
+   the ARRIVAL SWIPE PAGE IS REVERSED — Emil tested it on
+   his phone and took it out. Item (1) below now asserts
+   the no-arrival rule; items (2)–(4) stand as shipped.
+   (1) ARRIVAL (→310): a fresh page load of the homepage
+   lands ON THE HOMEPAGE, desktop and phone — no feed
+   opens, no "Continue to homepage" pill exists in the
+   feed top bar or on its end card. The feed opens only
+   from a play, as before Round 309; deep links keep their
    landings; the film still never plays on arrival.
    (2) ONE VIDEO AT A TIME: while the feed is open the hero
    carousel's video is paused and its rotation held; on
@@ -64,18 +66,18 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v309");
-  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v309");
-  assert(home.includes('id="feedContinue309"') && home.includes("Continue to homepage"), "A: the Continue control ships in the feed top bar");
+  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v310 (→310)");
+  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v310 (→310)");
+  assert(!home.includes('id="feedContinue309"') && !home.includes("feed309-continue"), "A: →310 — the Continue control is GONE from the feed top bar (no element, no class; the words survive only in an HTML tombstone comment)");
   assert(home.includes('<section class="home-hero309 view-home" id="homeHero309" hidden>'), "A: the mobile hero section ships, starting hidden like every home section");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
-  assert(appSrc.includes("Round 309") && appSrc.includes("maybeOpenArrivalFeed309") && appSrc.includes("arrivalFeedIds309"), "A: the Round 309 arrival block is in app.js");
-  assert(appSrc.includes("window.feedContinue309 = feedContinue309") || appSrc.includes("feedContinue309"), "A: feedContinue309 is wired");
+  assert(appSrc.includes("Round 309") && appSrc.includes("hm309"), "A: the Round 309 mobile hero is in app.js");
+  assert(!appSrc.includes("function maybeOpenArrivalFeed309") && !appSrc.includes("function arrivalFeedIds309") && !appSrc.includes("function feedContinue309"), "A: →310 — the arrival block and feedContinue309 are removed from app.js");
   assert(appSrc.includes('hd302HeroHtml(featured, "hm309")'), "A: the mobile hero paints the shared carousel markup under the hm309 prefix");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes(".hd307-zoom{object-fit:contain;transform:none}"), "A: the hoodie photo runs contain — the R307 zoom is retired");
   assert(!cssSrc.includes("scale(1.48)") && !cssSrc.includes("margin:0 0 0 -72px"), "A: the old zoom + fan overlap rules are gone");
-  assert(cssSrc.includes(".feed309-continue{"), "A: the Continue pill's styles shipped");
+  assert(!cssSrc.includes(".feed309-continue{"), "A: →310 — the Continue pill's styles are removed");
 
   /* ---------- Chromium ---------- */
   const pw = await import("/home/hatch/workspace/.pwtest/node_modules/playwright-core/index.mjs");
@@ -110,59 +112,57 @@ try {
     assert(!!crown && crown.w >= 90, tag + ": the Crown slab is full-size (w " + (crown ? Math.round(crown.w) : 0) + "px — its CROWN EDITION / 1/1 lines stay readable)");
   };
 
-  /* ---------- B. desktop arrival: the feed opens, Kameron first ---------- */
+  /* ---------- B. desktop arrival (→310): the homepage itself ---------- */
   const ctxB = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const pageB = await ctxB.newPage();
   pageB.on("pageerror", (e) => console.log("  [pageerror:desk]", String(e).slice(0, 200)));
   await pageB.goto(BASE + "/", { waitUntil: "domcontentloaded" });
-  await waitFeedOpen(pageB);
-  await sleep(1200);
+  await sleep(2500);
   const arrB = await pageB.evaluate(() => {
-    const first = document.querySelector("#feedTrack189 [data-feed-slide]");
-    const cont = document.querySelector("#feedContinue309");
-    const cr = cont ? cont.getBoundingClientRect() : null;
     const hv = document.querySelector("#hd302Hero .hd306-video");
     const iv = document.querySelector("#introVideo265");
-    return { open: feed189.open, idx: feed189.index,
-      firstId: first ? first.getAttribute("data-feed-slide") : null,
-      slideCount: document.querySelectorAll("#feedTrack189 [data-feed-slide]").length,
-      cont: cr ? { w: Math.round(cr.width), h: Math.round(cr.height), inView: cr.top >= 0 && cr.left >= 0 && cr.bottom <= 800 && cr.right <= 1280 } : null,
+    return { open: feed189.open, feedHidden: document.querySelector("#feed189").hidden,
+      pill: !!document.querySelector("#feedContinue309"),
       heroPaused: hv ? hv.paused : null,
       filmHidden: document.querySelector("#homeIntro265").hidden, filmSrc: iv ? (iv.getAttribute("src") || "") : "missing",
       lock: document.body.classList.contains("feed-open189") };
   });
-  assert(arrB.open === true && arrB.idx === 0, "B1: a fresh desktop load opens the swipe feed on its own");
-  assert(arrB.firstId === "75", "B1: the first slide is Kameron's walk-off, play 75 (got " + arrB.firstId + ")");
-  assert(arrB.slideCount >= 5, "B1: the feed carries the board behind it (" + arrB.slideCount + " slides)");
-  assert(arrB.cont && arrB.cont.w > 100 && arrB.cont.inView, "B1: 'Continue to homepage' is visible on the first slide");
-  assert(arrB.heroPaused === true, "B1: one video at a time — the hero carousel's video is paused while the feed is open");
+  assert(arrB.open === false && arrB.feedHidden === true, "B1: →310 — a fresh desktop load lands on the homepage; the feed does NOT open");
+  assert(arrB.pill === false, "B1: →310 — no 'Continue to homepage' pill exists in the feed top bar");
+  assert(arrB.heroPaused === false, "B1: the hero carousel's video is playing on the landing (nothing holds it)");
   assert(arrB.filmHidden === true && arrB.filmSrc === "", "B1: the brand film still never plays on arrival (R307 stands)");
-  assert(arrB.lock === true, "B1: the page is scroll-locked behind the feed");
-  /* rotation holds while the feed is open: past the video
-     slide's 9s hold, the track must not have advanced */
+  assert(arrB.lock === false, "B1: the page is not scroll-locked on arrival");
+  /* one video at a time, tile-opened viewing (the R309 rule
+     that survives): open the feed from a play — the hero
+     video pauses and the rotation holds behind it */
+  await pageB.evaluate(() => { const ids = ALL_PLAYS.slice(0, 4).map((p) => p.id); window.openFeed189(ids, ids[0], null); });
+  await waitFeedOpen(pageB);
+  await sleep(600);
+  const openB = await pageB.evaluate(() => { const hv = document.querySelector("#hd302Hero .hd306-video"); return { open: feed189.open, heroPaused: hv ? hv.paused : null }; });
+  assert(openB.open === true && openB.heroPaused === true, "B2: with the feed open (from a play), the hero video is paused — one video at a time");
   await sleep(9800);
   const holdB = await pageB.evaluate(() => { const t = document.querySelector("#hd306Track"); return t ? t.style.transform : ""; });
   assert(!holdB.includes("-100%") && !holdB.includes("-200%"), "B2: the carousel rotation holds while the feed is open (transform \"" + holdB + "\")");
-  /* Continue: feed closes, its video stops, the homepage
-     lands and the hero resumes */
-  await pageB.click("#feedContinue309");
+  /* the ✕'s own close: feed closes, the homepage hero resumes */
+  await pageB.evaluate(() => window.closeFeed189());
   await sleep(700);
   const contB = await pageB.evaluate(() => ({ open: feed189.open, hidden: document.querySelector("#feed189").hidden, lock: document.body.classList.contains("feed-open189") }));
-  assert(contB.open === false && contB.hidden === true && contB.lock === false, "B3: Continue closes the feed and lands on the homepage");
+  assert(contB.open === false && contB.hidden === true && contB.lock === false, "B3: closing the feed lands back on the homepage");
   await pageB.waitForFunction(() => { const v = document.querySelector("#hd302Hero .hd306-video"); return v && !v.paused; }, null, { timeout: 8000 }).catch(() => {});
   const resumeB = await pageB.evaluate(() => { const v = document.querySelector("#hd302Hero .hd306-video"); return v ? !v.paused : false; });
   assert(resumeB === true, "B3: the hero video resumes on the homepage");
   await pageB.waitForFunction(() => { const t = document.querySelector("#hd306Track"); return t && t.style.transform.includes("-100%"); }, null, { timeout: 16000 }).catch(() => {});
   const rotB = await pageB.evaluate(() => document.querySelector("#hd306Track").style.transform);
   assert(rotB.includes("-100%"), "B3: and the carousel rotation resumes (transform \"" + rotB + "\")");
-  /* internal navigation home does NOT reopen the feed */
+  /* internal navigation home does NOT open the feed */
   await pageB.evaluate(() => { if (typeof switchView === "function") switchView("battles"); });
   await sleep(400);
   await pageB.evaluate(() => { if (typeof goHome === "function") goHome(); });
   await sleep(900);
   const navB = await pageB.evaluate(() => ({ open: feed189.open, hidden: document.querySelector("#feed189").hidden }));
-  assert(navB.open === false && navB.hidden === true, "B4: navigating away and back home in-session does not reopen the swipe page");
-  /* the end card carries Continue too */
+  assert(navB.open === false && navB.hidden === true, "B4: navigating away and back home in-session does not open the feed");
+  /* the end card (→310): no Continue button — "Back to the
+     board" is the way out, as before Round 309 */
   await pageB.evaluate(() => { const ids = ALL_PLAYS.slice(0, 3).map((p) => p.id); window.openFeed189(ids, ids[0], null); });
   await sleep(600);
   await pageB.evaluate(() => { const t = document.querySelector("#feedTrack189"); t.scrollTop = t.scrollHeight; });
@@ -172,11 +172,11 @@ try {
     const btns = end ? [...end.querySelectorAll("button")].map((b) => b.textContent.trim()) : [];
     return { btns, caught: end ? end.textContent.includes("You're all caught up") : false };
   });
-  assert(endB.caught && endB.btns.some((t) => t === "Continue to homepage"), "B5: the end card carries 'Continue to homepage' too (" + endB.btns.join(" / ") + ")");
-  await pageB.evaluate(() => { const end = document.querySelector("[data-feed-end]"); const b = [...end.querySelectorAll("button")].find((x) => x.textContent.trim() === "Continue to homepage"); if (b) b.click(); });
+  assert(endB.caught && endB.btns.some((t) => t === "Back to the board") && !endB.btns.some((t) => t === "Continue to homepage"), "B5: →310 — the end card carries 'Back to the board' and NO 'Continue to homepage' (" + endB.btns.join(" / ") + ")");
+  await pageB.evaluate(() => { const end = document.querySelector("[data-feed-end]"); const b = [...end.querySelectorAll("button")].find((x) => x.textContent.trim() === "Back to the board"); if (b) b.click(); });
   await sleep(600);
   const endCloseB = await pageB.evaluate(() => feed189.open);
-  assert(endCloseB === false, "B5: the end card's Continue closes the feed");
+  assert(endCloseB === false, "B5: the end card's 'Back to the board' closes the feed");
   /* the hoodie slide: contain, the whole garment */
   const fitB = await pageB.evaluate(() => { const img = document.querySelector("#hd302Hero img.hd307-zoom"); return img ? getComputedStyle(img).objectFit : ""; });
   assert(fitB === "contain", "B6: on desktop the hoodie photo runs contain — the whole garment in frame (got \"" + fitB + "\")");
@@ -185,24 +185,16 @@ try {
   await sleep(900);
   fanAsserts(await fanGeom(pageB, "#hd302Hero"), "B7 (desktop fan)");
 
-  /* ---------- C. phone arrival + mobile homepage ---------- */
+  /* ---------- C. phone arrival (→310) + mobile homepage ---------- */
   const ctxC = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const pageC = await ctxC.newPage();
   pageC.on("pageerror", (e) => console.log("  [pageerror:phone]", String(e).slice(0, 200)));
   await pageC.goto(BASE + "/", { waitUntil: "domcontentloaded" });
-  await waitFeedOpen(pageC);
-  await sleep(1000);
-  const arrC = await pageC.evaluate(() => {
-    const first = document.querySelector("#feedTrack189 [data-feed-slide]");
-    const cont = document.querySelector("#feedContinue309");
-    const cr = cont ? cont.getBoundingClientRect() : null;
-    return { open: feed189.open, firstId: first ? first.getAttribute("data-feed-slide") : null,
-      cont: cr ? { w: Math.round(cr.width), h: Math.round(cr.height), inView: cr.top >= 0 && cr.left >= 0 && cr.bottom <= 844 && cr.right <= 390 } : null };
-  });
-  assert(arrC.open === true && arrC.firstId === "75", "C1: a fresh phone load opens the swipe feed, Kameron first");
-  assert(arrC.cont && arrC.cont.inView && arrC.cont.h >= 28, "C1: 'Continue to homepage' is visible on the phone's first slide (its own row under the top bar)");
-  await pageC.click("#feedContinue309");
-  await sleep(800);
+  await sleep(2500);
+  const arrC = await pageC.evaluate(() => ({ open: feed189.open, feedHidden: document.querySelector("#feed189").hidden, pill: !!document.querySelector("#feedContinue309") }));
+  assert(arrC.open === false && arrC.feedHidden === true, "C1: →310 — a fresh phone load lands on the homepage; the feed does NOT open");
+  assert(arrC.pill === false, "C1: →310 — no 'Continue to homepage' pill on the phone either");
+  await sleep(300);
   const homeC = await pageC.evaluate(() => {
     const sec = document.querySelector("#homeHero309");
     const hero = document.querySelector("#hm309Hero");

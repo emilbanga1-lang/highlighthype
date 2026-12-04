@@ -138,8 +138,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v298");
-  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v298");
+  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v298");
+  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v298");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("fame-row-hof298") && appSrc.includes('opts.fame297 ? " fame-row-hof298" : ""'), "A: fameRowHtml134 marks fame rows with fame-row-hof298 (fame297 rows only)");
   assert(appSrc.includes("fame-crownwrap298") && appSrc.includes("fame-crownline298"), "A: the separator wrap + the full-width crown line shipped in the row markup");
@@ -170,13 +170,9 @@ try {
   const loadLb = async (page) => {
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
-    /* →309 REPAIR: a plain landing now opens the arrival
-       swipe feed over the homepage — this suite measures the
-       leaderboard on the homepage itself, so it waits out
-       the arrival and dismisses the feed (the ✕'s own
-       close) before testing, as the desk suites do. */
-    await page.waitForFunction(() => typeof feed189 !== "undefined" && feed189.open, null, { timeout: 10000 }).catch(() => {});
-    await page.evaluate(() => { if (window.closeFeed189 && typeof feed189 !== "undefined" && feed189.open) window.closeFeed189(); });
+    /* →310 REPAIR (was →309): the arrival swipe feed is
+       REMOVED — a plain landing IS the homepage again, so
+       the loader goes straight to its content wait. */
     await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && typeof LAST_MONTH !== "undefined" && LAST_MONTH.period === "2026-11" && !!document.querySelector('#homeLbRows230 [data-tile-id="75"]'), null, { timeout: 20000 });
   };
   /* Geometry reader: the title's clip state, every crown
@@ -289,11 +285,9 @@ try {
   const openBrowse = async (page) => {
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
-    /* →309 REPAIR: dismiss the arrival swipe feed before
-       opening the studio, so the feed overlay never sits
-       between this suite and the studio it measures. */
-    await page.waitForFunction(() => typeof feed189 !== "undefined" && feed189.open, null, { timeout: 10000 }).catch(() => {});
-    await page.evaluate(() => { if (window.closeFeed189 && typeof feed189 !== "undefined" && feed189.open) window.closeFeed189(); });
+    /* →310 REPAIR (was →309): no arrival feed to dismiss —
+       a plain landing is the homepage; the studio opens
+       over it directly. */
     await page.waitForFunction(() => typeof openHfStudio281 === "function", null, { timeout: 20000 });
     await page.evaluate(() => window.openHfStudio281());
     await page.waitForFunction(() => { const p = document.querySelector("#hfProduct215"); return !!p && p.offsetParent !== null; }, null, { timeout: 20000 });

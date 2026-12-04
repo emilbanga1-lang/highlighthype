@@ -62,8 +62,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v306");
-  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v306");
+  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v306");
+  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v306");
   assert(home.includes('id="feedNext306"') && home.includes('id="feedPrev306"'), "A: the feed arrow buttons shipped in the feed markup");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("(100dvh - 256px) * 0.709") && cssSrc.indexOf("(100dvh - 256px) * 0.709") > cssSrc.indexOf("(100dvh - 320px) * 0.709"), "A: the R306 stage-cap override ships after the R304 rule");
@@ -79,16 +79,12 @@ try {
 
   const openDesk = async (page) => {
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
-    /* →309 REPAIR: a plain landing now opens the arrival
-       swipe feed over the homepage — the desk helper's job
-       is to land ON the homepage, so it waits out the
-       arrival and dismisses the feed (the ✕'s own close)
-       before measuring, exactly as it already dismisses the
-       retired film. (The wait matters: the feed opens a
-       beat after the first paint, when the data lands.) */
+    /* →310 REPAIR (was →309): the arrival swipe feed is
+       REMOVED — a plain landing IS the homepage again (the
+       R307 state), so the helper goes straight to its
+       content wait. The arrival wait + ✕ dismissal that
+       stood here for one round are retired with it. */
     await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
-    await page.waitForFunction(() => typeof feed189 !== "undefined" && feed189.open, null, { timeout: 10000 }).catch(() => {});
-    await page.evaluate(() => { if (window.closeFeed189 && typeof feed189 !== "undefined" && feed189.open) window.closeFeed189(); });
     await page.waitForFunction(() => document.querySelectorAll("#hd302WatchGrid .hd302-tile").length === 4, null, { timeout: 25000 }).catch(() => {});
     await sleep(400);
   };
@@ -181,15 +177,12 @@ try {
   const pageD = await ctxD.newPage();
   pageD.on("pageerror", (e) => console.log("  [pageerror:feed]", String(e).slice(0, 200)));
   await openDesk(pageD);
-  /* →309 REPAIR: the arrival feed opened first in this
-     context, and the headless shell's permanent user
-     activation made that open save the sound choice (the
-     R306 rule itself) before this section's own click —
-     priming both localStorage and the storage helper's
-     memory fallback. A real browser's arrival carries no
-     activation and primes nothing. Reset the stored choice
-     completely so the click below is genuinely the first,
-     as this section has always modeled. */
+  /* →310 (was a →309 repair): the R309 arrival feed that
+     used to prime the sound choice in this context is
+     REMOVED — nothing opens before this section's own
+     click now. The full reset of the stored choice stays
+     as a safeguard, so the click below is genuinely the
+     first, as this section has always modeled. */
   await pageD.evaluate(() => { try { localStorage.removeItem("hhFeedSound"); } catch (e) {} try { if (typeof hhMemoryStore !== "undefined") hhMemoryStore.delete("hhFeedSound"); } catch (e) {} });
   await pageD.click("#hd302Hero .hd302-hero-btn");
   await pageD.waitForFunction(() => { const w = document.querySelector("#feed189"); return w && !w.hidden; }, null, { timeout: 15000 }).catch(() => {});

@@ -43,7 +43,7 @@ const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
 let n = 0;
 function assert(cond, msg) { n += 1; if (!cond) { console.error("FAIL:", msg); process.exit(1); } console.log("ok", n, "-", msg); }
 
-assert(home.includes('src="app.js?v=308"'), "pin: app.js is v286");
+assert(home.includes('src="app.js?v=310"'), "pin: app.js is v286");
 
 const funnel = appJs.slice(appJs.indexOf("function btlPlayBig118(player, force)"), appJs.indexOf("go(false);", appJs.indexOf("function btlPlayBig118(player, force)")) + "go(false);".length) + "\n}";
 assert(funnel.includes('$("#viewBattles")') && funnel.includes("vb285.hidden"), "funnel: the gate reads the Battles view's hidden state");

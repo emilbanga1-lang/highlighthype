@@ -51,8 +51,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v308");
-  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v308");
+  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v308");
+  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v308");
   assert(home.includes('<div class="merch-teaser125 view-home" id="merchTeaser125" hidden>'), "A: the merch teaser starts hidden in the markup");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("Round 308") && appSrc.includes('merch308.hidden = false'), "A: renderHome230 lifts the flag in the home pass");
@@ -91,13 +91,19 @@ try {
   });
   assert(postB.merchHidden === false, "B2: after boot the merch teaser is shown again (the card is not lost)");
   assert(postB.merchTop > postB.feedTop, "B2: and it sits below the feed in the page, where it belongs");
-  /* →309 REPAIR: the phone landing now carries the arrival
-     swipe feed, whose scroll lock (body.feed-open189) holds
-     the page still — the scroll-and-render check below is
-     about the CARD, so dismiss the arrival feed first (the
-     ✕'s own close), the same dismissal the desk suites make. */
-  await pageB.evaluate(() => { if (window.closeFeed189 && typeof feed189 !== "undefined" && feed189.open) window.closeFeed189(); });
-  await sleep(300);
+  /* →310 REPAIR (was →309): the arrival swipe feed whose
+     scroll lock this dismissal served is REMOVED — the
+     phone landing is the homepage itself and the page
+     scrolls freely. One timing consequence: the R309
+     dismissal also cancelled the Round 261 top guard
+     (feedContinue309 called hhCancelTopGuard261), which
+     made this scroll deterministic. The guard itself is
+     unchanged product behavior — it reasserts the top
+     against gesture-less scrolls for 3.4s after boot and
+     stands down on any real touch/wheel/key — so the
+     scroll below waits out its window (arm + 3.4s; the
+     arm precedes the waits above) instead of racing it. */
+  await sleep(3600);
   await pageB.evaluate(() => document.getElementById("merchTeaser125").scrollIntoView());
   /* the hero img is loading="lazy" — wait for the real load
      before measuring it */

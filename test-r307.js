@@ -49,8 +49,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v307");
-  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v307");
+  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v310 (→310: the pin moved with the round; the R307 rule it guards is unchanged)");
+  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v310");
   assert(home.includes('id="homeIntro265"'), "A: the intro overlay markup still ships (the film is kept, just not auto-played)");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("Round 307"), "A: the Round 307 change is in app.js");
@@ -78,21 +78,18 @@ try {
   assert(arrB.hidden === true, "B1: the intro overlay stays hidden on a plain desktop landing");
   assert(arrB.lock === false, "B1: the page is not scroll-locked on arrival");
   assert(arrB.filmSrc === "", "B1: the film file is not even fetched on arrival (no src set)");
-  /* →309 REPAIR: a plain landing now opens the ARRIVAL SWIPE
-     FEED over the homepage (Round 309, Emil) — the film rule
-     above is unchanged, but the carousel-rotation check below
-     now rides the feed's own exit: Continue to homepage
-     closes the feed, and only then can the rotation run
-     (while the feed is open it holds, by the R309 rule). */
-  await pageB.click("#feedContinue309");
-  await pageB.waitForFunction(() => typeof feed189 !== "undefined" && !feed189.open, null, { timeout: 10000 }).catch(() => {});
+  /* →310 REPAIR (was →309): the ARRIVAL SWIPE FEED that
+     Round 309 put over this landing is REMOVED — the plain
+     landing is the homepage itself again, exactly the state
+     this suite was written for. The Continue dismissal that
+     stood here for one round is retired with the pill. */
   await pageB.waitForFunction(() => document.querySelectorAll("#hd302WatchGrid .hd302-tile").length === 4, null, { timeout: 25000 }).catch(() => {});
   const tilesB = await pageB.evaluate(() => document.querySelectorAll("#hd302WatchGrid .hd302-tile").length);
   assert(tilesB === 4, "B1: the homepage grid renders immediately (got " + tilesB + " tiles)");
   /* the carousel rotates once the visitor is on the homepage
      with NO closeIntro call — the film never stood in between
-     (→309: the arrival feed did, and Continue dismissed it
-     above; the rotation is the homepage's own from there) */
+     (→310: nothing stands in between again — no film, and
+     no arrival feed either) */
   await pageB.waitForFunction(() => { const t = document.querySelector("#hd306Track"); return t && t.style.transform.includes("-100%"); }, null, { timeout: 16000 }).catch(() => {});
   const trB = await pageB.evaluate(() => { const t = document.querySelector("#hd306Track"); return t ? t.style.transform : ""; });
   assert(trB.includes("-100%"), "B2: the hero carousel auto-swiped to slide 2 on arrival, no film in between (transform \"" + trB + "\")");
@@ -121,11 +118,12 @@ try {
   });
   assert(arrD.hidden === true && arrD.lock === false, "D: on a phone the film does not open on arrival either");
   assert(arrD.feed === true, "D: the swipe feed section is right there on arrival");
-  /* →309: on a phone the arrival is now the swipe PAGE
-     itself — the full-screen feed opens over the homepage
-     (this is the landing R307's header promised: "phones
-     land on the swipe feed"). */
-  assert(arrD.feedOpen === true, "D: →309 — the phone arrival opens the full-screen swipe feed");
+  /* →310 (was →309 for one round): the phone arrival does
+     NOT open the full-screen swipe feed — Round 309 tried
+     it for a morning and Emil reversed it. The phone lands
+     on the homepage (its top section is the hero carousel
+     since R309; the feed opens only from a play). */
+  assert(arrD.feedOpen === false, "D: →310 — the phone arrival lands on the homepage; the full-screen feed stays closed");
 
   /* ---------- E. deep link guard ---------- */
   const ctxE = await browser.newContext({ viewport: { width: 1280, height: 800 } });

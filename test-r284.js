@@ -38,7 +38,7 @@ let n = 0;
 function assert(cond, msg) { n += 1; if (!cond) { console.error("FAIL:", msg); process.exit(1); } console.log("ok", n, "-", msg); }
 
 /* ================= A. the third statement ================= */
-assert(home.includes('src="app.js?v=308"'), "A: app.js pin is v286");
+assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v286");
 {
   const band = home.slice(home.indexOf('<div class="trust view-home">'), home.indexOf("<footer>"));
   assert((band.match(/<div class="t">/g) || []).length === 3, "A: the band carries exactly three cards again");

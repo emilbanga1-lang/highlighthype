@@ -111,8 +111,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v301");
-  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v301");
+  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v301");
+  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v301");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(cssSrc.includes("Round 301"), "A: the Round 301 block shipped");
@@ -254,7 +254,10 @@ try {
     return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Track .hd306-slide").length };
   });
   assert(supE.stage === "none" && supE.hero !== "none" && supE.heroSlides === 3, "E (phone): →309 — the strip's stage stands down and the hero carousel serves as the top section (stage \"" + supE.stage + "\", hero \"" + supE.hero + "\", " + supE.heroSlides + " slides)");
-  await pageE.evaluate(() => { if (window.closeFeed189 && typeof feed189 !== "undefined" && feed189.open) window.closeFeed189(); document.getElementById("homeHero309").scrollIntoView(); });
+  /* →310: the guarded arrival-feed close that rode this
+     line is retired with the arrival feed — the landing is
+     the homepage; just scroll the hero into view. */
+  await pageE.evaluate(() => { document.getElementById("homeHero309").scrollIntoView(); });
   await sleep(400);
   await pageE.click("#hm309Hero .hd306-next");
   await pageE.waitForFunction(() => typeof hm309 !== "undefined" && hm309.idx === 1, null, { timeout: 10000 });
