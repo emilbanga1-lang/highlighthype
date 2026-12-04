@@ -94,8 +94,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=313"'), "A: app.js pin is v296");
-  assert(home.includes('href="styles.css?v=313"'), "A: styles pin is v296");
+  assert(home.includes('src="app.js?v=314"'), "A: app.js pin is v296");
+  assert(home.includes('href="styles.css?v=314"'), "A: styles pin is v296");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("entries296.length < 3 && champion296") && appSrc.includes('homeLbTab230 = "fame"'), "A: applyDefaultView carries the R296 conditional (thin month + a crowned champion → fame default)");
   assert(appSrc.includes('c.kind === "monthly"') && appSrc.includes("Array.isArray(h.crowns)"), "A: the champion check reads monthly crowns off the plays payload");

@@ -46,7 +46,18 @@
    clip (December's only entry; the crowning lives in the
    Dec 3 backup), so the hero button reads "Watch
    Charlotte's Highlight" here — the Kameron form is
-   asserted against play 75's own render in section D. */
+   asserted against play 75's own render in section D.
+   →314 (2026-12-04): Emil, live on his phone — "The
+   text is all over the video? Also, do we need a big
+   play button like that." The overlay stack and the
+   pill are GONE from the phone hero: the frame plays
+   clean, the copy (headline, sub, and a gold TEXT LINK
+   naming the play) stands below the frame, and the
+   frame itself is the tap target. Sections C, D and I
+   below are repaired to that truth (marked →314); the
+   crop proof in D is unchanged — it measures the same
+   frame. test-r314 carries the new layout's own
+   assertions. */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -109,8 +120,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=313"'), "A: app.js pin is v311");
-  assert(home.includes('href="styles.css?v=313"'), "A: styles pin is v311");
+  assert(home.includes('src="app.js?v=314"'), "A: app.js pin is v311");
+  assert(home.includes('href="styles.css?v=314"'), "A: styles pin is v311");
   assert(home.includes('id="homePair311"') && home.includes("His walk-off. His hoodie."), "A: the merch pair section is in the markup with its headline");
   assert(home.includes('id="homeLbMonth311"') && home.includes('id="homeLbVote311"') && home.includes("Vote for Your Favorite"), "A: the Hype of the Month card carries the month line and the Vote button");
   assert(home.includes('<h2 class="hm230-title">More Plays</h2>'), "A: the rail's head reads More Plays");
@@ -208,20 +219,22 @@ try {
     return { feedOpen: feed189.open,
       slides: hero.querySelectorAll(".hd306-slide").length, tracks: hero.querySelectorAll(".hd306-track").length, dots: hero.querySelectorAll(".hd306-dot").length,
       frame: { w: fr.width, h: fr.height },
-      title: R(hero.querySelector(".hm311-overlay .hd302-hero-title")),
-      btn: R(hero.querySelector(".hm311-overlay .hd302-hero-btn")),
-      btnText: hero.querySelector(".hm311-overlay .hd302-hero-btn").textContent.trim(),
+      title: R(hero.querySelector(".hm314-copy .hd302-hero-title")),
+      link: R(hero.querySelector(".hm314-link")),
+      linkText: hero.querySelector(".hm314-link").textContent.replace(/\s+/g, " ").trim(),
+      overlayGone: !hero.querySelector(".hm311-overlay") && !hero.querySelector(".hm311-scrim") && !hero.querySelector(".hd302-hero-btn"),
       video: v ? { paused: v.paused, ready: v.readyState } : null };
   });
   assert(heroC.feedOpen === false, "C1: a fresh phone load lands on the homepage — no arrival feed");
   assert(heroC.slides === 0 && heroC.tracks === 0 && heroC.dots === 0, "C1: the mobile carousel is gone — no slides, track or dots in the hero");
   const ratioHero = heroC.frame.w / heroC.frame.h;
   assert(Math.abs(ratioHero - 1.6) < 0.03, "C2: the hero frame is the mock's wide frame (ratio " + ratioHero.toFixed(3) + " ≈ 8/5)");
-  assert(heroC.title.top >= heroC.frame.h * 0.25 && heroC.btn.bottom <= heroC.frame.h + 1 && heroC.btn.top >= heroC.title.top, "C3: headline and button overlay the frame's lower zone (title top " + Math.round(heroC.title.top) + " of " + Math.round(heroC.frame.h) + ", button bottom " + Math.round(heroC.btn.bottom) + ")");
-  const hostC = await pageC.evaluate(() => ({ hostH: document.querySelector("#hm309Hero").getBoundingClientRect().height, frameH: document.querySelector(".hm311-frame").getBoundingClientRect().height, frameW: document.querySelector(".hm311-frame").getBoundingClientRect().width }));
-  assert(Math.abs(hostC.hostH - hostC.frameH) <= 2, "C5: the hero host hugs the frame — the carousel stage's min-height well is gone (host " + Math.round(hostC.hostH) + " vs frame " + Math.round(hostC.frameH) + ")");
+  assert(heroC.overlayGone === true, "C3: →314 REPAIR — the overlay stack is gone from the phone hero (no overlay, no scrim, no pill; R311 asserted them over the frame — Emil: \"The text is all over the video\")");
+  assert(heroC.title.top >= heroC.frame.h - 1 && heroC.link.top > heroC.title.top, "C3: →314 — headline and link stand BELOW the frame (title top " + Math.round(heroC.title.top) + " vs frame height " + Math.round(heroC.frame.h) + ", the link below the headline)");
+  const hostC = await pageC.evaluate(() => ({ hostH: document.querySelector("#hm309Hero").getBoundingClientRect().height, frameH: document.querySelector(".hm311-frame").getBoundingClientRect().height, copyH: document.querySelector(".hm314-copy").getBoundingClientRect().height, frameW: document.querySelector(".hm311-frame").getBoundingClientRect().width }));
+  assert(Math.abs(hostC.hostH - (hostC.frameH + hostC.copyH)) <= 3, "C5: →314 — the hero host hugs frame + copy block, no dead well (host " + Math.round(hostC.hostH) + " vs frame " + Math.round(hostC.frameH) + " + copy " + Math.round(hostC.copyH) + "; R311 measured host vs frame alone, when the frame was the whole hero)");
   assert(hostC.frameW >= 385, "C5: the hero is full-bleed like the mock (frame " + Math.round(hostC.frameW) + "px wide on a 390px phone)");
-  assert(/Watch Charlotte/.test(heroC.btnText), "C3: the hero button names the featured play (\"" + heroC.btnText + "\" — the fixture's featured play is Charlotte)");
+  assert(/Watch Charlotte/.test(heroC.linkText), "C3: →314 — the hero link names the featured play (\"" + heroC.linkText + "\" — the fixture's featured play is Charlotte)");
   assert(heroC.video && heroC.video.paused === false, "C4: the hero video is playing on the landing");
   await pageC.screenshot({ path: path.join(SHOTS, "r311-phone-hero.png") });
 
@@ -235,8 +248,8 @@ try {
     const v = document.querySelector("#hm309Hero .hd306-video");
     const frame = document.querySelector("#hm309Hero .hm311-frame");
     const fr = frame.getBoundingClientRect(), vr = v.getBoundingClientRect();
-    const btn = document.querySelector("#hm309Hero .hm311-overlay .hd302-hero-btn");
-    return { vw: v.videoWidth, vh: v.videoHeight, fw: fr.width, fh: fr.height, mediaH: vr.height, mediaBottom: vr.bottom - fr.top, fit: getComputedStyle(v).objectFit, btnText: btn.textContent.trim() };
+    const link = document.querySelector("#hm309Hero .hm314-link");
+    return { vw: v.videoWidth, vh: v.videoHeight, fw: fr.width, fh: fr.height, mediaH: vr.height, mediaBottom: vr.bottom - fr.top, fit: getComputedStyle(v).objectFit, linkText: link.textContent.replace(/\s+/g, " ").trim() };
   });
   assert(geoD.vw === 1280 && geoD.vh === 720, "D1: the Kameron stream encode is 1280×720 (got " + geoD.vw + "×" + geoD.vh + ")");
   assert(geoD.fit === "cover", "D1: the frame renders cover (fit \"" + geoD.fit + "\")");
@@ -245,7 +258,7 @@ try {
   assert(cropFracD >= 0.15 && cropFracD <= 0.25, "D2: the top crop is " + (cropFracD * 100).toFixed(1) + "% of the footage (the media box overflows the frame's top)");
   assert(cropPxD > 64, "D2: the crop clears the banner's measured bottom edge (≈32px in this encode) with 2× margin — " + Math.round(cropPxD) + "px of 720 cropped");
   assert(Math.abs(geoD.mediaBottom - geoD.fh) <= 1.5, "D2: the media is bottom-anchored — its bottom is the frame's bottom (Δ " + Math.abs(geoD.mediaBottom - geoD.fh).toFixed(1) + "px), so the play's bottom (home plate) is never cropped");
-  assert(/Watch Kameron’s Walk-Off/.test(geoD.btnText), "D3: on the champion's own render the button reads as the mock's (\"" + geoD.btnText + "\")");
+  assert(/Watch Kameron’s Walk-Off/.test(geoD.linkText), "D3: →314 — on the champion's own render the LINK carries the mock's naming (\"" + geoD.linkText + "\"; R311 asserted the same words on the pill button)");
   await pageC.evaluate(async () => {
     const v = document.querySelector("#hm309Hero .hd306-video");
     v.pause();
@@ -373,13 +386,13 @@ try {
   await sleep(700);
   await pageC.screenshot({ path: path.join(SHOTS, "r311-phone-pair.png") });
 
-  /* ---------- I. the hero button opens the featured play ---------- */
+  /* ---------- I. the hero link opens the featured play ---------- */
   await pageC.evaluate(() => window.scrollTo(0, 0));
   await sleep(600);
-  await pageC.click("#hm309Hero .hm311-overlay .hd302-hero-btn");
+  await pageC.click("#hm309Hero .hm314-link");
   await sleep(900);
   const feedI = await pageC.evaluate(() => ({ open: feed189.open, current: feed189.open ? feed189.ids[feed189.index] : null }));
-  assert(feedI.open === true && feedI.current === 79, "I1: the hero button opens the feed AT the featured play (current slide id " + feedI.current + " — the fixture's featured play is Charlotte, 79)");
+  assert(feedI.open === true && feedI.current === 79, "I1: →314 — the hero link opens the feed AT the featured play (current slide id " + feedI.current + " — the fixture's featured play is Charlotte, 79; the frame tap carries its own assert in test-r314)");
   await pageC.click("#feedClose189");
   await sleep(500);
 

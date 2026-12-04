@@ -35,7 +35,17 @@
    where a champion stands, so section E boots the
    2026-12-03 nightly — the state Emil screenshotted —
    and asserts the champion's play is out of the row and
-   Nicholas's "Double" leads it. */
+   Nicholas's "Double" leads it.
+   →314 (2026-12-04): the hero grew a copy block below
+   its frame (the overlay came off the video — Emil:
+   "The text is all over the video"), so the hero
+   section's bottom edge is the copy's link now, not
+   the frame. B2 below is repaired to measure the joint
+   from the section's new bottom edge (the rhythm holds:
+   the More section's 30px top pad under the hero
+   section's 2px bottom pad), and E2 reads the hero's
+   naming from the text link that replaced the pill
+   button. Both marked →314. */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -94,8 +104,8 @@ try {
 
     /* ---------- S. statics ---------- */
     const home = await (await fetch(A.base + "/")).text();
-    assert(home.includes('src="app.js?v=313"'), "S: app.js pin is v312");
-    assert(home.includes('href="styles.css?v=313"'), "S: styles pin is v312");
+    assert(home.includes('src="app.js?v=314"'), "S: app.js pin is v312");
+    assert(home.includes('href="styles.css?v=314"'), "S: styles pin is v312");
     const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
     assert(cssSrc.includes(".home-more230{padding-top:30px;padding-bottom:6px}"), "S: the R312 More Plays pads ship (30 top / 6 bottom)");
     assert(cssSrc.includes("#homeMore230 .hm252-rail{margin-top:0}"), "S: the rail's 4px top margin stands down at phone widths");
@@ -124,7 +134,10 @@ try {
       };
       const gap = (a, b) => (a && b) ? Math.round(b.top - a.bottom) : null;
       return { J,
-        heroToHead: gap(J.heroFrame, J.moreHead),
+        /* →314: measured from the hero SECTION's bottom
+           edge (the copy block's link) — the frame is no
+           longer the section's bottom. */
+        heroToHead: gap(J.heroSec, J.moreHead),
         headToTiles: gap(J.moreHead, J.firstTile),
         tilesToCard: gap(J.firstTile, J.lbCard),
         cardToPairHead: gap(J.lbCard, J.pairHead),
@@ -137,7 +150,7 @@ try {
     console.log("  joints @390px:", JSON.stringify({ heroToHead: meas.heroToHead, headToTiles: meas.headToTiles, tilesToCard: meas.tilesToCard, cardToPairHead: meas.cardToPairHead, pairHeadToGrid: meas.pairHeadToGrid, pairToBoard: meas.pairToBoard, battleToTrust: meas.battleToTrust, trustToFooter: meas.trustToFooter, docH: meas.docH }));
     const tops = [meas.J.heroSec, meas.J.moreSec, meas.J.lbSec, meas.J.pairSec, meas.J.board, meas.J.battleSec, meas.J.trust, meas.J.footer].map((b) => b && b.top);
     assert(tops.every((t, i) => t !== null && (i === 0 || t > tops[i - 1])), "B1: the R311 section order still holds (hero → More → card → pair → board → battle → band → footer)");
-    assert(meas.heroToHead !== null && meas.heroToHead <= 40 && meas.heroToHead >= 26, "B2: hero → More Plays head measures " + meas.heroToHead + "px (was 38; the rhythm is ~32, cap 40)");
+    assert(meas.heroToHead !== null && meas.heroToHead <= 40 && meas.heroToHead >= 26, "B2: hero → More Plays head measures " + meas.heroToHead + "px (was 38; the rhythm is ~32, cap 40; →314: measured from the hero section's new bottom edge — the copy block's link — not the frame)");
     assert(meas.headToTiles !== null && meas.headToTiles <= 20, "B3: More Plays head → tile tops measures " + meas.headToTiles + "px (was 18; the heading rhythm is ~14)");
     assert(meas.tilesToCard !== null && meas.tilesToCard <= 40 && meas.tilesToCard >= 26, "B4: More Plays tiles → Hype of the Month card measures " + meas.tilesToCard + "px (was 91 — the tall void in Emil's screenshot)");
     assert(meas.cardToPairHead !== null && meas.cardToPairHead <= 40, "B5: the card → merch headline measures " + meas.cardToPairHead + "px (was 32, unchanged)");
@@ -205,13 +218,13 @@ try {
         const m = /homeOpenPlay232\((\d+)\)/.exec(oc || "");
         return { id: m ? Number(m[1]) : null, title: t.querySelector("h4").textContent.trim() };
       });
-      const btn = document.querySelector("#hm309Hero .hm311-overlay .hd302-hero-btn");
+      const link = document.querySelector("#hm309Hero .hm314-link");
       return { tiles, heroId: typeof hd302Featured === "function" ? (hd302Featured() || {}).id : null,
         champId: typeof hd302Champion === "function" ? (hd302Champion() || {}).id : null,
-        btnText: btn ? btn.textContent.trim() : "" };
+        linkText: link ? link.textContent.replace(/\s+/g, " ").trim() : "" };
     });
     assert(railE.champId === 75 && railE.heroId === 75, "E1: on the Dec 3 fixture the standing champion is the hero play (champion " + railE.champId + ", featured " + railE.heroId + ") — the state in Emil's screenshot");
-    assert(/Watch Kameron/.test(railE.btnText), "E2: the hero button names Kameron's play (\"" + railE.btnText + "\")");
+    assert(/Watch Kameron/.test(railE.linkText), "E2: →314 REPAIR — the hero LINK names Kameron's play (\"" + railE.linkText + "\"; R312 read the same naming off the pill button, which R314 replaced with the text link)");
     assert(railE.tiles.length === 3, "E3: More Plays shows exactly three plays (got " + railE.tiles.length + ")");
     assert(!railE.tiles.some((t) => t.id === 75), "E4: THE CORRECTION — the hero play (75) is NOT in the row (tiles " + railE.tiles.map((t) => t.id).join(",") + ")");
     assert(railE.tiles.length && railE.tiles[0].id === 71 && railE.tiles[0].title === "Double", "E5: the row leads with Nicholas's \"Double\" (first tile " + (railE.tiles[0] ? railE.tiles[0].id + " \"" + railE.tiles[0].title + "\"" : "none") + ")");
