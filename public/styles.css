@@ -5736,3 +5736,27 @@ body.hf-mp-zoom-open293{overflow:hidden}
 }
 body.page-battles304 .view-home{display:none}
 body.page-battles304 #deck.view-home{display:block}
+
+/* ================================================================
+   Round 305 (2026-12-03, Emil): the build page's Subtotal bar
+   on PHONES stops floating. His screenshot of the R298 build:
+   the bar was pinned flush to the bottom of the screen, but
+   it sat ON the Step 1 style cards — the cards' visible area
+   ended exactly at the bar's top edge, so the first choice on
+   the page opened half-covered. He picked the in-page option
+   ("Move the bar into the page on phones") — the same
+   treatment Round 237 gave the other Review bar. At ≤640px
+   the bar is a plain in-flow block at its natural home (the
+   pane foot, after the last step): it scrolls with the page,
+   reserves its own space, and can never cover anything; the
+   fixed bar's 54px side insets and the 200px bottom reserve
+   (both existed only to serve the overlay) go with it, and
+   the overlay's top shadow goes too — the pane foot's own
+   border-top separates it. Desktop keeps the R293 sticky bar
+   exactly as shipped, and the R298 panel-animation rule
+   stays (it is harmless with no fixed bar to protect).
+   ================================================================ */
+@media (max-width:640px){
+  .hf-stickybar293{position:static;padding-left:0;padding-right:0;box-shadow:none}
+  #hfProduct215{padding-bottom:16px}
+}
