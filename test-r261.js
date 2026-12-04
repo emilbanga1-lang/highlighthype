@@ -78,7 +78,7 @@ function assert(cond, msg) { if (cond) { oks++; } else { failures++; console.log
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=306"') && home.includes('href="styles.css?v=306"'), "A: asset pins — app.js v254 / styles v244 (Round 261) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=307"') && home.includes('href="styles.css?v=307"'), "A: asset pins — app.js v254 / styles v244 (Round 261) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // (a) the guard exists and boot arms it only for a plain home load
 assert(appJs.includes("function hhArmTopGuard261()") && appJs.includes("function hhPlainHomeLoad261(") && appJs.includes("function hhNavType261()"), "A(a): the Round 261 top guard ships (arm + eligibility + nav-type read)");
 assert(appJs.includes('history.scrollRestoration = "manual"'), "A(a): the guard takes over scroll restoration explicitly (the root cause was the unmanaged 'auto')");

@@ -46,7 +46,7 @@ const SHOTS = process.env.HH_SHOTS266 || "/tmp/hh-r266-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=306"') && home.includes('href="styles.css?v=306"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=307"') && home.includes('href="styles.css?v=307"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const prev = home.indexOf('id="homeFeedPrev266"'), track = home.indexOf('id="homeFeedTrack265"'), next = home.indexOf('id="homeFeedNext266"');
   assert(prev > -1 && track > prev && next > track, "A(4): the stage wraps the track — prev arrow, track, next arrow in DOM order");
@@ -217,8 +217,12 @@ async function boot(port, dir) {
       await page.mouse.up();
     };
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    await page.locator("#introSkip265").click();
+    /* →307 (Emil 2026-12-03): no intro greets the arrival
+       anymore — the film is behind its Brand film doors.
+       The feed mechanics below never needed it. */
+    await page.waitForTimeout(1000);
+    const arr266 = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
+    assert(arr266 === false, "C: →307 — the intro does not show on arrival");
     await page.waitForFunction(() => document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length >= 2, null, { timeout: 30000 });
     await page.waitForTimeout(900);
     /* R302 supersession (2026-12-03): the desktop mouse drive
@@ -251,8 +255,6 @@ async function boot(port, dir) {
     const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p2 = await ctx2.newPage();
     await p2.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await p2.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    await p2.locator("#introSkip265").click();
     await p2.waitForSelector("#homeFeedTrack265 .hfeed265-card", { timeout: 30000 });
     await p2.waitForTimeout(800);
     const phoneArrows = await p2.evaluate(() => getComputedStyle(document.getElementById("homeFeedNext266")).display);

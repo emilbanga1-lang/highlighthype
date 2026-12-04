@@ -79,7 +79,7 @@ const SHOTS = process.env.HH_SHOTS265 || "/tmp/hh-r265-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=306"') && home.includes('href="styles.css?v=306"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=307"') && home.includes('href="styles.css?v=307"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // (3) The hero is gone from the homepage DOM.
 assert(!home.includes('class="hero view-home"') && !home.includes('id="heroVideo"') && !home.includes('id="heroMute"') && !home.includes('id="heroPlay233"'), "A(3): the film hero section is absent from the homepage — no hero element, no hero video, no hero chrome");
 // (1) The intro overlay carries the hero's own asset set.
@@ -243,7 +243,14 @@ function introSandbox({ seen = false, pathname = "/" } = {}) {
 }
 {
   const { REG, store, body, ov, v } = introSandbox({});
-  assert(ov.hidden === false, "B2(1): on a plain first homepage landing the intro shows");
+  /* →307 (Emil 2026-12-03): the film no longer plays on
+     arrival — the hero carousel replaced it. A plain
+     landing shows nothing; the Brand film doors are the
+     only way in, and the behaviors below are exercised
+     through them. */
+  assert(ov.hidden === true && v.played === 0 && !body.classList.contains("intro-open265"), "B2(1): →307 — on a plain first homepage landing the intro does NOT show (the carousel is the arrival)");
+  REG.get("brandFilmBtn265").listeners.click();
+  assert(ov.hidden === false, "B2(2): the header Brand film control opens the intro on demand");
   assert(store.get("hhIntroSeen265") === "1", "B2(1): the device flag is set the moment the intro shows");
   assert(v.src === "/hero-film.mp4" && v.muted === true && v.played >= 1, "B2(1): the film starts on the connection pick, muted (autoplay rules), playing");
   assert(body.classList.contains("intro-open265"), "B2(1): the scroll lock is on while the intro is up");
@@ -262,8 +269,9 @@ function introSandbox({ seen = false, pathname = "/" } = {}) {
 {
   const { ov } = introSandbox({ seen: true });
   // B2(1) original (Round 265): a returning device (flag set) never auto-shows the intro.
-  // →267 REMOVED-BY-SPEC (Emil 2026-11-29): the flag no longer suppresses anything.
-  assert(ov.hidden === false, "B2(1): →267 — a returning device (flag set) STILL auto-shows the intro on a plain landing (Emil 2026-11-29: always show the hero video)");
+  // →267 (Emil 2026-11-29): the flag stopped suppressing; every landing showed it.
+  // →307 (Emil 2026-12-03): NO landing auto-shows it — the carousel replaced the film.
+  assert(ov.hidden === true, "B2(1): →307 — a returning device (flag set) does not auto-show the intro either; arrival is the homepage");
 }
 {
   const { ov } = introSandbox({ pathname: "/how-it-works" });
@@ -321,8 +329,16 @@ async function boot(port, dir) {
     });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    assert(true, "C(1): on a first visit the intro overlay is up");
+    /* →307 (Emil 2026-12-03): the film no longer plays on
+       arrival — the homepage (feed here, carousel on
+       desktop) is the arrival. The film is exercised below
+       through its Brand film doors. */
+    await page.waitForTimeout(1200);
+    const arrival = await page.evaluate(() => ({ intro: !document.getElementById("homeIntro265").hidden, flag: localStorage.getItem("hhIntroSeen265"), locked: document.body.classList.contains("intro-open265") }));
+    assert(arrival.intro === false && arrival.flag === null && arrival.locked === false, "C(1): →307 — on a first visit the intro does NOT show: no overlay, no flag, no scroll lock");
+    await page.evaluate(() => window.openIntro265());
+    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 10000 });
+    assert(true, "C(1): opened on demand, the intro overlay is up");
     const flag = await page.evaluate(() => localStorage.getItem("hhIntroSeen265"));
     assert(flag === "1", "C(1): the device flag is set on the live page the moment the intro shows");
     const locked = await page.evaluate(() => document.body.classList.contains("intro-open265"));
@@ -428,16 +444,14 @@ async function boot(port, dir) {
     assert(true, "C(4): tapping a card's media opens the play in Watch");
     await page.locator("#feedClose189").click();
     await page.waitForFunction(() => document.getElementById("feed189").hidden, { timeout: 10000 });
-    // --- reload: the intro greets again (Round 267) ---
+    // --- reload: no greeting (Round 307) ---
     // C(1) original (Round 265): a reload on the same device does NOT re-show the intro.
-    // →267 REMOVED-BY-SPEC (Emil 2026-11-29): every plain landing shows it, reloads included.
+    // →267 (Emil 2026-11-29): every plain landing showed it, reloads included.
+    // →307 (Emil 2026-12-03): NO landing shows it — the carousel replaced the film.
     await page.reload({ waitUntil: "load" });
-    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
+    await page.waitForTimeout(1500);
     const introAgain = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
-    assert(introAgain === true, "C(1): →267 — a reload on the same device DOES re-show the intro (every plain homepage landing)");
-    // Harness adaptation (→267): the intro is up again after the reload — dismiss it, as a visitor would, before the menu replay below.
-    await page.locator("#introSkip265").click();
-    await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
+    assert(introAgain === false, "C(1): →307 — a reload on the same device does NOT re-show the intro; the homepage is the arrival");
     await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
     // --- phone replay rides the menu ---
     await page.locator("#menuBtn").click();
@@ -467,20 +481,25 @@ async function boot(port, dir) {
     const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const p3 = await ctx3.newPage();
     await p3.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await p3.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    await p3.waitForTimeout(900);
-    await p3.screenshot({ path: path.join(SHOTS, "r265-intro-desktop.png") });
-    await p3.locator("#introWatch265").click();
-    await p3.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
-    assert(true, "C(1): the Watch highlights button dismisses the intro (desktop)");
-    /* R302: on desktop the intro now dismisses onto the desk
-       homepage — the swipe feed stands down at >=1024px. */
+    /* →307: a desktop landing lands on the desk homepage
+       directly — no film first. */
+    await p3.waitForTimeout(1200);
+    const deskArrival = await p3.evaluate(() => !document.getElementById("homeIntro265").hidden);
+    assert(deskArrival === false, "C(1): →307 — on desktop the intro does not show on arrival either");
     await p3.waitForSelector("#homeDesk302", { state: "visible", timeout: 30000 });
     await p3.waitForTimeout(800);
     await p3.screenshot({ path: path.join(SHOTS, "r265-feed-desktop.png") });
     await p3.locator("#brandFilmBtn265").click();
     await p3.waitForSelector("#homeIntro265:not([hidden])", { timeout: 10000 });
-    assert(true, "C(2): on desktop, the header bar's Brand film control replays the intro");
+    assert(true, "C(2): on desktop, the header bar's Brand film control opens the intro on demand");
+    await p3.waitForTimeout(900);
+    await p3.screenshot({ path: path.join(SHOTS, "r265-intro-desktop.png") });
+    await p3.locator("#introWatch265").click();
+    await p3.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
+    assert(true, "C(1): the Watch highlights button dismisses the intro (desktop)");
+    await p3.locator("#brandFilmBtn265").click();
+    await p3.waitForSelector("#homeIntro265:not([hidden])", { timeout: 10000 });
+    assert(true, "C(2): the Brand film control replays the intro after a dismissal");
     await p3.locator("#introSkip265").click();
     await ctx3.close();
   } finally {
