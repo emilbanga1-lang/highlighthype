@@ -69,7 +69,7 @@ const VARSITY279_BLUE = "/hf-sample-hoodie-varsity279-blue.jpg?v=284";
 const VARSITY279_PINK = "/hf-sample-hoodie-varsity279-pink.jpg?v=284";
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=303"') && home.includes('href="styles.css?v=303"'), "A: asset pins — app.js v255 / styles v245 (Round 262) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=304"') && home.includes('href="styles.css?v=304"'), "A: asset pins — app.js v255 / styles v245 (Round 262) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // The six mockup assets ship and are the ones referenced.
 for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   assert(studio.includes(`src="/hf-sample-${st}262.jpg"`), `A: the ${st} card carries the mockup tile (262)`);
