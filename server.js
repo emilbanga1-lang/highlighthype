@@ -1049,6 +1049,13 @@ try { db.exec("ALTER TABLE highlights ADD COLUMN welcome_sent_at TEXT DEFAULT ''
 // yet; every surface falls back to media_url. The master stays
 // canonical for downloads and Hype Frame frame-picking.
 try { db.exec("ALTER TABLE highlights ADD COLUMN stream_url TEXT DEFAULT ''"); } catch {}
+// Round 315 (2026-12-04): the phone-sized hero encode's URL —
+// an 854-wide sibling of the play's master file
+// (<master-base>-m.mp4) the homepage hero loads at phone
+// widths (see the Round 315 section at the media pipeline).
+// '' = no mobile encode yet; the hero falls back to
+// stream_url / media_url exactly as before.
+try { db.exec("ALTER TABLE highlights ADD COLUMN stream_url_m TEXT DEFAULT ''"); } catch {}
 // Round 195 (2026-11-25): the head-trim + upscale stage's
 // per-play evaluation stamp — set when the Round 195 stage has
 // evaluated a play (both stages decided, applied or not), and
@@ -2759,6 +2766,14 @@ function posterUrl232(rawUrl) {
     return u + (u.includes("?") ? "&" : "?") + "v=" + sig.replace(":", "-");
   } catch { return u; }
 }
+/* Round 315: does this /uploads/ URL name a file that exists
+   right now? The mobile-encode payload field is served only
+   while its file does — a pipeline swap that renamed the
+   rendition retires the old encode's name with it, and a
+   stale row value must never send a hero to a 404. */
+function r315UploadExists315(u) {
+  try { return !!u && String(u).startsWith("/uploads/") && fs.existsSync(path.join(UPLOAD_DIR, path.basename(String(u).split("?")[0]))); } catch { return false; }
+}
 function publicHighlight(row, voterToken = "", viewsMap151 = null) {
   // Public shape is an explicit ALLOWLIST (hardening, 2026-11-04): only
   // the fields the client renders are returned. The old spread-minus-
@@ -2904,6 +2919,14 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     // '' everywhere, which restores master-file playback
     // without touching a single row.
     stream_url: process.env.HH_NO_STREAM192 === "1" ? "" : (row.stream_url || ""),
+    // Round 315: the phone-sized hero encode (see the Round
+    // 315 section at the media pipeline) — additive field,
+    // hero-only: the feed and every other player keep
+    // reading stream_url / media_url exactly as before.
+    // Served only while its file exists, and under the same
+    // HH_NO_STREAM192 switch as stream_url, so the one
+    // switch restores pre-192 playback whole.
+    stream_url_m: (process.env.HH_NO_STREAM192 === "1" || !row.stream_url_m) ? "" : (r315UploadExists315(row.stream_url_m) ? row.stream_url_m : ""),
     // Round 223: see the computation above publicHighlight's
     // return — the feed's start-at-the-poster-moment offset.
     poster_time: posterTime223,
@@ -3673,6 +3696,10 @@ async function r192StreamAfterEnhance(id) {
     const bins = await r124ResolveBins();
     if (!bins) return;
     await r192EnsureStream(bins, id);
+    // Round 315: the phone hero encode rides the same stage —
+    // made from the rendition this call just ensured, so a
+    // fresh upload's hero is phone-sized from its first paint.
+    try { await r315EnsureStreamM(bins, id); } catch (e) { console.error(`[r315] upload ${id}: mobile stage error (rendition kept):`, e.message); }
   } catch (e) { console.error(`[r192] upload ${id}: stream stage error (master kept):`, e.message); }
 }
 // Boot-time backfill: existing plays get their renditions (and
@@ -3706,6 +3733,229 @@ async function r192Backfill() {
     }
     console.log(`[r192] backfill complete (${made} renditions made, ${posters} posters made, ${rows.length} file plays scanned)`);
   } catch (e) { console.error("[r192] backfill error:", e.message); }
+}
+
+/* ================= Round 315 (2026-12-04): poster derivatives + phone hero encode =================
+   WHY: Emil, on cellular (2026-12-04): the mobile homepage's
+   tiles sat black for many seconds. Measured live that day:
+   the hero's streaming rendition is 3,511,862 bytes (play
+   75's clip runs 60s at 1280×720), and the posters are full
+   camera frames — 1672×941 and 941×1672 stills of
+   152–387 KB — served into tiles a few hundred px wide and
+   64px leaderboard thumbs. A first mobile load pulled
+   ≈5 MB before the page looked complete. (Cloudflare in
+   front caches nothing; that is a separate dashboard fix,
+   Emil's — this round cuts the bytes at the origin.) NO
+   layout, copy or visual change anywhere: same pixels,
+   fewer bytes.
+   (1) POSTER DERIVATIVES — every play poster gains two
+   right-sized siblings on disk, poster-<id>-640.jpg and
+   poster-<id>-320.jpg: fit inside a 640 / 320 box, aspect
+   kept, resize only (never a crop), JPEG -q:v 4. On the
+   current board they measure 25–56 KB and 9–15 KB against
+   37–387 KB full-size. They are generated lazily by the
+   /uploads handler the first time a variant URL is
+   requested, and regenerated whenever the source poster's
+   mtime moves past the variant's — poster-<id>.jpg is
+   rewritten in place by the fence clean and the smart
+   re-pick, and the client's variant URL carries the same
+   Round 232 ?v= sig as the full poster, so a regenerated
+   poster busts every surface at once, variants included.
+   The client asks for the 640 on board tiles, the More
+   Plays rail, the Watch grid, battle cards and the phone
+   hero's poster, and the 320 on leaderboard thumbs; the
+   feed player and the play detail keep the FULL poster.
+   (2) PHONE HERO ENCODE — every file play gains an
+   854-wide sibling of its master file, <master-base>-m.mp4
+   (encoded FROM the streaming rendition when one exists;
+   CRF 30 under a 200 kbps cap, AAC
+   64k, faststart — tuned on play 75's rendition:
+   3,511,862 → 1,442,924 bytes), carried on the row as
+   stream_url_m and exposed additively in the payload. The
+   homepage hero picks it at ≤1023px at render time and
+   keeps stream_url at desktop widths — the desktop hero
+   stays byte-for-byte the pre-315 one. The feed never
+   reads stream_url_m.
+   FALLBACK CONTRACT (the house rule): both derivatives are
+   best-effort, never a gate — a variant that cannot be
+   generated serves the SOURCE poster in its place (the
+   /uploads intercept below), a mobile encode that fails
+   or comes out no smaller than its source is discarded
+   (the hero falls back to stream_url), and
+   HH_NO_STREAM192=1 disables the encode's generation AND
+   serving with the rendition's own switch. */
+function r315VariantName315(id, w) { return `poster-${id}-${w}.jpg`; }
+const r315VariantInFlight = new Map();
+async function r315EnsurePosterVariant(id, w) {
+  const key = `${id}-${w}`;
+  while (r315VariantInFlight.has(key)) { try { await r315VariantInFlight.get(key); } catch {} }
+  const p = r315EnsurePosterVariantNow(id, w);
+  r315VariantInFlight.set(key, p);
+  try { return await p; } finally { if (r315VariantInFlight.get(key) === p) r315VariantInFlight.delete(key); }
+}
+async function r315EnsurePosterVariantNow(id, w) {
+  try {
+    const srcAbs = path.join(UPLOAD_DIR, `poster-${id}.jpg`);
+    if (!fs.existsSync(srcAbs)) return false;
+    const varAbs = path.join(UPLOAD_DIR, r315VariantName315(id, w));
+    try { const vst = fs.statSync(varAbs); if (vst.size > 0 && vst.mtimeMs >= fs.statSync(srcAbs).mtimeMs) return true; } catch { /* stale or missing — regenerate below */ }
+    const bins = await r124ResolveBins();
+    if (!bins) return false;
+    const tmp = varAbs + ".r315tmp.jpg";
+    const ok = await r138SerializeFfmpeg(async () => {
+      const { err } = await r124Run(bins.ffmpeg, ["-y", "-i", srcAbs, "-vf", `scale='min(${w},iw)':'min(${w},ih)':force_original_aspect_ratio=decrease`, "-q:v", "4", tmp], 60000);
+      return !err && fs.existsSync(tmp);
+    });
+    if (!ok) { try { fs.unlinkSync(tmp); } catch {} return false; }
+    fs.renameSync(tmp, varAbs);
+    return true;
+  } catch (e) { console.error(`[r315] poster variant ${id}-${w} failed (source serves):`, e.message); return false; }
+}
+function r315FitDims315(w, h) {
+  // Fit the WIDTH inside 854, never upscale; the height
+  // follows the display aspect. Even dimensions for yuv420p.
+  const s = Math.min(1, 854 / w);
+  const ow = Math.max(2, Math.floor((w * s) / 2) * 2);
+  const oh = Math.max(2, Math.floor((h * (ow / w)) / 2) * 2);
+  return { w: ow, h: oh };
+}
+async function r315EncodeMobile(bins, inFile, outFile, dims) {
+  return r138SerializeFfmpeg(() => r315EncodeMobileNow(bins, inFile, outFile, dims));
+}
+async function r315EncodeMobileNow(bins, inFile, outFile, dims) {
+  // Same encode conventions as r192EncodeStreamNow (display
+  // file hygiene: no metadata — a kids' platform keeps no
+  // GPS in any display file, phone encodes included),
+  // tuned for a phone-width hero: CRF 30 under a 200 kbps
+  // cap with 64k AAC. Play 75's 60s rendition lands at
+  // 1.44 MB; typical 10–20s plays land at 300–650 KB.
+  const args = ["-y", "-i", inFile, "-map", "0:v:0", "-map", "0:a:0?",
+    "-map_metadata", "-1",
+    "-vf", `scale=${dims.w}:${dims.h}`,
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "30", "-preset", "veryfast",
+    "-maxrate", "200k", "-bufsize", "400k",
+    "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", "-threads", "2", outFile];
+  const { err, stderr } = await r124Run(bins.ffmpeg, args, 240000);
+  if (err) { console.error("[r315] mobile encode failed:", err.message, stderr.slice(-300)); return false; }
+  return true;
+}
+// Per-play promise gate, the r192 pattern: the upload chain
+// and the boot backfill can meet on one play, and two
+// unserialized ensures share the temp path.
+const r315InFlight = new Map();
+async function r315EnsureStreamM(bins, id) {
+  while (r315InFlight.has(id)) { try { await r315InFlight.get(id); } catch {} }
+  const p = r315EnsureStreamMNow(bins, id);
+  r315InFlight.set(id, p);
+  try { return await p; } finally { if (r315InFlight.get(id) === p) r315InFlight.delete(id); }
+}
+async function r315EnsureStreamMNow(bins, id, depth = 0) {
+  try {
+    if (process.env.HH_NO_STREAM192 === "1") return false;
+    const row = db.prepare("SELECT media_kind, media_url, stream_url, stream_url_m FROM highlights WHERE id=?").get(id);
+    if (!row || row.media_kind !== "file") return false;
+    // Source: the streaming rendition when the play has one
+    // (already normalized, faststart, and a fraction of the
+    // master), else the master itself. The encode's NAME,
+    // once recorded on the row, never changes: the pipeline
+    // can rename BOTH the rendition and the master after an
+    // encode exists (a same-boot reframe does exactly that),
+    // and a name derived from either file would flip between
+    // boots and re-encode forever. The recorded name is the
+    // identity; freshness is judged by mtime against the
+    // current source, and a stale encode is remade INTO the
+    // recorded name. A play with no recorded encode derives
+    // its first name from the master (<master-base>-m.mp4).
+    const srcName = path.basename(row.stream_url || row.media_url || "");
+    if (!srcName || !/\.(mp4|mov|webm|avi|m4v)$/i.test(srcName)) return false;
+    const srcAbs = path.join(UPLOAD_DIR, srcName);
+    if (!fs.existsSync(srcAbs)) return false;
+    const recordedName = row.stream_url_m ? path.basename(row.stream_url_m) : "";
+    const mName = recordedName || path.basename(row.media_url || srcName).replace(/\.[^.]+$/, "") + "-m.mp4";
+    const mAbs = path.join(UPLOAD_DIR, mName);
+    if (fs.existsSync(mAbs)) {
+      let fresh = false;
+      try { fresh = fs.statSync(srcAbs).mtimeMs <= fs.statSync(mAbs).mtimeMs; } catch {}
+      if (fresh) {
+        if (!recordedName) db.prepare("UPDATE highlights SET stream_url_m=? WHERE id=?").run(`/uploads/${mName}`, id);
+        return true;
+      }
+      // Stale: fall through and re-encode into the same name.
+    }
+    const info = r124VideoInfo(await r124Probe(bins, srcAbs));
+    if (!info || !info.width || !info.height) { console.error(`[r315] play ${id}: source did not probe as video — no mobile encode`); return false; }
+    // Round 224's discipline, as in r192: the fit is computed
+    // from the DISPLAY dims — the encode's scale filter sees
+    // autorotated frames.
+    const dims = r315FitDims315(info.dispWidth, info.dispHeight);
+    const tmpOut = path.join(UPLOAD_DIR, mName.replace(/\.mp4$/, "") + ".r315tmp.mp4");
+    if (!(await r315EncodeMobile(bins, srcAbs, tmpOut, dims))) { try { fs.unlinkSync(tmpOut); } catch {} return false; }
+    const chk = r124VideoInfo(await r124Probe(bins, tmpOut));
+    if (!chk || chk.codec !== "h264" || chk.pixFmt !== "yuv420p" || !r124IsFaststart(tmpOut)) {
+      try { fs.unlinkSync(tmpOut); } catch {}
+      console.error(`[r315] play ${id}: mobile encode did not verify as H.264/yuv420p/faststart — rendition kept`);
+      return false;
+    }
+    // Media-changed recheck (the r192 discipline): a sibling
+    // stage's swap can rename the source mid-encode; if the
+    // media moved, discard and retry against the current
+    // file (bounded), so the play still leaves this call
+    // with a correct encode.
+    const rowNow = db.prepare("SELECT media_url, stream_url FROM highlights WHERE id=?").get(id);
+    let inBytes = 0;
+    try { inBytes = fs.statSync(srcAbs).size; } catch { inBytes = 0; }
+    if (!rowNow || path.basename(rowNow.stream_url || rowNow.media_url || "") !== srcName || !inBytes) {
+      try { fs.unlinkSync(tmpOut); } catch {}
+      if (depth < 2) { console.log(`[r315] play ${id}: media changed during mobile encode — retrying against the current file`); return r315EnsureStreamMNow(bins, id, depth + 1); }
+      console.error(`[r315] play ${id}: media changed during mobile encode — standing down (rendition kept)`);
+      return false;
+    }
+    const outBytes = fs.statSync(tmpOut).size;
+    if (outBytes >= inBytes) {
+      try { fs.unlinkSync(tmpOut); } catch {}
+      console.log(`[r315] play ${id}: mobile encode (${outBytes}B) is not smaller than its source (${inBytes}B) — rendition serves`);
+      return false;
+    }
+    fs.renameSync(tmpOut, mAbs);
+    db.prepare("UPDATE highlights SET stream_url_m=? WHERE id=?").run(`/uploads/${mName}`, id);
+    console.log(`[r315] play ${id}: mobile encode ${mName} (${inBytes} → ${outBytes} bytes, ${dims.w}x${dims.h})`);
+    return true;
+  } catch (e) { console.error(`[r315] play ${id}: mobile encode failed (rendition kept):`, e.message); return false; }
+}
+// Boot-time backfill: existing plays get their phone hero
+// encodes without a re-upload. Fire-and-forget from the
+// listen callback on the same late start as the other media
+// scans; idempotent by construction (a play whose encode
+// file already matches its row is skipped), so there is no
+// settings marker to strand it.
+async function r315Backfill() {
+  try {
+    if (process.env.HH_NO_STREAM192 === "1") { console.log("[r315] backfill disabled via HH_NO_STREAM192"); return; }
+    const bins = await r124ResolveBins();
+    if (!bins) { console.log("[r315] backfill deferred — ffmpeg unavailable (will retry next boot)"); return; }
+    const rows = db.prepare("SELECT id FROM highlights WHERE media_kind='file' AND status!='trashed'").all();
+    // Convergence passes: a play whose pipeline is still
+    // moving on this boot (a legacy seed mid-reframe, say)
+    // makes its ensure stand down — correctly — and a single
+    // pass would leave it unencoded until the next boot.
+    // Repeat until a pass finds nothing missing (bounded:
+    // 4 passes, 5s apart; a definitively unencodable play —
+    // the not-smaller case — simply costs its retries).
+    // The complete line below therefore means the library
+    // has settled, which is what boot-idempotency checks
+    // (test-r203's) wait on.
+    let present = 0;
+    for (let pass = 0; pass < 4; pass++) {
+      present = 0;
+      let missing = 0;
+      for (const row of rows) {
+        try { if (await r315EnsureStreamM(bins, row.id)) present++; else missing++; } catch (e) { console.error(`[r315] backfill row ${row.id} failed:`, e.message); missing++; }
+      }
+      if (!missing) break;
+      if (pass < 3) await new Promise((r) => setTimeout(r, 5000));
+    }
+    console.log(`[r315] backfill complete (${present} mobile encodes present, ${rows.length} file plays scanned)`);
+  } catch (e) { console.error("[r315] backfill error:", e.message); }
 }
 
 /* ================= Round 195 (2026-11-25): head trim + sub-720 upscale =================
@@ -8852,7 +9102,20 @@ const server = http.createServer(async (req, res) => {
 
     // ---- Uploads ----
     if (p.startsWith("/uploads/")) {
-      const file = path.join(UPLOAD_DIR, path.basename(p));
+      let file = path.join(UPLOAD_DIR, path.basename(p));
+      /* Round 315: a poster-derivative request
+         (poster-<id>-640.jpg / poster-<id>-320.jpg) generates
+         or refreshes the variant before serving — lazily, on
+         first ask, and again whenever the source poster has
+         been rewritten since (see the Round 315 section). If
+         generation is unavailable the SOURCE poster serves in
+         the variant's place: a tile never sits broken for a
+         derivative's sake. */
+      const vm315 = path.basename(p).match(/^poster-(\d+)-(640|320)\.jpg$/);
+      if (vm315) {
+        await r315EnsurePosterVariant(Number(vm315[1]), Number(vm315[2]));
+        if (!fs.existsSync(file)) { const src315 = path.join(UPLOAD_DIR, `poster-${vm315[1]}.jpg`); if (fs.existsSync(src315)) file = src315; }
+      }
       if (!fs.existsSync(file)) { res.writeHead(404); return res.end("Not found"); }
       const ext = path.extname(file).toLowerCase();
       const type = { ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp" }[ext] || "application/octet-stream";
@@ -9258,4 +9521,4 @@ async function r254Repick71() {
     } catch (e) { console.error(`[r254] play ${R254_REPICK.id}: poster auto-clean pass error (poster stands; the r227 stage retries unsettled posters):`, e && e.message); }
   } catch (e) { console.error("[r254] grab phase failed:", e && e.message); }
 }
-server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); });
+server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); });
