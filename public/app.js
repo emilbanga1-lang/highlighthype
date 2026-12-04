@@ -15860,8 +15860,24 @@ function renderHomeMore230() {
      next three in board order under the standing exclusions
      (the featured athlete + the daily battle pair), so the
      cap drops from four to three. The "See all plays" end
-     card still closes the rail. */
-  const tiles = plays.filter((h) => !excluded.some((x) => homeSameAthlete230(x, h))).slice(0, 3);
+     card still closes the rail.
+     →312 (2026-12-04, Emil's phone screenshot of the live
+     R311 homepage): the row LED WITH THE HERO PLAY ITSELF —
+     play 75, the walk-off, sat as the first tile directly
+     under its own hero. The athlete exclusions above anchor
+     to the CONTEST LEADER (feat), but the hero features
+     hd302Featured() — the standing monthly champion while
+     one stands — so once Kameron was crowned, the champion
+     was nobody's exclusion and led the row. The hero's own
+     play is now excluded BY PLAY, read from the same
+     hd302Featured() the hero paints: whatever play the hero
+     features, the row is the next three after it. (While no
+     champion stands, the hero features the contest leader
+     and this exclusion is already inside feat's athlete
+     exclusion — a no-op, exactly as before.) */
+  let heroFeat312 = null;
+  try { heroFeat312 = typeof hd302Featured === "function" ? hd302Featured() : null; } catch (e) { /* hero block not initialized in this slice */ }
+  const tiles = plays.filter((h) => !(heroFeat312 && Number(h.id) === Number(heroFeat312.id)) && !excluded.some((x) => homeSameAthlete230(x, h))).slice(0, 3);
   /* Round 252: the tiles ride the swipe rail (the host's markup
      carries .hm252-rail) and the rail ENDS with the "See all
      plays" card — appended only when there are tiles to swipe

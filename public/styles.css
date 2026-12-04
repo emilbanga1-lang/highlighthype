@@ -6085,3 +6085,41 @@ body.page-battles304 #deck.view-home{display:block}
      the action (Emil's note on the mock), the rail swipes. */
   .hm230-grid.hm252-rail .hm230-tile,.hm230-grid.hm252-rail .hm252-endcard{flex-basis:66%}
 }
+
+/* ================================================================
+   Round 312 (2026-12-04, Emil, from his phone screenshot of
+   the live R311 homepage): "Can you tighten up the
+   spacing?" The R311 stack inherited the R247 40px section
+   rhythm and then stacked the R311 card's own 26px top
+   margin on top of it, so the joints added up (measured at
+   390px on the pinned fixture, content edge to content
+   edge): hero → More Plays head 38px, and the More Plays
+   tiles → Hype of the Month card 91px (rail section bottom
+   pad 29 + the card section's 26px margin + its 36px top
+   pad) — the tall black voids in his screenshot. ONE tight
+   rhythm on phones now: ~32px between sections, ~14px from
+   a heading to its content, and no joint over ~40px. Every
+   value below is a padding, never a margin, so the rhythm
+   holds whichever optional sections render (a hidden
+   section leaves no residue, and there is nothing to
+   collapse). No section's internal layout, type or content
+   changes — spacing only. Desktop is untouched: every rule
+   sits inside the ≤1023px query, and the R247 --sec-gap
+   standard itself stands (it still governs the desktop
+   homepage and every other page).
+   The joints, after: hero frame → More head 32 (hero
+   bottom pad 2 + 30 below); More head → tile tops 14 (the
+   rail's own top pad, its 4px top margin stood down);
+   tiles → the card 32 (6 + the margin's 0 + 26; the rail's
+   in-box bottom pad and its −14px margin cancel, as under
+   R255's accounting); the card → merch headline stays 32
+   (4 + 28, untouched); the pair → board, board → battle,
+   battle → brand band and band → footer joints already
+   measured inside the rhythm (29 / ~22 / 30 / ~7) and are
+   untouched.
+   ================================================================ */
+@media (max-width:1023px){
+  .home-more230{padding-top:30px;padding-bottom:6px}
+  #homeMore230 .hm252-rail{margin-top:0}
+  .home-lb230{margin-top:0;padding-top:26px}
+}
