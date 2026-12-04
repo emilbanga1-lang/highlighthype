@@ -61,7 +61,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins + markers ----
-assert(home.includes('href="styles.css?v=308"') && home.includes('src="app.js?v=308"'), "A: asset pins — app.js v247 / styles v236 (Round 253) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('href="styles.css?v=310"') && home.includes('src="app.js?v=310"'), "A: asset pins — app.js v247 / styles v236 (Round 253) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 assert(css.includes("Round 253") && appJs.includes("Round 253"), "A: the Round 253 markers ship in app.js + styles.css");
 assert(!serverJs.includes("Round 253"), "A: server.js carries no Round 253 code — both fixes are client-only");
 

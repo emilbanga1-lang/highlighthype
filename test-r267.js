@@ -54,7 +54,7 @@ const SHOTS = process.env.HH_SHOTS267 || "/tmp/hh-r267-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=309"') && home.includes('href="styles.css?v=309"'), "A: asset pins — app.js v260 / styles v248 (Round 267; styles untouched) — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=310"') && home.includes('href="styles.css?v=310"'), "A: asset pins — app.js v260 / styles v248 (Round 267; styles untouched) — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // (1) The gate is gone; the write stays; the plain-landing test still decides.
 assert(!appJs.includes("introSeen265"), "A(1): no introSeen265 remains in app.js — the flag's read side is gone entirely");
 assert(!appJs.includes('hhStorageGet("hhIntroSeen265")'), "A(1): the show decision never reads hhIntroSeen265");
@@ -258,15 +258,19 @@ async function boot(port, dir) {
     await p2.screenshot({ path: path.join(SHOTS, "r267-homepage-after-dismiss-phone.png") });
     // (f) in-app: open a play in Watch, come back home — no intro
     /* →309: the strip media tap that opened the play here is
-       retired with the strip (see C(c) above); the board tile
-       is the in-app door (openPlay189, as ever). The arrival
-       swipe page from this load is still up under the
-       dismissed intro — Continue lands on the homepage
-       first, which is itself the R309 in-app rule: SPA
-       landings never re-open the arrival feed. */
-    await p2.locator("#feedContinue309").click();
-    await p2.waitForFunction(() => typeof feed189 !== "undefined" && !feed189.open, null, { timeout: 10000 });
-    await p2.locator("#allBoard .tile").first().click();
+       retired with the strip (see C(c) above).
+       →310 (Emil, 2026-12-04): the arrival swipe page that
+       used to sit under the dismissed intro is REMOVED —
+       this load landed on the homepage itself, so the play
+       is opened from the homepage directly. The door is a
+       More Highlights rail card (.hm230-media →
+       homeOpenPlay232, the homepage's feed door): the →309
+       repair's "#allBoard .tile" never actually ran (r267
+       sat out the R309 battery) and cannot work —
+       #allBoard lives in the deck's hidden All panel, so
+       its tiles are never visible on the homepage. */
+    assert(await p2.evaluate(() => typeof feed189 !== "undefined" && !feed189.open), "C(f): →310 — no arrival feed under the dismissed intro; the homepage is the landing");
+    await p2.locator(".hm230-media").first().click();
     await p2.waitForSelector("#feed189:not([hidden])", { timeout: 20000 });
     assert(true, "C(f): setup — a board tile tap opens the play in Watch (in-app)");
     await p2.locator("#feedClose189").click();
@@ -275,7 +279,7 @@ async function boot(port, dir) {
     const introBack = await p2.evaluate(() => !document.getElementById("homeIntro265").hidden);
     assert(introBack === false, "C(f): returning home in-app does NOT re-open the intro — nothing opens it but its Brand film doors");
     const feedBack = await p2.evaluate(() => typeof feed189 !== "undefined" && feed189.open);
-    assert(feedBack === false, "C(f): →309 — returning home in-app does NOT re-open the arrival swipe page either; only a fresh page load does");
+    assert(feedBack === false, "C(f): →310 — returning home in-app does NOT re-open the feed either; and since Round 310 no fresh load opens it on arrival at all");
     await ctx2.close();
     // --- (e): deep links never show the intro ---
     const ctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: phoneUA });

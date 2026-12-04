@@ -79,7 +79,7 @@ const SHOTS = process.env.HH_SHOTS265 || "/tmp/hh-r265-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=309"') && home.includes('href="styles.css?v=309"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=310"') && home.includes('href="styles.css?v=310"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // (3) The hero is gone from the homepage DOM.
 assert(!home.includes('class="hero view-home"') && !home.includes('id="heroVideo"') && !home.includes('id="heroMute"') && !home.includes('id="heroPlay233"'), "A(3): the film hero section is absent from the homepage — no hero element, no hero video, no hero chrome");
 // (1) The intro overlay carries the hero's own asset set.
@@ -402,17 +402,17 @@ async function boot(port, dir) {
        rail and close (test-r189, test-r194), the board's
        vote pills (test-r302), the drag guard's math
        (test-r266 section B) — and this section now proves
-       the R309 phone arrival on this very fixture: the
-       swipe page opened over this homepage on load and is
-       still up (the intro above was opened over it and
-       skipped); Continue lands on the homepage; the
+       the phone landing on this very fixture.
+       →310 (Emil, 2026-12-04): the R309 arrival swipe page
+       is REMOVED — a fresh load lands on the homepage
+       itself (the intro above was opened over it through
+       its door and skipped; no feed ever opened beneath
+       it, and there is no Continue pill to dismiss). The
        carousel is the displayed top section; the strip's
        stage stands down; the leaderboard below is intact. */
     const feedUp265 = await page.evaluate(() => typeof feed189 !== "undefined" && feed189.open);
-    assert(feedUp265 === true, "C(4): →309 — the arrival swipe page opened over the phone homepage on load and is still up");
-    await page.locator("#feedContinue309").click();
-    await page.waitForFunction(() => typeof feed189 !== "undefined" && !feed189.open, null, { timeout: 10000 });
-    assert(true, "C(4): →309 — Continue to homepage closes the swipe page and lands on the homepage");
+    assert(feedUp265 === false, "C(4): →310 — no arrival feed on the phone landing: the homepage itself is the arrival");
+    assert(await page.evaluate(() => !document.querySelector("#feedContinue309")), "C(4): →310 — the Continue to homepage pill is gone from the feed top bar");
     const top309 = await page.evaluate(() => {
       const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
       return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Track .hd306-slide").length,
@@ -433,11 +433,10 @@ async function boot(port, dir) {
     const introAgain = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
     assert(introAgain === false, "C(1): →307 — a reload on the same device does NOT re-show the intro; the homepage is the arrival");
     await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
-    /* →309: the reload is a fresh load, so the arrival swipe
-       page is up again — dismiss it (Continue) before the
-       menu flow, which lives on the homepage underneath. */
-    await page.locator("#feedContinue309").click();
-    await page.waitForFunction(() => typeof feed189 !== "undefined" && !feed189.open, null, { timeout: 10000 });
+    /* →310: the reload is a fresh load and lands on the
+       homepage directly — no arrival feed to dismiss
+       before the menu flow. */
+    assert(await page.evaluate(() => typeof feed189 !== "undefined" && !feed189.open), "C(1): →310 — the reload lands on the homepage too, no arrival feed");
     // --- phone replay rides the menu ---
     await page.locator("#menuBtn").click();
     await page.waitForTimeout(400);
@@ -471,10 +470,10 @@ async function boot(port, dir) {
     await p3.waitForTimeout(1200);
     const deskArrival = await p3.evaluate(() => !document.getElementById("homeIntro265").hidden);
     assert(deskArrival === false, "C(1): →307 — on desktop the intro does not show on arrival either");
-    /* →309: dismiss the desktop arrival feed (Continue)
-       before the Brand film door flow below. */
-    await p3.locator("#feedContinue309").click();
-    await p3.waitForFunction(() => typeof feed189 !== "undefined" && !feed189.open, null, { timeout: 10000 });
+    /* →310: no desktop arrival feed either — the desk
+       homepage is the landing, ready for the Brand film
+       door flow below. */
+    assert(await p3.evaluate(() => typeof feed189 !== "undefined" && !feed189.open), "C(1): →310 — no arrival feed on the desktop landing");
     await p3.waitForSelector("#homeDesk302", { state: "visible", timeout: 30000 });
     await p3.waitForTimeout(800);
     await p3.screenshot({ path: path.join(SHOTS, "r265-feed-desktop.png") });
