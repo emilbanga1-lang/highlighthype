@@ -1422,10 +1422,14 @@ function fameThumbHtml(h, opts) {
      new bytes are poster images, the board's own thumbnails. */
   if ((h.media_kind === "file" || h.media_kind === "link_video") && opts && opts.gate233 && !opts.rest133) {
     const src233 = esc((typeof playSrc192 === "function") ? playSrc192(h) : h.media_url);
-    const poster233 = (typeof posterUrlFor134 === "function") ? posterUrlFor134(h) : "";
+    const poster233raw = (typeof posterUrlFor134 === "function") ? posterUrlFor134(h) : "";
+    /* Round 315: a board tile's poster rides its 640
+       variant — both the painted attribute and the gate's
+       data-poster233 reload path (see posterVar315). */
+    const poster233 = (typeof posterVar315 === "function") ? posterVar315(poster233raw, 640) : poster233raw;
     return `<video data-src233="${src233}"${poster233 ? ` data-poster233="${esc(poster233)}" poster="${esc(poster233)}"` : ""} muted loop playsinline preload="none" class="tile-vid233"></video>`;
   }
-  if (h.media_kind === "file" || h.media_kind === "link_video") return `<video src="${esc((typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${(typeof posterAttr123 === "function") ? posterAttr123(h) : ""} muted loop playsinline${opts && opts.rest133 ? "" : " autoplay"} preload="metadata"></video>`;
+  if (h.media_kind === "file" || h.media_kind === "link_video") return `<video src="${esc((typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${(typeof posterAttr315 === "function") ? posterAttr315(h) : ((typeof posterAttr123 === "function") ? posterAttr123(h) : "")} muted loop playsinline${opts && opts.rest133 ? "" : " autoplay"} preload="metadata"></video>`;
   return `<span style="display:grid;place-items:center;height:100%;color:#fff;font-weight:800">${esc(cap(h.sport))}</span>`;
 }
 /* Round 134 (2026-11-13): the poster URL for a play, as a raw
@@ -1606,8 +1610,12 @@ function fameCrownHtml297(h) {
 function fameRowHtml134(h, i, opts = {}) {
   const name = firstNameOf(h);
   const poster = posterUrlFor134(h);
+  /* Round 315: the row's thumb renders at 64px — a server
+     poster rides its 320 variant (see posterVar315); the
+     img was already lazy, it gains decoding="async". */
+  const thumb315 = (typeof posterVar315 === "function") ? posterVar315(poster, 320) : poster;
   const thumb = poster
-    ? `<img src="${esc(poster)}" alt="" loading="lazy"><span class="fame-play134" aria-hidden="true"><svg width="11" height="12" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
+    ? `<img src="${esc(thumb315)}" alt="" loading="lazy" decoding="async"><span class="fame-play134" aria-hidden="true"><svg width="11" height="12" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
     : `<span class="fame-thumb-fallback134">${esc(cap(h.sport))}</span>`;
   /* Round 189: Month-board rows (renderMonth passes
      opts.feed189) open the watch feed at the row's play; Hall
@@ -11228,7 +11236,10 @@ function d100MiniHTML(prefix, slot, p, opts) {
      still is the play's own poster image. The slot carries it
      (poster226) and the media install applies it to the pooled
      video, ahead of any banked-frame upgrade. */
-  const poster226 = opts && opts.poster226 ? ` data-poster226="${esc(p.poster_url || "")}"` : "";
+  /* Round 315: the card's poster rides its 640 variant —
+     the media install applies it to the pooled video as a
+     still, at card size (see posterVar315). */
+  const poster226 = opts && opts.poster226 ? ` data-poster226="${esc((typeof posterVar315 === "function") ? posterVar315(p.poster_url || "", 640) : (p.poster_url || ""))}"` : "";
   return `<article class="btl-mini" id="${prefix}Mini${slot}" data-slot="${slot}">
     <span class="btl-video-slot111" data-btl-media111 data-url="${esc(p.media_url)}" data-sport="${esc(cap(p.sport))}" data-title="${esc(p.title)}"${poster226} role="img" aria-label="${esc(p.title)} — clip loading"></span>
     <span class="btl-letter" aria-hidden="true">${slot}</span>
@@ -14376,6 +14387,68 @@ function playSrc192(h) {
   return h.media_url || "";
 }
 
+/* ---------------- Round 315 (2026-12-04): right-sized media ----------------
+   Emil, on cellular: the mobile homepage's tiles sat black
+   for many seconds. Measured live: the hero's rendition is
+   3.51 MB and the posters are full camera frames (up to
+   387 KB) served into tiles a few hundred px wide and 64px
+   thumbs — ≈5 MB before the phone homepage looked complete.
+   The server now keeps right-sized siblings (see the Round
+   315 section in server.js); this block is the client's
+   half. NO layout, copy or visual change: same pixels,
+   fewer bytes.
+   posterVar315 rewrites a server poster URL
+   (/uploads/poster-<id>.jpg, with or without its Round 232
+   ?v= sig — the sig carries over, so a regenerated poster
+   busts its variants on every surface at once) to the
+   <id>-640 / <id>-320 sibling. Any other URL — banked
+   frames, branded placeholders, photo plays' own files,
+   static assets — passes through untouched, so a surface
+   that resolves one of those renders exactly as before.
+   Tile surfaces (board tiles, the More Plays rail, the
+   Watch grid, battle cards, the homepage battle teasers)
+   ride the 640; leaderboard / Hype of the Month thumbs
+   (64px) ride the 320; the feed player and the play
+   detail keep the FULL poster — they never call these
+   helpers. The hero helpers pick by viewport AT RENDER
+   TIME (never swapped on resize): at ≤1023px the hero
+   loads the phone encode (stream_url_m) with the 640
+   poster; at ≥1024px both resolve to exactly the values
+   the pre-315 hero used, so the desktop hero's markup is
+   byte-for-byte unchanged. */
+function posterVar315(url, w) {
+  try {
+    const u = String(url || "");
+    const m = u.match(/^(\/uploads\/poster-\d+)\.jpg([?#].*)?$/);
+    if (!m) return u;
+    return `${m[1]}-${w}.jpg${m[2] || ""}`;
+  } catch (e) { return String(url || ""); }
+}
+/* posterAttr123's tile-surface twin: identical resolution,
+   but a server poster rides its 640 variant. The banked /
+   placeholder path delegates to posterAttr123 itself, so
+   the data-poster123 banking hook survives untouched. */
+function posterAttr315(h) {
+  try {
+    if (!h) return "";
+    const isVid = h.media_kind === "link_video" || (h.media_kind === "file" && !(h.mime || "").startsWith("image/"));
+    if (!isVid || !h.media_url) return "";
+    if (h.poster_url) return ` poster="${esc(posterVar315(h.poster_url, 640))}"`;
+    return (typeof posterAttr123 === "function") ? posterAttr123(h) : "";
+  } catch (e) { return ""; }
+}
+function heroMobile315() {
+  try { return typeof window !== "undefined" && window.innerWidth <= 1023; } catch (e) { return false; }
+}
+function heroSrc315(h) {
+  if (heroMobile315() && h && h.stream_url_m) return h.stream_url_m;
+  return (typeof playSrc192 === "function") ? playSrc192(h) : "";
+}
+function heroPoster315(h) {
+  const p = (typeof posterUrlFor134 === "function") ? posterUrlFor134(h) : "";
+  return heroMobile315() ? posterVar315(p, 640) : p;
+}
+
 /* ---------------- Round 217 (2026-11-26): tap-to-play latency ----------------
    Emil, on his phone, on the This Month leaderboard: "When you
    click a video there is a slight delay before it plays." The
@@ -14987,7 +15060,15 @@ function homeAthleteLabel230(h) {
 }
 function homePosterMedia230(h, imgAttrs) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
-  if (poster) return `<img src="${esc(poster)}" alt=""${imgAttrs || ""}>`;
+  /* Round 315: every still this helper paints is a tile —
+     the More Plays rail, the Watch grid, the battle cards
+     and teasers — so a server poster rides its 640 variant
+     (see posterVar315). The hero's own media never comes
+     through here (the hero builders resolve their poster
+     first and only fall back to this helper when a play
+     has no poster at all). */
+  const sized315 = (typeof posterVar315 === "function") ? posterVar315(poster, 640) : poster;
+  if (poster) return `<img src="${esc(sized315)}" alt=""${imgAttrs || ""}>`;
   /* Round 232 (2026-11-27, Emil — the battle card sat black):
      this helper must NEVER emit a <video>. The old fallback
      (fameThumbHtml) renders a real <video preload="metadata">
@@ -15076,7 +15157,7 @@ function homeBattleHead255() {
     <h2 class="hb230-q">Which play wins?</h2>`;
 }
 function homeBattleTeaser255(r) {
-  const side = (p) => `<span class="hb255-side" data-play-id="${p.id}">${homePosterMedia230(p, ' fetchpriority="high" decoding="async"')}<span class="hb255-name">${esc(homeAthleteLabel230(p))}</span></span>`;
+  const side = (p) => `<span class="hb255-side" data-play-id="${p.id}">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hb255-name">${esc(homeAthleteLabel230(p))}</span></span>`;
   return `<button type="button" class="hb255-teaser" onclick="homeBattleOpen255()" aria-label="Open today's battle — ${esc(homeAthleteLabel230(r.a))} versus ${esc(homeAthleteLabel230(r.b))}">
     <span class="hb255-label">Today's Battle</span>
     <span class="hb255-fun263">Just for fun</span>
@@ -16022,8 +16103,13 @@ function hd302HeroHtml(h, pfx309) {
      onclick handlers); the desktop default "hd306" keeps
      this call's output byte-for-byte the R306/R307 markup. */
   const P = pfx309 || "hd306";
-  const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
-  const src = typeof playSrc192 === "function" ? playSrc192(h) : "";
+  /* Round 315: the hero's source + poster pick by viewport
+     at render time (heroSrc315 / heroPoster315) — phone
+     widths load the mobile encode under the 640 poster;
+     desktop widths resolve to exactly the pre-315 values,
+     so this markup is byte-for-byte unchanged there. */
+  const poster = typeof heroPoster315 === "function" ? heroPoster315(h) : (typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "");
+  const src = typeof heroSrc315 === "function" ? heroSrc315(h) : (typeof playSrc192 === "function" ? playSrc192(h) : "");
   const playable = !!(src && h && h.media_kind === "file");
   const media1 = playable
     ? `<video class="hd302-hero-img hd306-video" src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted loop playsinline preload="metadata" aria-label="${esc(firstNameOf(h))} — ${esc(shortTitle(h.title))}"></video>`
@@ -16232,7 +16318,7 @@ function hd302TileHtml(h) {
     ? `<span class="hd302-votebtn is-static">Vote</span>`
     : `<button type="button" class="hd302-votebtn${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "✓ Voted" : "Vote"}</button>`;
   return `<article class="hd302-tile">
-    <div class="hd302-tile-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${homePosterMedia230(h, ' decoding="async"')}<span class="hd302-tile-play"><svg width="11" height="12" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
+    <div class="hd302-tile-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${homePosterMedia230(h, ' loading="lazy" decoding="async"')}<span class="hd302-tile-play"><svg width="11" height="12" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
     <div class="hd302-tile-body"><h4 class="hd302-tile-title">${esc(shortTitle(h.title))}</h4>
     <div class="hd302-tile-row"><p class="hd302-tile-sub">${esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>${pill}</div></div>
   </article>`;
@@ -16259,7 +16345,7 @@ function hd302BattleHtml() {
   let r = null;
   try { r = (typeof d100 !== "undefined" && d100) ? d100.daily : null; } catch (e) { /* battles block not initialized in this slice */ }
   if (!r || !r.available || !r.a || !r.b) return "";
-  const side = (p, other) => `<button type="button" class="hd302-side" aria-label="Today's battle — ${esc(homeAthleteLabel230(p))} versus ${esc(homeAthleteLabel230(other))}" onclick="hd302GoBattles()">${homePosterMedia230(p, ' fetchpriority="high" decoding="async"')}<span class="hd302-side-play"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span><span class="hd302-side-name">${esc(homeAthleteLabel230(p))}</span></button>`;
+  const side = (p, other) => `<button type="button" class="hd302-side" aria-label="Today's battle — ${esc(homeAthleteLabel230(p))} versus ${esc(homeAthleteLabel230(other))}" onclick="hd302GoBattles()">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hd302-side-play"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span><span class="hd302-side-name">${esc(homeAthleteLabel230(p))}</span></button>`;
   return `<h3 class="hd302-battle-title">Today's Battle</h3>
     <div class="hd302-battle-row">${side(r.a, r.b)}<span class="hd302-vs" aria-hidden="true">VS</span>${side(r.b, r.a)}</div>
     <button type="button" class="hd302-battle-cta" onclick="hd302GoBattles()">Watch &amp; pick a winner <span aria-hidden="true">→</span></button>`;
@@ -16394,8 +16480,18 @@ function hm311Start() {
    the link and the old button all ride homeOpenPlay232,
    the same door the earlier heroes' Play buttons rode. */
 function hm311HeroHtml(h) {
-  const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
-  const src = typeof playSrc192 === "function" ? playSrc192(h) : "";
+  /* Round 315: same viewport pick as the desktop hero
+     (heroSrc315 / heroPoster315) — this section renders at
+     every width and stands down at ≥1024px, so the pick is
+     what makes its phone paint load the mobile encode under
+     the 640 poster while its (hidden) desktop paint keeps
+     the full-size values. The R314 structure — clean frame,
+     copy below, text link — is untouched; only the src and
+     poster values move. Poster-first paint is the video
+     element's own poster semantics: the poster paints from
+     first render and holds until the first frame lands. */
+  const poster = typeof heroPoster315 === "function" ? heroPoster315(h) : (typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "");
+  const src = typeof heroSrc315 === "function" ? heroSrc315(h) : (typeof playSrc192 === "function" ? playSrc192(h) : "");
   const playable = !!(src && h && h.media_kind === "file");
   const media = playable
     ? `<video class="hd302-hero-img hd306-video" src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted loop playsinline preload="metadata" aria-label="${esc(firstNameOf(h))} — ${esc(shortTitle(h.title))}"></video>`
