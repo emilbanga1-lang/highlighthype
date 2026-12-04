@@ -8816,7 +8816,20 @@ function heroMusicWanted125() { return hhStorageGet("hh_music") !== "off"; }
    phones) replays it on demand regardless of the flag. The
    Round 261 top guard arms on these same loads; its leaps
    target the page top, which the scroll lock holds still —
-   the guard and the overlay never fight. */
+   the guard and the overlay never fight.
+   Round 307 (2026-12-03, Emil): the film NO LONGER plays
+   on arrival — "replace the film with the carousel." A
+   plain landing now opens straight onto the homepage:
+   the desktop hero carousel (Round 306) is the first
+   thing playing, and phones land on the swipe feed. The
+   Round 267 every-arrival rule above is retired: the
+   init below no longer calls openIntro265 on any load.
+   The film itself is untouched — the header/menu Brand
+   film controls still open it on demand, and every
+   overlay behavior (Skip, sound, tap-to-pause, ended)
+   works exactly as before once it is open.
+   introShouldShow265 remains as the record of the old
+   arrival rule; nothing calls it. */
 let introOpen265 = false;
 function introMarkSeen265() {
   /* The flag rides the house storage helper (Round 1: the
@@ -8891,9 +8904,11 @@ function closeIntro265() {
   try { if (v) v.pause(); } catch (e) { /* already still */ }
   ov.hidden = true;
   try { if (typeof document !== "undefined" && document.body) document.body.classList.remove("intro-open265"); } catch (e) { /* the overlay is hidden either way */ }
-  /* Round 306: the desktop hero carousel's rotation starts
-     when the film closes — this is the moment the homepage
-     is actually revealed. */
+  /* Round 306: the desktop hero carousel's rotation
+     (re)starts when the film closes. Round 307: the film
+     no longer opens on arrival, so this now serves the
+     Brand film doors' closes; the arrival rotation starts
+     from the desk render's own hd306Start. */
   try { if (typeof hd306Start === "function") hd306Start(); } catch (e) { /* the hero stands static without it */ }
 }
 window.openIntro265 = openIntro265;
@@ -8929,7 +8944,9 @@ window.closeIntro265 = closeIntro265;
     });
     const bf = document.getElementById("brandFilmBtn265"); if (bf) bf.addEventListener("click", () => openIntro265());
     const mf = document.getElementById("menuBrandFilm265"); if (mf) mf.addEventListener("click", () => { if (typeof closeMenu === "function") closeMenu(false); openIntro265(); });
-    if (introShouldShow265()) openIntro265();
+    /* Round 307: no arrival open — the homepage (and its
+       carousel) is the arrival now. The Brand film doors
+       above are the film's only way in. */
   } catch (e) { /* the intro is a welcome mat — a hiccup here never breaks the page */ }
 })();
 
@@ -15927,22 +15944,10 @@ function hd302Featured() {
   const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
   return plays.length ? plays[0] : null;
 }
-function hd306CrownLabel(h) {
-  const crowns = (h && Array.isArray(h.crowns)) ? h.crowns.filter((c) => c && c.kind === "monthly") : [];
-  for (const c of crowns) {
-    const m = String(c.title || "").match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/i);
-    if (m) return { month: m[1], year: m[2] };
-  }
-  return null;
-}
 function hd302HeroHtml(h) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
-  const champ = typeof hd302Champion === "function" ? hd302Champion() : null;
-  const isChamp = !!(champ && h && champ.id === h.id);
-  const crown = isChamp ? hd306CrownLabel(h) : null;
   const src = typeof playSrc192 === "function" ? playSrc192(h) : "";
   const playable = !!(src && h && h.media_kind === "file");
-  const still = poster ? `<img class="hd302-hero-img" src="${esc(poster)}" alt="" decoding="async">` : homePosterMedia230(h);
   const media1 = playable
     ? `<video class="hd302-hero-img hd306-video" src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted loop playsinline preload="metadata" aria-label="${esc(firstNameOf(h))} — ${esc(shortTitle(h.title))}"></video>`
     : (poster ? `<img class="hd302-hero-img" src="${esc(poster)}" alt="" fetchpriority="high" decoding="async">` : homePosterMedia230(h));
@@ -15953,27 +15958,27 @@ function hd302HeroHtml(h) {
       <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Play featured highlight</button>
     </div>
     <p class="hd302-hero-cap">${esc(firstNameOf(h))} · ${esc(shortTitle(h.title))}</p></section>`;
-  const slide2 = isChamp
-    ? `<section class="hd306-slide">${still}<div class="hd302-hero-scrim" aria-hidden="true"></div>
-    <div class="hd302-hero-body">
-      <p class="hd306-kicker">Hype of the Month${crown ? ` · ${esc(crown.month)} ${esc(crown.year)}` : ""}</p>
-      <h2 class="hd302-hero-title">${esc(firstNameOf(h))} takes<br><span class="gold">the crown</span></h2>
-      <p class="hd302-hero-sub">${crown ? `${esc(crown.month)}'s champion — ` : "Champion — "}now in the Hall of Fame.</p>
-      <button type="button" class="hd302-hero-btn hd306-ghost" onclick="hd306GoFame()">See the leaderboard</button>
-    </div></section>`
-    : `<section class="hd306-slide">${still}<div class="hd302-hero-scrim" aria-hidden="true"></div>
-    <div class="hd302-hero-body">
-      <p class="hd306-kicker">Hype of the Month</p>
-      <h2 class="hd302-hero-title">This month's<br><span class="gold">race is on</span></h2>
-      <p class="hd302-hero-sub">Every vote counts — help pick this month's champion.</p>
-      <button type="button" class="hd302-hero-btn hd306-ghost" onclick="hd306GoFame()">See the leaderboard</button>
-    </div></section>`;
-  const slide3 = `<section class="hd306-slide"><img class="hd302-hero-img" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie" decoding="async"><div class="hd302-hero-scrim" aria-hidden="true"></div>
+  /* Round 307 lineup (Emil, on the R306 build): the champion
+     poster slide is out — "the still image is boring" — the
+     hoodie moves up to slide 2 brought into frame (the
+     hd307-zoom class in styles), and slide 3 is the Moment
+     Pack fan. The crown still shows in the Hype of the
+     Month card beside the hero. */
+  const slide2 = `<section class="hd306-slide"><img class="hd302-hero-img hd307-zoom" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie" decoding="async"><div class="hd302-hero-scrim" aria-hidden="true"></div>
     <div class="hd302-hero-body">
       <p class="hd306-kicker">Hype Frame</p>
       <h2 class="hd302-hero-title">Your Play.<br><span class="gold">On a Hoodie.</span></h2>
       <p class="hd302-hero-sub">Made to order — your moment, illustrated, with an embroidered crest.</p>
       <button type="button" class="hd302-hero-btn hd306-ghost" onclick="openHfStudio281()">Explore Hype Frame</button>
+    </div></section>`;
+  const slide3 = `<section class="hd306-slide hd307-cards">
+    <div class="hd307-fan" aria-hidden="true"><figure><img src="/mp-sample-original.jpg" alt="" decoding="async"></figure><figure><img src="/mp-sample-chrome.jpg" alt="" decoding="async"></figure><figure><img src="/mp-sample-aftershock.jpg" alt="" decoding="async"></figure><figure><img src="/mp-sample-golden.jpg" alt="" decoding="async"></figure><figure class="hd307-crown"><img src="/mp-sample-crown.jpg" alt="" decoding="async"></figure></div>
+    <div class="hd302-hero-scrim" aria-hidden="true"></div>
+    <div class="hd302-hero-body">
+      <p class="hd306-kicker">Moment Pack</p>
+      <h2 class="hd302-hero-title">Your Play.<br><span class="gold">As a Card.</span></h2>
+      <p class="hd302-hero-sub">Four designs in a sealed pack — plus the one-of-one Crown Edition.</p>
+      <button type="button" class="hd302-hero-btn hd306-ghost" onclick="mpStorePick289()">Get the Moment Pack</button>
     </div></section>`;
   return `<div class="hd306-track" id="hd306Track">${slide1}${slide2}${slide3}</div>
     <button type="button" class="hd306-arrow hd306-prev" onclick="hd306Step(-1)" aria-label="Previous slide"><svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9.5 1.5 L2 9 L9.5 16.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -15985,10 +15990,11 @@ function hd302HeroHtml(h) {
    hero carousel controller — the Overtime pattern from the
    approved mock. The video slide holds ~9s, each still ~5s,
    then it loops. The rotation holds while the intro film is
-   open (the film plays first on arrival; closeIntro265
-   restarts the carousel at the reveal) and while the hero
-   is scrolled out of view or the tab is hidden. A re-render
-   of the desk homepage restarts it from slide 1. ---------- */
+   open (Round 307: the film opens only from its Brand film
+   doors now; closeIntro265 restarts the carousel when it
+   closes) and while the hero is scrolled out of view or the
+   tab is hidden. A re-render of the desk homepage restarts
+   it from slide 1. ---------- */
 const hd306 = { idx: 0, timer: null, paused: false, deadline: 0, remaining: 9000, visible: true, obs: null, visBound: false, DUR: [9000, 5000, 5000] };
 function hd306Els() {
   const hero = document.getElementById("hd302Hero");
@@ -16049,11 +16055,6 @@ window.hd306TogglePause = () => {
     hd306.remaining = Math.max(600, hd306.deadline - Date.now());
     hd306Paint();
   } else hd306Arm(hd306.remaining);
-};
-window.hd306GoFame = () => {
-  try { hd302SetTab("fame"); } catch (e) { /* the card stands */ }
-  try { hd302SetFull(true); } catch (e) { /* the card stands */ }
-  try { const lb = document.getElementById("hd302Lb"); if (lb && typeof lb.scrollIntoView === "function") lb.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* scrolling is a courtesy */ }
 };
 function hd306Start() {
   const e = hd306Els(); if (!e) return;
