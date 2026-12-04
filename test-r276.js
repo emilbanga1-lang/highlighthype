@@ -83,7 +83,7 @@ const streamhash = (file, kind) => {
 };
 
 // ---------- A. statics + file identity ----------
-assert(home.includes('src="app.js?v=312"') && home.includes('href="styles.css?v=312"'),
+assert(home.includes('src="app.js?v=313"') && home.includes('href="styles.css?v=313"'),
   "A: asset pins stand — app.js v263 / styles v252 (Round 271); Round 276 moves only the film version (the R273 pin precedent) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 const FILMS = ["hero-film.mp4", "hero-film-mobile.mp4", "hero-film-lite.mp4", "hero-poster.jpg"];
 for (const f of FILMS) {

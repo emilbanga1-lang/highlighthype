@@ -37,7 +37,10 @@
    colliding — the fan is 240px tall (was 330) and the
    copy block 240px wide (was 300); at the old sizes the
    fan's first column hid the middle of the sub-line at
-   every desktop width.
+   every desktop width. (→313: the fan is 312px tall now —
+   R311's shrink overshot on space; the copy block and its
+   indent stand as R311 left them, and the fan geometry
+   asserts below still bind at the new size.)
    The fixture night is PINNED to 2026-12-02 (test-r299).
    In the fixture the featured play is Charlotte's karate
    clip (December's only entry; the crowning lives in the
@@ -106,8 +109,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=312"'), "A: app.js pin is v311");
-  assert(home.includes('href="styles.css?v=312"'), "A: styles pin is v311");
+  assert(home.includes('src="app.js?v=313"'), "A: app.js pin is v311");
+  assert(home.includes('href="styles.css?v=313"'), "A: styles pin is v311");
   assert(home.includes('id="homePair311"') && home.includes("His walk-off. His hoodie."), "A: the merch pair section is in the markup with its headline");
   assert(home.includes('id="homeLbMonth311"') && home.includes('id="homeLbVote311"') && home.includes("Vote for Your Favorite"), "A: the Hype of the Month card carries the month line and the Vote button");
   assert(home.includes('<h2 class="hm230-title">More Plays</h2>'), "A: the rail's head reads More Plays");
@@ -116,7 +119,7 @@ try {
   assert(!appSrc.includes("function hm309Arm") && !appSrc.includes("window.hm309Go"), "A: the mobile carousel controller is retired");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("aspect-ratio:8/5") && cssSrc.includes("height:125%"), "A: the hero frame is 8/5 with the 125% media box (the deepened crop)");
-  assert(cssSrc.includes("height:min(240px,calc(100% - 24px))"), "A: the desktop fan is 240px tall (was 330)");
+  assert(cssSrc.includes("height:min(312px,calc(100% - 24px))"), "A: the desktop fan is 312px tall — →313 REPAIR: R311's 240px shrink (from 330) fixed the collision but left the spread floating in empty slide (Emil's laptop photos); R313 grows it back to 312px, the largest size whose first piece still clears the copy — test-r313 measures the boxes at 1280/1440/1920");
   assert(cssSrc.includes("clamp(30px,3.2vw,44px)"), "A: the desktop hero headline is the reduced clamp");
 
   /* ---------- Chromium ---------- */

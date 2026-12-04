@@ -102,8 +102,8 @@ try {
 
   /* ---------- A. statics: pins + shipped markup / code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=312"'), "A: app.js pin is v294");
-  assert(home.includes('href="styles.css?v=312"'), "A: styles pin is v294");
+  assert(home.includes('src="app.js?v=313"'), "A: app.js pin is v294");
+  assert(home.includes('href="styles.css?v=313"'), "A: styles pin is v294");
   assert(home.includes('class="hf-mp-grid293"'), "A: the 2×2 grid shipped in the build section");
   assert((home.match(/data-mp-zoom293=/g) || []).length === 5, "A: five tap-to-enlarge targets shipped (four grid cards + the Crown slab)");
   assert(home.includes("Tap a card to enlarge"), "A: the enlarge hint shipped (the mock's wording)");

@@ -49,8 +49,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=312"'), "A: app.js pin is v310 (→310: the pin moved with the round; the R307 rule it guards is unchanged)");
-  assert(home.includes('href="styles.css?v=312"'), "A: styles pin is v310");
+  assert(home.includes('src="app.js?v=313"'), "A: app.js pin is v310 (→310: the pin moved with the round; the R307 rule it guards is unchanged)");
+  assert(home.includes('href="styles.css?v=313"'), "A: styles pin is v310");
   assert(home.includes('id="homeIntro265"'), "A: the intro overlay markup still ships (the film is kept, just not auto-played)");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("Round 307"), "A: the Round 307 change is in app.js");

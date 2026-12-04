@@ -89,8 +89,8 @@ try {
 
   /* ---------- A. static: pins + shipped markup ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=312"'), "A: app.js pin is v289");
-  assert(home.includes('href="styles.css?v=312"'), "A: styles pin is v289");
+  assert(home.includes('src="app.js?v=313"'), "A: app.js pin is v289");
+  assert(home.includes('href="styles.css?v=313"'), "A: styles pin is v289");
   assert(home.includes('id="mpSheet289"'), "A: the shared Moment Pack sheet shipped");
   assert(home.includes('id="hsMpSection289"'), "A: the Store Moment Pack section shipped");
   assert(home.includes('id="mpSheetForm289"') && home.includes('id="mpSheetGuardianEmail289"'), "A: the sheet carries the guardian form");

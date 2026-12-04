@@ -136,8 +136,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=312"'), "A: app.js pin is v304");
-  assert(home.includes('href="styles.css?v=312"'), "A: styles pin is v304");
+  assert(home.includes('src="app.js?v=313"'), "A: app.js pin is v304");
+  assert(home.includes('href="styles.css?v=313"'), "A: styles pin is v304");
   assert(home.includes('class="intro265-blur"'), "A: the intro blur layer shipped in the markup");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
