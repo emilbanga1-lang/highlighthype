@@ -82,8 +82,8 @@ const nights = fs.readdirSync(backupRoot).filter((d) => /^\d{4}-\d{2}-\d{2}$/.te
 const BACKUP = path.join(backupRoot, nights[nights.length - 1]);
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=307"'), "A: app.js pin is v289 (swept by Round 289)");
-assert(home.includes('href="styles.css?v=307"'), "A: styles pin is v289 (swept by Round 289)");
+assert(home.includes('src="app.js?v=308"'), "A: app.js pin is v289 (swept by Round 289)");
+assert(home.includes('href="styles.css?v=308"'), "A: styles pin is v289 (swept by Round 289)");
 for (const s of ['id="hfMpCard287"', 'id="hfMpAdd287"', "Add the Moment Pack · $49.99", 'id="hfMpBody287"', "Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour.", "Sample designs", 'id="hfMpOptPack287"', 'id="hfMpOptPackCrown287"', "Moment Pack + Crown Edition 1/1", 'id="hfMpOptCrown287"', "Crown Edition 1/1 only", "$99.99", "$64.99", "Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.", 'id="hfMpClaimed287"', "The Crown for this play has already been claimed.", "Pick your play first — every pack is made from one play.", 'id="hfMpModeSegReview292"', 'data-mp-mode292="hoodie"', 'data-mp-mode292="cards"', 'data-mp-mode292="both"', "What are you ordering?", 'id="hfTotals287"', 'id="hfTotalGrand287"', 'id="hfTotalCrown287"', 'id="hfTotalPackRow287"', 'id="hfTotalShipRow287"', 'id="hfNoHoodie287"', "Hoodie — not included in this order", 'id="hfMpAddedChip288"'])
   assert(home.includes(s), "A: Review markup carries " + s);
 for (const n of ["original", "chrome", "aftershock", "golden", "crown"]) {

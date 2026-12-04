@@ -138,8 +138,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=307"'), "A: app.js pin is v298");
-  assert(home.includes('href="styles.css?v=307"'), "A: styles pin is v298");
+  assert(home.includes('src="app.js?v=308"'), "A: app.js pin is v298");
+  assert(home.includes('href="styles.css?v=308"'), "A: styles pin is v298");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("fame-row-hof298") && appSrc.includes('opts.fame297 ? " fame-row-hof298" : ""'), "A: fameRowHtml134 marks fame rows with fame-row-hof298 (fame297 rows only)");
   assert(appSrc.includes("fame-crownwrap298") && appSrc.includes("fame-crownline298"), "A: the separator wrap + the full-width crown line shipped in the row markup");
