@@ -6035,7 +6035,14 @@ body.page-battles304 #deck.view-home{display:block}
      banner crop, deepened — the media box is 125% of the
      frame's height, bottom-anchored, so the top fifth of
      the footage falls outside the frame), the scrim, and
-     the overlay stack at the frame's lower-left. */
+     the overlay stack at the frame's lower-left.
+     →314 (2026-12-04): the scrim and the overlay stack
+     are GONE — Emil: "The text is all over the video."
+     The frame plays clean and is itself the tap target;
+     the copy stands below it (.hm314-copy, in the Round
+     314 block at the end of this file). The overlay and
+     scrim rules that stood here are removed with their
+     markup. */
   .hm309-hero .hm311-frame{position:relative;width:100%;aspect-ratio:8/5;max-height:340px;border-radius:18px;overflow:hidden;background:#000}
   /* The carousel-era box comes off the hero host: its
      height:min(600px,148vw) / min-height:470px sized the
@@ -6047,15 +6054,8 @@ body.page-battles304 #deck.view-home{display:block}
   #hm309Hero{height:auto;min-height:0}
   #homeHero309 .wrap{padding-left:0;padding-right:0}
   #hm309Hero .hm311-frame{border-radius:0}
-  #hm309Hero .hm311-overlay .hd302-hero-title{font-size:34px}
-  #hm309Hero .hm311-overlay .hd302-hero-sub{font-size:12.5px;max-width:330px}
-  #hm309Hero .hm311-overlay .hd302-hero-btn{padding:11px 18px;font-size:14px}
   .hm309-hero .hm311-frame .hd302-hero-img{position:absolute;left:0;bottom:0;top:auto;width:100%;height:125%;object-fit:cover;object-position:50% 50%;display:block}
   .hm309-hero .hm311-frame .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-  .hm311-scrim{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.48) 48%,rgba(0,0,0,0) 80%);z-index:1}
-  .hm311-overlay{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
-  .hm311-overlay .hd302-hero-sub{color:#ecece5;font-size:13.5px;font-weight:600;line-height:1.4;margin:8px 0 12px;max-width:300px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
-  .hm311-overlay .hd302-hero-btn{background:var(--gold);color:#171200;border:0;border-radius:999px;padding:11px 19px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
 
   /* More Plays: the mock's head (title + View all) and the
      overlay tiles — the title rides the poster's lower
@@ -6156,4 +6156,40 @@ body.page-battles304 #deck.view-home{display:block}
   .home-more230{padding-top:30px;padding-bottom:6px}
   #homeMore230 .hm252-rail{margin-top:0}
   .home-lb230{margin-top:0;padding-top:26px}
+}
+
+/* ================================================================
+   Round 314 (2026-12-04, Emil, after seeing R311/R312 live
+   on his phone): "The text is all over the video? Also, do
+   we need a big play button like that." The mobile hero's
+   frame now plays CLEAN — no headline, sub, scrim or
+   button over the footage — and the frame itself is the
+   tap target (hm311HeroHtml gives it role=button and the
+   homeOpenPlay232 door the pill rode). The copy stands
+   BELOW the frame, stacked on the page's dark background
+   in the hero section: headline (the overlay's type
+   treatment — 34px Anton, the sub at its 12.5px), sub,
+   then a compact gold TEXT LINK naming the play ("Watch
+   Kameron's Walk-Off →") — no pill, no fill. The big
+   gold .hd302-hero-btn is out of the mobile hero (the
+   desktop hero's buttons are untouched).
+   The frame keeps R311's exact treatment — 8/5, the 125%
+   bottom-anchored media box, full-bleed. Its rounded
+   corners used to come from the host's clip (the R309
+   host is overflow:hidden at radius 18px, sized for the
+   carousel stage); the host now also carries the copy
+   block, so the clip comes off the host and the frame
+   takes its own 18px radius back — the rendered corner
+   is the same 18px it was. The hero section's bottom
+   edge is now the link; the R312 rhythm (the More Plays
+   section's 30px top pad under the section's 2px bottom
+   pad) measures from that new edge unchanged.
+   ================================================================ */
+@media (max-width:1023px){
+  #hm309Hero{overflow:visible;background:transparent;border-radius:0}
+  #hm309Hero .hm311-frame{border-radius:18px;cursor:pointer}
+  .hm314-copy{padding:16px 16px 0}
+  .hm314-copy .hd302-hero-title{font-size:34px}
+  .hm314-copy .hd302-hero-sub{color:#ecece5;font-size:12.5px;font-weight:600;line-height:1.4;margin:8px 0 0;max-width:330px}
+  .hm314-link{background:none;border:0;border-radius:0;padding:0;margin:12px 0 0;font:inherit;font-size:14.5px;font-weight:800;color:var(--gold);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 }

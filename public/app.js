@@ -16327,6 +16327,18 @@ function renderHomeDesk302() {
    untouched — hd302HeroHtml's default prefix still
    paints it; its "hm309" branch simply has no caller
    now.
+   Round 314 (2026-12-04, Emil, after seeing R311/R312
+   live on his phone): "The text is all over the video? Also,
+   do we need a big play button like that." The frame
+   now plays CLEAN — no headline, sub, scrim or button
+   over the footage; the frame itself is the tap target
+   (it rides homeOpenPlay232, the door the button rode).
+   The copy moves BELOW the frame, stacked on the
+   page's dark background: headline, sub, and a compact
+   gold TEXT LINK naming the play ("Watch Kameron's
+   Walk-Off →" — no pill, no fill) that performs the
+   same open. The frame and its crop treatment are
+   exactly R311's; the desktop hero is untouched.
    ================================================================ */
 const hm311 = { visible: true, obs: null, visBound: false };
 function hm311Video() {
@@ -16369,12 +16381,18 @@ function hm311Start() {
   }
   hm309Paint();
 }
-/* The hero's own markup — Emil's mock, built from the
-   featured play: the clip (or its poster) in the wide
-   crop frame, a bottom scrim, and the overlay stack —
-   headline, sub, and the button that names the play.
-   The button rides homeOpenPlay232, the same door the
-   earlier heroes' Play buttons rode. */
+/* The hero's own markup, built from the featured play.
+   Round 311 (Emil's mock): the clip (or its poster) in
+   the wide crop frame, a bottom scrim, and the overlay
+   stack over it — headline, sub, and a gold pill button
+   naming the play. →314 (Emil, live on his phone): the
+   frame plays CLEAN — the scrim and the overlay are
+   gone, the frame itself is the tap target (role=button,
+   the .hm230-media pattern), and the copy stands BELOW
+   the frame on the dark background: headline, sub, then
+   a compact gold text link naming the play. The frame,
+   the link and the old button all ride homeOpenPlay232,
+   the same door the earlier heroes' Play buttons rode. */
 function hm311HeroHtml(h) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
   const src = typeof playSrc192 === "function" ? playSrc192(h) : "";
@@ -16383,13 +16401,13 @@ function hm311HeroHtml(h) {
     ? `<video class="hd302-hero-img hd306-video" src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted loop playsinline preload="metadata" aria-label="${esc(firstNameOf(h))} — ${esc(shortTitle(h.title))}"></video>`
     : (poster ? `<img class="hd302-hero-img" src="${esc(poster)}" alt="" fetchpriority="high" decoding="async">` : homePosterMedia230(h));
   const name = firstNameOf(h);
-  const btnLabel = /walk[- ]off/i.test(String(h.title || "")) ? `Watch ${esc(name)}’s Walk-Off` : `Watch ${esc(name)}’s Highlight`;
-  return `<div class="hm311-frame">${media}<div class="hm311-scrim" aria-hidden="true"></div>
-    <div class="hm311-overlay">
-      <h2 class="hd302-hero-title">Your Moment.<br><span class="gold">Your Hype.</span></h2>
-      <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
-      <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> ${btnLabel}</button>
-    </div></div>`;
+  const linkLabel = /walk[- ]off/i.test(String(h.title || "")) ? `Watch ${esc(name)}’s Walk-Off` : `Watch ${esc(name)}’s Highlight`;
+  return `<div class="hm311-frame" role="button" tabindex="0" aria-label="${linkLabel}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${media}</div>
+  <div class="hm314-copy">
+    <h2 class="hd302-hero-title">Your Moment.<br><span class="gold">Your Hype.</span></h2>
+    <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
+    <button type="button" class="hm314-link" onclick="homeOpenPlay232(${h.id})">${linkLabel} <span aria-hidden="true">→</span></button>
+  </div>`;
 }
 /* The mobile hero's paint (Round 311: the permanent
    hero — see the block above). Runs inside the
