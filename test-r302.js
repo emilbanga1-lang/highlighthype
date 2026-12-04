@@ -109,8 +109,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v302");
-  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v302");
+  assert(home.includes('src="app.js?v=311"'), "A: app.js pin is v302");
+  assert(home.includes('href="styles.css?v=311"'), "A: styles pin is v302");
   assert(home.includes('id="homeDesk302"') && home.includes('id="hd302Hero"') && home.includes('id="hd302Lb"') && home.includes('id="hd302WatchGrid"') && home.includes('id="hd302Battle"'), "A: the desk section and its hosts shipped");
   const navSeg = (home.match(/<div class="desk-nav"[\s\S]*?<\/div>/) || [""])[0];
   assert(navSeg.includes('href="/battles"') && navSeg.includes('href="/?view=fame"') && navSeg.includes("desk-nav-hf302"), "A: the desktop nav carries Battles, Leaderboard and the Hype Frame button");
@@ -302,7 +302,7 @@ try {
   await pageE.waitForFunction(() => document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length >= 2, null, { timeout: 20000 });
   await sleep(400);
   assert((await disp(pageE, "#homeDesk302")) === "none", "E (phone): the desk homepage never displays below 1024px");
-  assert((await disp(pageE, "#homeFeed265")) !== "none", "E (phone): the swipe feed serves as before");
+  assert((await disp(pageE, "#homeFeed265")) === "none", "E (phone): →311 — the Round 265 swipe-feed section stands down on the phone homepage (the feed itself still opens from plays; test-r311 F5/I1)");
   assert((await disp(pageE, ".desk-nav")) === "none", "E (phone): the desktop nav stays hidden");
   await ctxE.close();
 

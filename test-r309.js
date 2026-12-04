@@ -66,14 +66,14 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v310 (→310)");
-  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v310 (→310)");
+  assert(home.includes('src="app.js?v=311"'), "A: app.js pin is v310 (→310)");
+  assert(home.includes('href="styles.css?v=311"'), "A: styles pin is v310 (→310)");
   assert(!home.includes('id="feedContinue309"') && !home.includes("feed309-continue"), "A: →310 — the Continue control is GONE from the feed top bar (no element, no class; the words survive only in an HTML tombstone comment)");
   assert(home.includes('<section class="home-hero309 view-home" id="homeHero309" hidden>'), "A: the mobile hero section ships, starting hidden like every home section");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("Round 309") && appSrc.includes("hm309"), "A: the Round 309 mobile hero is in app.js");
   assert(!appSrc.includes("function maybeOpenArrivalFeed309") && !appSrc.includes("function arrivalFeedIds309") && !appSrc.includes("function feedContinue309"), "A: →310 — the arrival block and feedContinue309 are removed from app.js");
-  assert(appSrc.includes('hd302HeroHtml(featured, "hm309")'), "A: the mobile hero paints the shared carousel markup under the hm309 prefix");
+  assert(!appSrc.includes('hd302HeroHtml(featured, "hm309")') && appSrc.includes("hm311HeroHtml("), "A: →311 — the mobile hero paints the PERMANENT hero markup (hm311HeroHtml), not the retired carousel markup");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes(".hd307-zoom{object-fit:contain;transform:none}"), "A: the hoodie photo runs contain — the R307 zoom is retired");
   assert(!cssSrc.includes("scale(1.48)") && !cssSrc.includes("margin:0 0 0 -72px"), "A: the old zoom + fan overlap rules are gone");
@@ -205,29 +205,21 @@ try {
     return { secHidden: sec.hidden, heroW: Math.round(hr.width), heroH: Math.round(hr.height),
       heroTop: Math.round(hr.top + window.scrollY),
       slides: hero.querySelectorAll(".hd306-slide").length,
-      track: !!hero.querySelector("#hm309Track"),
+      frame: !!hero.querySelector(".hm311-frame"),
       stripShown: stage ? !!(stage.offsetWidth || stage.offsetHeight) : null,
-      bannerShown: banner ? !banner.hidden : null,
+      bannerShown: banner ? !banner.hidden && banner.getClientRects().length > 0 : null,
       lbThere: !!lb };
   });
-  assert(homeC.secHidden === false && homeC.track && homeC.slides === 3, "C2: the mobile homepage's top section is the hero carousel (3 slides)");
-  assert(homeC.heroW >= 340 && homeC.heroW <= 390 && homeC.heroH >= 440, "C2: the carousel is sized for the phone (got " + homeC.heroW + "×" + homeC.heroH + ")");
-  assert(homeC.stripShown === false, "C2: the swipe-feed strip stands down — the carousel replaced it at the top");
-  assert(homeC.bannerShown === true && homeC.lbThere === true, "C2: below it, the page is unchanged (prize banner, leaderboard section)");
-  /* the mobile fan geometry */
-  await pageC.evaluate(() => window.hm309Go(2));
-  await sleep(900);
-  fanAsserts(await fanGeom(pageC, "#hm309Hero"), "C3 (phone fan)");
-  /* slide 3's button still opens the Store pick-a-play door
-     (mpStorePick289 — a navigation door: it lands the visitor
-     on the plays/mine panel to pick a play; its own behavior
-     is the R289 suites' ground. Here: the mobile instance's
-     button must actually call it.) */
-  await pageC.evaluate(() => { window.__mpCalls309 = 0; const orig = window.mpStorePick289; window.mpStorePick289 = () => { window.__mpCalls309++; return orig(); }; });
-  await pageC.click("#hm309Hero .hd306-slide:nth-child(3) .hd306-ghost");
-  await sleep(700);
-  const doorC = await pageC.evaluate(() => window.__mpCalls309);
-  assert(doorC >= 1, "C4: the mobile fan slide's button still opens the Store pick-a-play door (mpStorePick289 called " + doorC + "×)");
+  assert(homeC.secHidden === false && homeC.frame && homeC.slides === 0, "C2: →311 — the mobile homepage's top section is the PERMANENT hero (one frame, no carousel slides)");
+  assert(homeC.stripShown === false, "C2: the swipe-feed strip stands down on phones — →311 the whole Round 265 section is display:none there");
+  assert(homeC.bannerShown === false && homeC.lbThere === true, "C2: →311 — the prize banner stands down on phones too (absorbed into the Hype of the Month card); the leaderboard section stands");
+  /* →311 SUPERSESSION: the C3 phone-fan geometry and the
+     C4 slide-3 door check retired with the mobile
+     carousel itself — phones have no fan slide anymore.
+     The fan's geometry is desktop ground now (B7 above,
+     and test-r311's B3 with the sub-line clearance), and
+     the pick-a-play door is wired on the merch pair card
+     (test-r311 H3). */
 
   /* ---------- D. deep links keep their landings ---------- */
   const ctxD = await browser.newContext({ viewport: { width: 1280, height: 800 } });

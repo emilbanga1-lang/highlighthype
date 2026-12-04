@@ -60,7 +60,7 @@ const variant = (st, c) => PREFIX279[st] + c + ".jpg";
 const variantUrl = (st, c) => variant(st, c) + "?v=284"; // Round 284: the resolver returns versioned URLs; variant() stays the bare file path — the suffix is the R284 image version, NOT the app pin (it stays 284 until the variants regenerate; a pin-bump sed swept it to 286 in R286 prep and this line is restored)
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=310"') && home.includes('href="styles.css?v=310"'), "A: asset pins — app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=311"') && home.includes('href="styles.css?v=311"'), "A: asset pins — app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
 assert(appJs.includes("const HF_SAMPLE_COLOR279 = {"), "A: the color-variant prefix map ships");
 for (const st of Object.keys(PREFIX279)) {
   assert(appJs.includes(`${st}: "${PREFIX279[st]}"`), `A: the map names the ${st} variant prefix ${PREFIX279[st]}`);
@@ -247,7 +247,7 @@ function jpegSize(buf) {
     if (up) {
       const homeR = await fetch("http://127.0.0.1:12793/");
       const homeT = await homeR.text();
-      assert(homeR.status === 200 && homeT.includes('src="app.js?v=310"'), "C: the served homepage carries the v279 app.js pin");
+      assert(homeR.status === 200 && homeT.includes('src="app.js?v=311"'), "C: the served homepage carries the v279 app.js pin");
       for (const st of Object.keys(PREFIX279)) {
         for (const c of COLORS) {
           const r = await fetch("http://127.0.0.1:12793" + variant(st, c));

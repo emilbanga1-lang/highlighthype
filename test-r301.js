@@ -111,8 +111,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v301");
-  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v301");
+  assert(home.includes('src="app.js?v=311"'), "A: app.js pin is v301");
+  assert(home.includes('href="styles.css?v=311"'), "A: styles pin is v301");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(cssSrc.includes("Round 301"), "A: the Round 301 block shipped");
@@ -251,17 +251,14 @@ try {
      geometry is test-r309's ground. */
   const supE = await pageE.evaluate(() => {
     const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
-    return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Track .hd306-slide").length };
+    return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Hero .hd306-slide").length, heroFrame: !!document.querySelector("#hm309Hero .hm311-frame") };
   });
-  assert(supE.stage === "none" && supE.hero !== "none" && supE.heroSlides === 3, "E (phone): →309 — the strip's stage stands down and the hero carousel serves as the top section (stage \"" + supE.stage + "\", hero \"" + supE.hero + "\", " + supE.heroSlides + " slides)");
-  /* →310: the guarded arrival-feed close that rode this
-     line is retired with the arrival feed — the landing is
-     the homepage; just scroll the hero into view. */
-  await pageE.evaluate(() => { document.getElementById("homeHero309").scrollIntoView(); });
-  await sleep(400);
-  await pageE.click("#hm309Hero .hd306-next");
-  await pageE.waitForFunction(() => typeof hm309 !== "undefined" && hm309.idx === 1, null, { timeout: 10000 });
-  assert(true, "E (phone): →309 — the carousel's next arrow advances the phone hero one slide (the top section's advance, on the surface that ships)");
+  assert(supE.stage === "none" && supE.hero !== "none" && supE.heroSlides === 0 && supE.heroFrame === true, "E (phone): →311 — the strip's stage stands down and the PERMANENT hero serves as the top section (stage \"" + supE.stage + "\", hero \"" + supE.hero + "\", frame " + supE.heroFrame + ")");
+  /* →311 SUPERSESSION: the carousel advance that stood
+     here (→309/→310) retired with the mobile carousel —
+     the permanent hero has no next arrow; there is
+     nothing to advance. Its geometry is test-r311's
+     section C ground. */
   await ctxE.close();
 
   console.log(`\ntest-r301: ${ok} passed, ${failed} failed`);

@@ -51,8 +51,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v308");
-  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v308");
+  assert(home.includes('src="app.js?v=311"'), "A: app.js pin is v308");
+  assert(home.includes('href="styles.css?v=311"'), "A: styles pin is v308");
   assert(home.includes('<div class="merch-teaser125 view-home" id="merchTeaser125" hidden>'), "A: the merch teaser starts hidden in the markup");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("Round 308") && appSrc.includes('merch308.hidden = false'), "A: renderHome230 lifts the flag in the home pass");
@@ -85,36 +85,19 @@ try {
   await pageB.waitForFunction(() => { const f = document.getElementById("homeFeed265"); return f && !f.hidden; }, null, { timeout: 20000 }).catch(() => {});
   const postB = await pageB.evaluate(() => {
     const m = document.getElementById("merchTeaser125");
-    const f = document.getElementById("homeFeed265");
-    const mr = m.getBoundingClientRect(), fr = f.getBoundingClientRect();
-    return { merchHidden: m.hidden, feedTop: fr.top + window.scrollY, merchTop: mr.top + window.scrollY };
+    return { merchHidden: m.hidden, merchDisp: getComputedStyle(m).display };
   });
-  assert(postB.merchHidden === false, "B2: after boot the merch teaser is shown again (the card is not lost)");
-  assert(postB.merchTop > postB.feedTop, "B2: and it sits below the feed in the page, where it belongs");
-  /* →310 REPAIR (was →309): the arrival swipe feed whose
-     scroll lock this dismissal served is REMOVED — the
-     phone landing is the homepage itself and the page
-     scrolls freely. One timing consequence: the R309
-     dismissal also cancelled the Round 261 top guard
-     (feedContinue309 called hhCancelTopGuard261), which
-     made this scroll deterministic. The guard itself is
-     unchanged product behavior — it reasserts the top
-     against gesture-less scrolls for 3.4s after boot and
-     stands down on any real touch/wheel/key — so the
-     scroll below waits out its window (arm + 3.4s; the
-     arm precedes the waits above) instead of racing it. */
-  await sleep(3600);
-  await pageB.evaluate(() => document.getElementById("merchTeaser125").scrollIntoView());
-  /* the hero img is loading="lazy" — wait for the real load
-     before measuring it */
-  await pageB.waitForFunction(() => { const i = document.querySelector(".hft207-hero-img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
-  await sleep(400);
-  const visB = await pageB.evaluate(() => {
-    const img = document.querySelector(".hft207-hero-img");
-    const r = img.getBoundingClientRect();
-    return r.top < 844 && r.bottom > 0 && r.width > 100;
-  });
-  assert(visB === true, "B2: scrolled to it, the hoodie card renders normally");
+  assert(postB.merchHidden === false, "B2: after boot the merch teaser's hidden flag is lifted as before (the R308 pattern is intact)");
+  /* →311 SUPERSESSION: on phones the teaser now STANDS
+     DOWN entirely — the merch pair card (test-r311 H)
+     took its place in the flow — so the old B2 checks
+     (it sits below the feed; scrolled to it, the hoodie
+     renders) no longer describe the phone page. The
+     stand-down is also the strongest form of this
+     suite's own property: a section that never displays
+     can never flash. The teaser still renders on
+     desktop, where the desk home owns it. */
+  assert(postB.merchDisp === "none", "B2: →311 — on phones the merch teaser stands down (display " + postB.merchDisp + "); the merch pair carries the hoodie now");
 
   /* ---------- C. desktop: the desk home still owns the page ---------- */
   const ctxC = await browser.newContext({ viewport: { width: 1280, height: 800 } });

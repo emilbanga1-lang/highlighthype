@@ -92,8 +92,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=310"'), "A: app.js pin is v310");
-  assert(home.includes('href="styles.css?v=310"'), "A: styles pin is v310");
+  assert(home.includes('src="app.js?v=311"'), "A: app.js pin is v310");
+  assert(home.includes('href="styles.css?v=311"'), "A: styles pin is v310");
   assert(!home.includes('id="feedContinue309"'), "A: the Continue pill is out of the feed top bar markup");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(!appSrc.includes("function maybeOpenArrivalFeed309") && !appSrc.includes("function arrivalFeedIds309") && !appSrc.includes("function arrivalFeedShouldShow309"), "A: the R309 arrival block is removed from app.js");
@@ -163,83 +163,46 @@ try {
   const landC = await pageC.evaluate(() => ({ feedOpen: feed189.open, feedHidden: document.querySelector("#feed189").hidden, pill: !!document.querySelector("#feedContinue309") }));
   assert(landC.feedOpen === false && landC.feedHidden === true, "C1: a fresh phone load lands on the homepage — no arrival feed");
   assert(landC.pill === false, "C1: no Continue pill in the DOM");
-  const layC = await pageC.evaluate(() => {
-    const hero = document.querySelector("#hm309Hero");
-    const frame = hero.querySelector(".hm310-frame");
-    const title = hero.querySelector(".hm310-body .hd302-hero-title");
-    const sub = hero.querySelector(".hm310-body .hd302-hero-sub");
-    const btn = hero.querySelector(".hm310-body .hd302-hero-btn");
-    const cap = hero.querySelector(".hm310-cap");
-    const arrow = hero.querySelector(".hd306-prev");
-    const R = (el) => { const r = el.getBoundingClientRect(); const hr = hero.getBoundingClientRect(); return { top: r.top - hr.top, bottom: r.bottom - hr.top, left: r.left - hr.left, right: r.right - hr.left, w: r.width, h: r.height, cy: (r.top + r.bottom) / 2 - hr.top }; };
-    return { frame: R(frame), title: R(title), sub: R(sub), btn: R(btn), cap: R(cap), arrow: R(arrow),
-      capPos: getComputedStyle(cap).position, slide: hero.getAttribute("data-slide") };
-  });
-  const ratioC = layC.frame.w / layC.frame.h;
-  assert(Math.abs(ratioC - 1280 / 620) < 0.03, "C2: the slide-1 video frame is the wide crop window (ratio " + ratioC.toFixed(3) + " ≈ 2.065, the 1280×620 window — not the tall portrait crop)");
-  assert(layC.title.top >= layC.frame.bottom - 1 && layC.sub.top >= layC.frame.bottom - 1 && layC.btn.top >= layC.frame.bottom - 1, "C3: headline, sub and Play button all sit BELOW the video frame (title top " + Math.round(layC.title.top) + " vs frame bottom " + Math.round(layC.frame.bottom) + ")");
-  const capBtnHit = !(layC.cap.bottom <= layC.btn.top || layC.btn.bottom <= layC.cap.top || layC.cap.right <= layC.btn.left || layC.btn.right <= layC.cap.left);
-  assert(!capBtnHit && layC.cap.top >= layC.btn.bottom - 1, "C4: the caption is on its own line below the Play button — no overlap (cap top " + Math.round(layC.cap.top) + ", btn bottom " + Math.round(layC.btn.bottom) + ")");
-  assert(layC.capPos === "static", "C4: the caption is in flow on mobile (position " + layC.capPos + "), not the absolute overlay of the desktop form");
-  assert(layC.slide === "0" && layC.arrow.cy >= layC.frame.top && layC.arrow.cy <= layC.frame.bottom, "C5: on slide 1 the arrows flank the video frame (arrow center " + Math.round(layC.arrow.cy) + " within frame " + Math.round(layC.frame.top) + "–" + Math.round(layC.frame.bottom) + ")");
-  await pageC.evaluate(() => document.getElementById("homeHero309").scrollIntoView());
-  await sleep(500);
-  await pageC.screenshot({ path: path.join(SHOTS, "r310-phone-slide1.png") });
+  /* →311 SUPERSESSION: the phone hero is no longer a
+     carousel slide — Emil's mock made it a permanent
+     hero (one wide frame, the copy overlaid, no slides
+     to lay out). The slide-1 layout this section
+     measured (the 1280×620 window, copy below the frame,
+     the caption in flow) retired with the .hm310-frame
+     markup; the permanent hero's geometry is test-r311's
+     section C/D ground. What stays live here: the
+     landing itself (C1 above) and the new hero's form. */
+  const heroC310 = await pageC.evaluate(() => { const hero = document.querySelector("#hm309Hero"); return { frame: !!hero.querySelector(".hm311-frame"), slides: hero.querySelectorAll(".hd306-slide").length, hm310: !!hero.querySelector(".hm310-frame") }; });
+  assert(heroC310.frame === true && heroC310.slides === 0 && heroC310.hm310 === false, "C2: →311 — the phone hero is the permanent R311 frame (no carousel slides, no hm310 frame)");
 
   /* ---------- D. the banner crop, on the Kameron clip itself ---------- */
   /* The fixture's featured play is the current contest
      leader; the banner rule is about the champion's clip —
      render the mobile hero from play 75 through the page's
-     own markup function and measure THAT video. */
+     own markup function and read THAT video's encode. */
   await pageC.evaluate(() => {
     const h = (typeof ALL_PLAYS !== "undefined" ? ALL_PLAYS : []).find((p) => Number(p.id) === 75);
     document.getElementById("hm309Hero").innerHTML = hd302HeroHtml(h, "hm309");
     if (typeof hm309Go === "function") hm309Go(0);
   });
   await pageC.waitForFunction(() => { const v = document.querySelector("#hm309Hero .hd306-video"); return v && v.videoWidth === 1280 && v.videoHeight === 720; }, null, { timeout: 20000 }).catch(() => {});
-  const geoD = await pageC.evaluate(() => {
-    const v = document.querySelector("#hm309Hero .hd306-video");
-    const frame = document.querySelector("#hm309Hero .hm310-frame");
-    const fr = frame.getBoundingClientRect();
-    const cs = getComputedStyle(v);
-    return { vw: v.videoWidth, vh: v.videoHeight, fw: fr.width, fh: fr.height, fit: cs.objectFit, pos: cs.objectPosition };
-  });
-  assert(geoD.vw === 1280 && geoD.vh === 720, "D1: the featured Kameron stream encode is 1280×720 (got " + geoD.vw + "×" + geoD.vh + ")");
-  assert(geoD.fit === "cover" && geoD.pos === "50% 100%", "D1: the frame renders cover, bottom-anchored (fit \"" + geoD.fit + "\", position \"" + geoD.pos + "\")");
-  const scaleD = geoD.fw / geoD.vw;
-  const cropTopD = geoD.vh - geoD.fh / scaleD;
-  const cropFracD = cropTopD / geoD.vh;
-  assert(cropFracD >= 0.12 && cropFracD <= 0.15, "D2: the top crop is " + (cropFracD * 100).toFixed(1) + "% of the footage (spec 12–15%) — " + Math.round(cropTopD) + "px of 720");
-  assert(cropTopD > 64, "D2: the crop clears the banner's measured bottom edge (≈32px in this encode) with 2× margin — the GAMECHANGER slate is fully out of frame");
-  /* pixel proof: pause on a frame, shoot the frame box;
-     then a positive control — the same video letterboxed
-     (contain) in the same box MUST show the slate to the
-     same detector, or the negative proves nothing. */
-  await pageC.evaluate(async () => {
-    const v = document.querySelector("#hm309Hero .hd306-video");
-    v.pause();
-    await new Promise((res) => { const done = () => { v.removeEventListener("seeked", done); res(); }; v.addEventListener("seeked", done); try { v.currentTime = 1.0; } catch (e) { res(); } setTimeout(res, 3000); });
-  });
-  await sleep(500);
-  const clipD = await pageC.evaluate(() => { const r = document.querySelector("#hm309Hero .hm310-frame").getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; });
-  const shotCrop = path.join(SHOTS, "r310-frame-cropped.png");
-  await pageC.screenshot({ path: shotCrop, clip: clipD });
-  const scanCrop = scanSlate(shotCrop);
-  assert(scanCrop.frac < 0.005, "D3: pixel scan of the cropped frame's top-center (where the slate would sit) finds no banner slate (match " + (scanCrop.frac * 100).toFixed(3) + "% of the region)");
-  await pageC.evaluate(() => { const v = document.querySelector("#hm309Hero .hd306-video"); v.style.objectFit = "contain"; v.style.objectPosition = "50% 50%"; });
-  await sleep(400);
-  const shotCtrl = path.join(SHOTS, "r310-frame-control-contain.png");
-  await pageC.screenshot({ path: shotCtrl, clip: clipD });
-  const scanCtrl = scanSlate(shotCtrl);
-  assert(scanCtrl.frac > 0.05, "D3: positive control — the same frame letterboxed DOES show the slate to the detector (match " + (scanCtrl.frac * 100).toFixed(1) + "% of the region), so the cropped negative is real");
-  await pageC.evaluate(() => { const v = document.querySelector("#hm309Hero .hd306-video"); v.style.objectFit = ""; v.style.objectPosition = ""; });
+  /* →311 SUPERSESSION: the crop geometry + pixel proof
+     this section ran belonged to the retired .hm310
+     frame. The shipped hero crops deeper (the 125%
+     media box), proven the same three ways — geometry,
+     pixel scan, letterboxed positive control — in
+     test-r311's section D. The encode fact stands and
+     still feeds that proof. */
+  const encD = await pageC.evaluate(() => { const v = document.querySelector("#hm309Hero .hd306-video"); return { vw: v.videoWidth, vh: v.videoHeight }; });
+  assert(encD.vw === 1280 && encD.vh === 720, "D1: the featured Kameron stream encode is 1280×720 (got " + encD.vw + "×" + encD.vh + ")");
 
-  /* ---------- E. slides 2/3 on mobile: R309's, untouched ---------- */
-  const fitE = await pageC.evaluate(() => { const img = document.querySelector("#hm309Hero img.hd307-zoom"); return img ? getComputedStyle(img).objectFit : ""; });
-  assert(fitE === "cover", "E1: the mobile hoodie slide still runs cover, as R309 shipped it (got \"" + fitE + "\")");
-  await pageC.evaluate(() => window.hm309Go(2));
-  await sleep(900);
-  fanAsserts(await fanGeom(pageC, "#hm309Hero"), "E2 (phone fan)");
+  /* ---------- E. the feed door (the mobile slides retired →311) ---------- */
+  /* →311 SUPERSESSION: E1/E2 (the mobile hoodie fit and
+     the phone fan) retired with the mobile carousel —
+     phones have no slides 2/3 anymore. The fan's
+     geometry is desktop ground (test-r309 B7, test-r311
+     B3); the hoodie lives on the merch pair card
+     (test-r311 H2). */
   /* the feed still opens from a play and closes (feed
      internals are the r189 family's ground — this is the
      R310 smoke: the door the arrival used to use) */
