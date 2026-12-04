@@ -94,7 +94,7 @@ const SHOTS = process.env.HH_SHOTS270 || "/tmp/hh-r270-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=304"') && home.includes('href="styles.css?v=304"'),
+assert(home.includes('src="app.js?v=305"') && home.includes('href="styles.css?v=305"'),
   "A: asset pins — app.js v262 (unchanged this round) / styles v251 (Round 270) — →271: app.js now v263 / styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
@@ -237,7 +237,7 @@ try {
   {
     const r = await fetch(`http://127.0.0.1:${PORT}/`);
     const served = await r.text();
-    assert(r.status === 200 && served.includes('href="styles.css?v=304"') && served.includes("intro270-saying") && served.includes('src="/hf-hoodie-kameron272.jpg"') && served.includes(TT_URL) && !served.includes("hf-hoodie-nicholas218"),
+    assert(r.status === 200 && served.includes('href="styles.css?v=305"') && served.includes("intro270-saying") && served.includes('src="/hf-hoodie-kameron272.jpg"') && served.includes(TT_URL) && !served.includes("hf-hoodie-nicholas218"),
       "B: the served homepage carries the whole round — v251 pin (— →271: now the v252 pin), the rail saying, the Vintage hero, the TikTok link, and no Nicholas file — →272: the hero named there is the hoodie photo now");
     const ri = await fetch(`http://127.0.0.1:${PORT}/hf-hoodie-kameron272.jpg`);
     const ibody = Buffer.from(await ri.arrayBuffer());

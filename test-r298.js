@@ -66,8 +66,15 @@
    content inset by the pane's padding stack (16+14+22+2
    = 54px), and give #hfProduct215 200px of bottom padding
    so the last section always scrolls clear of the bar.
+   →305 (2026-12-03, Emil, "Move the bar into the page on
+   phones"): the fixed overlay still covered the Step 1
+   cards at the studio's opening position, so the bar is
+   back IN FLOW on phones — position:static at the pane
+   foot, no side insets, no bottom reserve. Section E below
+   asserts the R305 behavior; section F (desktop sticky)
+   is unchanged.
    E. PHONE (390×844), browse-mode studio: the bar is
-   fixed with the panel transform gone, pinned to the
+   in flow with the panel transform gone, seated at the
    viewport bottom at scroll top / mid / bottom; the
    Moment Pack section ends fully above the bar at max
    scroll; Cards + Crown only paints $64.99; the Review
@@ -76,9 +83,9 @@
    F. DESKTOP (1280×900): the bar is still the R293 sticky
    bar, visible on the build screen at $110.00.
    Fixture discipline (house standard): a COPY of the
-   newest nightly backup's DB in a throwaway DATA_DIR —
-   the backup itself is never the server's DB. The Dec 2
-   backup predates the real crowning, so the fixture
+   PINNED 2026-12-02 nightly backup's DB in a throwaway
+   DATA_DIR — the backup itself is never the server's DB.
+   The Dec 2 backup predates the real crowning, so the fixture
    crowns its own November. The video / AI pipeline stays
    off (HH_NO_* kill switches, blank keys). */
 
@@ -93,9 +100,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const NIGHTLY = path.join(ROOT, "..", "highlighthype-backups", "nightly");
-const night = fs.readdirSync(NIGHTLY).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop();
-const FIXTURE = path.join(NIGHTLY, night, "highlighthype.db");
-assert(fs.existsSync(FIXTURE), "fixture: nightly backup DB exists (" + night + ")");
+/* PINNED to the 2026-12-02 night (R305): the newest nightly
+   carries the real Dec 2 crowning, which broke this suite's
+   pre-crowning baselines from fixture drift (see AGENTS.md). */
+const FIXTURE = path.join(NIGHTLY, "2026-12-02", "highlighthype.db");
+assert(fs.existsSync(FIXTURE), "fixture: the 2026-12-02 nightly backup DB exists");
 
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "hh-r298-"));
 fs.copyFileSync(FIXTURE, path.join(DATA_DIR, "highlighthype.db"));
@@ -129,8 +138,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=304"'), "A: app.js pin is v298");
-  assert(home.includes('href="styles.css?v=304"'), "A: styles pin is v298");
+  assert(home.includes('src="app.js?v=305"'), "A: app.js pin is v298");
+  assert(home.includes('href="styles.css?v=305"'), "A: styles pin is v298");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("fame-row-hof298") && appSrc.includes('opts.fame297 ? " fame-row-hof298" : ""'), "A: fameRowHtml134 marks fame rows with fame-row-hof298 (fame297 rows only)");
   assert(appSrc.includes("fame-crownwrap298") && appSrc.includes("fame-crownline298"), "A: the separator wrap + the full-width crown line shipped in the row markup");
@@ -138,7 +147,7 @@ try {
   assert(cssSrc.includes(".fame-row-hof298 .fame-info h4{display:block;-webkit-line-clamp:none;overflow:visible}"), "A: the fame title clamp override shipped");
   assert(cssSrc.includes(".fame-row-hof298 .fame-info .crown-chip{display:inline-block;white-space:nowrap}"), "A: the fame crown chip is inline-block + nowrap");
   assert(cssSrc.includes(".fame-crownline298{display:none}") && cssSrc.includes(".fame-row-hof298 .fame-crownwrap298{display:none}") && cssSrc.includes(".fame-row-hof298 .fame-crownline298{display:block;grid-column:1/-1}"), "A: the ≤640px swap shipped — meta-line copy aside, full-width line shown");
-  assert(cssSrc.includes("body.hf-studio-open205 .panel.active{animation:none}") && cssSrc.includes(".hf-stickybar293{position:fixed;left:0;right:0;bottom:0;padding-left:54px;padding-right:54px}") && cssSrc.includes("#hfProduct215{padding-bottom:200px}"), "A: part 2 shipped — the ≤640px fixed bar, the retired panel animation, the build pane's bottom padding");
+  assert(cssSrc.includes("body.hf-studio-open205 .panel.active{animation:none}") && cssSrc.includes(".hf-stickybar293{position:static;padding-left:0;padding-right:0;box-shadow:none}") && cssSrc.indexOf(".hf-stickybar293{position:static") > cssSrc.indexOf(".hf-stickybar293{position:fixed") && cssSrc.includes("#hfProduct215{padding-bottom:16px}"), "A: part 2 as superseded by R305 — the retired panel animation stands, the ≤640px bar is back in flow (static, no insets, no shadow) after the R298 fixed rule, the bottom reserve is 16px");
 
   /* ---------- B. fixture sanity: no champion anywhere yet ---------- */
   const nov = await api298("GET", "/api/contest?period=2026-11");
@@ -256,7 +265,7 @@ try {
   assert(!!d71 && d71.chips.length === 0, "D (desktop): play 71's fame row has no crown chip");
   await ctxD.close();
 
-  /* ----- E. phone: the studio build page's fixed bar (390×844) ----- */
+  /* ----- E. phone: the studio build page's bar in flow (390×844, R305) ----- */
   const barGeom = (page) => page.evaluate(() => {
     const bar = document.querySelector(".hf-stickybar293");
     if (!bar) return null;
@@ -283,8 +292,8 @@ try {
   pageB.on("pageerror", (e) => console.log("  [pageerror:bar-phone]", String(e).slice(0, 200)));
   await openBrowse(pageB);
   const e0 = await barGeom(pageB);
-  assert(!!e0 && e0.pos === "fixed" && e0.panelTransform === "none", "E1 (phone): the bar is position:fixed and the studio panel carries no transform (pos \"" + (e0 && e0.pos) + "\", transform \"" + (e0 && e0.panelTransform) + "\")");
-  assert(!!e0 && Math.abs(e0.bottom - e0.vh) <= 3 && e0.left === 0 && e0.width === 390, "E1 (phone): on load the bar is pinned to the viewport bottom, full width (bottom " + (e0 && Math.round(e0.bottom)) + " vs viewport " + (e0 && e0.vh) + ", width " + (e0 && Math.round(e0.width)) + ")");
+  assert(!!e0 && e0.pos === "static" && e0.panelTransform === "none", "E1 (phone): the bar is in flow (position:static, R305) and the studio panel carries no transform (pos \"" + (e0 && e0.pos) + "\", transform \"" + (e0 && e0.panelTransform) + "\")");
+  assert(!!e0 && e0.top > e0.vh && e0.left > 0 && e0.width < 390, "E1 (phone): on load the bar sits at the pane foot below the fold, inside the pane column — nothing overlays the opening view (top " + (e0 && Math.round(e0.top)) + " vs viewport " + (e0 && e0.vh) + ", width " + (e0 && Math.round(e0.width)) + ")");
   assert(!!e0 && Math.round(e0.btnLeft) === 54 && Math.round(e0.btnW) === 282, "E1 (phone): the bar's content aligns to the pane column (button left " + (e0 && Math.round(e0.btnLeft)) + ", width " + (e0 && Math.round(e0.btnW)) + ")");
   assert(!!e0 && e0.subtotal === "$110.00", "E1 (phone): the bar opens on the hoodie Subtotal $110.00 — got \"" + (e0 && e0.subtotal) + "\"");
   await pageB.locator('#hfMpBuildMode292 [data-mp-mode292="cards"]').click();
@@ -294,16 +303,18 @@ try {
   const e1 = await barGeom(pageB);
   assert(!!e1 && e1.subtotal === "$64.99", "E2 (phone): Cards + Crown only paints the Subtotal $64.99 — got \"" + (e1 && e1.subtotal) + "\"");
   await pageB.mouse.move(195, 400);
-  await pageB.mouse.wheel(0, 1200);
+  await pageB.mouse.wheel(0, -12000); /* E2's clicks auto-scrolled to the MP section; start E3 from the top */
+  await sleep(450);
+  await pageB.mouse.wheel(0, 600);
   await sleep(450);
   const e2 = await barGeom(pageB);
-  assert(!!e2 && e2.scrollY > 600 && Math.abs(e2.bottom - e2.vh) <= 3, "E3 (phone): scrolled mid-page (scrollY " + (e2 && Math.round(e2.scrollY)) + ") the bar's bottom is still the viewport bottom (" + (e2 && Math.round(e2.bottom)) + " vs " + (e2 && e2.vh) + ")");
+  assert(!!e2 && e2.scrollY > 300 && e2.top > e2.vh, "E3 (phone): scrolled partway (scrollY " + (e2 && Math.round(e2.scrollY)) + ") the bar has NOT floated into view — it waits at the pane foot (top " + (e2 && Math.round(e2.top)) + " vs viewport " + (e2 && e2.vh) + ")");
   await pageB.mouse.wheel(0, 6000);
   await sleep(450);
   await pageB.mouse.wheel(0, 6000);
   await sleep(450);
   const e3 = await barGeom(pageB);
-  assert(!!e3 && Math.abs(e3.bottom - e3.vh) <= 3, "E4 (phone): at the very bottom the bar is still pinned (bottom " + (e3 && Math.round(e3.bottom)) + " vs " + (e3 && e3.vh) + ")");
+  assert(!!e3 && e3.top >= -2 && e3.bottom <= e3.vh + 2, "E4 (phone): at the very bottom the in-flow bar is fully in view (top " + (e3 && Math.round(e3.top)) + ", bottom " + (e3 && Math.round(e3.bottom)) + " vs " + (e3 && e3.vh) + ")");
   assert(!!e3 && e3.mpBottom !== null && e3.mpBottom <= e3.top + 2, "E4 (phone): at max scroll the Moment Pack section ends fully above the bar (section bottom " + (e3 && Math.round(e3.mpBottom)) + " ≤ bar top " + (e3 && Math.round(e3.top)) + ")");
   await pageB.evaluate(() => window.scrollTo(0, 0));
   await sleep(300);
