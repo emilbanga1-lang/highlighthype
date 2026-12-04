@@ -149,7 +149,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const md5 = (buf) => crypto.createHash("md5").update(buf).digest("hex");
 
 // ---------- A. statics + file identity ----------
-assert(home.includes('src="app.js?v=313"') && home.includes('href="styles.css?v=313"'), "A: asset pins — app.js v262 / styles v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=314"') && home.includes('href="styles.css?v=314"'), "A: asset pins — app.js v262 / styles v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 const FILMS = ["hero-film.mp4", "hero-film-mobile.mp4", "hero-film-lite.mp4", "hero-poster.jpg"];
 for (const f of FILMS) {
   const pub = fs.readFileSync(path.join(ROOT, "public", f));
