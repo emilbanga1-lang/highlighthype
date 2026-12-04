@@ -70,7 +70,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=314"') && home.includes('src="app.js?v=314"'), "A: asset pins — app.js v245 / styles v234 (Round 251) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('href="styles.css?v=315"') && home.includes('src="app.js?v=315"'), "A: asset pins — app.js v245 / styles v234 (Round 251) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 assert(css.includes("Round 251"), "A: styles.css carries the Round 251 marker note at the tile-media rules");
 
 // ---- B. statics: the fix's shape ----
@@ -102,12 +102,12 @@ const playVid = { id: 901, media_kind: "file", mime: "video/mp4", media_url: "/u
 sbC.__p = playVid;
 const gated = runC("fameThumbHtml(__p, { gate233: true })");
 assert(gated.includes('data-src233="/uploads/x901-stream.mp4"'), "C: the gated tile's data-src233 is the STREAM rendition, never the master");
-assert(gated.includes('poster="/uploads/poster-901.jpg"'), "C: the gated tile ships its poster attribute in the markup");
+assert(gated.includes('poster="/uploads/poster-901-640.jpg"'), "C: the gated tile ships its poster attribute in the markup — →315: a board tile's poster is the server's 640 derivative (posterVar315); the feed + play detail keep the full poster");
 assert(!gated.includes(" src=") && !gated.includes("autoplay") && gated.includes('preload="none"'), "C: the gated tile still renders with no src, no autoplay, preload=\"none\"");
 const noPoster = runC("fameThumbHtml({ id: 902, media_kind: 'file', mime: 'video/mp4', media_url: '/uploads/x902.mp4', stream_url: '', poster_url: '', sport: 'golf', title: 'T2' }, { gate233: true })");
 assert(!noPoster.includes('poster="') && noPoster.includes('data-src233="/uploads/x902.mp4"'), "C: a play with no poster on file gates exactly as before (no poster attribute, master in data-src233 only because it has no rendition)");
 const linkVid = runC("fameThumbHtml({ id: 903, media_kind: 'link_video', media_url: 'https://cdn.example/v.mp4', poster_url: '/uploads/poster-903.jpg', sport: 'soccer', title: 'T3' }, { gate233: true })");
-assert(linkVid.includes('poster="/uploads/poster-903.jpg"') && !linkVid.includes(" src="), "C: link_video tiles take the same poster-first gated form");
+assert(linkVid.includes('poster="/uploads/poster-903-640.jpg"') && !linkVid.includes(" src="), "C: link_video tiles take the same poster-first gated form — →315: the gated tile's poster is the 640 derivative, same as the file tile above");
 const legacy = runC("fameThumbHtml(__p, {})");
 assert(legacy.includes('src="/uploads/x901-stream.mp4"') && legacy.includes("autoplay"), "C: the legacy form is byte-for-byte the old behavior (rendition src + autoplay)");
 
