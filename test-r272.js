@@ -75,7 +75,7 @@ function jpegSize(buf) {
 }
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=306"') && home.includes('href="styles.css?v=306"'),
+assert(home.includes('src="app.js?v=307"') && home.includes('href="styles.css?v=307"'),
   "A: asset pins stand — app.js v263 / styles v252 (this round changes neither file) — →273: the pins still stand; Round 273 changed only the film version strings inside app.js — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const md5 = (p) => crypto.createHash("md5").update(fs.readFileSync(p)).digest("hex");
@@ -95,8 +95,8 @@ assert(home.includes('src="app.js?v=306"') && home.includes('href="styles.css?v=
     "A: the alt text describes the hoodie — Kameron Vintage Hype Frame hoodie, illustrated back print");
   assert(imgTag.includes('loading="lazy"') && imgTag.includes('decoding="async"'),
     "A: the img keeps its slot attributes — a straight src + alt swap, same element");
-  assert((home.match(/src="\/hf-hoodie-kameron272\.jpg"/g) || []).length === 1,
-    "A: the new asset is referenced exactly once in the homepage markup — the hero (the share metas use the full URL form)");
+  assert((home.match(/src="\/hf-hoodie-kameron272\.jpg"/g) || []).length === 2,
+    "A: the new asset is referenced in the homepage markup at the teaser hero — →302: the static desk Hype Frame card is a second legitimate use of the same photo (the share metas use the full URL form and do not match this relative-src count)");
   const sec = home.slice(home.indexOf('id="merchTeaser125"'), home.indexOf('id="hfHomeFilmOverlay210"'));
   assert(sec.includes("Your moment on a hoodie") && sec.includes('onclick="openHfStudio281()"'),
     "A: the section body is untouched — headline and CTA stand — →281: the CTA now opens the studio directly (openHfStudio281)");
@@ -178,6 +178,8 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: phoneUA });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "domcontentloaded" });
+    /* →307: the film opens through its door now, not on arrival. */
+    await page.evaluate(() => window.openIntro265());
     await page.waitForFunction(() => { const v = document.getElementById("introVideo265"); return v && !v.paused; }, { timeout: 30000 });
     await page.locator("#introWatch265").click();
     await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });

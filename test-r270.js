@@ -94,7 +94,7 @@ const SHOTS = process.env.HH_SHOTS270 || "/tmp/hh-r270-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=306"') && home.includes('href="styles.css?v=306"'),
+assert(home.includes('src="app.js?v=307"') && home.includes('href="styles.css?v=307"'),
   "A: asset pins — app.js v262 (unchanged this round) / styles v251 (Round 270) — →271: app.js now v263 / styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
@@ -104,7 +104,11 @@ assert(home.includes('src="app.js?v=306"') && home.includes('href="styles.css?v=
 
 // ---------- A1. the intro rail ----------
 {
-  const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeFeed265"'));
+  /* Slice bound corrected →307: since R302 the static desk
+     shell (#homeDesk302, with its own hoodie/card images)
+     sits between the overlay and the feed in index.html —
+     the overlay's own markup ends where the desk begins. */
+  const intro = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="homeDesk302"'));
   const bottom = intro.slice(intro.indexOf("intro265-bottom"));
   assert(bottom.includes('class="intro265-bottom intro270-rail"'),
     "A1: the rail is the intro's bottom element, carrying the intro265-bottom class plus the intro270-rail marker — →271: the R269 fade hook it once carried is retired; the classes are now just the rail's styling hooks");
@@ -237,7 +241,7 @@ try {
   {
     const r = await fetch(`http://127.0.0.1:${PORT}/`);
     const served = await r.text();
-    assert(r.status === 200 && served.includes('href="styles.css?v=306"') && served.includes("intro270-saying") && served.includes('src="/hf-hoodie-kameron272.jpg"') && served.includes(TT_URL) && !served.includes("hf-hoodie-nicholas218"),
+    assert(r.status === 200 && served.includes('href="styles.css?v=307"') && served.includes("intro270-saying") && served.includes('src="/hf-hoodie-kameron272.jpg"') && served.includes(TT_URL) && !served.includes("hf-hoodie-nicholas218"),
       "B: the served homepage carries the whole round — v251 pin (— →271: now the v252 pin), the rail saying, the Vintage hero, the TikTok link, and no Nicholas file — →272: the hero named there is the hoodie photo now");
     const ri = await fetch(`http://127.0.0.1:${PORT}/hf-hoodie-kameron272.jpg`);
     const ibody = Buffer.from(await ri.arrayBuffer());
@@ -263,7 +267,9 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: phoneUA });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
+    /* →307: the film opens through its door now, not on arrival. */
+    await page.evaluate(() => window.openIntro265());
+    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 10000 });
     await page.waitForFunction(() => { const v = document.getElementById("introVideo265"); return v && !v.paused; }, { timeout: 30000 });
     await page.mouse.move(120, 300); await page.mouse.move(210, 430);
     await page.waitForTimeout(350);
@@ -318,7 +324,8 @@ try {
     const dctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const dp = await dctx.newPage();
     await dp.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await dp.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
+    await dp.evaluate(() => window.openIntro265());
+    await dp.waitForSelector("#homeIntro265:not([hidden])", { timeout: 10000 });
     await dp.mouse.move(300, 300); await dp.waitForTimeout(300);
     const dm = await dp.evaluate(() => {
       const rail = document.querySelector(".intro265-bottom");

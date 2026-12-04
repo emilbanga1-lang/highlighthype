@@ -81,7 +81,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const md5 = (buf) => crypto.createHash("md5").update(buf).digest("hex");
 
 // ---------- A. statics + file identity ----------
-assert(home.includes('src="app.js?v=306"') && home.includes('href="styles.css?v=306"'),
+assert(home.includes('src="app.js?v=307"') && home.includes('href="styles.css?v=307"'),
   "A: asset pins stand — app.js v263 / styles v252 (Round 271); Round 273 moves only the film version — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 const FILMS = ["hero-film.mp4", "hero-film-mobile.mp4", "hero-film-lite.mp4", "hero-poster.jpg"];
 for (const f of FILMS) {
@@ -192,8 +192,13 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: phoneUA });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    assert(true, "C: the intro shows on arrival (R267 every-visit, against the V8.2 film)");
+    /* →307: the film opens through its door now, not on arrival. */
+    await page.waitForTimeout(1000);
+    const arr273 = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
+    assert(arr273 === false, "C: →307 — the intro does not show on arrival");
+    await page.evaluate(() => window.openIntro265());
+    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 10000 });
+    assert(true, "C: opened on demand, the intro loads the V8.2 film");
     await page.waitForFunction(() => { const v = document.getElementById("introVideo265"); return v && v.readyState >= 2 && v.duration > 0; }, { timeout: 30000 });
     const pv = await page.evaluate(() => {
       const v = document.getElementById("introVideo265");

@@ -13,8 +13,13 @@
    (4) HERO CAROUSEL: the desktop hero is the approved
        Overtime-style mock — Kameron's video (~9s) -> his
        poster (~5s) -> the Hype Frame hoodie photo (~5s),
-       side arrows, progress dots, a pause button; slide 2's
-       button lands on the Hall of Fame card.
+       side arrows, progress dots, a pause button.
+   Round 307 (2026-12-03, Emil) changed the lineup: the
+   poster/champion slide is out ("the still image is
+   boring"), slide 2 is the hoodie brought into frame
+   (zoomed), slide 3 is the Moment Pack fan; the crown
+   shows in the leaderboard card's Hall of Fame tab. The
+   B-section assertions below follow the R307 lineup.
    The fixture night is PINNED to 2026-12-02 (test-r299). */
 import fs from "node:fs";
 import os from "node:os";
@@ -57,14 +62,15 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=306"'), "A: app.js pin is v306");
-  assert(home.includes('href="styles.css?v=306"'), "A: styles pin is v306");
+  assert(home.includes('src="app.js?v=307"'), "A: app.js pin is v306");
+  assert(home.includes('href="styles.css?v=307"'), "A: styles pin is v306");
   assert(home.includes('id="feedNext306"') && home.includes('id="feedPrev306"'), "A: the feed arrow buttons shipped in the feed markup");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("(100dvh - 256px) * 0.709") && cssSrc.indexOf("(100dvh - 256px) * 0.709") > cssSrc.indexOf("(100dvh - 320px) * 0.709"), "A: the R306 stage-cap override ships after the R304 rule");
   assert(cssSrc.includes(".feed306-nav{display:none}") && cssSrc.includes(".hd306-track{position:absolute;inset:0;display:flex"), "A: the feed nav default + the carousel track rules shipped");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
-  assert(appSrc.includes("window.feedStep306") && appSrc.includes("userActivation") && appSrc.includes("window.hd306GoFame"), "A: feedStep306, the activation sound rule and hd306GoFame shipped");
+  assert(appSrc.includes("window.feedStep306") && appSrc.includes("userActivation") && appSrc.includes("hd307-fan") && appSrc.includes("mpStorePick289()"), "A: feedStep306, the activation sound rule and the R307 cards fan shipped");
+  assert(cssSrc.includes(".hd307-zoom{transform:scale(1.48)"), "A: the R307 hoodie zoom rule shipped");
 
   /* ---------- Chromium ---------- */
   const pw = await import("/home/hatch/workspace/.pwtest/node_modules/playwright-core/index.mjs");
@@ -90,17 +96,18 @@ try {
     return { track: !!track, n: slides.length, transform: track ? track.style.transform : "",
       video: !!v, videoSrc: v ? (v.getAttribute("src") || "") : "", videoMuted: v ? v.muted : null,
       s2: slides[1] ? slides[1].textContent.replace(/\s+/g, " ") : "",
+      s2zoom: slides[1] ? !!slides[1].querySelector("img.hd307-zoom") : false,
       s3: slides[2] ? slides[2].textContent.replace(/\s+/g, " ") : "",
+      fan: slides[2] ? slides[2].querySelectorAll(".hd307-fan img").length : 0,
       dots: document.querySelectorAll("#hd302Hero .hd306-dot").length,
       pause: !!document.querySelector("#hd306Pause") };
   });
   assert(hero0.track && hero0.n === 3, "B1: the hero is a 3-slide carousel track (got " + hero0.n + " slides)");
   assert(hero0.video && hero0.videoSrc.length > 0 && hero0.videoMuted === true, "B1: slide 1 is the featured play's video, muted (the carousel is scenery until clicked)");
-  /* The pinned fixture predates the crowning, so slide 2 is
-     the generic race slide here; the champion form is
-     asserted in B5 after crowning via the API. */
-  assert(/Hype of the Month/i.test(hero0.s2) && /race is on/i.test(hero0.s2), "B1: slide 2 is the Hype of the Month slide (uncrowned fixture) (\"" + hero0.s2.slice(0, 80) + "\")");
-  assert(/On a Hoodie/i.test(hero0.s3) && /Explore Hype Frame/i.test(hero0.s3), "B1: slide 3 is the Hype Frame slide");
+  /* Round 307 lineup: slide 2 is the hoodie (zoomed into
+     frame), slide 3 is the Moment Pack fan. */
+  assert(/On a Hoodie/i.test(hero0.s2) && /Explore Hype Frame/i.test(hero0.s2) && hero0.s2zoom, "B1: slide 2 is the Hype Frame hoodie slide, its photo zoomed into frame");
+  assert(/As a Card/i.test(hero0.s3) && /Moment Pack/i.test(hero0.s3) && hero0.fan === 5, "B1: slide 3 is the Moment Pack slide with the five-piece fan (4 designs + Crown), got " + hero0.fan + " fan images");
   assert(hero0.dots === 3 && hero0.pause, "B1: three progress dots + the pause button are in place");
   /* rotation: the video slide holds ~9s, then swipes */
   await pageB.waitForFunction(() => { const t = document.querySelector("#hd306Track"); return t && t.style.transform.includes("-100%"); }, null, { timeout: 16000 }).catch(() => {});
@@ -117,27 +124,34 @@ try {
   const heroT3 = await pageB.evaluate(() => document.querySelector("#hd306Track").style.transform);
   assert(heroT3.includes("-200%"), "B3: paused, the carousel holds slide 3 past its 5s hold (transform \"" + heroT3 + "\")");
   await pageB.click("#hd306Pause");
-  /* slide 2's button lands on the Hall of Fame card */
+  /* slide 2's button opens the Hype Frame studio */
   await pageB.evaluate(() => window.hd306Go(1));
   await sleep(300);
   await pageB.click("#hd302Hero .hd306-slide:nth-child(2) .hd306-ghost");
-  await sleep(700);
-  const fame = await pageB.evaluate(() => {
-    const tabs = [...document.querySelectorAll("#hd302Lb .hd302-lb-tab")];
-    const fameTab = tabs.find((t) => /hall of fame/i.test(t.textContent || ""));
-    return { fameOn: !!fameTab && fameTab.classList.contains("on") };
-  });
-  assert(fame.fameOn, "B4: slide 2's button lands on the leaderboard card with the Hall of Fame tab active");
+  await pageB.waitForFunction(() => { const i = document.querySelector("#hfGarmentImg206"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {});
+  const studioB4 = await pageB.evaluate(() => !!document.querySelector("#hfGarmentImg206"));
+  assert(studioB4, "B4: slide 2's button opens the Hype Frame studio");
 
-  /* ---------- B5. crowned: slide 2 becomes the championship ---------- */
+  /* ---------- B5. crowned: the lineup holds; the crown lives in the card ---------- */
   const crownRes = await fetch(BASE + "/api/contest/winner", { method: "POST", headers: { "content-type": "application/json", "x-owner-token": OWNER }, body: JSON.stringify({ highlightId: 75, period: "2026-11" }) });
   assert(crownRes.status === 200, "B5: the owner crowning of play 75 for 2026-11 succeeded (status " + crownRes.status + ")");
   await openDesk(pageB);
   const heroC = await pageB.evaluate(() => {
+    const hero = document.querySelector("#hd302Hero");
     const slides = [...document.querySelectorAll("#hd302Hero .hd306-slide")];
-    return { s2: slides[1] ? slides[1].textContent.replace(/\s+/g, " ") : "" };
+    return { heroText: hero ? hero.textContent.replace(/\s+/g, " ") : "",
+      s2: slides[1] ? slides[1].textContent.replace(/\s+/g, " ") : "",
+      s3fan: slides[2] ? slides[2].querySelectorAll(".hd307-fan img").length : 0 };
   });
-  assert(/takes/i.test(heroC.s2) && /crown/i.test(heroC.s2) && /November/i.test(heroC.s2), "B5: crowned, slide 2 is the championship slide for November (\"" + heroC.s2.slice(0, 90) + "\")");
+  assert(/On a Hoodie/i.test(heroC.s2) && heroC.s3fan === 5 && !/takes the crown/i.test(heroC.heroText), "B5: crowned or not, the hero lineup is unchanged — no championship slide (R307)");
+  await pageB.evaluate(() => {
+    const tabs = [...document.querySelectorAll("#hd302Lb .hd302-lb-tab")];
+    const fameTab = tabs.find((t) => /hall of fame/i.test(t.textContent || ""));
+    if (fameTab) fameTab.click();
+  });
+  await sleep(600);
+  const fameRows = await pageB.evaluate(() => [...document.querySelectorAll("#hd302Lb .hd302-row")].map((r) => r.textContent.replace(/\s+/g, " ")).join(" | "));
+  assert(/Kameron/i.test(fameRows), "B5: the crown shows in the leaderboard card's Hall of Fame tab instead (\"" + fameRows.slice(0, 90) + "\")");
 
   /* ---------- C. the studio stage, bigger (desktop) ---------- */
   await openDesk(pageB);

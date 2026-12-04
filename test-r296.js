@@ -37,7 +37,7 @@
    to This Month and the rows show all three December
    entries.
    Fixture discipline (house standard): a COPY of the
-   newest nightly backup's DB in a throwaway DATA_DIR —
+   PINNED 2026-12-02 nightly backup's DB in a throwaway DATA_DIR —
    the backup itself is never the server's DB. The Dec 2
    backup predates the real crowning, so the fixture
    crowns its own November. The video / AI pipeline stays
@@ -54,9 +54,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const NIGHTLY = path.join(ROOT, "..", "highlighthype-backups", "nightly");
-const night = fs.readdirSync(NIGHTLY).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop();
-const FIXTURE = path.join(NIGHTLY, night, "highlighthype.db");
-assert(fs.existsSync(FIXTURE), "fixture: nightly backup DB exists (" + night + ")");
+/* Fixture PINNED to the 2026-12-02 night (→307 repair,
+   the test-r299 convention): the suite's baseline is the
+   PRE-crowning state, and the real Dec 2 crowning lives
+   in the Dec 3 backup — an unpinned "newest nightly"
+   drifts under the suite. */
+const FIXTURE = path.join(NIGHTLY, "2026-12-02", "highlighthype.db");
+assert(fs.existsSync(FIXTURE), "fixture: the 2026-12-02 nightly backup DB exists");
 
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "hh-r296-"));
 fs.copyFileSync(FIXTURE, path.join(DATA_DIR, "highlighthype.db"));
@@ -90,8 +94,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=306"'), "A: app.js pin is v296");
-  assert(home.includes('href="styles.css?v=306"'), "A: styles pin is v296");
+  assert(home.includes('src="app.js?v=307"'), "A: app.js pin is v296");
+  assert(home.includes('href="styles.css?v=307"'), "A: styles pin is v296");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("entries296.length < 3 && champion296") && appSrc.includes('homeLbTab230 = "fame"'), "A: applyDefaultView carries the R296 conditional (thin month + a crowned champion → fame default)");
   assert(appSrc.includes('c.kind === "monthly"') && appSrc.includes("Array.isArray(h.crowns)"), "A: the champion check reads monthly crowns off the plays payload");
