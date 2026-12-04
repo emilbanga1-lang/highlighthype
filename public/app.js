@@ -8891,6 +8891,10 @@ function closeIntro265() {
   try { if (v) v.pause(); } catch (e) { /* already still */ }
   ov.hidden = true;
   try { if (typeof document !== "undefined" && document.body) document.body.classList.remove("intro-open265"); } catch (e) { /* the overlay is hidden either way */ }
+  /* Round 306: the desktop hero carousel's rotation starts
+     when the film closes — this is the moment the homepage
+     is actually revealed. */
+  try { if (typeof hd306Start === "function") hd306Start(); } catch (e) { /* the hero stands static without it */ }
 }
 window.openIntro265 = openIntro265;
 window.closeIntro265 = closeIntro265;
@@ -14093,6 +14097,21 @@ window.openFeed189 = (ids, startId, battle) => {
      before the first slide starts; the opening activation
      then applies it to every rendered video. */
   feed194.sound = feedSoundPref194();
+  /* Round 306 (2026-12-03, Emil): "When you click on a video
+     shouldn't the sound auto play?" A click into the feed IS
+     the gesture browsers require for unmuted playback, so an
+     open carrying live user activation starts WITH sound —
+     and the choice is saved like the toggle's own, so it
+     sticks. A programmatic open (a deep link, no gesture)
+     keeps the saved preference exactly as Round 194 left it,
+     and the top-bar toggle still mutes within the feed. */
+  try {
+    const ua306 = typeof navigator !== "undefined" ? navigator.userActivation : null;
+    if (ua306 && ua306.isActive && !feed194.sound) {
+      feed194.sound = true;
+      try { if (typeof hhStorageSet === "function") hhStorageSet("hhFeedSound", "on"); } catch (e) { /* persistence is best-effort */ }
+    }
+  } catch (e) { /* no activation signal — the preference stands */ }
   feedSyncSoundBtn194();
   wrap.hidden = false;
   feed189.open = true;
@@ -14163,6 +14182,39 @@ window.closeFeed189 = () => {
   feed189.index = -1;
   try { if (typeof document !== "undefined" && document.body && document.body.classList) document.body.classList.remove("feed-open189"); } catch (e) {}
 };
+/* Round 306 (2026-12-03, Emil): desktop feed navigation —
+   the up/down arrows from his YouTube Shorts photo, fixed at
+   the right edge of the feed, plus the arrow keys. A step
+   scrolls the track to the slide and the settle pass
+   (feedActivate189) does the rest, exactly as a swipe does.
+   The buttons are desktop-only in styles.css; phones keep
+   the swipe. */
+window.feedStep306 = (dir) => {
+  if (!feed189.open) return;
+  const track = typeof $ === "function" ? $("#feedTrack189") : null;
+  if (!track) return;
+  const slides = feedSlides193();
+  if (!slides.length) return;
+  /* Step from the slide the track is actually nearest — a
+     step taken mid-animation goes to the next slide from
+     there instead of being swallowed by the running scroll. */
+  const h = track.clientHeight || 0;
+  const at = h ? Math.round(track.scrollTop / h) : feed189.index;
+  const next = Math.min(Math.max(at + (Number(dir) || 0), 0), slides.length - 1);
+  if (next === at && next === feed189.index) return;
+  try { track.scrollTo({ top: next * h, behavior: "smooth" }); }
+  catch (e) { try { track.scrollTop = next * h; } catch (e2) { /* the swipe still works */ } }
+};
+try {
+  document.addEventListener("keydown", (ev) => {
+    if (!feed189.open || !ev) return;
+    if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+    const t = ev.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    ev.preventDefault();
+    window.feedStep306(ev.key === "ArrowDown" ? 1 : -1);
+  });
+} catch (e) { /* the keys are a courtesy — the buttons carry the feature */ }
 /* The feed's top tabs and the end card's Leaderboard button:
    leave the feed, land on the named board. The Leaderboard
    lives on the Month tab (setMonthSub pins the This Month
@@ -15875,16 +15927,159 @@ function hd302Featured() {
   const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
   return plays.length ? plays[0] : null;
 }
+function hd306CrownLabel(h) {
+  const crowns = (h && Array.isArray(h.crowns)) ? h.crowns.filter((c) => c && c.kind === "monthly") : [];
+  for (const c of crowns) {
+    const m = String(c.title || "").match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/i);
+    if (m) return { month: m[1], year: m[2] };
+  }
+  return null;
+}
 function hd302HeroHtml(h) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
-  const media = poster ? `<img class="hd302-hero-img" src="${esc(poster)}" alt="" fetchpriority="high" decoding="async">` : homePosterMedia230(h);
-  return `${media}<div class="hd302-hero-scrim" aria-hidden="true"></div>
+  const champ = typeof hd302Champion === "function" ? hd302Champion() : null;
+  const isChamp = !!(champ && h && champ.id === h.id);
+  const crown = isChamp ? hd306CrownLabel(h) : null;
+  const src = typeof playSrc192 === "function" ? playSrc192(h) : "";
+  const playable = !!(src && h && h.media_kind === "file");
+  const still = poster ? `<img class="hd302-hero-img" src="${esc(poster)}" alt="" decoding="async">` : homePosterMedia230(h);
+  const media1 = playable
+    ? `<video class="hd302-hero-img hd306-video" src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted loop playsinline preload="metadata" aria-label="${esc(firstNameOf(h))} — ${esc(shortTitle(h.title))}"></video>`
+    : (poster ? `<img class="hd302-hero-img" src="${esc(poster)}" alt="" fetchpriority="high" decoding="async">` : homePosterMedia230(h));
+  const slide1 = `<section class="hd306-slide">${media1}<div class="hd302-hero-scrim" aria-hidden="true"></div>
     <div class="hd302-hero-body">
       <h2 class="hd302-hero-title">Your Moment.<br><span class="gold">Your Hype.</span></h2>
       <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
       <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Play featured highlight</button>
     </div>
-    <p class="hd302-hero-cap">${esc(firstNameOf(h))} · ${esc(shortTitle(h.title))}</p>`;
+    <p class="hd302-hero-cap">${esc(firstNameOf(h))} · ${esc(shortTitle(h.title))}</p></section>`;
+  const slide2 = isChamp
+    ? `<section class="hd306-slide">${still}<div class="hd302-hero-scrim" aria-hidden="true"></div>
+    <div class="hd302-hero-body">
+      <p class="hd306-kicker">Hype of the Month${crown ? ` · ${esc(crown.month)} ${esc(crown.year)}` : ""}</p>
+      <h2 class="hd302-hero-title">${esc(firstNameOf(h))} takes<br><span class="gold">the crown</span></h2>
+      <p class="hd302-hero-sub">${crown ? `${esc(crown.month)}'s champion — ` : "Champion — "}now in the Hall of Fame.</p>
+      <button type="button" class="hd302-hero-btn hd306-ghost" onclick="hd306GoFame()">See the leaderboard</button>
+    </div></section>`
+    : `<section class="hd306-slide">${still}<div class="hd302-hero-scrim" aria-hidden="true"></div>
+    <div class="hd302-hero-body">
+      <p class="hd306-kicker">Hype of the Month</p>
+      <h2 class="hd302-hero-title">This month's<br><span class="gold">race is on</span></h2>
+      <p class="hd302-hero-sub">Every vote counts — help pick this month's champion.</p>
+      <button type="button" class="hd302-hero-btn hd306-ghost" onclick="hd306GoFame()">See the leaderboard</button>
+    </div></section>`;
+  const slide3 = `<section class="hd306-slide"><img class="hd302-hero-img" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie" decoding="async"><div class="hd302-hero-scrim" aria-hidden="true"></div>
+    <div class="hd302-hero-body">
+      <p class="hd306-kicker">Hype Frame</p>
+      <h2 class="hd302-hero-title">Your Play.<br><span class="gold">On a Hoodie.</span></h2>
+      <p class="hd302-hero-sub">Made to order — your moment, illustrated, with an embroidered crest.</p>
+      <button type="button" class="hd302-hero-btn hd306-ghost" onclick="openHfStudio281()">Explore Hype Frame</button>
+    </div></section>`;
+  return `<div class="hd306-track" id="hd306Track">${slide1}${slide2}${slide3}</div>
+    <button type="button" class="hd306-arrow hd306-prev" onclick="hd306Step(-1)" aria-label="Previous slide"><svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9.5 1.5 L2 9 L9.5 16.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="hd306-arrow hd306-next" onclick="hd306Step(1)" aria-label="Next slide"><svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M1.5 1.5 L9 9 L1.5 16.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="hd306-dots">${[0, 1, 2].map((i) => `<button type="button" class="hd306-dot" onclick="hd306Go(${i})" aria-label="Go to slide ${i + 1}"><span class="hd306-fill"></span></button>`).join("")}</div>
+    <button type="button" class="hd306-pause" id="hd306Pause" onclick="hd306TogglePause()" aria-label="Pause the hero rotation"><svg class="hd306-ic-pause" width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="1" width="3.4" height="11" rx="1" fill="currentColor"/><rect x="7.6" y="1" width="3.4" height="11" rx="1" fill="currentColor"/></svg><svg class="hd306-ic-play" width="12" height="13" viewBox="0 0 12 14" aria-hidden="true" hidden><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg></button>`;
+}
+/* ---------------- Round 306 (2026-12-03, Emil): the desktop
+   hero carousel controller — the Overtime pattern from the
+   approved mock. The video slide holds ~9s, each still ~5s,
+   then it loops. The rotation holds while the intro film is
+   open (the film plays first on arrival; closeIntro265
+   restarts the carousel at the reveal) and while the hero
+   is scrolled out of view or the tab is hidden. A re-render
+   of the desk homepage restarts it from slide 1. ---------- */
+const hd306 = { idx: 0, timer: null, paused: false, deadline: 0, remaining: 9000, visible: true, obs: null, visBound: false, DUR: [9000, 5000, 5000] };
+function hd306Els() {
+  const hero = document.getElementById("hd302Hero");
+  if (!hero) return null;
+  const track = hero.querySelector(".hd306-track");
+  if (!track) return null;
+  return { hero, track, video: hero.querySelector(".hd306-video"), dots: [...hero.querySelectorAll(".hd306-dot")], pause: hero.querySelector(".hd306-pause") };
+}
+function hd306Blocked() {
+  const ov = document.getElementById("homeIntro265");
+  if (ov && !ov.hidden) return true;
+  try { if (typeof document !== "undefined" && document.hidden) return true; } catch (e) { /* visibility is a courtesy */ }
+  return false;
+}
+function hd306Paint() {
+  const e = hd306Els(); if (!e) return;
+  e.track.style.transform = `translateX(${-hd306.idx * 100}%)`;
+  e.dots.forEach((d, i) => {
+    d.classList.toggle("on", i === hd306.idx);
+    const f = d.querySelector(".hd306-fill");
+    if (f) {
+      f.style.transition = "none";
+      f.style.width = i === hd306.idx && hd306.paused ? "100%" : "0%";
+      if (i === hd306.idx && !hd306.paused) { void f.offsetWidth; f.style.transition = `width ${hd306.remaining}ms linear`; f.style.width = "100%"; }
+    }
+  });
+  if (e.pause) {
+    const ip = e.pause.querySelector(".hd306-ic-pause"), il = e.pause.querySelector(".hd306-ic-play");
+    if (ip) ip.hidden = hd306.paused;
+    if (il) il.hidden = !hd306.paused;
+    e.pause.setAttribute("aria-label", hd306.paused ? "Play the hero rotation" : "Pause the hero rotation");
+  }
+  if (e.video) {
+    if (hd306.idx === 0 && !hd306.paused && hd306.visible && !hd306Blocked()) { const p = e.video.play(); if (p && p.catch) p.catch(() => {}); }
+    else { try { e.video.pause(); } catch (err) { /* a still hero is a fine hero */ } }
+  }
+}
+function hd306Arm(ms) {
+  if (hd306.timer) clearTimeout(hd306.timer);
+  hd306.timer = null;
+  hd306.remaining = ms;
+  hd306.deadline = Date.now() + ms;
+  if (!hd306.paused) {
+    hd306.timer = setTimeout(() => {
+      if (hd306Blocked() || !hd306.visible) { hd306Arm(hd306.DUR[hd306.idx]); return; }
+      hd306Go((hd306.idx + 1) % 3);
+    }, ms);
+  }
+  hd306Paint();
+}
+window.hd306Go = (n) => { hd306.idx = Math.min(Math.max(Number(n) || 0, 0), 2); hd306Arm(hd306.DUR[hd306.idx]); };
+window.hd306Step = (dir) => { hd306Go((hd306.idx + (Number(dir) || 0) + 3) % 3); };
+window.hd306TogglePause = () => {
+  hd306.paused = !hd306.paused;
+  if (hd306.paused) {
+    if (hd306.timer) clearTimeout(hd306.timer);
+    hd306.timer = null;
+    hd306.remaining = Math.max(600, hd306.deadline - Date.now());
+    hd306Paint();
+  } else hd306Arm(hd306.remaining);
+};
+window.hd306GoFame = () => {
+  try { hd302SetTab("fame"); } catch (e) { /* the card stands */ }
+  try { hd302SetFull(true); } catch (e) { /* the card stands */ }
+  try { const lb = document.getElementById("hd302Lb"); if (lb && typeof lb.scrollIntoView === "function") lb.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* scrolling is a courtesy */ }
+};
+function hd306Start() {
+  const e = hd306Els(); if (!e) return;
+  hd306.idx = 0;
+  hd306.paused = false;
+  if (!hd306.obs && typeof IntersectionObserver === "function") {
+    hd306.obs = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        const vis = !!en.isIntersecting;
+        if (vis === hd306.visible) continue;
+        hd306.visible = vis;
+        if (!vis) {
+          if (hd306.timer) { clearTimeout(hd306.timer); hd306.timer = null; }
+          hd306.remaining = Math.max(600, hd306.deadline - Date.now());
+          const v = hd306Els();
+          if (v && v.video) { try { v.video.pause(); } catch (err) { /* already still */ } }
+        } else if (!hd306.paused) hd306Arm(hd306.remaining);
+      }
+    }, { threshold: 0.25 });
+    hd306.obs.observe(e.hero);
+  }
+  if (!hd306.visBound) {
+    hd306.visBound = true;
+    try { document.addEventListener("visibilitychange", () => { if (!document.hidden) hd306Paint(); }); } catch (e) { /* a courtesy listener */ }
+  }
+  hd306Arm(hd306.DUR[0]);
 }
 /* The desk rows' play tap: the Round 243 contract (the
    leaderboard supplies its OWN ordered ids) on the desk
@@ -15985,6 +16180,8 @@ function renderHomeDesk302() {
   const featured = hd302Featured();
   const heroEl = document.getElementById("hd302Hero");
   if (heroEl) heroEl.innerHTML = featured ? hd302HeroHtml(featured) : "";
+  /* Round 306: every desk render restarts the hero carousel. */
+  try { if (featured && typeof hd306Start === "function") hd306Start(); } catch (e) { /* the hero stands static without it */ }
   const lbEl = document.getElementById("hd302Lb");
   if (lbEl) lbEl.innerHTML = hd302LbHtml();
   const tiles = hd302WatchPlays(featured);

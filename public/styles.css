@@ -5760,3 +5760,49 @@ body.page-battles304 #deck.view-home{display:block}
   .hf-stickybar293{position:static;padding-left:0;padding-right:0;box-shadow:none}
   #hfProduct215{padding-bottom:16px}
 }
+
+/* ================================================================
+ Round 306 (2026-12-03, Emil — all four desktop items as one
+ round):
+ (1) FEED ARROWS: the Shorts-style up/down buttons from his
+     photo, fixed at the right edge of the feed player on
+     desktop (feedStep306 in app.js; the arrow keys step too).
+     They sit mid-height — the slide's own icon rail owns the
+     bottom-right corner. Phones keep the swipe.
+ (2) STUDIO HOODIE, BIGGER: Round 304's height cap used a
+     320px allowance and left the garment at 340px wide on his
+     800px-tall laptop. The allowance drops to 256px — the
+     stage's measured top sits ~248px down the page — so the
+     garment takes the screen's full height to the fold:
+     ~386px wide at 800px tall, bottom edge just above the
+     fold, nothing cut off. The column width still caps it on
+     taller screens.
+ (3) (app.js only — a click into the feed starts its sound.)
+ (4) HERO CAROUSEL: the desktop hero becomes the Overtime-
+     style carousel from the approved mock — Kameron's video,
+     then his poster, then the Hype Frame hoodie photo,
+     auto-swiping with side arrows, progress dots and a pause
+     button (top-right — the caption owns the bottom-right).
+     The hd302 hero's own classes carry the slides' insides.
+ ================================================================ */
+.feed306-nav{display:none}
+@media (min-width:1024px){
+ .feed306-nav{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:6}
+ .feed306-btn{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(12,12,12,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+ .feed306-btn:hover{background:rgba(12,12,12,.88)}
+ #hfProduct215 .hf-v2-prev256 .hf-garment-stage206{width:min(100%, calc((100dvh - 256px) * 0.709))}
+ .hd306-track{position:absolute;inset:0;display:flex;transition:transform .7s cubic-bezier(.22,.8,.24,1)}
+ .hd306-slide{position:relative;min-width:100%;height:100%;overflow:hidden;background:#000}
+ .hd306-kicker{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin:0 0 8px}
+ .hd302-hero-btn.hd306-ghost{background:rgba(10,10,10,.55);color:#fff;border:1px solid rgba(255,255,255,.45)}
+ .hd306-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,10,10,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;padding:0}
+ .hd306-arrow:hover{background:rgba(10,10,10,.85)}
+ .hd306-prev{left:14px}
+ .hd306-next{right:14px}
+ .hd306-dots{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:7px;z-index:5}
+ .hd306-dot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.35);border:0;padding:0;cursor:pointer;position:relative;overflow:hidden;transition:width .3s}
+ .hd306-dot.on{width:30px;background:rgba(255,255,255,.3)}
+ .hd306-fill{position:absolute;inset:0;width:0;background:#fff;border-radius:99px}
+ .hd306-pause{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,10,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;padding:0}
+ .hd306-pause:hover{background:rgba(10,10,10,.85)}
+}
