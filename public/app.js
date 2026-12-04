@@ -10262,7 +10262,7 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      itself rides loadData's completion below — the same
      post-data moment the Round 91 /?view=battles deep link
      makes its switch, so the first deal has a pool. */
-  else if (bootPath === "/battles") { bootPathTarget = true; }
+  else if (bootPath === "/battles") { document.body.classList.add("page-battles304"); bootPathTarget = true; }
   if (bootPathTarget) bootHashTarget = true;
   if (bootPath === "/" && new URLSearchParams(location.search).get("view") === "all") { switchView("all"); bootHashTarget = true; /* Round 82 (2026-11-09, Emil's pick): Watch Highlights opens at the TOP like the homepage — hero playing as normal, All Hypes preselected below. The Round 77 board jump and Round 80 hero pause are retired at his direction. */ }
   const am = location.hash.match(/^#athlete-(.+)$/);
@@ -16167,6 +16167,23 @@ window.homeOpenPlay232 = (id) => {
    "month"). Fully guarded — a landing hiccup must never
    break the boot or the feed close that precedes it. */
 function homeLbLanding232(tab) {
+  /* Round 304 (2026-12-03, Emil): on the desktop homepage the
+     Round 302 card IS the leaderboard — the section the landing
+     below paints and scrolls to is display:none there, so the
+     nav's Leaderboard door did nothing. Land on the card
+     instead: its tab set, its full list expanded, the card
+     scrolled into view. Below desktop width the card is hidden
+     and the section landing stands. */
+  try {
+    const deskLb304 = document.getElementById("hd302Lb");
+    if (deskLb304 && document.body.classList.contains("desk-home302") && getComputedStyle(deskLb304).display !== "none" && typeof hd302SetTab === "function") {
+      hd302SetTab(tab === "fame" ? "fame" : "month");
+      if (typeof hd302SetFull === "function") hd302SetFull(true);
+      const goDesk304 = () => { try { deskLb304.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { /* scrolling is a courtesy */ } };
+      if (typeof setTimeout === "function") setTimeout(goDesk304, 60); else goDesk304();
+      return;
+    }
+  } catch (e) { /* the section landing below stands */ }
   try { homeLbTab230 = tab === "fame" ? "fame" : "month"; } catch (e) { /* the R230 tab state is not initialized in this context — the default tab stands */ }
   /* Round 240: a landing is a FULL-board landing — the fame /
      month links and the section's own "View full leaderboard"
