@@ -10298,7 +10298,7 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      storm; every explicit target above disqualifies the load. */
   if (typeof hhPlainHomeLoad261 === "function" && hhPlainHomeLoad261(bootPath, bootPathTarget)) hhArmTopGuard261();
   syncFilterUI();
-  loadData().then(() => { if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); if (hm) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); });
+  loadData().then(() => { if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); if (hm) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); /* Round 309: the arrival swipe page — a plain homepage load opens the feed over the homepage (its own gate inside decides; every deep link above fails it). It hangs off THIS load only: in-session navigation and later data refreshes never re-open it. */ if (typeof maybeOpenArrivalFeed309 === "function") maybeOpenArrivalFeed309(); });
   if (location.hash === "#shop") { bootHashTarget = true; showStore(); }
   /* Round 108: the pre-108 homepage anchor #stories (shared links,
      old bookmarks) lands on the Stories panel now that the section
@@ -13960,7 +13960,8 @@ function feedEndCardHtml189() {
     <div class="feed189-end-inner">
       <p class="feed189-end-big">You're all caught up</p>
       <p class="feed189-credo">We believe every young athlete should be celebrated.</p>
-      <p class="feed189-end-btns"><button type="button" class="btn btn-lime" onclick="closeFeed189()">Back to the board</button>
+      <p class="feed189-end-btns"><button type="button" class="btn btn-lime" onclick="feedContinue309()">Continue to homepage</button>
+      <button type="button" class="btn btn-lime" onclick="closeFeed189()">Back to the board</button>
       <button type="button" class="mini-btn" onclick="feedGo189('month')">See the Leaderboard</button></p>
     </div>
   </section>`;
@@ -14136,6 +14137,13 @@ window.openFeed189 = (ids, startId, battle) => {
   /* Round 158's invariant, mirrored: opening the feed is a view
      change — every panel falls silent behind it. */
   if (typeof pauseMediaIn158 === "function" && typeof $$ === "function") $$(".panel[data-panel]").forEach((p) => pauseMediaIn158(p, false));
+  /* Round 309: one video at a time — the hero carousels
+     (desktop #hd302Hero and the mobile #hm309Hero, whose
+     videos share the .hd306-video class) fall silent too;
+     hd306Blocked/hm309Blocked hold their rotation while the
+     feed is open, and closeFeed189 repaints them on the way
+     out so the visible hero resumes under its own rules. */
+  try { if (typeof document !== "undefined" && document && typeof document.querySelectorAll === "function") document.querySelectorAll(".hd306-video").forEach((v) => { try { v.pause(); } catch (e) {} }); } catch (e) { /* a hero that won't pause never breaks the feed */ }
   if (typeof featPause163 === "function") featPause163();
   /* Round 217 (2026-11-26): the entry slide starts fetching in
      the tap's own task. Until now the first frame waited on
@@ -14198,6 +14206,14 @@ window.closeFeed189 = () => {
   feed189.battle = null;
   feed189.index = -1;
   try { if (typeof document !== "undefined" && document.body && document.body.classList) document.body.classList.remove("feed-open189"); } catch (e) {}
+  /* Round 309: the feed held the hero carousels (openFeed189
+     paused their videos; their blocked rules held rotation).
+     Repaint both — the paint restarts the visible hero's
+     video when its slide is up and it is neither paused nor
+     blocked, the closeIntro265 pattern; the hidden instance
+     simply stays still. */
+  try { if (typeof hd306Paint === "function") hd306Paint(); } catch (e) { /* the hero stands static without it */ }
+  try { if (typeof hm309Paint === "function") hm309Paint(); } catch (e) { /* the hero stands static without it */ }
 };
 /* Round 306 (2026-12-03, Emil): desktop feed navigation —
    the up/down arrows from his YouTube Shorts photo, fixed at
@@ -14261,6 +14277,19 @@ function feedHome253() {
   if (typeof goHome === "function") goHome();
 }
 if (typeof window !== "undefined") window.feedHome253 = feedHome253;
+/* Round 309 (2026-12-04, Emil): the swipe page's labeled
+   exit — "Continue to homepage." The arrival feed opens
+   over the homepage, and the ✕ alone never told a first-time
+   visitor where it lands; this button (the feed's top bar,
+   visible from the first slide, and the end card) names the
+   destination. It rides feedHome253's exact road — the feed
+   closes (its videos stop with it, in closeFeed189) and the
+   home reset lands the homepage at its top. */
+function feedContinue309() {
+  if (typeof window.closeFeed189 === "function") window.closeFeed189();
+  if (typeof goHome === "function") goHome();
+}
+if (typeof window !== "undefined") window.feedContinue309 = feedContinue309;
 /* A hype from the feed IS a hype: the same toggleVote (the real
    vote endpoint, the same voter token, the same in-flight
    guard and refresh) as the boards and the watch view. After
@@ -15867,6 +15896,9 @@ function renderHome230() {
        pass (its own guard — a desk hiccup never reaches the
        tile gate below or the board). */
     try { renderHomeDesk302(); } catch (e) { /* the desk home is decoration — a hiccup here never breaks the board load */ }
+    /* Round 309: the mobile hero carousel paints in the same
+       pass, under the same discipline. */
+    try { renderHomeHero309(); } catch (e) { /* the mobile hero is decoration — a hiccup here never breaks the board load */ }
     /* Round 234: document-wide tile-gate bind — the home
        sections render after the board in renderAll, and
        loadDaily100 lands here too; binding the gate against
@@ -15951,7 +15983,13 @@ function hd302Featured() {
   const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
   return plays.length ? plays[0] : null;
 }
-function hd302HeroHtml(h) {
+function hd302HeroHtml(h, pfx309) {
+  /* Round 309: the carousel markup is shared with the mobile
+     homepage hero (renderHomeHero309) — the prefix names the
+     controller family that drives this instance (ids +
+     onclick handlers); the desktop default "hd306" keeps
+     this call's output byte-for-byte the R306/R307 markup. */
+  const P = pfx309 || "hd306";
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
   const src = typeof playSrc192 === "function" ? playSrc192(h) : "";
   const playable = !!(src && h && h.media_kind === "file");
@@ -15987,11 +16025,11 @@ function hd302HeroHtml(h) {
       <p class="hd302-hero-sub">Four designs in a sealed pack — plus the one-of-one Crown Edition.</p>
       <button type="button" class="hd302-hero-btn hd306-ghost" onclick="mpStorePick289()">Get the Moment Pack</button>
     </div></section>`;
-  return `<div class="hd306-track" id="hd306Track">${slide1}${slide2}${slide3}</div>
-    <button type="button" class="hd306-arrow hd306-prev" onclick="hd306Step(-1)" aria-label="Previous slide"><svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9.5 1.5 L2 9 L9.5 16.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button type="button" class="hd306-arrow hd306-next" onclick="hd306Step(1)" aria-label="Next slide"><svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M1.5 1.5 L9 9 L1.5 16.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="hd306-dots">${[0, 1, 2].map((i) => `<button type="button" class="hd306-dot" onclick="hd306Go(${i})" aria-label="Go to slide ${i + 1}"><span class="hd306-fill"></span></button>`).join("")}</div>
-    <button type="button" class="hd306-pause" id="hd306Pause" onclick="hd306TogglePause()" aria-label="Pause the hero rotation"><svg class="hd306-ic-pause" width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="1" width="3.4" height="11" rx="1" fill="currentColor"/><rect x="7.6" y="1" width="3.4" height="11" rx="1" fill="currentColor"/></svg><svg class="hd306-ic-play" width="12" height="13" viewBox="0 0 12 14" aria-hidden="true" hidden><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg></button>`;
+  return `<div class="hd306-track" id="${P}Track">${slide1}${slide2}${slide3}</div>
+    <button type="button" class="hd306-arrow hd306-prev" onclick="${P}Step(-1)" aria-label="Previous slide"><svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9.5 1.5 L2 9 L9.5 16.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="hd306-arrow hd306-next" onclick="${P}Step(1)" aria-label="Next slide"><svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M1.5 1.5 L9 9 L1.5 16.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="hd306-dots">${[0, 1, 2].map((i) => `<button type="button" class="hd306-dot" onclick="${P}Go(${i})" aria-label="Go to slide ${i + 1}"><span class="hd306-fill"></span></button>`).join("")}</div>
+    <button type="button" class="hd306-pause" id="${P}Pause" onclick="${P}TogglePause()" aria-label="Pause the hero rotation"><svg class="hd306-ic-pause" width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="1" width="3.4" height="11" rx="1" fill="currentColor"/><rect x="7.6" y="1" width="3.4" height="11" rx="1" fill="currentColor"/></svg><svg class="hd306-ic-play" width="12" height="13" viewBox="0 0 12 14" aria-hidden="true" hidden><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg></button>`;
 }
 /* ---------------- Round 306 (2026-12-03, Emil): the desktop
    hero carousel controller — the Overtime pattern from the
@@ -16013,6 +16051,11 @@ function hd306Els() {
 function hd306Blocked() {
   const ov = document.getElementById("homeIntro265");
   if (ov && !ov.hidden) return true;
+  /* Round 309: the swipe feed is a full-screen video surface
+     too — while it is open the hero carousel holds (rotation
+     and its video alike; openFeed189 pauses the video, this
+     keeps the rotation from advancing behind the feed). */
+  try { if (typeof feed189 !== "undefined" && feed189 && feed189.open) return true; } catch (e) { /* no feed state in this slice — the intro rule above stands */ }
   try { if (typeof document !== "undefined" && document.hidden) return true; } catch (e) { /* visibility is a courtesy */ }
   return false;
 }
@@ -16204,6 +16247,188 @@ function renderHomeDesk302() {
   if (bottom) bottom.classList.toggle("solo", !battleHtml);
   sec.hidden = !(featured || tiles.length);
 }
+
+/* ================================================================
+   Round 309 (2026-12-04, Emil): the arrival swipe page + the
+   carousel on mobile.
+   (1) THE MOBILE HERO: below 1024px the homepage's top
+   section is the SAME hero carousel as the desktop homepage
+   (the R306/R307 lineup, hd302HeroHtml with the "hm309"
+   controller prefix) — it replaces the Round 265 swipe-feed
+   card strip at the top of the mobile home (the strip's
+   chrome stands down in the R309 styles; the prize banner
+   that rides in that section is untouched). The controller
+   below is the hd306 controller's twin — same durations,
+   same hold rules (intro open, tab hidden, off-screen, and
+   now the feed open), its own state — scoped to #hm309Hero.
+   (2) THE ARRIVAL SWIPE PAGE: a fresh page load of the
+   homepage (direct visit, refresh, external link — the
+   Round 261 plain-load test, the same one that used to
+   greet with the film) opens the full-screen swipe feed
+   on its own: Kameron's walk-off (play 75) first, then the
+   board's own order. Internal navigation never re-opens it
+   (the hook hangs off the boot load only, and fires once);
+   deep links keep their landings because the plain-load
+   test fails for every explicit target. The feed's own
+   chrome carries the way out: the "Continue to homepage"
+   control (feedContinue309) in the top bar from the first
+   slide, and on the end card.
+   ================================================================ */
+const hm309 = { idx: 0, timer: null, paused: false, deadline: 0, remaining: 9000, visible: true, obs: null, visBound: false, DUR: [9000, 5000, 5000] };
+function hm309Els() {
+  const hero = document.getElementById("hm309Hero");
+  if (!hero) return null;
+  const track = hero.querySelector(".hd306-track");
+  if (!track) return null;
+  return { hero, track, video: hero.querySelector(".hd306-video"), dots: [...hero.querySelectorAll(".hd306-dot")], pause: hero.querySelector(".hd306-pause") };
+}
+function hm309Blocked() {
+  const ov = document.getElementById("homeIntro265");
+  if (ov && !ov.hidden) return true;
+  try { if (typeof feed189 !== "undefined" && feed189 && feed189.open) return true; } catch (e) { /* no feed state in this slice */ }
+  try { if (typeof document !== "undefined" && document.hidden) return true; } catch (e) { /* visibility is a courtesy */ }
+  return false;
+}
+function hm309Paint() {
+  const e = hm309Els(); if (!e) return;
+  e.track.style.transform = `translateX(${-hm309.idx * 100}%)`;
+  e.dots.forEach((d, i) => {
+    d.classList.toggle("on", i === hm309.idx);
+    const f = d.querySelector(".hd306-fill");
+    if (f) {
+      f.style.transition = "none";
+      f.style.width = i === hm309.idx && hm309.paused ? "100%" : "0%";
+      if (i === hm309.idx && !hm309.paused) { void f.offsetWidth; f.style.transition = `width ${hm309.remaining}ms linear`; f.style.width = "100%"; }
+    }
+  });
+  if (e.pause) {
+    const ip = e.pause.querySelector(".hd306-ic-pause"), il = e.pause.querySelector(".hd306-ic-play");
+    if (ip) ip.hidden = hm309.paused;
+    if (il) il.hidden = !hm309.paused;
+    e.pause.setAttribute("aria-label", hm309.paused ? "Play the hero rotation" : "Pause the hero rotation");
+  }
+  if (e.video) {
+    if (hm309.idx === 0 && !hm309.paused && hm309.visible && !hm309Blocked()) { const p = e.video.play(); if (p && p.catch) p.catch(() => {}); }
+    else { try { e.video.pause(); } catch (err) { /* a still hero is a fine hero */ } }
+  }
+}
+function hm309Arm(ms) {
+  if (hm309.timer) clearTimeout(hm309.timer);
+  hm309.timer = null;
+  hm309.remaining = ms;
+  hm309.deadline = Date.now() + ms;
+  if (!hm309.paused) {
+    hm309.timer = setTimeout(() => {
+      if (hm309Blocked() || !hm309.visible) { hm309Arm(hm309.DUR[hm309.idx]); return; }
+      hm309Go((hm309.idx + 1) % 3);
+    }, ms);
+  }
+  hm309Paint();
+}
+window.hm309Go = (n) => { hm309.idx = Math.min(Math.max(Number(n) || 0, 0), 2); hm309Arm(hm309.DUR[hm309.idx]); };
+window.hm309Step = (dir) => { hm309Go((hm309.idx + (Number(dir) || 0) + 3) % 3); };
+window.hm309TogglePause = () => {
+  hm309.paused = !hm309.paused;
+  if (hm309.paused) {
+    if (hm309.timer) clearTimeout(hm309.timer);
+    hm309.timer = null;
+    hm309.remaining = Math.max(600, hm309.deadline - Date.now());
+    hm309Paint();
+  } else hm309Arm(hm309.remaining);
+};
+function hm309Start() {
+  const e = hm309Els(); if (!e) return;
+  hm309.idx = 0;
+  hm309.paused = false;
+  if (!hm309.obs && typeof IntersectionObserver === "function") {
+    hm309.obs = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        const vis = !!en.isIntersecting;
+        if (vis === hm309.visible) continue;
+        hm309.visible = vis;
+        if (!vis) {
+          if (hm309.timer) { clearTimeout(hm309.timer); hm309.timer = null; }
+          hm309.remaining = Math.max(600, hm309.deadline - Date.now());
+          const v = hm309Els();
+          if (v && v.video) { try { v.video.pause(); } catch (err) { /* already still */ } }
+        } else if (!hm309.paused) hm309Arm(hm309.remaining);
+      }
+    }, { threshold: 0.25 });
+    hm309.obs.observe(e.hero);
+  }
+  if (!hm309.visBound) {
+    hm309.visBound = true;
+    try { document.addEventListener("visibilitychange", () => { if (!document.hidden) hm309Paint(); }); } catch (e) { /* a courtesy listener */ }
+  }
+  hm309Arm(hm309.DUR[0]);
+}
+/* The mobile hero's paint: the same featured play and the
+   same markup as the desk hero, driven by the hm309
+   controller. Runs inside the renderHome230 pass at every
+   width (its section is display:none at ≥1024px, so the
+   paint is inert there), exactly like renderHomeDesk302. */
+function renderHomeHero309() {
+  const sec = document.getElementById("homeHero309");
+  const heroEl = document.getElementById("hm309Hero");
+  if (!sec || !heroEl) return;
+  const featured = typeof hd302Featured === "function" ? hd302Featured() : null;
+  heroEl.innerHTML = featured ? hd302HeroHtml(featured, "hm309") : "";
+  sec.hidden = !featured;
+  try { if (featured && typeof hm309Start === "function") hm309Start(); } catch (e) { /* the hero stands static without it */ }
+}
+/* The arrival feed's order: the Watch board's own order,
+   read off its rendered DOM exactly like feedBoardIds189
+   reads a tapped tile's board — the feed inherits the
+   board's order and never computes one of its own — with
+   Kameron's walk-off (play 75, the standing champion's
+   play) rotated to the front, per Emil's spec. A board
+   that has not rendered yet falls back to the payload
+   order, which is the order the board itself renders. */
+function arrivalFeedIds309() {
+  try {
+    let ids = null;
+    if (typeof document !== "undefined" && document && typeof document.querySelector === "function") {
+      const host = document.querySelector("#allBoard");
+      if (host && typeof host.querySelectorAll === "function") {
+        const found = [...host.querySelectorAll("[data-tile-id]")].map((n) => Number(typeof n.getAttribute === "function" ? n.getAttribute("data-tile-id") : 0)).filter((n) => n > 0);
+        if (found.length) ids = found;
+      }
+    }
+    if (!ids && typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ids = ALL_PLAYS.map((h) => h && Number(h.id)).filter((n) => n > 0);
+    if (!ids || !ids.length) return null;
+    const at = ids.indexOf(75);
+    if (at > 0) { ids.splice(at, 1); ids.unshift(75); }
+    return ids;
+  } catch (e) { return null; }
+}
+/* The arrival gate: the Round 261 plain-load test, read the
+   same way introShouldShow265 reads it for the film — a
+   plain homepage landing only. Every explicit target (a
+   #play- deep link, /battles, /store, ?view=, the Shopify
+   return, a sub-page) fails it, so deep links land exactly
+   as they always have. */
+function arrivalFeedShouldShow309() {
+  try {
+    if (typeof hhPlainHomeLoad261 !== "function" || typeof location === "undefined" || !location) return false;
+    const path = String(location.pathname || "/").replace(/\/+$/, "") || "/";
+    let target = false;
+    try { const sp = new URLSearchParams(location.search || ""); if (sp.has("view") || sp.has("hf_order")) target = true; } catch (e) { /* the hash checks inside the plain-load test still stand */ }
+    return hhPlainHomeLoad261(path, target);
+  } catch (e) { return false; }
+}
+let arrivalFeedDone309 = false;
+function maybeOpenArrivalFeed309() {
+  if (arrivalFeedDone309) return;
+  arrivalFeedDone309 = true;
+  try {
+    if (!arrivalFeedShouldShow309()) return;
+    if (typeof feedEnabled189 === "function" && !feedEnabled189()) return;
+    const ids = arrivalFeedIds309();
+    if (!ids || !ids.length) return;
+    if (typeof window.openFeed189 === "function") window.openFeed189(ids, ids[0], null);
+  } catch (e) { /* the arrival is a welcome mat — a hiccup here never breaks the homepage behind it */ }
+}
+if (typeof window !== "undefined") window.maybeOpenArrivalFeed309 = maybeOpenArrivalFeed309;
 
 /* ---------------- Round 252 (2026-11-28): the More Highlights
    SWIPE RAIL — Emil asked whether the section should swipe

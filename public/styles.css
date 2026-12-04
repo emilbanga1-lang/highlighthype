@@ -5821,15 +5821,113 @@ body.page-battles304 #deck.view-home{display:block}
        hero. The fan mirrors the approved mock's fan; the hero
        body paints above it, as in the mock.
    ================================================================ */
-.hd307-zoom{transform:scale(1.48);transform-origin:50% 43%}
+/* Round 309 (2026-12-04, Emil, from his laptop photos of
+   the live carousel): both R307 treatments overshot.
+   (1) THE HOODIE: scale 1.48 cropped the garment to its
+   artwork — sleeves, hood and hem out of frame, "it no
+   longer reads as a hoodie." The photo now runs CONTAIN:
+   the whole garment is in frame at every size, artwork
+   readable, the slide's black takes the margins. (The
+   mobile hero overrides this back to cover in the R309
+   block — a portrait frame crops the photo's sides, not
+   its hood or hem, so the garment still reads whole.)
+   (2) THE FAN: the -72px overlap buried three of the four
+   designs and all but a sliver of the Crown slab. The fan
+   is now a SPREAD with no overlaps: the four designs in a
+   2×2 column-wrap at the slide's right, the Crown slab
+   full-height beside them, every card fully inside the
+   slide (the geometry is asserted in test-r309). The
+   slide's copy compacts to the top-left to clear it. Fan
+   height is capped in px so a taller hero never lets the
+   spread grow into the copy. */
+.hd307-zoom{object-fit:contain;transform:none}
 .hd307-cards{background:radial-gradient(120% 130% at 78% 40%, #232329 0%, #101013 55%, #0a0a0b 100%)}
-.hd307-fan{position:absolute;top:46%;right:2%;transform:translateY(-50%);display:flex;align-items:center;height:58%;z-index:1}
-.hd307-fan figure{height:88%;margin:0 0 0 -72px}
-.hd307-fan figure:first-child{margin-left:0}
+.hd307-cards .hd302-hero-body{top:20px;bottom:auto;left:24px;max-width:300px}
+.hd307-cards .hd302-hero-title{font-size:40px}
+.hd307-fan{position:absolute;top:50%;transform:translateY(-50%);right:14px;height:min(330px,calc(100% - 24px));display:flex;flex-direction:column;flex-wrap:wrap;gap:12px;z-index:1}
+.hd307-fan figure{height:calc(50% - 6px);margin:0;flex:none}
 .hd307-fan img{display:block;height:100%;width:auto;border-radius:10px;border:1px solid #3a3b41;box-shadow:0 18px 42px rgba(0,0,0,.6);background:#151517}
-.hd307-fan figure:nth-child(1) img{transform:rotate(-9deg)}
-.hd307-fan figure:nth-child(2) img{transform:rotate(-3deg)}
-.hd307-fan figure:nth-child(3) img{transform:rotate(3deg)}
-.hd307-fan figure:nth-child(4) img{transform:rotate(9deg)}
-.hd307-fan figure.hd307-crown{height:100%;margin-left:-60px}
+.hd307-fan figure:nth-child(1) img{transform:rotate(-3deg)}
+.hd307-fan figure:nth-child(2) img{transform:rotate(2deg)}
+.hd307-fan figure:nth-child(3) img{transform:rotate(-2deg)}
+.hd307-fan figure:nth-child(4) img{transform:rotate(3deg)}
+.hd307-fan figure.hd307-crown{height:100%}
 .hd307-fan figure.hd307-crown img{transform:none;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(240,180,0,.18),0 22px 48px rgba(0,0,0,.65)}
+
+/* ================================================================
+   Round 309 (2026-12-04, Emil): the arrival swipe page + the
+   mobile hero carousel.
+   (1) THE CONTINUE PILL: the feed top bar's labeled exit.
+   Gold, the site's primary-action color; the bar's other
+   chrome is untouched. On phones the bar wraps and the pill
+   takes its own row under the crest/tabs row — the tabs,
+   sound and close keep their places and sizes.
+   (2) THE MOBILE HERO (max-width:1023px): the homepage's top
+   section is the hero carousel (markup shared with the desk
+   hero via hd302HeroHtml's "hm309" prefix; the styles mirror
+   the ≥1024 hd302/hd306 rules, scoped to .hm309-hero). The
+   hero stands portrait — height from the viewport width, so
+   the walk-off video (a portrait clip) covers it with no
+   letterbox void. The Round 265 strip's chrome stands down
+   at these widths; its section still renders for the prize
+   banner that rides inside it, and at ≥1024px nothing here
+   applies (the desk hero owns the top; the strip's desktop
+   vertical form is the R301 rules, untouched).
+   (3) THE FAN ON MOBILE: the spread goes full-width along
+   the slide's bottom — the four designs across, the Crown
+   slab centered beneath them, larger — every card whole.
+   The hoodie photo keeps cover here (see the R309 note at
+   the hd307-zoom rule).
+   ================================================================ */
+.feed309-continue{flex:none;background:var(--gold);color:#171200;border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.feed309-continue:hover{filter:brightness(1.07)}
+@media (max-width:640px){
+  .feed189-top{flex-wrap:wrap}
+  .feed309-continue{order:99;margin-right:auto}
+}
+.home-hero309{display:none}
+@media (max-width:1023px){
+  .home-hero309{display:block;padding:14px 0 2px}
+  .home-hero309[hidden]{display:none}
+  /* the strip stands down — the banner inside its section remains */
+  #homeFeed265 .hfeed265-head,
+  #homeFeed265 .hfeed265-stage266,
+  #homeFeed265 .hfeed265-hint,
+  #homeFeed265 .hfeed265-dots{display:none}
+  .hm309-hero{position:relative;border-radius:18px;overflow:hidden;background:#000;height:min(600px,148vw);min-height:470px}
+  .hm309-hero .hd302-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .hm309-hero .hd307-zoom{object-fit:cover}
+  .hm309-hero .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .hm309-hero .hd302-hero-scrim{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.34) 52%,rgba(0,0,0,.18) 100%)}
+  .hm309-hero .hd302-hero-body{position:absolute;left:18px;bottom:20px;max-width:82%}
+  .hm309-hero .hd302-hero-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:41px;line-height:1.02;margin:0;color:#fff}
+  .hm309-hero .hd302-hero-title .gold{color:var(--gold)}
+  .hm309-hero .hd302-hero-sub{color:#ecece5;font-size:14.5px;font-weight:600;line-height:1.45;margin:11px 0 15px;max-width:320px}
+  .hm309-hero .hd302-hero-btn{background:var(--gold);color:#171200;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;gap:9px;align-items:center}
+  .hm309-hero .hd302-hero-cap{position:absolute;right:14px;bottom:54px;margin:0;color:rgba(255,255,255,.88);font-size:12px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.85);max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* slide 2 on mobile: the hoodie photo fills the frame
+     (cover), so the copy rides the artwork itself — a
+     stronger bottom band keeps it readable; the garment's
+     upper two-thirds stay clear. */
+  .hm309-hero .hd306-slide:has(.hd307-zoom) .hd302-hero-scrim{background:linear-gradient(0deg,rgba(0,0,0,.93) 0%,rgba(0,0,0,.62) 46%,rgba(0,0,0,.12) 78%)}
+  .hm309-hero .hd306-track{position:absolute;inset:0;display:flex;transition:transform .7s cubic-bezier(.22,.8,.24,1)}
+  .hm309-hero .hd306-slide{position:relative;min-width:100%;height:100%;overflow:hidden;background:#000}
+  .hm309-hero .hd306-kicker{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin:0 0 8px}
+  .hm309-hero .hd302-hero-btn.hd306-ghost{background:rgba(10,10,10,.55);color:#fff;border:1px solid rgba(255,255,255,.45)}
+  .hm309-hero .hd306-arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,10,10,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;padding:0}
+  .hm309-hero .hd306-prev{left:10px}
+  .hm309-hero .hd306-next{right:10px}
+  .hm309-hero .hd306-dots{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:7px;z-index:5}
+  .hm309-hero .hd306-dot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.35);border:0;padding:0;cursor:pointer;position:relative;overflow:hidden;transition:width .3s}
+  .hm309-hero .hd306-dot.on{width:30px;background:rgba(255,255,255,.3)}
+  .hm309-hero .hd306-fill{position:absolute;inset:0;width:0;background:#fff;border-radius:99px}
+  .hm309-hero .hd306-pause{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,10,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;padding:0}
+  /* slide 3 on mobile: copy compact at the top (the global
+     R309 slide-3 body rule, tightened for the narrow frame),
+     the spread full-width along the bottom */
+  .hm309-hero .hd307-cards .hd302-hero-body{top:16px;bottom:auto;left:16px;max-width:250px}
+  .hm309-hero .hd307-fan{top:auto;transform:none;left:10px;right:10px;bottom:12px;height:52%;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:8px}
+  .hm309-hero .hd307-fan figure{height:auto;flex:0 0 22.5%}
+  .hm309-hero .hd307-fan figure.hd307-crown{height:auto;flex-basis:31%}
+  .hm309-hero .hd307-fan img{width:100%;height:auto}
+}

@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=308" />
+<link rel="stylesheet" href="styles.css?v=309" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -779,6 +779,23 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- Round 309 (2026-12-04, Emil): the MOBILE hero — below
+     1024px the homepage opens with the same hero carousel as
+     the desktop homepage (Kameron walk-off video → zoomed
+     Hype Frame hoodie → Moment Pack fan), replacing the
+     swipe-feed card strip at the top of the mobile home flow.
+     The carousel markup is painted by renderHomeHero309 in
+     app.js (hd302HeroHtml with the hm309 controller prefix)
+     from the same featured play the desk hero reads. The
+     section starts hidden like every home section and its
+     renderer lifts the flag; at ≥1024px it never displays
+     (the desk hero owns the top there). -->
+<section class="home-hero309 view-home" id="homeHero309" hidden>
+  <div class="wrap">
+    <div class="hd302-hero hm309-hero" id="hm309Hero"></div>
   </div>
 </section>
 
@@ -3230,6 +3247,14 @@
          this mark has to do the going home (feedHome253 runs
          the same reset as the header and footer logos). -->
     <button type="button" class="feed253-home" aria-label="HighlightHype home" onclick="feedHome253()"><img class="feed191-crest" src="/crest-watermark.png?v=174" alt=""></button>
+    <!-- Round 309 (2026-12-04, Emil): the labeled exit — the
+         arrival swipe page opens over the homepage, and a
+         first-time visitor needs the way through named, not
+         just an ✕. Visible from the first slide (the top bar
+         never scrolls away); feedContinue309 closes the feed
+         and lands the homepage. On phones the bar wraps and
+         the pill takes its own row (styles). -->
+    <button type="button" class="feed309-continue" id="feedContinue309" onclick="feedContinue309()">Continue to homepage</button>
     <nav class="feed189-tabs" aria-label="Boards">
       <button type="button" data-feed-tab="all" onclick="feedGo189('all')">Watch</button>
       <button type="button" data-feed-tab="battles" onclick="feedGo189('battles')">Battles</button>
@@ -3328,6 +3353,6 @@
   </div>
 </div>
 
-<script src="app.js?v=308"></script>
+<script src="app.js?v=309"></script>
 </body>
 </html>
