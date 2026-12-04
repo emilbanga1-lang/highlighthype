@@ -104,8 +104,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=308"'), "A: app.js pin is v299");
-  assert(home.includes('href="styles.css?v=308"'), "A: styles pin is v299");
+  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v299");
+  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v299");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("Round 299"), "A: the Round 299 block shipped");
   assert(cssSrc.includes(".wrap{max-width:1180px}"), "A: the desktop column cap shipped (1180px at ≥1024)");
@@ -314,7 +314,7 @@ try {
     const r = bar.getBoundingClientRect();
     return { pos: getComputedStyle(bar).position, bottom: r.bottom, vh: window.innerHeight };
   });
-  assert(!!eBar && eBar.pos === "fixed" && Math.abs(eBar.bottom - eBar.vh) <= 3, "E (phone): the studio bar is still R298's fixed bar at the viewport bottom (pos \"" + (eBar && eBar.pos) + "\", bottom " + (eBar && Math.round(eBar.bottom)) + " vs " + (eBar && eBar.vh) + ")");
+  assert(!!eBar && eBar.pos === "static", "E (phone): the studio bar is R305's in-flow bar at the pane foot (pos \"" + (eBar && eBar.pos) + "\") — REPAIR (in the R309 pass): this spot-check still demanded R298's fixed bar, stale since R305 shipped 2026-12-03");
   await ctxE.close();
 
   console.log(`\ntest-r299: ${ok} passed, ${failed} failed`);

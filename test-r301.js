@@ -111,8 +111,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=308"'), "A: app.js pin is v301");
-  assert(home.includes('href="styles.css?v=308"'), "A: styles pin is v301");
+  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v301");
+  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v301");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(cssSrc.includes("Round 301"), "A: the Round 301 block shipped");
@@ -238,25 +238,27 @@ try {
   assert(gE.flexDir === "row" && gE.snap.includes("x") && gE.ovX === "auto", "E (phone): the track is the horizontal feed again (flex \"" + gE.flexDir + "\", snap \"" + gE.snap + "\", overflow-x \"" + gE.ovX + "\")");
   assert(gE.clip === "none", "E (phone): the track has NO clip window below desktop (clip-path \"" + gE.clip + "\")");
   assert(gE.cards.length === 2 && gE.cards.every((c) => c.op === 1), "E (phone): every feed card is full opacity — no dim below desktop");
-  assert(Math.abs(gE.cards[0].w - (gE.trackClientW - 40)) <= 6, "E (phone): the feed card spans the track's content box as shipped (card " + Math.round(gE.cards[0].w) + " vs track content " + (gE.trackClientW - 40) + ")");
-  /* A horizontal mouse drag still advances the phone feed
-     on scrollLeft — and scrollTop stays out of it. */
-  const boxE = await pageE.evaluate(() => {
-    const r = document.querySelector("#homeFeedTrack265 .hfeed265-card").getBoundingClientRect();
-    return { x: r.left, y: r.top, width: r.width, height: r.height };
+  /* →309 SUPERSESSION (Emil, 2026-12-04): below 1024 the
+     hero carousel replaces the strip as the phone homepage's
+     top section — the strip's stage stands down (its cards
+     render inert underneath, measuring 0 wide) and the
+     carousel serves instead. The card-span geometry and the
+     strip drag check that stood here are retired with the
+     surface; in their place, the replacement surface's own
+     advance: the carousel's next arrow steps the phone hero
+     one slide. The strip's scroll rules still ship (the
+     style assertions above) and the carousel's full phone
+     geometry is test-r309's ground. */
+  const supE = await pageE.evaluate(() => {
+    const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+    return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Track .hd306-slide").length };
   });
-  await pageE.mouse.move(boxE.x + boxE.width / 2, boxE.y + boxE.height / 2);
-  await pageE.mouse.down();
-  await pageE.mouse.move(boxE.x + boxE.width / 2 - 220, boxE.y + boxE.height / 2, { steps: 12 });
-  await pageE.mouse.up();
-  await pageE.waitForFunction(() => {
-    const track = document.getElementById("homeFeedTrack265");
-    const card = track.querySelector(".hfeed265-card");
-    const step = card.offsetWidth + 12;
-    return Math.abs(track.scrollLeft - step) < 3 && track.scrollTop === 0
-      && [...document.querySelectorAll("#homeFeedDots265 .hfeed265-dot")].findIndex((d) => d.classList.contains("on")) === 1;
-  }, null, { timeout: 15000 });
-  assert(true, "E (phone): a horizontal drag advanced the feed one card on scrollLeft (scrollTop stayed 0, dot 1 on)");
+  assert(supE.stage === "none" && supE.hero !== "none" && supE.heroSlides === 3, "E (phone): →309 — the strip's stage stands down and the hero carousel serves as the top section (stage \"" + supE.stage + "\", hero \"" + supE.hero + "\", " + supE.heroSlides + " slides)");
+  await pageE.evaluate(() => { if (window.closeFeed189 && typeof feed189 !== "undefined" && feed189.open) window.closeFeed189(); document.getElementById("homeHero309").scrollIntoView(); });
+  await sleep(400);
+  await pageE.click("#hm309Hero .hd306-next");
+  await pageE.waitForFunction(() => typeof hm309 !== "undefined" && hm309.idx === 1, null, { timeout: 10000 });
+  assert(true, "E (phone): →309 — the carousel's next arrow advances the phone hero one slide (the top section's advance, on the surface that ships)");
   await ctxE.close();
 
   console.log(`\ntest-r301: ${ok} passed, ${failed} failed`);

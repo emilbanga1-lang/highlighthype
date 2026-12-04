@@ -46,7 +46,7 @@ const SHOTS = process.env.HH_SHOTS266 || "/tmp/hh-r266-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=308"') && home.includes('href="styles.css?v=308"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=309"') && home.includes('href="styles.css?v=309"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const prev = home.indexOf('id="homeFeedPrev266"'), track = home.indexOf('id="homeFeedTrack265"'), next = home.indexOf('id="homeFeedNext266"');
   assert(prev > -1 && track > prev && next > track, "A(4): the stage wraps the track — prev arrow, track, next arrow in DOM order");
@@ -251,28 +251,38 @@ async function boot(port, dir) {
     const at720 = await page.evaluate(() => getComputedStyle(document.getElementById("homeFeedNext266")).display);
     assert(at720 !== "none", "C(g): at 720px the arrows show");
     await ctx.close();
-    // phone width: no arrows, dots still work
+    // phone width: no arrows; the strip itself now stands down
     const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p2 = await ctx2.newPage();
     await p2.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await p2.waitForSelector("#homeFeedTrack265 .hfeed265-card", { timeout: 30000 });
+    await p2.waitForSelector("#homeFeedTrack265 .hfeed265-card", { state: "attached", timeout: 30000 });
     await p2.waitForTimeout(800);
     const phoneArrows = await p2.evaluate(() => getComputedStyle(document.getElementById("homeFeedNext266")).display);
     assert(phoneArrows === "none", "C(g): at phone width (390px) the arrows stay hidden — the swipe owns the feed");
     await p2.screenshot({ path: path.join(SHOTS, "r266-feed-phone-no-arrows.png") });
-    await p2.locator("#homeFeedDots265 .hfeed265-dot").nth(1).click();
-    // Below 860px the track carries 20px side padding, so the
-    // snap landing sits one padding-width past the naive step
-    // (card 1 settles at 390, not 370) — the honest signal is
-    // the active dot + a settled scroll past half a step.
-    await p2.waitForFunction(() => {
-      const track = document.getElementById("homeFeedTrack265");
-      const card = track.querySelector(".hfeed265-card");
-      const step = card.offsetWidth + 12;
-      return track.scrollLeft > step / 2
-        && [...document.querySelectorAll("#homeFeedDots265 .hfeed265-dot")].findIndex((d) => d.classList.contains("on")) === 1;
-    }, { timeout: 15000 });
-    assert(true, "C(f): on a phone the dots are buttons too — a tap jumps a card");
+    /* →309 SUPERSESSION (Emil, 2026-12-04): the dot-tap drive
+       that stood here tested the strip as the phone's top
+       section. Below 1024 the hero carousel holds that place
+       now and the strip's stage stands down — the dot drive
+       is retired with the surface (the dots' renderer and
+       goTo math stay proven in section B's stub-DOM drive).
+       What this context still proves: the stand-down itself,
+       and the replacement's own advance — dismiss the
+       arrival feed, tap the carousel's next arrow, land on
+       slide 2. The carousel's full phone geometry is
+       test-r309's ground. */
+    const sup266p = await p2.evaluate(() => {
+      const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+      return { stage: disp(".hfeed265-stage266"), dots: disp(".hfeed265-dots"), hero: disp("#homeHero309") };
+    });
+    assert(sup266p.stage === "none" && sup266p.dots === "none" && sup266p.hero !== "none", "C(f): →309 — on a phone the strip (stage + dots) stands down and the hero carousel serves (stage \"" + sup266p.stage + "\", hero \"" + sup266p.hero + "\")");
+    await p2.locator("#feedContinue309").click();
+    await p2.waitForFunction(() => typeof feed189 !== "undefined" && !feed189.open, null, { timeout: 10000 });
+    await p2.evaluate(() => document.getElementById("homeHero309").scrollIntoView());
+    await p2.waitForTimeout(400);
+    await p2.click("#hm309Hero .hd306-next");
+    await p2.waitForFunction(() => typeof hm309 !== "undefined" && hm309.idx === 1, null, { timeout: 10000 });
+    assert(true, "C(f): →309 — the phone top section's own advance works: the carousel's next arrow steps to slide 2");
     await ctx2.close();
   } finally {
     await browser.close();

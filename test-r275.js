@@ -55,7 +55,7 @@ const home = read("public/index.html");
 const css = read("public/styles.css");
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=308"') && home.includes('href="styles.css?v=308"'),
+assert(home.includes('src="app.js?v=309"') && home.includes('href="styles.css?v=309"'),
   "A: pins unchanged — app.js v263 / styles v252 (the round touches index.html only) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 
 const TRUST_BLOCK = `<div class="trust view-home">
@@ -121,8 +121,8 @@ assert(css.includes(".trust{background:#050505;border-bottom:1px solid var(--lin
 assert(css.includes(".trust .t{flex-direction:column;gap:7px;padding:10px 12px}"),
   "A: the .trust phone rules are intact (one slim row at phone widths)");
 
-assert((home.match(/class="[^"]*view-home/g) || []).length === 8,
-  "A: the view-home count is eight again (seven + the restored trust band)");
+assert((home.match(/class="[^"]*view-home/g) || []).length === 10,
+  "A: the view-home count is ten — REPAIR (in the R309 pass): the count was already nine since R302 added the desk homepage section (this assertion's eight went stale then); →309's mobile hero carousel section (#homeHero309) makes ten");
 
 {
   const about = read("public/about.html");

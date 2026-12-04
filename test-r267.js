@@ -54,7 +54,7 @@ const SHOTS = process.env.HH_SHOTS267 || "/tmp/hh-r267-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=308"') && home.includes('href="styles.css?v=308"'), "A: asset pins — app.js v260 / styles v248 (Round 267; styles untouched) — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=309"') && home.includes('href="styles.css?v=309"'), "A: asset pins — app.js v260 / styles v248 (Round 267; styles untouched) — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // (1) The gate is gone; the write stays; the plain-landing test still decides.
 assert(!appJs.includes("introSeen265"), "A(1): no introSeen265 remains in app.js — the flag's read side is gone entirely");
 assert(!appJs.includes('hhStorageGet("hhIntroSeen265")'), "A(1): the show decision never reads hhIntroSeen265");
@@ -212,14 +212,22 @@ async function boot(port, dir) {
     await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
     assert(true, "C(c): Skip dismisses the intro");
     await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
-    await page.waitForSelector("#homeFeedTrack265 .hfeed265-card", { timeout: 30000 });
+    /* →309: the strip's cards render attached, not visible —
+       below 1024 its stage stands down (see below). */
+    await page.waitForSelector("#homeFeedTrack265 .hfeed265-card", { state: "attached", timeout: 30000 });
     const cardCount = await page.evaluate(() => document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length);
-    assert(cardCount === 7, `C(c): the feed is usable after dismissal — every contest play + the end card render (got ${cardCount})`);
-    // the R266 dot navigation still works under the dismissed intro
-    await page.locator("#homeFeedDots265 .hfeed265-dot").nth(2).click();
-    await page.waitForTimeout(900);
-    const dotOn = await page.evaluate(() => [...document.querySelectorAll("#homeFeedDots265 .hfeed265-dot")].findIndex((d) => d.classList.contains("on")));
-    assert(dotOn === 2, "C(c): the feed navigates after dismissal (dot 3 lit via the R266 clickable dots)");
+    assert(cardCount === 7, `C(c): the strip still renders after dismissal — every contest play + the end card (got ${cardCount})`);
+    /* →309 SUPERSESSION (Emil, 2026-12-04): the R266 dot
+       navigation check that stood here tested the strip as
+       the phone's top section; the hero carousel holds that
+       place now and the strip's stage + dots stand down.
+       The dots' math stays proven in test-r266 section B;
+       the carousel's phone behavior is test-r309's ground. */
+    const sup267 = await page.evaluate(() => {
+      const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+      return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Track .hd306-slide").length };
+    });
+    assert(sup267.stage === "none" && sup267.hero !== "none" && sup267.heroSlides === 3, "C(c): →309 — after dismissal the phone homepage's top section is the hero carousel; the strip stands down (stage \"" + sup267.stage + "\", hero \"" + sup267.hero + "\")");
     // a reload on the same device greets no one (→307)
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(1500);
@@ -249,14 +257,25 @@ async function boot(port, dir) {
     await p2.waitForTimeout(800);
     await p2.screenshot({ path: path.join(SHOTS, "r267-homepage-after-dismiss-phone.png") });
     // (f) in-app: open a play in Watch, come back home — no intro
-    await p2.locator("#homeFeedTrack265 .hfeed265-card .hfeed265-media").first().click();
+    /* →309: the strip media tap that opened the play here is
+       retired with the strip (see C(c) above); the board tile
+       is the in-app door (openPlay189, as ever). The arrival
+       swipe page from this load is still up under the
+       dismissed intro — Continue lands on the homepage
+       first, which is itself the R309 in-app rule: SPA
+       landings never re-open the arrival feed. */
+    await p2.locator("#feedContinue309").click();
+    await p2.waitForFunction(() => typeof feed189 !== "undefined" && !feed189.open, null, { timeout: 10000 });
+    await p2.locator("#allBoard .tile").first().click();
     await p2.waitForSelector("#feed189:not([hidden])", { timeout: 20000 });
-    assert(true, "C(f): setup — a feed media tap opens the play in Watch (in-app)");
+    assert(true, "C(f): setup — a board tile tap opens the play in Watch (in-app)");
     await p2.locator("#feedClose189").click();
     await p2.waitForFunction(() => document.getElementById("feed189").hidden, { timeout: 10000 });
     await p2.waitForTimeout(600);
     const introBack = await p2.evaluate(() => !document.getElementById("homeIntro265").hidden);
     assert(introBack === false, "C(f): returning home in-app does NOT re-open the intro — nothing opens it but its Brand film doors");
+    const feedBack = await p2.evaluate(() => typeof feed189 !== "undefined" && feed189.open);
+    assert(feedBack === false, "C(f): →309 — returning home in-app does NOT re-open the arrival swipe page either; only a fresh page load does");
     await ctx2.close();
     // --- (e): deep links never show the intro ---
     const ctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: phoneUA });

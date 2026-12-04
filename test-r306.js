@@ -62,15 +62,15 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=308"'), "A: app.js pin is v306");
-  assert(home.includes('href="styles.css?v=308"'), "A: styles pin is v306");
+  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v306");
+  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v306");
   assert(home.includes('id="feedNext306"') && home.includes('id="feedPrev306"'), "A: the feed arrow buttons shipped in the feed markup");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("(100dvh - 256px) * 0.709") && cssSrc.indexOf("(100dvh - 256px) * 0.709") > cssSrc.indexOf("(100dvh - 320px) * 0.709"), "A: the R306 stage-cap override ships after the R304 rule");
   assert(cssSrc.includes(".feed306-nav{display:none}") && cssSrc.includes(".hd306-track{position:absolute;inset:0;display:flex"), "A: the feed nav default + the carousel track rules shipped");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("window.feedStep306") && appSrc.includes("userActivation") && appSrc.includes("hd307-fan") && appSrc.includes("mpStorePick289()"), "A: feedStep306, the activation sound rule and the R307 cards fan shipped");
-  assert(cssSrc.includes(".hd307-zoom{transform:scale(1.48)"), "A: the R307 hoodie zoom rule shipped");
+  assert(cssSrc.includes(".hd307-zoom{object-fit:contain;transform:none}"), "A: the hoodie treatment shipped — →309 REPAIR: Emil's photo review retired the R307 scale(1.48) zoom (the garment was cropped to its artwork); the photo runs contain now, the whole hoodie in frame");
 
   /* ---------- Chromium ---------- */
   const pw = await import("/home/hatch/workspace/.pwtest/node_modules/playwright-core/index.mjs");
@@ -79,7 +79,16 @@ try {
 
   const openDesk = async (page) => {
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+    /* →309 REPAIR: a plain landing now opens the arrival
+       swipe feed over the homepage — the desk helper's job
+       is to land ON the homepage, so it waits out the
+       arrival and dismisses the feed (the ✕'s own close)
+       before measuring, exactly as it already dismisses the
+       retired film. (The wait matters: the feed opens a
+       beat after the first paint, when the data lands.) */
     await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
+    await page.waitForFunction(() => typeof feed189 !== "undefined" && feed189.open, null, { timeout: 10000 }).catch(() => {});
+    await page.evaluate(() => { if (window.closeFeed189 && typeof feed189 !== "undefined" && feed189.open) window.closeFeed189(); });
     await page.waitForFunction(() => document.querySelectorAll("#hd302WatchGrid .hd302-tile").length === 4, null, { timeout: 25000 }).catch(() => {});
     await sleep(400);
   };
@@ -106,7 +115,7 @@ try {
   assert(hero0.video && hero0.videoSrc.length > 0 && hero0.videoMuted === true, "B1: slide 1 is the featured play's video, muted (the carousel is scenery until clicked)");
   /* Round 307 lineup: slide 2 is the hoodie (zoomed into
      frame), slide 3 is the Moment Pack fan. */
-  assert(/On a Hoodie/i.test(hero0.s2) && /Explore Hype Frame/i.test(hero0.s2) && hero0.s2zoom, "B1: slide 2 is the Hype Frame hoodie slide, its photo zoomed into frame");
+  assert(/On a Hoodie/i.test(hero0.s2) && /Explore Hype Frame/i.test(hero0.s2) && hero0.s2zoom, "B1: slide 2 is the Hype Frame hoodie slide with its garment photo (the hd307-zoom class — →309: contain, not the retired scale)");
   assert(/As a Card/i.test(hero0.s3) && /Moment Pack/i.test(hero0.s3) && hero0.fan === 5, "B1: slide 3 is the Moment Pack slide with the five-piece fan (4 designs + Crown), got " + hero0.fan + " fan images");
   assert(hero0.dots === 3 && hero0.pause, "B1: three progress dots + the pause button are in place");
   /* rotation: the video slide holds ~9s, then swipes */
@@ -172,7 +181,16 @@ try {
   const pageD = await ctxD.newPage();
   pageD.on("pageerror", (e) => console.log("  [pageerror:feed]", String(e).slice(0, 200)));
   await openDesk(pageD);
-  await pageD.evaluate(() => { try { localStorage.removeItem("hhFeedSound"); } catch (e) {} });
+  /* →309 REPAIR: the arrival feed opened first in this
+     context, and the headless shell's permanent user
+     activation made that open save the sound choice (the
+     R306 rule itself) before this section's own click —
+     priming both localStorage and the storage helper's
+     memory fallback. A real browser's arrival carries no
+     activation and primes nothing. Reset the stored choice
+     completely so the click below is genuinely the first,
+     as this section has always modeled. */
+  await pageD.evaluate(() => { try { localStorage.removeItem("hhFeedSound"); } catch (e) {} try { if (typeof hhMemoryStore !== "undefined") hhMemoryStore.delete("hhFeedSound"); } catch (e) {} });
   await pageD.click("#hd302Hero .hd302-hero-btn");
   await pageD.waitForFunction(() => { const w = document.querySelector("#feed189"); return w && !w.hidden; }, null, { timeout: 15000 }).catch(() => {});
   await sleep(1200);

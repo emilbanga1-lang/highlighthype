@@ -79,7 +79,7 @@ const SHOTS = process.env.HH_SHOTS265 || "/tmp/hh-r265-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=308"') && home.includes('href="styles.css?v=308"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=309"') && home.includes('href="styles.css?v=309"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // (3) The hero is gone from the homepage DOM.
 assert(!home.includes('class="hero view-home"') && !home.includes('id="heroVideo"') && !home.includes('id="heroMute"') && !home.includes('id="heroPlay233"'), "A(3): the film hero section is absent from the homepage — no hero element, no hero video, no hero chrome");
 // (1) The intro overlay carries the hero's own asset set.
@@ -349,7 +349,11 @@ async function boot(port, dir) {
     await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
     assert(true, "C(1): Skip intro dismisses the overlay");
     await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
-    await page.waitForSelector("#homeFeedTrack265 .hfeed265-card", { timeout: 30000 });
+    /* →309: the strip's cards still render, but the strip's
+       stage stands down below 1024 now (the carousel serves
+       as the top section) — wait for the cards ATTACHED, not
+       visible. The DOM render assertions below are unchanged. */
+    await page.waitForSelector("#homeFeedTrack265 .hfeed265-card", { state: "attached", timeout: 30000 });
     await page.waitForTimeout(800);
     const top = await page.evaluate(() => {
       const cards = [...document.querySelectorAll("#homeFeedTrack265 .hfeed265-card")];
@@ -386,64 +390,40 @@ async function boot(port, dir) {
     assert(top.hero === false && top.feat === false, "C(3/4): no hero and no Featured Play card on the live homepage");
     assert(top.hint.includes("Swipe for next"), "C(4): the swipe hint is under the feed");
     await page.screenshot({ path: path.join(SHOTS, "r265-feed-card1-phone.png") });
-    // --- swipe to card 2, then mid-feed ---
-    await page.evaluate(() => {
-      const track = document.getElementById("homeFeedTrack265");
-      const card = track.querySelector(".hfeed265-card");
-      track.scrollLeft = card.offsetWidth + 12;
-      track.dispatchEvent(new Event("scroll"));
+    /* →309 SUPERSESSION (Emil, 2026-12-04): the strip
+       interactions that stood here (track swipes, the drag
+       guard, the strip-card vote, the media tap into Watch)
+       tested a surface that no longer displays at any width
+       — below 1024 the hero carousel is the phone homepage's
+       top section and the strip's stage stands down; at
+       >=1024 the desk homepage already stood it down (R302).
+       They are retired with the surface, not silently: the
+       behaviors live on where they ship — the feed's vote
+       rail and close (test-r189, test-r194), the board's
+       vote pills (test-r302), the drag guard's math
+       (test-r266 section B) — and this section now proves
+       the R309 phone arrival on this very fixture: the
+       swipe page opened over this homepage on load and is
+       still up (the intro above was opened over it and
+       skipped); Continue lands on the homepage; the
+       carousel is the displayed top section; the strip's
+       stage stands down; the leaderboard below is intact. */
+    const feedUp265 = await page.evaluate(() => typeof feed189 !== "undefined" && feed189.open);
+    assert(feedUp265 === true, "C(4): →309 — the arrival swipe page opened over the phone homepage on load and is still up");
+    await page.locator("#feedContinue309").click();
+    await page.waitForFunction(() => typeof feed189 !== "undefined" && !feed189.open, null, { timeout: 10000 });
+    assert(true, "C(4): →309 — Continue to homepage closes the swipe page and lands on the homepage");
+    const top309 = await page.evaluate(() => {
+      const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+      return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Track .hd306-slide").length,
+        lb: document.getElementById("homeLbRows230").textContent };
     });
-    await page.waitForTimeout(700);
-    const dot2 = await page.evaluate(() => [...document.querySelectorAll("#homeFeedDots265 .hfeed265-dot")].findIndex((d) => d.classList.contains("on"))); // →266: dots are buttons now
-    assert(dot2 === 1, "C(4): swiping moves to the next card and the dots follow");
-    await page.screenshot({ path: path.join(SHOTS, "r265-feed-card2-phone.png") });
-    await page.evaluate(() => {
-      const track = document.getElementById("homeFeedTrack265");
-      const card = track.querySelector(".hfeed265-card");
-      track.scrollLeft = 3 * (card.offsetWidth + 12);
-      track.dispatchEvent(new Event("scroll"));
-    });
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: path.join(SHOTS, "r265-feed-mid-phone.png") });
-    // --- a drag never votes and never opens the play ---
-    const votesBefore = await page.evaluate(async () => {
-      const r = await fetch("/api/contest");
-      const j = await r.json();
-      return (j.entries || []).map((e) => `${e.id}:${e.voteCount}`).join(",");
-    });
-    const mediaBox = await page.locator("#homeFeedTrack265 .hfeed265-card .hfeed265-media").nth(3).boundingBox();
-    await page.mouse.move(mediaBox.x + mediaBox.width / 2, mediaBox.y + mediaBox.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(mediaBox.x + mediaBox.width / 2 + 160, mediaBox.y + mediaBox.height / 2, { steps: 12 });
-    await page.mouse.up();
-    await page.waitForTimeout(600);
-    const afterDrag = await page.evaluate(async () => {
-      const r = await fetch("/api/contest");
-      const j = await r.json();
-      return {
-        votes: (j.entries || []).map((e) => `${e.id}:${e.voteCount}`).join(","),
-        feedOpen: !document.getElementById("feed189").hidden,
-      };
-    });
-    assert(afterDrag.votes === votesBefore, "C(4): a drag across a card casts NO vote (counts byte-identical)");
-    assert(afterDrag.feedOpen === false, "C(4): a drag across a card does not open the play on release");
-    // --- a real vote on card 1 ---
-    await page.evaluate(() => { document.getElementById("homeFeedTrack265").scrollLeft = 0; });
-    await page.waitForTimeout(500);
-    await page.locator("#homeFeedTrack265 .hfeed265-card .feat-vote134").first().click();
-    await page.waitForFunction(() => {
-      const b = document.querySelector("#homeFeedTrack265 .hfeed265-card .feat-vote134");
-      return b && b.textContent.includes("13 votes");
-    }, { timeout: 20000 });
-    assert(true, "C(4): a tap on the leader's Vote button casts a real contest vote — the count updates in place (12 → 13)");
-    const lbText = await page.evaluate(() => document.getElementById("homeLbRows230").textContent);
-    assert(lbText.includes("Alpha") && lbText.includes("13"), "C(4): the leaderboard below stays consistent after the feed vote");
-    // --- a media tap opens the play in Watch ---
-    await page.locator("#homeFeedTrack265 .hfeed265-card .hfeed265-media").first().click();
-    await page.waitForSelector("#feed189:not([hidden])", { timeout: 20000 });
-    assert(true, "C(4): tapping a card's media opens the play in Watch");
-    await page.locator("#feedClose189").click();
-    await page.waitForFunction(() => document.getElementById("feed189").hidden, { timeout: 10000 });
+    assert(top309.stage === "none" && top309.hero !== "none" && top309.heroSlides === 3, "C(4): →309 — below 1024 the carousel is the top section and the strip's stage stands down (stage \"" + top309.stage + "\", hero \"" + top309.hero + "\", " + top309.heroSlides + " slides)");
+    assert(top309.lb.includes("Alpha") && top309.lb.includes("12"), "C(4): the leaderboard below is intact (Alpha leads on 12)");
+    await page.screenshot({ path: path.join(SHOTS, "r265-homepage-phone-309.png") });
+    /* (The strip-card vote and media-tap blocks that stood
+       here are retired with the surface — see the →309
+       supersession note above.) */
     // --- reload: no greeting (Round 307) ---
     // C(1) original (Round 265): a reload on the same device does NOT re-show the intro.
     // →267 (Emil 2026-11-29): every plain landing showed it, reloads included.
@@ -453,6 +433,11 @@ async function boot(port, dir) {
     const introAgain = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
     assert(introAgain === false, "C(1): →307 — a reload on the same device does NOT re-show the intro; the homepage is the arrival");
     await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
+    /* →309: the reload is a fresh load, so the arrival swipe
+       page is up again — dismiss it (Continue) before the
+       menu flow, which lives on the homepage underneath. */
+    await page.locator("#feedContinue309").click();
+    await page.waitForFunction(() => typeof feed189 !== "undefined" && !feed189.open, null, { timeout: 10000 });
     // --- phone replay rides the menu ---
     await page.locator("#menuBtn").click();
     await page.waitForTimeout(400);
@@ -486,6 +471,10 @@ async function boot(port, dir) {
     await p3.waitForTimeout(1200);
     const deskArrival = await p3.evaluate(() => !document.getElementById("homeIntro265").hidden);
     assert(deskArrival === false, "C(1): →307 — on desktop the intro does not show on arrival either");
+    /* →309: dismiss the desktop arrival feed (Continue)
+       before the Brand film door flow below. */
+    await p3.locator("#feedContinue309").click();
+    await p3.waitForFunction(() => typeof feed189 !== "undefined" && !feed189.open, null, { timeout: 10000 });
     await p3.waitForSelector("#homeDesk302", { state: "visible", timeout: 30000 });
     await p3.waitForTimeout(800);
     await p3.screenshot({ path: path.join(SHOTS, "r265-feed-desktop.png") });

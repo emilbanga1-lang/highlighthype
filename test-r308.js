@@ -51,8 +51,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=308"'), "A: app.js pin is v308");
-  assert(home.includes('href="styles.css?v=308"'), "A: styles pin is v308");
+  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v308");
+  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v308");
   assert(home.includes('<div class="merch-teaser125 view-home" id="merchTeaser125" hidden>'), "A: the merch teaser starts hidden in the markup");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("Round 308") && appSrc.includes('merch308.hidden = false'), "A: renderHome230 lifts the flag in the home pass");
@@ -91,6 +91,13 @@ try {
   });
   assert(postB.merchHidden === false, "B2: after boot the merch teaser is shown again (the card is not lost)");
   assert(postB.merchTop > postB.feedTop, "B2: and it sits below the feed in the page, where it belongs");
+  /* →309 REPAIR: the phone landing now carries the arrival
+     swipe feed, whose scroll lock (body.feed-open189) holds
+     the page still — the scroll-and-render check below is
+     about the CARD, so dismiss the arrival feed first (the
+     ✕'s own close), the same dismissal the desk suites make. */
+  await pageB.evaluate(() => { if (window.closeFeed189 && typeof feed189 !== "undefined" && feed189.open) window.closeFeed189(); });
+  await sleep(300);
   await pageB.evaluate(() => document.getElementById("merchTeaser125").scrollIntoView());
   /* the hero img is loading="lazy" — wait for the real load
      before measuring it */

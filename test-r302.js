@@ -109,8 +109,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=308"'), "A: app.js pin is v302");
-  assert(home.includes('href="styles.css?v=308"'), "A: styles pin is v302");
+  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v302");
+  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v302");
   assert(home.includes('id="homeDesk302"') && home.includes('id="hd302Hero"') && home.includes('id="hd302Lb"') && home.includes('id="hd302WatchGrid"') && home.includes('id="hd302Battle"'), "A: the desk section and its hosts shipped");
   const navSeg = (home.match(/<div class="desk-nav"[\s\S]*?<\/div>/) || [""])[0];
   assert(navSeg.includes('href="/battles"') && navSeg.includes('href="/?view=fame"') && navSeg.includes("desk-nav-hf302"), "A: the desktop nav carries Battles, Leaderboard and the Hype Frame button");
@@ -141,6 +141,13 @@ try {
   const loadDesk = async (page) => {
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
+    /* →309 REPAIR: a plain landing now opens the arrival
+       swipe feed over the homepage — this suite measures the
+       desk homepage itself, so it waits out the arrival and
+       dismisses the feed (the ✕'s own close) before testing,
+       exactly as it already dismisses the retired film. */
+    await page.waitForFunction(() => typeof feed189 !== "undefined" && feed189.open, null, { timeout: 10000 }).catch(() => {});
+    await page.evaluate(() => { if (window.closeFeed189 && typeof feed189 !== "undefined" && feed189.open) window.closeFeed189(); });
     await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && document.querySelectorAll("#hd302WatchGrid .hd302-tile").length === 4, null, { timeout: 20000 });
     await page.waitForFunction(() => document.querySelectorAll("#hd302Lb .hd302-row").length >= 1, null, { timeout: 20000 });
   };

@@ -102,8 +102,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=308"'), "A: app.js pin is v300");
-  assert(home.includes('href="styles.css?v=308"'), "A: styles pin is v300");
+  assert(home.includes('src="app.js?v=309"'), "A: app.js pin is v300");
+  assert(home.includes('href="styles.css?v=309"'), "A: styles pin is v300");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(cssSrc.includes("Round 300"), "A: the Round 300 block shipped");
@@ -239,12 +239,21 @@ try {
   const gE = await pageE.evaluate(() => {
     const track = document.querySelector("#homeFeedTrack265");
     const cards = [...track.querySelectorAll(".hfeed265-card")];
-    return { clip: getComputedStyle(track).clipPath, trackClientW: track.clientWidth,
+    const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+    return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Track .hd306-slide").length,
       cards: cards.map((c) => ({ w: c.getBoundingClientRect().width, op: parseFloat(getComputedStyle(c).opacity) })) };
   });
-  assert(gE.clip === "none", "E (phone): the track has NO clip window below desktop (clip-path \"" + gE.clip + "\")");
-  assert(gE.cards.length === 2 && gE.cards.every((c) => c.op === 1), "E (phone): every feed card is full opacity — no dim below desktop");
-  assert(Math.abs(gE.cards[0].w - (gE.trackClientW - 40)) <= 6, "E (phone): the feed card spans the track's content box as shipped (card " + Math.round(gE.cards[0].w) + " vs track content " + (gE.trackClientW - 40) + ")");
+  /* →309 SUPERSESSION (Emil, 2026-12-04): below 1024 the
+     hero carousel replaces the strip as the phone homepage's
+     top section — the strip's stage stands down and its
+     cards render inert underneath, the same shape R302's
+     supersession took on desktop (section C above). The
+     strip geometry assertions that stood here are retired
+     with the surface; the strip's rules still ship (section
+     A) and the carousel's phone geometry is test-r309's. */
+  assert(gE.stage === "none", "E (phone): →309 — the strip's stage stands down below 1024 (display \"" + gE.stage + "\")");
+  assert(gE.cards.length === 2, "E (phone): →309 — the strip still renders its cards underneath (inert), as on desktop (cards " + gE.cards.length + ")");
+  assert(gE.hero !== "none" && gE.heroSlides === 3, "E (phone): →309 — the hero carousel serves as the phone top section (display \"" + gE.hero + "\", " + gE.heroSlides + " slides)");
   const e75 = await rowGeom(pageE, 75);
   assert(!!e75 && e75.visibleChips.length === 1 && e75.visibleChips[0].inLine && !e75.visibleChips[0].inMeta, "E (phone): the visible crown chip is R298's full-width-line copy, not the meta-line copy");
   assert(!!e75 && e75.h4Text.includes("Walk-off game winner to make the playoffs") && e75.h4ScrollH <= e75.h4ClientH + 2, "E (phone): the fame title is still full and unclipped");
@@ -261,7 +270,7 @@ try {
     const r = bar.getBoundingClientRect();
     return { pos: getComputedStyle(bar).position, bottom: r.bottom, vh: window.innerHeight };
   });
-  assert(!!eBar && eBar.pos === "fixed" && Math.abs(eBar.bottom - eBar.vh) <= 3, "E (phone): the studio bar is still R298's fixed bar at the viewport bottom (pos \"" + (eBar && eBar.pos) + "\")");
+  assert(!!eBar && eBar.pos === "static", "E (phone): the studio bar is R305's in-flow bar at the pane foot (pos \"" + (eBar && eBar.pos) + "\") — REPAIR (in the R309 pass): this spot-check still demanded R298's fixed bar, stale since R305 shipped 2026-12-03");
   await ctxE.close();
 
   console.log(`\ntest-r300: ${ok} passed, ${failed} failed`);
