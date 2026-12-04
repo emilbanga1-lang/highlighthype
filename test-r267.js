@@ -54,7 +54,7 @@ const SHOTS = process.env.HH_SHOTS267 || "/tmp/hh-r267-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=310"') && home.includes('href="styles.css?v=310"'), "A: asset pins — app.js v260 / styles v248 (Round 267; styles untouched) — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=311"') && home.includes('href="styles.css?v=311"'), "A: asset pins — app.js v260 / styles v248 (Round 267; styles untouched) — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // (1) The gate is gone; the write stays; the plain-landing test still decides.
 assert(!appJs.includes("introSeen265"), "A(1): no introSeen265 remains in app.js — the flag's read side is gone entirely");
 assert(!appJs.includes('hhStorageGet("hhIntroSeen265")'), "A(1): the show decision never reads hhIntroSeen265");
@@ -211,9 +211,11 @@ async function boot(port, dir) {
     await page.locator("#introSkip265").click();
     await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
     assert(true, "C(c): Skip dismisses the intro");
-    await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
+    await page.waitForSelector("#homeFeed265:not([hidden])", { state: "attached", timeout: 30000 });
     /* →309: the strip's cards render attached, not visible —
-       below 1024 its stage stands down (see below). */
+       below 1024 its stage stands down (see below).
+       →311: the section itself is display:none on phones
+       now, so this wait is ATTACHED too. */
     await page.waitForSelector("#homeFeedTrack265 .hfeed265-card", { state: "attached", timeout: 30000 });
     const cardCount = await page.evaluate(() => document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length);
     assert(cardCount === 7, `C(c): the strip still renders after dismissal — every contest play + the end card (got ${cardCount})`);
@@ -225,9 +227,9 @@ async function boot(port, dir) {
        the carousel's phone behavior is test-r309's ground. */
     const sup267 = await page.evaluate(() => {
       const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
-      return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Track .hd306-slide").length };
+      return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Hero .hd306-slide").length, heroFrame: !!document.querySelector("#hm309Hero .hm311-frame") };
     });
-    assert(sup267.stage === "none" && sup267.hero !== "none" && sup267.heroSlides === 3, "C(c): →309 — after dismissal the phone homepage's top section is the hero carousel; the strip stands down (stage \"" + sup267.stage + "\", hero \"" + sup267.hero + "\")");
+    assert(sup267.stage === "none" && sup267.hero !== "none" && sup267.heroSlides === 0 && sup267.heroFrame === true, "C(c): →311 — after dismissal the phone homepage's top section is the PERMANENT hero; the strip stands down (stage \"" + sup267.stage + "\", hero \"" + sup267.hero + "\")");
     // a reload on the same device greets no one (→307)
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(1500);
@@ -253,7 +255,7 @@ async function boot(port, dir) {
     await p2.locator("#introWatch265").click();
     await p2.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
     assert(true, "C(d): the gold Watch highlights button dismisses the intro");
-    await p2.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
+    await p2.waitForSelector("#homeFeed265:not([hidden])", { state: "attached", timeout: 30000 });
     await p2.waitForTimeout(800);
     await p2.screenshot({ path: path.join(SHOTS, "r267-homepage-after-dismiss-phone.png") });
     // (f) in-app: open a play in Watch, come back home — no intro

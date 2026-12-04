@@ -46,7 +46,7 @@ const SHOTS = process.env.HH_SHOTS266 || "/tmp/hh-r266-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=310"') && home.includes('href="styles.css?v=310"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=311"') && home.includes('href="styles.css?v=311"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const prev = home.indexOf('id="homeFeedPrev266"'), track = home.indexOf('id="homeFeedTrack265"'), next = home.indexOf('id="homeFeedNext266"');
   assert(prev > -1 && track > prev && next > track, "A(4): the stage wraps the track — prev arrow, track, next arrow in DOM order");
@@ -278,13 +278,15 @@ async function boot(port, dir) {
       const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
       return { stage: disp(".hfeed265-stage266"), dots: disp(".hfeed265-dots"), hero: disp("#homeHero309") };
     });
-    assert(sup266p.stage === "none" && sup266p.dots === "none" && sup266p.hero !== "none", "C(f): →309 — on a phone the strip (stage + dots) stands down and the hero carousel serves (stage \"" + sup266p.stage + "\", hero \"" + sup266p.hero + "\")");
+    assert(sup266p.stage === "none" && sup266p.dots === "none" && sup266p.hero !== "none", "C(f): →311 — on a phone the strip (stage + dots) stands down and the permanent hero serves (stage \"" + sup266p.stage + "\", hero \"" + sup266p.hero + "\")");
     assert(await p2.evaluate(() => typeof feed189 !== "undefined" && !feed189.open), "C(f): →310 — no arrival feed over the phone landing to dismiss");
-    await p2.evaluate(() => document.getElementById("homeHero309").scrollIntoView());
-    await p2.waitForTimeout(400);
-    await p2.click("#hm309Hero .hd306-next");
-    await p2.waitForFunction(() => typeof hm309 !== "undefined" && hm309.idx === 1, null, { timeout: 10000 });
-    assert(true, "C(f): →309 — the phone top section's own advance works: the carousel's next arrow steps to slide 2");
+    /* →311 SUPERSESSION: the carousel advance this block
+       tapped (→309) retired with the mobile carousel —
+       the phone top section is the permanent hero now:
+       one frame, no arrows. Its geometry is test-r311's
+       section C ground. */
+    const hero266 = await p2.evaluate(() => ({ frame: !!document.querySelector("#hm309Hero .hm311-frame"), next: !!document.querySelector("#hm309Hero .hd306-next"), slides: document.querySelectorAll("#hm309Hero .hd306-slide").length }));
+    assert(hero266.frame === true && hero266.next === false && hero266.slides === 0, "C(f): →311 — the phone top section is the permanent hero: one frame, no carousel arrows to advance");
     await ctx2.close();
   } finally {
     await browser.close();
