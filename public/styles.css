@@ -5613,13 +5613,13 @@ body.hf-mp-zoom-open293{overflow:hidden}
   .hd302-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .hd302-hero .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .hd302-hero-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.84) 0%,rgba(0,0,0,.58) 44%,rgba(0,0,0,.06) 78%)}
-  .hd302-hero-body{position:absolute;left:30px;bottom:26px;max-width:57%}
+  .hd302-hero-body{position:absolute;left:74px;bottom:26px;max-width:57%} /* Round 313: left 30px → 74px — the copy stood inside the Prev arrow's circle (arrow x 14–58) and the arrow sat on the headline's second line; 74px clears both arrows at every desktop width. Slide 3's body overrides left back to 24px (its own rule below). */
   .hd302-hero-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:clamp(30px,3.2vw,44px);line-height:1.02;margin:0;color:#fff}
   .hd302-hero-title .gold{color:var(--gold)}
   .hd302-hero-sub{color:#ecece5;font-size:15px;font-weight:600;line-height:1.45;margin:12px 0 17px;max-width:320px}
   .hd302-hero-btn{background:var(--gold);color:#171200;border:0;border-radius:999px;padding:12px 21px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;gap:9px;align-items:center}
   .hd302-hero-btn:hover{filter:brightness(1.07)}
-  .hd302-hero-cap{position:absolute;right:16px;bottom:12px;margin:0;color:rgba(255,255,255,.88);font-size:12.5px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.85);max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hd302-hero-cap{position:absolute;right:16px;bottom:12px;margin:0;color:rgba(255,255,255,.88);font-size:12.5px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.85);max-width:41%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* Round 313: max-width 44% → 41% — with a long play title the caption's box started ~1px left of the progress dots' right edge; 41% leaves it ~21px clear of the dots. */
 
   .hd302-lb{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 10px;display:flex;flex-direction:column;min-height:352px}
   .hd302-lb-head{display:flex;align-items:center;gap:8px}
@@ -5856,7 +5856,7 @@ body.page-battles304 #deck.view-home{display:block}
    past the arrow instead. Scoped to the cards slide. */
 #hd302Hero .hd307-cards .hd302-hero-body{padding-left:36px}
 .hd307-cards .hd302-hero-title{font-size:34px}
-.hd307-fan{position:absolute;top:50%;transform:translateY(-50%);right:14px;height:min(240px,calc(100% - 24px));display:flex;flex-direction:column;flex-wrap:wrap;gap:12px;z-index:1}
+.hd307-fan{position:absolute;top:50%;transform:translateY(-50%);right:14px;height:min(312px,calc(100% - 24px));display:flex;flex-direction:column;flex-wrap:wrap;gap:12px;z-index:1} /* Round 313: height 240px → 312px — R311's shrink left the spread floating in empty slide (Emil: "too much space on the cards image"); at the hero's standing ~747px width the regrown fan's first piece lands ~20px clear of the copy's right edge. Supersedes the R311 value in the comment above. */
 .hd307-fan figure{height:calc(50% - 6px);margin:0;flex:none}
 .hd307-fan img{display:block;height:100%;width:auto;border-radius:10px;border:1px solid #3a3b41;box-shadow:0 18px 42px rgba(0,0,0,.6);background:#151517}
 .hd307-fan figure:nth-child(1) img{transform:rotate(-3deg)}
@@ -5865,6 +5865,40 @@ body.page-battles304 #deck.view-home{display:block}
 .hd307-fan figure:nth-child(4) img{transform:rotate(3deg)}
 .hd307-fan figure.hd307-crown{height:100%}
 .hd307-fan figure.hd307-crown img{transform:none;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(240,180,0,.18),0 22px 48px rgba(0,0,0,.65)}
+
+/* ================================================================
+   Round 313 (2026-12-04, Emil, from his three laptop photos of
+   the live carousel — "the wording needs to be cleaned up, it
+   overlaps with the video or images; it is too much space on
+   the cards image"): the desktop hero cleanup. Desktop only —
+   every rule below is #hd302Hero-scoped, and the two in-place
+   edits above (hero-body left, caption max-width) live in the
+   ≥1024 block / the desktop-only fan rule. The phone hero
+   (hm311) is untouched.
+   (1) SLIDES 1–2 copy: left:30px → 74px (in the ≥1024 block
+       above) — the copy stood inside the Prev arrow's circle
+       (x 14–58, mid-height), and the arrow sat on the
+       headline's second line in both of Emil's photos. At
+       74px the whole block (kicker, headline, sub, button)
+       clears both arrows at 1280/1440/1920; the standing
+       scrim gradient backs it, as before.
+   (2) SLIDE 2 hoodie: the photo ran contain across the whole
+       slide, so its rendered garment box (measured x ≈162–585
+       of the 747px hero) ran underneath the copy column —
+       Emil's photo shows the sub-line over the garment's
+       backdrop. The photo is now confined to the slide's
+       right 45%: still object-fit:contain (the R309 rule —
+       the whole garment in frame), its box starts at
+       x ≈411, clear of the copy (right edge ≈394).
+   (3) SLIDE 1 caption: max-width 44% → 41% (in the ≥1024
+       block above) so its box clears the progress dots.
+   (4) SLIDE 3 fan: 240px → 312px tall (edited into the
+       .hd307-fan rule above) — it fills the slide again
+       while its first piece stays ~20px clear of the copy.
+       The spread's internal no-overlap layout is unchanged.
+   test-r313 measures every box at 1280/1440/1920.
+   ================================================================ */
+#hd302Hero .hd307-zoom{left:auto;width:45%}
 
 /* ================================================================
    Round 309 (2026-12-04, Emil): the arrival swipe page + the
