@@ -2922,6 +2922,10 @@ function heroUrl322(rawUrl, ejRaw) {
   const parts = [];
   if (typeof rec.r318spec === "string" && rec.r318spec) parts.push(rec.r318spec);
   if (typeof rec.r321enc === "string" && rec.r321enc) parts.push(rec.r321enc);
+  // Round 323: the V3 edit marker rides the same token, so
+  // the re-cut ships under fresh URLs the moment it lands.
+  // Plays without an r323enc keep their R322 token exactly.
+  if (typeof rec.r323enc === "string" && rec.r323enc) parts.push(rec.r323enc);
   if (!parts.length) return u;
   const token = parts.join("-").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   return token ? u + (u.includes("?") ? "&" : "?") + "v=" + token : u;
@@ -3128,6 +3132,13 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     // the old encode on every device that had it.
     hero_url: (process.env.HH_NO_STREAM192 === "1" || !row.hero_url) ? "" : (r315UploadExists315(row.hero_url) ? heroUrl322(row.hero_url, row.enhance_json) : ""),
     hero_url_m: (process.env.HH_NO_STREAM192 === "1" || !row.hero_url_m) ? "" : (r315UploadExists315(row.hero_url_m) ? heroUrl322(row.hero_url_m, row.enhance_json) : ""),
+    // Round 323: the hero's one-line stakes overlay (see
+    // R323_HERO_STAKES at the hero pipeline) — '' for every
+    // play without one, and the hero renders exactly as
+    // before. Emil directed this line onto the video itself
+    // (2026-12-05), superseding Round 314's no-overlay-copy
+    // rule for this one line only.
+    hero_stakes: R323_HERO_STAKES[row.id] || "",
     // Round 223: see the computation above publicHighlight's
     // return — the feed's start-at-the-poster-moment offset.
     poster_time: posterTime223,
@@ -4313,6 +4324,162 @@ function r321HeroDims321(w, h) {
   const oh = Math.max(2, Math.floor((h * (ow / w)) / 2) * 2);
   return { w: ow, h: oh };
 }
+/* ---- Round 323 (2026-12-05): the hero becomes the V3 edit ----
+   Emil watched three preview cuts of the play-75 hero and
+   picked V3 ("I like the last one"), plus a tap-for-sound
+   toggle and a stakes line on the video. The approved
+   preview (hh-hero-variants-2026-12-05/hero-v3-tight-slomo
+   .mp4, built offline from the 1080p trimmed master) is the
+   spec; this section productionizes it inside the R316 hero
+   stage so the renditions are derived, stamped and
+   version-stamped like every hero before them.
+
+   THE EDIT (hero-window time; the window starts at the
+   spec's start into the source):
+     0.00-6.50   the at-bat and the hit (the swing's contact
+                 lands at hero ~2.0), with hero 1.35-2.60
+                 slowed to 0.5x — minterpolate mci/aobmc
+                 doubles the frames, setpts stretches them,
+                 the stream conforms back to the source fps,
+                 so the swing unrolls over ~2.5s of screen
+                 time ending right at contact + follow-
+                 through
+     6.50-15.00  the run home and the celebration
+     30.00-41.00 the handshake line
+   The 15-30 lull and the 41+ tail are cut; the result runs
+   ~27.2s against the R318 cut's 45.5s. The grade chain is
+   the preview's, verbatim: a contrast/saturation lift, a
+   warm colorbalance, a light unsharp — applied after the
+   crop and the scale, identically on both renditions.
+   AUDIO rides the same map: the segments are atrim'd and
+   concatenated in step with the video and the slowed
+   segment's audio is atempo=0.5, so the bat crack stays on
+   the contact frame through the slow motion (measured on
+   the fixture: source crack at hero 2.05s, derived crack at
+   screen 2.80s against a mapped expectation of 2.75s).
+   The previews were muted only because they were previews;
+   the shipped renditions carry the real audio. Playback
+   still starts muted-autoplay — the sound toggle (client)
+   is what unmutes.
+
+   SOURCE: the derivation input switches from the 720p
+   stream rendition to the play's MASTER file (media_url)
+   whenever the master exists on disk — the preview was cut
+   from the master, and the fixture comparison was decisive:
+   master-derived phone rendition SSIM 0.972-0.976 against
+   the approved preview at five matched timestamps, the
+   stream-derived one 0.926-0.937 (the stream is a ~0.36
+   Mbps re-encode; the master is the native 1080p). Every
+   play that can carry a hero has a master (media_url is
+   the file the stream itself was derived from), and the
+   job falls back to the stream file if the master encode
+   fails or the master is missing — no play can lose its
+   hero to the switch. Rendition NAMES and the record's
+   src identity stay keyed to the stream name, and the
+   output dims are still fitted from the stream probe, so
+   nothing downstream can tell the input changed except
+   the picture. The crop below is the preview's own (1372x
+   772 @ y254, x 44->494 on the 1920x1080 basis — the Hero
+   C framing re-based from the R318 1280x720 spec onto the
+   master it was always measured from); it is rounded to
+   the NEAREST even when scaled to another source, because
+   the R318 floor-rounding (1370x770, x45) measurably cost
+   SSIM against the preview (0.89 vs 0.97).
+
+   MARKERS: the edit stamps its spec signature into the
+   record's r318spec slot (an r323c: signature — the slot
+   has always meant "the crop/cut this rendition was made
+   from") and R323_HERO_ENC into r323enc. heroUrl322 folds
+   r323enc into the served URL token, so the re-cut lands
+   under fresh URLs; plays without an edit keep their R322
+   token byte-for-byte. Freshness for an edit play requires
+   the r323enc marker to match, so the first R323 boot
+   re-derives play 75 exactly once and later boots no-op. */
+const R323_HERO_EDIT = {
+  id: 75, start: 15.0,
+  basis: { w: 1920, h: 1080 },
+  crop: { w: 1372, h: 772, y: 254, x0: 44, x1: 494, panStart: 2.5, panEnd: 5.0 },
+  segments: [[0, 6.5], [6.5, 15.0], [30.0, 41.0]],
+  slowmo: { from: 1.35, to: 2.60, rate: 0.5 },
+  grade: "eq=contrast=1.12:saturation=1.35:brightness=0.02,colorbalance=rs=0.06:gs=0.02:bs=-0.06:rm=0.04:gm=0.01:bm=-0.04,unsharp=5:5:0.6:5:5:0.0",
+};
+const R323_HERO_ENC = "r323e:v3edit-g1-mstr";
+/* The stakes line (Item 3): one line overlaid on the hero
+   video itself, keyed by play id. Only play 75 has one.
+   Emil directed this overlay explicitly on 2026-12-05,
+   superseding Round 314's no-overlay-copy rule for this
+   one line; everything else about the R314 hero (the clean
+   frame, the gold link below it) is untouched. */
+const R323_HERO_STAKES = { 75: "Last inning. 2 outs. The walk-off that sent them to the playoffs." };
+function r323EvenN323(v) { return Math.max(2, Math.round(v / 2) * 2); }
+function r323HeroCrop323(spec, srcW, srcH) {
+  if (!spec || !(srcW > 0) || !(srcH > 0)) return null;
+  const sx = srcW / spec.basis.w, sy = srcH / spec.basis.h;
+  const cw = r323EvenN323(spec.crop.w * sx), ch = r323EvenN323(spec.crop.h * sy);
+  if (cw < 16 || ch < 16 || cw > srcW || ch > srcH) return null;
+  const cy = Math.min(r323EvenN323(spec.crop.y * sy), srcH - ch);
+  const xa = Math.round(spec.crop.x0 * sx);
+  const xc = Math.min(Math.round(spec.crop.x1 * sx), srcW - cw);
+  if (!(xc > xa)) return null;
+  const pan = spec.crop;
+  const vf = `crop=${cw}:${ch}:'${xa}+${xc - xa}*clip((t-${pan.panStart})/${pan.panEnd - pan.panStart},0,1)':${cy}`;
+  return { vf, sig: `r323c:${spec.start}:${cw}x${ch}@${cy}:${xa}-${xc}`, cw, ch };
+}
+/* The V3 filter graph for one rendition. Pieces: the
+   spec's segments at 1x, with the slow-mo range split out
+   of whichever segment contains it. Video and audio are
+   cut by the same piece list so they cannot drift. */
+function r323HeroGraph323(edit, cropVf, dims, fps) {
+  const pieces = [];
+  for (const [a, b] of edit.segments) {
+    const sm = edit.slowmo;
+    if (sm && a < sm.from && sm.to < b) {
+      pieces.push({ a, b: sm.from, slow: false });
+      pieces.push({ a: sm.from, b: sm.to, slow: true });
+      pieces.push({ a: sm.to, b, slow: false });
+    } else if (sm && a >= sm.from && b <= sm.to) {
+      pieces.push({ a, b, slow: true });
+    } else pieces.push({ a, b, slow: false });
+  }
+  const winEnd = Math.max(...edit.segments.map((s) => s[1]));
+  const n = pieces.length, f2 = Math.max(2, Math.round(fps * 2)), stretch = 1 / edit.slowmo.rate;
+  const parts = [];
+  parts.push(`[0:v]trim=start=${edit.start}:end=${edit.start + winEnd},setpts=PTS-STARTPTS,${cropVf},scale=${dims.w}:${dims.h}:flags=lanczos,${edit.grade},split=${n}${pieces.map((_, i) => `[w${i}]`).join("")}`);
+  pieces.forEach((p, i) => {
+    parts.push(p.slow
+      ? `[w${i}]trim=start=${p.a}:end=${p.b},setpts=PTS-STARTPTS,minterpolate=fps=${f2}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,setpts=${stretch}*PTS,fps=${fps},setpts=PTS-STARTPTS[v${i}]`
+      : `[w${i}]trim=start=${p.a}:end=${p.b},setpts=PTS-STARTPTS[v${i}]`);
+  });
+  /* The trailing fps= conform is load-bearing, not cosmetic:
+     the bundled ffmpeg (7.0.2-static — the binary
+     r124ResolveBins prefers) does not propagate the frame
+     rate through the trim/setpts chain, so without it the
+     CLI's CFR resample silently re-times the whole edit to
+     the 25fps default (measured: 682 frames at 25fps
+     instead of 790 at 29 — the slow motion and every
+     segment boundary land ~15% early). With the conform
+     the graph's output rate is explicit and both the
+     bundled and the system ffmpeg produce the identical
+     790-frame / 27.24s file. */
+  parts.push(`${pieces.map((_, i) => `[v${i}]`).join("")}concat=n=${n}:v=1:a=0,fps=${fps},format=yuv420p[vout]`);
+  parts.push(`[0:a]atrim=start=${edit.start}:end=${edit.start + winEnd},asetpts=PTS-STARTPTS,asplit=${n}${pieces.map((_, i) => `[s${i}]`).join("")}`);
+  pieces.forEach((p, i) => {
+    parts.push(p.slow
+      ? `[s${i}]atrim=start=${p.a}:end=${p.b},asetpts=PTS-STARTPTS,atempo=${edit.slowmo.rate}[a${i}]`
+      : `[s${i}]atrim=start=${p.a}:end=${p.b},asetpts=PTS-STARTPTS[a${i}]`);
+  });
+  parts.push(`${pieces.map((_, i) => `[a${i}]`).join("")}concat=n=${n}:v=0:a=1[aout]`);
+  return parts.join(";");
+}
+async function r323ProbeFps323(bins, file) {
+  try {
+    const probe = await r124Probe(bins, file);
+    const v = probe && Array.isArray(probe.streams) ? probe.streams.find((s) => s.codec_type === "video") : null;
+    const raw = v && (v.avg_frame_rate || v.r_frame_rate);
+    if (raw) { const [num, den] = String(raw).split("/").map(Number); if (num > 0 && den > 0) return Math.round(num / den); }
+  } catch { /* fall through */ }
+  return 30;
+}
 async function r316DetectSlate316(bins, abs) {
   // { offset, reason } — offset stays 0 unless a title card
   // is proven; the reason rides the log line and the
@@ -4330,10 +4497,10 @@ async function r316DetectSlate316(bins, abs) {
   if (pure && pure.start <= 0.1 && pure.end >= cand.end - 0.1) return { offset: 0, reason: "opening black is near-total (a fade-in, no card graphics) — head kept" };
   return { offset: Math.round(cand.end * 1000) / 1000, reason: "title card" };
 }
-async function r316EncodeHero316(bins, inFile, outFile, dims, offset, mobile, cropVf) {
-  return r138SerializeFfmpeg(() => r316EncodeHeroNow316(bins, inFile, outFile, dims, offset, mobile, cropVf));
+async function r316EncodeHero316(bins, inFile, outFile, dims, offset, mobile, cropVf, editGraph323) {
+  return r138SerializeFfmpeg(() => r316EncodeHeroNow316(bins, inFile, outFile, dims, offset, mobile, cropVf, editGraph323));
 }
-async function r316EncodeHeroNow316(bins, inFile, outFile, dims, offset, mobile, cropVf) {
+async function r316EncodeHeroNow316(bins, inFile, outFile, dims, offset, mobile, cropVf, editGraph323) {
   // One body, two specs (Round 321 targets): the desktop
   // hero rendition is 1280x720 at a 2000k video target
   // (AAC 96k); the phone one is at the 960-wide hero fit
@@ -4347,13 +4514,27 @@ async function r316EncodeHeroNow316(bins, inFile, outFile, dims, offset, mobile,
   // Round 318: a play carrying a hero spec (play 75) seeks
   // to the spec's start instead and crops ahead of the
   // scale — cropVf is that play's filter, null for the rest.
-  const args = ["-y", "-ss", String(offset), "-i", inFile, "-map", "0:v:0", "-map", "0:a:0?",
-    "-map_metadata", "-1",
-    "-vf", cropVf ? `${cropVf},scale=${dims.w}:${dims.h}` : `scale=${dims.w}:${dims.h}`,
-    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
-    "-b:v", mobile ? "1000k" : "2000k", "-maxrate", mobile ? "1000k" : "2000k", "-bufsize", mobile ? "2000k" : "4000k",
-    "-c:a", "aac", "-b:a", mobile ? "64k" : "96k", "-movflags", "+faststart", "-threads", "2", outFile];
-  const { err, stderr } = await r124Run(bins.ffmpeg, args, 240000);
+  // Round 323: an edit play (editGraph323, built by
+  // r323HeroGraph323) replaces the seek + -vf wholesale with
+  // its filter graph — no input seek (the graph trims the
+  // window itself, and the crop's pan expression reads
+  // window time off the trimmed timestamps), the same ABR
+  // targets, and a longer leash: minterpolate is the one
+  // slow filter in the building (measured ~50s per phone
+  // rendition on this VM; 600s is headroom, not a target).
+  const args = editGraph323
+    ? ["-y", "-i", inFile, "-filter_complex", editGraph323, "-map", "[vout]", "-map", "[aout]",
+      "-map_metadata", "-1",
+      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
+      "-b:v", mobile ? "1000k" : "2000k", "-maxrate", mobile ? "1000k" : "2000k", "-bufsize", mobile ? "2000k" : "4000k",
+      "-c:a", "aac", "-b:a", mobile ? "64k" : "96k", "-movflags", "+faststart", "-threads", "2", outFile]
+    : ["-y", "-ss", String(offset), "-i", inFile, "-map", "0:v:0", "-map", "0:a:0?",
+      "-map_metadata", "-1",
+      "-vf", cropVf ? `${cropVf},scale=${dims.w}:${dims.h}` : `scale=${dims.w}:${dims.h}`,
+      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
+      "-b:v", mobile ? "1000k" : "2000k", "-maxrate", mobile ? "1000k" : "2000k", "-bufsize", mobile ? "2000k" : "4000k",
+      "-c:a", "aac", "-b:a", mobile ? "64k" : "96k", "-movflags", "+faststart", "-threads", "2", outFile];
+  const { err, stderr } = await r124Run(bins.ffmpeg, args, editGraph323 ? 600000 : 240000);
   if (err) { console.error("[r316] hero encode failed:", err.message, String(stderr || "").slice(-300)); return false; }
   return true;
 }
@@ -4368,7 +4549,7 @@ async function r316EnsureHero(bins, id) {
 async function r316EnsureHeroNow(bins, id) {
   try {
     if (process.env.HH_NO_STREAM192 === "1") return false;
-    const row = db.prepare("SELECT media_kind, stream_url, hero_url, hero_url_m, enhance_json FROM highlights WHERE id=?").get(id);
+    const row = db.prepare("SELECT media_kind, media_url, stream_url, hero_url, hero_url_m, enhance_json FROM highlights WHERE id=?").get(id);
     if (!row || row.media_kind !== "file") return false;
     // Source: the streaming rendition — the hero renditions
     // are cuts OF it, at its spec and its phone spec.
@@ -4377,6 +4558,23 @@ async function r316EnsureHeroNow(bins, id) {
     const srcAbs = path.join(UPLOAD_DIR, srcName);
     if (!fs.existsSync(srcAbs)) return false;
     const srcMtime = fs.statSync(srcAbs).mtimeMs;
+    /* Round 323: the encode INPUT is the play's master file
+       (media_url) whenever it exists on disk — the hero is
+       cut from the sharpest source there is (see the Round
+       323 section for the comparison). Identity stays the
+       stream's: rendition names, the record's src/srcMtime
+       and the media-changed recheck below all still key off
+       the stream file; the freshness clock compares against
+       the file the rendition was actually cut from; and the
+       encode job falls back to the stream file if the
+       master will not encode. */
+    const masterName323 = path.basename(row.media_url || "");
+    let encName = srcName, encAbs = srcAbs;
+    if (masterName323 && masterName323 !== srcName && /\.(mp4|mov|webm|avi|m4v)$/i.test(masterName323)) {
+      const mAbs = path.join(UPLOAD_DIR, masterName323);
+      if (fs.existsSync(mAbs)) { encName = masterName323; encAbs = mAbs; }
+    }
+    const encMtime = encAbs === srcAbs ? srcMtime : fs.statSync(encAbs).mtimeMs;
     let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
     const rec = (ej && typeof ej.r316hero === "object" && ej.r316hero) || null;
     const heroName = row.hero_url ? path.basename(row.hero_url) : r316HeroName316(srcName, false);
@@ -4384,7 +4582,7 @@ async function r316EnsureHeroNow(bins, id) {
     let offset = null;
     if (rec && rec.src === srcName && rec.srcMtime === srcMtime && Number.isFinite(Number(rec.offset))) offset = Number(rec.offset);
     if (offset === null) {
-      const det = await r316DetectSlate316(bins, srcAbs);
+      const det = await r316DetectSlate316(bins, encAbs);
       offset = det.offset;
       try {
         const freshRow = db.prepare("SELECT enhance_json FROM highlights WHERE id=?").get(id);
@@ -4400,7 +4598,13 @@ async function r316EnsureHeroNow(bins, id) {
        the spec's start when a spec applies. The recorded
        r318spec signature decides whether renditions already
        on disk embody the current spec (see the jobs loop). */
-    const spec318 = id === R318_HERO_SPEC.id ? R318_HERO_SPEC : null;
+    /* Round 323: a play carrying the V3 edit (play 75) is
+       cut by the edit instead of the R318 spec path — the
+       edit subsumes the spec (same window start, its own
+       crop) and adds the segment map, the slow motion and
+       the grade. */
+    const edit323 = id === R323_HERO_EDIT.id ? R323_HERO_EDIT : null;
+    const spec318 = !edit323 && id === R318_HERO_SPEC.id ? R318_HERO_SPEC : null;
     const recSpec318 = rec && typeof rec.r318spec === "string" ? rec.r318spec : "";
     /* Round 321: the encode-version marker — a rendition on
        disk only counts as fresh when the record carries the
@@ -4408,14 +4612,32 @@ async function r316EnsureHeroNow(bins, id) {
        re-cuts every existing hero rendition exactly once. */
     const recEnc321 = rec && typeof rec.r321enc === "string" ? rec.r321enc : "";
     const encCurrent321 = recEnc321 === R321_HERO_ENC;
-    if (!(offset > 0) && !spec318) return false; // no slate: the hero serves the stream sources, as before
-    const start316 = spec318 ? spec318.start : offset;
-    const fresh316 = (n) => { try { const s = fs.statSync(path.join(UPLOAD_DIR, n)); return s.size > 0 && s.mtimeMs >= srcMtime; } catch { return false; } };
+    /* Round 323: the edit marker, same pattern one round
+       later — an edit play's renditions count as fresh only
+       while the record carries the current R323_HERO_ENC. */
+    const recEnc323 = rec && typeof rec.r323enc === "string" ? rec.r323enc : "";
+    const encCurrent323 = !edit323 || recEnc323 === R323_HERO_ENC;
+    if (!(offset > 0) && !spec318 && !edit323) return false; // no slate: the hero serves the stream sources, as before
+    const start316 = edit323 ? edit323.start : (spec318 ? spec318.start : offset);
+    const fresh316 = (n) => { try { const s = fs.statSync(path.join(UPLOAD_DIR, n)); return s.size > 0 && s.mtimeMs >= encMtime; } catch { return false; } };
     const info = r124VideoInfo(await r124Probe(bins, srcAbs));
     if (!info || !info.width || !info.height) { console.error(`[r316] play ${id}: stream source did not probe as video — no hero renditions`); return false; }
-    const crop318 = spec318 ? r318HeroCrop318(spec318, info.dispWidth, info.dispHeight) : null;
+    /* Round 323: probe the encode source too — the crop is
+       computed on ITS dimensions. A master that does not
+       probe as video retires the switch for this play and
+       the encode falls back to the stream wholesale. */
+    let encInfo = info;
+    if (encAbs !== srcAbs) {
+      encInfo = r124VideoInfo(await r124Probe(bins, encAbs));
+      if (!encInfo || !encInfo.width || !encInfo.height) { encAbs = srcAbs; encName = srcName; encInfo = info; }
+    }
+    const crop318 = spec318 ? r318HeroCrop318(spec318, encInfo.dispWidth, encInfo.dispHeight) : null;
     const specSig318 = crop318 ? crop318.sig : "";
-    const specCurrent318 = recSpec318 === specSig318;
+    const crop323 = edit323 ? r323HeroCrop323(edit323, encInfo.dispWidth, encInfo.dispHeight) : null;
+    const specSig323 = crop323 ? `r323v3:${crop323.sig}` : "";
+    if (edit323 && !crop323) { console.error(`[r323] play ${id}: encode source too small for the V3 crop — hero left as-is`); return false; }
+    const heroFps323 = edit323 ? await r323ProbeFps323(bins, encAbs) : 0;
+    const specCurrent318 = recSpec318 === (edit323 ? specSig323 : specSig318);
     let present = 0;
     const jobs = [
       { name: heroName, col: "hero_url", mobile: false, dims: r192FitDims192(info.dispWidth, info.dispHeight) },
@@ -4423,13 +4645,28 @@ async function r316EnsureHeroNow(bins, id) {
     ];
     for (const job of jobs) {
       if (!job.name) continue;
-      if (specCurrent318 && encCurrent321 && fresh316(job.name)) {
+      if (specCurrent318 && encCurrent321 && encCurrent323 && fresh316(job.name)) {
         if (!row[job.col]) db.prepare(`UPDATE highlights SET ${job.col}=? WHERE id=?`).run(`/uploads/${job.name}`, id);
         present++;
         continue;
       }
       const tmpOut = path.join(UPLOAD_DIR, job.name.replace(/\.mp4$/, "") + ".r316tmp.mp4");
-      if (!(await r316EncodeHero316(bins, srcAbs, tmpOut, job.dims, start316, job.mobile, crop318 ? crop318.vf : null))) { try { fs.unlinkSync(tmpOut); } catch {} continue; }
+      /* Round 323: encode attempts — the master first (the
+         R323 source), the stream as the fallback, so a
+         master that will not encode can never cost the play
+         its hero. An edit play rebuilds its graph per
+         attempt: the crop is a function of the input's
+         dimensions. */
+      const attempts323 = [{ file: encAbs, inf: encInfo, fps: heroFps323 }];
+      if (encAbs !== srcAbs) attempts323.push({ file: srcAbs, inf: info, fps: edit323 ? await r323ProbeFps323(bins, srcAbs) : 0 });
+      let encoded323 = false;
+      for (const att of attempts323) {
+        let graph323 = null;
+        if (edit323) { const c = r323HeroCrop323(edit323, att.inf.dispWidth, att.inf.dispHeight); if (!c) continue; graph323 = r323HeroGraph323(edit323, c.vf, job.dims, att.fps); }
+        if (await r316EncodeHero316(bins, att.file, tmpOut, job.dims, start316, job.mobile, graph323 ? null : (crop318 ? crop318.vf : null), graph323)) { encoded323 = true; break; }
+        try { fs.unlinkSync(tmpOut); } catch {}
+      }
+      if (!encoded323) continue;
       const chk = r124VideoInfo(await r124Probe(bins, tmpOut));
       if (!chk || chk.codec !== "h264" || chk.pixFmt !== "yuv420p" || !r124IsFaststart(tmpOut)) {
         try { fs.unlinkSync(tmpOut); } catch {}
@@ -4444,7 +4681,7 @@ async function r316EnsureHeroNow(bins, id) {
       if (!rowNow || path.basename(rowNow.stream_url || "") !== srcName) { try { fs.unlinkSync(tmpOut); } catch {} console.log(`[r316] play ${id}: stream source changed during hero encode — cut discarded`); continue; }
       fs.renameSync(tmpOut, path.join(UPLOAD_DIR, job.name));
       db.prepare(`UPDATE highlights SET ${job.col}=? WHERE id=?`).run(`/uploads/${job.name}`, id);
-      console.log(`[r316] play ${id}: hero rendition ${job.name} (${job.dims.w}x${job.dims.h}, ${crop318 ? `hero-C cut: start ${start316}s, ${crop318.sig}` : `slate ${offset}s cut`})`);
+      console.log(`[r316] play ${id}: hero rendition ${job.name} (${job.dims.w}x${job.dims.h}, ${edit323 ? `V3 edit: ${specSig323} from ${encName}` : (crop318 ? `hero-C cut: start ${start316}s, ${crop318.sig}` : `slate ${offset}s cut`)})`);
       present++;
     }
     /* Round 318 + 321: both renditions now embody the
@@ -4454,13 +4691,15 @@ async function r316EnsureHeroNow(bins, id) {
        Round 321 encode marker for every hero play). A short
        count leaves the record stale on purpose: the next
        boot re-cuts what is missing. */
-    if (present === 2 && ((crop318 && recSpec318 !== specSig318) || recEnc321 !== R321_HERO_ENC)) {
+    if (present === 2 && (((crop318 || crop323) && recSpec318 !== (edit323 ? specSig323 : specSig318)) || recEnc321 !== R321_HERO_ENC || (edit323 && recEnc323 !== R323_HERO_ENC))) {
       try {
         const freshRow = db.prepare("SELECT enhance_json FROM highlights WHERE id=?").get(id);
         let ejNow = {}; try { ejNow = freshRow && freshRow.enhance_json ? JSON.parse(freshRow.enhance_json) : {}; } catch {}
         if (ejNow.r316hero && typeof ejNow.r316hero === "object") {
-          if (crop318) ejNow.r316hero.r318spec = specSig318;
+          if (crop323) ejNow.r316hero.r318spec = specSig323;
+          else if (crop318) ejNow.r316hero.r318spec = specSig318;
           ejNow.r316hero.r321enc = R321_HERO_ENC;
+          if (edit323) ejNow.r316hero.r323enc = R323_HERO_ENC;
           db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ejNow), id);
         }
       } catch (e) { console.error(`[r316] play ${id}: hero spec record failed (renditions re-cut next boot):`, e.message); }
@@ -10504,7 +10743,7 @@ async function r241RepickPosters() {
         const { row, ej } = got;
         if (row.status === "trashed" || row.media_kind !== "file" || !row.media_url) { console.log(`[r241] play ${spec.id}: not a live file play — R240 re-pick skipped`); continue; }
         const applied = spec.id === 75
-          ? !!(ej.r227time && (ej.r227time.origin === "repick-r240" || ej.r227time.origin === "repick-r316")) // →318: "repick-r316" is this re-pick SUPERSEDED by Round 316's (20.0s) — retired either way; without it a second boot re-recorded 17.5 and its grab landed after R316's, leaving poster-75.jpg showing 17.5 while poster_time read 20.0
+          ? !!(ej.r227time && (ej.r227time.origin === "repick-r240" || ej.r227time.origin === "repick-r316" || ej.r227time.origin === "repick-r323")) // →318: "repick-r316" is this re-pick SUPERSEDED by Round 316's (20.0s) — retired either way; without it a second boot re-recorded 17.5 and its grab landed after R316's, leaving poster-75.jpg showing 17.5 while poster_time read 20.0 // →323: "repick-r323" is Round 316's pick SUPERSEDED by Round 323's (15.0s, the V3 cut's opening frame) — retired the same way; without it a second boot re-recorded 17.5, R316 re-fired to 20.0 and R323 re-fired to 15.0, re-grabbing poster-75.jpg three times a boot
           : !!(ej.r241 && ej.r241.origin === "repick-r240");
         if (applied) continue; // self-retired for this play
         const videoAbs = path.join(UPLOAD_DIR, path.basename(row.media_url));
@@ -10973,4 +11212,79 @@ async function r319Repick71Correction319() {
   }
 }
 
-server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
+/* ================= Round 323 (2026-12-05): play 75 poster follows the V3 cut (20.0 → 15.0) =================
+   WHY: the V3 hero opens at the spec's start (source 15.0s
+   — the top of the at-bat, bat up), but play 75's poster
+   still shows the R316 pick at 20.0s (Kameron already
+   rounding first): the hero's first painted frame would
+   not match the cut it fronts. This pass moves the pick
+   20.0 → 15.0 so the poster IS the new cut's opening
+   frame. The guard is origin-tight in the R319 style: it
+   applies ONLY while the operative record is exactly
+   R316's (effective time 20.0 in a slot whose origin is
+   "repick-r316"); a record already moved (origin
+   "repick-r323") no-ops, and anything else — a family,
+   owner or smart (r209) change — is never stomped.
+   SEQUENCING: a 14s timer, not the listen callback — on a
+   database where R316 itself is only now applying (the
+   pinned fixture), R316's phase-2 grab must settle first;
+   its own guard would (correctly) revert against a record
+   this pass had already moved. The grab mirrors R316
+   phase 2: the outgoing poster is preserved as
+   poster-75-prerepick323.jpg, the frame is re-grabbed
+   through r124MakePoster from the stream rendition and run
+   through the Round 227 detect+clean; a failed grab
+   reverts the records so a frame time never claims a frame
+   the poster does not show. */
+async function r323Repick75Poster323() {
+  const ID = 75, FROM = 20.0, TO = 15.0;
+  let prev227 = undefined, prev209 = undefined, recorded = false;
+  try {
+    const row = db.prepare("SELECT enhance_json FROM highlights WHERE id=?").get(ID);
+    if (!row) { console.log(`[r323] play ${ID}: not found — poster re-pick skipped`); return; }
+    let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+    const eff = r316EffectivePosterTime316(ej);
+    if (eff.t === TO) return; // already at the V3 opening frame — idempotent no-op
+    const slotOrigin = eff.slot === "r227time" ? (ej.r227time && ej.r227time.origin) : (eff.slot === "r209" ? (ej.r209 && ej.r209.origin) : null);
+    if (!(eff.t === FROM && slotOrigin === "repick-r316")) {
+      console.log(`[r323] play ${ID}: poster record is not R316's (slot ${eff.slot || "none"}, t ${eff.t}, origin ${slotOrigin || "none"}) — re-pick skipped, never stomped`);
+      return;
+    }
+    prev227 = ej.r227time === undefined ? undefined : JSON.parse(JSON.stringify(ej.r227time));
+    prev209 = ej.r209 === undefined ? undefined : JSON.parse(JSON.stringify(ej.r209));
+    if (eff.slot === "r227time") ej.r227time = { ...ej.r227time, t: TO, origin: "repick-r323", prevOrigin: "repick-r316", at: new Date().toISOString() };
+    else ej.r209 = { ...ej.r209, chosenTime: TO, origin: "repick-r323", prevOrigin: "repick-r316", at: new Date().toISOString() };
+    db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ej), ID);
+    recorded = true;
+    console.log(`[r323] play ${ID} poster re-pick: ${eff.slot} ${FROM} → ${TO} (repick-r323, the V3 cut's opening frame)`);
+  } catch (e) { console.error(`[r323] play ${ID} poster re-pick record failed (poster unchanged):`, e.message); return; }
+  if (!recorded) return;
+  try {
+    const bins = await r124ResolveBins();
+    if (!bins) throw new Error("ffmpeg unavailable");
+    const row = db.prepare("SELECT media_url, stream_url, enhance_json FROM highlights WHERE id=?").get(ID);
+    let ejNow = {}; try { ejNow = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+    if (r316EffectivePosterTime316(ejNow).t !== TO) throw new Error("poster time record moved before the re-grab");
+    const srcName = path.basename(row.stream_url || row.media_url || "");
+    const videoAbs = path.join(UPLOAD_DIR, srcName);
+    const posterAbs = path.join(UPLOAD_DIR, `poster-${ID}.jpg`);
+    if (!srcName || !fs.existsSync(videoAbs)) throw new Error(`play ${ID} video file missing`);
+    try { if (fs.existsSync(posterAbs)) fs.copyFileSync(posterAbs, path.join(UPLOAD_DIR, `poster-${ID}-prerepick323.jpg`)); } catch (e) { console.error(`[r323] play ${ID}: outgoing poster preservation failed (continuing):`, e.message); }
+    const grab = await r124MakePoster(bins, videoAbs, posterAbs, TO);
+    if (!grab) throw new Error("poster grab failed");
+    const verdict = await r227ProcessPoster227(bins, ID, ejNow, { force: true });
+    db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ejNow), ID);
+    console.log(`[r323] play ${ID} poster re-grabbed at ${TO}s (${verdict})`);
+  } catch (e) {
+    try {
+      const row = db.prepare("SELECT enhance_json FROM highlights WHERE id=?").get(ID);
+      let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+      if (prev227 === undefined) delete ej.r227time; else ej.r227time = prev227;
+      if (prev209 === undefined) delete ej.r209; else ej.r209 = prev209;
+      db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ej), ID);
+    } catch {}
+    console.error(`[r323] play ${ID} poster re-pick grab failed — time records reverted to ${FROM}:`, e.message);
+  }
+}
+
+server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 323: the play-75 poster re-pick (20.0 → 15.0, the V3 cut's opening frame) runs on a 14s timer so R316's own phase-2 grab settles first on a database where R316 is only now applying; its guard re-checks the R316 origin at run time either way. */ setTimeout(() => { r323Repick75Poster323(); }, 14000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
