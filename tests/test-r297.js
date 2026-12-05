@@ -98,8 +98,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=318"'), "A: app.js pin is v297");
-  assert(home.includes('href="styles.css?v=318"'), "A: styles pin is v297");
+  assert(home.includes('src="app.js?v=319"'), "A: app.js pin is v297");
+  assert(home.includes('href="styles.css?v=319"'), "A: styles pin is v297");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function fameCrownHtml297") && appSrc.includes('c.kind === "monthly"') && appSrc.includes("monthly297[0].title"), "A: fameCrownHtml297 shipped — monthly crowns only, the latest one's title");
   assert(appSrc.includes("opts.fame297") && appSrc.includes("fameCrownHtml297(h)"), "A: fameRowHtml134 renders the marker only under opts.fame297");

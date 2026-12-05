@@ -108,7 +108,7 @@ async function main() {
     ok(p75 && p75.poster_time === 20.0, `play 75 poster_time == 20.0 after boot (got ${p75 && p75.poster_time})`);
     let othersUntouched = true;
     for (const h of plays) { if (h.id !== 75 && !(h.id in { 71: 1, 66: 1, 51: 1 }) && (h.poster_time ?? null) !== (fxPosterTime[h.id] ?? null)) { othersUntouched = false; console.log(`    play ${h.id}: poster_time ${h.poster_time} != fixture ${fxPosterTime[h.id]}`); } }
-    ok(othersUntouched, "no other play's poster_time moved — →318: beyond Round 318's own varied-frame re-picks (71→19.5, 66→17.5, 51→7.75; asserted in test-r318)");
+    ok(othersUntouched, "no other play's poster_time moved — →318: beyond Round 318's own varied-frame re-picks (71→19.5, 66→17.5, 51→7.75; asserted in test-r318) — →319: play 71 then moves to 5.0 under the poster correction (asserted in test-r319)");
     /* The re-grab: poster-75.jpg on disk is the 20.0s frame. */
     const upDir = path.join(dataDir, "uploads");
     const stream75 = path.join(upDir, "1794695420867-8f5df70347ec-trimmed-stream.mp4");

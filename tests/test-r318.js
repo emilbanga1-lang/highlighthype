@@ -149,7 +149,7 @@ async function main() {
   for (const s of ["R318_HERO_SPEC", "r318HeroCrop318", "r318spec", "R318_TITLES", "r318TitleMigration318", "R318_REPICKS", "r318RepickPosters318"])
     ok(serverSrc.includes(s), `server carries ${s}`);
   ok(appSrc.includes("nameOnly318") && appSrc.includes("nameOnly318: true"), "app.js carries the profile-scoped name-only athlete line");
-  ok(indexSrc.includes("styles.css?v=318") && indexSrc.includes("app.js?v=318"), "pins are v318");
+  ok(indexSrc.includes("styles.css?v=319") && indexSrc.includes("app.js?v=319"), "pins are v318");
 
   /* ---------- fixture truth ---------- */
   console.log("— fixture truth (pristine pinned nightly) —");
@@ -193,14 +193,14 @@ async function main() {
 
     /* ---------- (3) poster re-picks ---------- */
     console.log("— (3) varied-frame poster re-picks —");
-    const wantPoster = { 75: 20.0, 71: 19.5, 66: 17.5, 51: 7.75 };
+    const wantPoster = { 75: 20.0, 71: 5.0, 66: 17.5, 51: 7.75 }; // →319: play 71 settles at 5.0 — R318 takes it to 19.5 at this boot, then the Round 319 poster correction (the R318 post-deploy fix: production's 19.5s frame is dead) takes it to 5.0; asserted as a guard in test-r319 §11–12
     let posterSettled = false;
     for (let i = 0; i < 90 && !posterSettled; i++) {
       plays = await payload();
       posterSettled = Object.entries(wantPoster).every(([id, t]) => { const p = plays.find((h) => h.id === Number(id)); return p && p.poster_time === t; });
       if (!posterSettled) await sleep(2000);
     }
-    ok(posterSettled, `poster_times settle at 75→20.0 (r316), 71→19.5, 66→17.5, 51→7.75 (got ${Object.keys(wantPoster).map((id) => { const p = plays.find((h) => h.id === Number(id)); return `${id}=${p && p.poster_time}`; }).join(", ")})`);
+    ok(posterSettled, `poster_times settle at 75→20.0 (r316), 71→5.0 (→319: via 19.5, then the poster correction), 66→17.5, 51→7.75 (got ${Object.keys(wantPoster).map((id) => { const p = plays.find((h) => h.id === Number(id)); return `${id}=${p && p.poster_time}`; }).join(", ")})`);
     let othersUntouched = true;
     for (const h of plays) { if (!(h.id in wantPoster) && (h.poster_time ?? null) !== (fxPoster[h.id] ?? null)) { othersUntouched = false; console.log(`    play ${h.id}: poster_time ${h.poster_time} != fixture ${fxPoster[h.id]}`); } }
     ok(othersUntouched, "no other play's poster_time moved");
@@ -212,19 +212,25 @@ async function main() {
        see the header note). */
     const streamOf = { 71: "1794621491977-7103f47b9118-stream.mp4", 66: "1794621074705-18e7d3c7076e-stream.mp4", 51: "1794584938088-4c697f0da163-trimmed-upscaled-stream.mp4" };
     for (const rp of REPICKS318) {
+      /* →319: play 71's poster on disk ends as the poster
+         correction's 5.0s frame (R318's 19.5s grab is the
+         outgoing frame it replaces), so 71 compares against
+         5.0 with 19.5 as the "old" frame. */
+      const effTo = rp.id === 71 ? 5.0 : rp.to;
+      const effFrom = rp.id === 71 ? 19.5 : rp.from;
       const posterFile = path.join(upDir, `poster-${rp.id}.jpg`);
       const streamFile = path.join(upDir, streamOf[rp.id]);
       const fNew = path.join(tmpRoot, `p${rp.id}-new.jpg`), fOld = path.join(tmpRoot, `p${rp.id}-old.jpg`);
       let sNew = 0, sOld = 0, settled = false;
       for (let i = 0; i < 60 && !settled; i++) {
-        if ((await grabFrame(streamFile, rp.to, fNew)) && (rp.from == null || (await grabFrame(streamFile, rp.from, fOld)))) {
+        if ((await grabFrame(streamFile, effTo, fNew)) && (effFrom == null || (await grabFrame(streamFile, effFrom, fOld)))) {
           sNew = await ssim(posterFile, fNew);
-          sOld = rp.from == null ? 0 : await ssim(posterFile, fOld);
+          sOld = effFrom == null ? 0 : await ssim(posterFile, fOld);
           settled = sNew > 0.85 && sNew > sOld;
         }
         if (!settled) await sleep(2000);
       }
-      ok(settled, `poster-${rp.id}.jpg is the ${rp.to}s frame (SSIM vs the ${rp.to}s grab ${sNew.toFixed(3)}${rp.from == null ? "" : `, vs the ${rp.from}s grab ${sOld.toFixed(3)}`})`);
+      ok(settled, `poster-${rp.id}.jpg is the ${effTo}s frame (SSIM vs the ${effTo}s grab ${sNew.toFixed(3)}${effFrom == null ? "" : `, vs the ${effFrom}s grab ${sOld.toFixed(3)}`})`);
       const cand = path.join(VISUALS, "row", "frames", `p${rp.id}-${rp.to}.jpg`);
       if (rp.id !== 71 && fs.existsSync(cand)) {
         const sCand = await ssim(posterFile, cand);
@@ -520,7 +526,7 @@ async function main() {
     plays = await payload();
     const stateA2 = JSON.parse(fs.readFileSync(path.join(tmpRoot, "stateA.json"), "utf8"));
     ok(TITLES318.every((t) => { const p = plays.find((h) => h.id === t.id); return p && p.title === t.to; }), "second boot: the approved titles stand, unchanged");
-    ok(REPICKS318.every((rp) => { const p = plays.find((h) => h.id === rp.id); return p && p.poster_time === rp.to; }), "second boot: the re-picked poster_times stand, unchanged");
+    ok(REPICKS318.every((rp) => { const p = plays.find((h) => h.id === rp.id); return p && p.poster_time === (rp.id === 71 ? 5.0 : rp.to); }), "second boot: the re-picked poster_times stand, unchanged — →319: play 71 stands at the poster correction's 5.0 (idempotent under repick-r319)");
     const p75c = plays.find((h) => h.id === 75);
     ok(p75c && p75c.hero_url && fs.statSync(heroFile).mtimeMs === stateA2.hero && fs.statSync(heroFile).size === stateA2.heroSize && fs.statSync(heroMFile).mtimeMs === stateA2.heroM,
       "second boot: the Hero C renditions are NOT re-cut (the recorded spec signature counts them fresh)");
@@ -556,11 +562,11 @@ async function main() {
     for (let i = 0; i < 60 && !bSettled; i++) {
       playsB = await payload();
       const a = playsB.find((h) => h.id === 71), b = playsB.find((h) => h.id === 51);
-      bSettled = a && a.poster_time === 19.5 && b && b.poster_time === 7.75;
+      bSettled = a && a.poster_time === 5.0 && b && b.poster_time === 7.75; // →319: 71 settles at the correction's 5.0 (via R318's 19.5)
       if (!bSettled) await sleep(2000);
     }
     const b66 = playsB.find((h) => h.id === 66);
-    ok(bSettled, "boot B: plays 71 and 51 re-pick normally");
+    ok(bSettled, "boot B: plays 71 (→319: to the corrected 5.0) and 51 re-pick normally");
     ok(b66 && b66.poster_time === 9.9, `a poster_time standing at an unexpected value is NEVER stomped (play 66 keeps 9.9, got ${b66 && b66.poster_time})`);
   } finally {
     kill(srv);
