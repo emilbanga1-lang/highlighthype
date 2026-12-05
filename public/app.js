@@ -402,7 +402,7 @@ function cardHtml(h, opts = {}) {
       </div>
       <div class="card-actions">
         ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
-        ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openMpSheet289(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button>`}
+        ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openMpStudio316(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button>`}
         ${enterControl182(h, enteredNow179(h.id) ? ENTERED_BTN179 : "")}
         <button type="button" class="mini-btn" onclick="sharePlay(${h.id}, this)">🔗 Share</button>
         ${playHasVideo(h) ? `<button type="button" class="mini-btn" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
@@ -501,6 +501,12 @@ function markVertical107(host) {
   try {
     const fill = video.cloneNode();
     fill.classList.add("vfill");
+    /* Round 316: the clone is a blurred backdrop, not a tile
+       video — it must not inherit the fade-in contract (it
+       never plays, so it would sit invisible and take the
+       letterbox fill with it). */
+    fill.classList.remove("tile-vid316", "tile-vid-on316");
+    fill.removeAttribute("onplaying");
     fill.removeAttribute("autoplay");
     fill.removeAttribute("controls");
     fill.setAttribute("aria-hidden", "true");
@@ -756,7 +762,7 @@ function tileHtml(h, opts = {}) {
         <div class="tile-votes">
           ${h.isSample ? `<span class="vote-chip">${CROWN227} <b>${votes}</b> ${voteLabel} vote${votes === 1 ? "" : "s"}</span>` : `<button type="button" class="vote-chip vote-chip-btn vote-pill153${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"} · <b>${votes}</b></button>`}
           ${h.isSample ? "" : `<button type="button" class="mini-btn tile-hf-btn" onclick="event.stopPropagation();openHypeFrame(${h.id})" aria-label="Create a Hype Frame from this play">📸 Frame</button>`}
-          ${h.isSample ? "" : `<button type="button" class="mini-btn tile-hf-btn tile-mp-btn290" onclick="event.stopPropagation();openMpSheet289(${h.id})" aria-label="Moment Pack · $49.99 — order the Moment Pack for this play">🎴 Pack</button>`}
+          ${h.isSample ? "" : `<button type="button" class="mini-btn tile-hf-btn tile-mp-btn290" onclick="event.stopPropagation();openMpStudio316(${h.id})" aria-label="Moment Pack · $49.99 — order the Moment Pack for this play">🎴 Pack</button>`}
           <button type="button" class="mini-btn tile-share-btn248" onclick="event.stopPropagation();sharePlay(${h.id}, this)" aria-label="Share this play">🔗 Share</button>
         </div>
       </div>
@@ -1427,9 +1433,16 @@ function fameThumbHtml(h, opts) {
        variant — both the painted attribute and the gate's
        data-poster233 reload path (see posterVar315). */
     const poster233 = (typeof posterVar315 === "function") ? posterVar315(poster233raw, 640) : poster233raw;
-    return `<video data-src233="${src233}"${poster233 ? ` data-poster233="${esc(poster233)}" poster="${esc(poster233)}"` : ""} muted loop playsinline preload="none" class="tile-vid233"></video>`;
+    /* Round 316: the gated tile's base layer is the poster
+       <img> itself (tileBase316) — it paints from first
+       render whether or not the gate ever loads the clip,
+       and the video (now .tile-vid316) fades in over it only
+       once playing; the gate's unload drops the fade class
+       with the src (tileGateUnload233). The video keeps its
+       poster attribute as the reload-path backstop. */
+    return `${(typeof tileBase316 === "function") ? tileBase316(poster233raw, (typeof shortTitle === "function") ? shortTitle(h.title) : h.title) : ""}<video data-src233="${src233}"${poster233 ? ` data-poster233="${esc(poster233)}" poster="${esc(poster233)}"` : ""} muted loop playsinline preload="none" class="tile-vid233 tile-vid316" onplaying="tileVidOn316(this)"></video>`;
   }
-  if (h.media_kind === "file" || h.media_kind === "link_video") return `<video src="${esc((typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${(typeof posterAttr315 === "function") ? posterAttr315(h) : ((typeof posterAttr123 === "function") ? posterAttr123(h) : "")} muted loop playsinline${opts && opts.rest133 ? "" : " autoplay"} preload="metadata"></video>`;
+  if (h.media_kind === "file" || h.media_kind === "link_video") return `${(typeof tileBase316 === "function") ? tileBase316((typeof posterUrlFor134 === "function") ? posterUrlFor134(h) : "", (typeof shortTitle === "function") ? shortTitle(h.title) : h.title) : ""}<video class="tile-vid316" onplaying="tileVidOn316(this)" src="${esc((typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${(typeof posterAttr315 === "function") ? posterAttr315(h) : ((typeof posterAttr123 === "function") ? posterAttr123(h) : "")} muted loop playsinline${opts && opts.rest133 ? "" : " autoplay"} preload="metadata"></video>`;
   return `<span style="display:grid;place-items:center;height:100%;color:#fff;font-weight:800">${esc(cap(h.sport))}</span>`;
 }
 /* Round 134 (2026-11-13): the poster URL for a play, as a raw
@@ -1503,6 +1516,10 @@ function tileGateUnload233(v) {
   const sweep = (el) => {
     if (!el || typeof el.getAttribute !== "function") return;
     try { el.pause(); } catch (e) { /* fine */ }
+    /* Round 316: an unloaded tile returns to its poster
+       <img> base — the fade-in class goes with the src, so
+       the video never rests visible-but-frameless. */
+    try { el.classList.remove("tile-vid-on316"); } catch (e) { /* fine */ }
     if (el.getAttribute("src")) { el.removeAttribute("src"); try { el.load(); } catch (e) { /* fine */ } }
   };
   sweep(v);
@@ -1615,7 +1632,7 @@ function fameRowHtml134(h, i, opts = {}) {
      img was already lazy, it gains decoding="async". */
   const thumb315 = (typeof posterVar315 === "function") ? posterVar315(poster, 320) : poster;
   const thumb = poster
-    ? `<img src="${esc(thumb315)}" alt="" loading="lazy" decoding="async"><span class="fame-play134" aria-hidden="true"><svg width="11" height="12" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
+    ? `<img src="${esc(thumb315)}" data-full316="${esc(poster)}" onerror="tilePosterErr316(this)" alt="" loading="lazy" decoding="async"><span class="tile-ph316 tile-ph-thumb316" hidden><span class="tile-ph-brand316">HIGHLIGHTHYPE™</span></span><span class="fame-play134" aria-hidden="true"><svg width="11" height="12" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
     : `<span class="fame-thumb-fallback134">${esc(cap(h.sport))}</span>`;
   /* Round 189: Month-board rows (renderMonth passes
      opts.feed189) open the watch feed at the row's play; Hall
@@ -1781,7 +1798,7 @@ function guardianPlaysHtml121(plays) {
          stays reorderable after a claim, so a claimed play's
          button offers another pack (its sheet opens with the
          Crown options already stood down). */
-      mpOrderable289 ? `<button type="button" class="mini-btn" onclick="openMpSheet289(${p.id})">${p.crownClaimed ? "🎴 Order another pack · $49.99" : "🎴 Get the Moment Pack · $49.99"}</button>` : "",
+      mpOrderable289 ? `<button type="button" class="mini-btn" onclick="openMpStudio316(${p.id})">${p.crownClaimed ? "🎴 Order another pack · $49.99" : "🎴 Get the Moment Pack · $49.99"}</button>` : "",
     ].filter(Boolean).join("");
     return `
     <div class="queue-item mine-play-row">
@@ -2132,7 +2149,7 @@ function watchHtml107(h, entry, markPeriod) {
     </div>
     <div class="card-actions watch-actions">
       ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
-      ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openMpSheet289(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button>`}
+      ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openMpStudio316(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button>`}
       ${h.linkLive ? "" : enterControl182(h, entry ? ENTERED_BTN179 : "")}
       <button type="button" class="mini-btn" onclick="sharePlay(${h.id}, this)">🔗 Share</button>
       ${playHasVideo(h) ? `<button type="button" class="mini-btn" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
@@ -8029,19 +8046,60 @@ function mpSheetThanks289(r, email) {
   const th = $("#mpSheetThanks289"); if (th) { th.hidden = false; th.style.display = ""; }
   const sheet = $("#mpSheet289"); if (sheet) sheet.scrollTop = 0;
 }
-/* The Store section's one door: every pack is a specific
-   play, so the Store itself takes no order. A family that has
-   already found its plays (the My Plays list is rendered)
-   goes back to them; everyone else goes to the board to open
-   a play. */
-window.mpStorePick289 = () => {
-  const res = $("#mineFindResults");
-  const hasPlays = !!(res && res.querySelector(".mine-play-row"));
-  if (typeof showHome === "function") showHome();
-  showPanel(hasPlays ? "mine" : "plays");
-  if (hasPlays && res) res.scrollIntoView({ behavior: "smooth", block: "start" });
-  else window.scrollTo(0, 0);
-};
+/* Round 316 (2026-12-04): EVERY Moment Pack door opens the
+   Hype Frame studio (Emil's amendment to this round's plan —
+   "on moment pack when clicked take them to the studio page
+   to order"). The studio's own Moment Pack section (the
+   build page's cards pane + the Review card) is the order
+   path: a play-specific door attaches its play through the
+   same entry the play-card Hype Frame button uses
+   (openHypeFrame), the Store/hero door opens browse mode
+   (openHfStudio281), and both then pre-pick the pack
+   through the Round 292 mode writer — the one door that
+   owns the cards-mode state — so the Crown-on-a-claimed-
+   play rule resolves exactly as it does for a studio-native
+   pick, and the pick survives the pick-a-play gate with the
+   design (the Round 281 keep-snapshot carries it). The
+   Round 289 sheet stays in the tree below, dormant: no
+   user-facing control opens it any more. Cards-only and
+   Crown-only ordering run through the studio's Hoodie ·
+   Cards · Both selector exactly as before. */
+function openMpStudio316(id) {
+  if (id != null && Number(id) > 0) {
+    const pid316 = Number(id);
+    /* The board doors always name a play the page already
+       holds, but the My Plays door names the guardian's OWN
+       plays — including one uploaded after this page loaded,
+       which sits in no public list openHypeFrame consults.
+       Resolve those through the Round 249 single-play
+       resolver first (it serves approved-or-link-live plays,
+       exactly the rows the guardian list hangs this door on),
+       then attach; a play the resolver won't serve lands in
+       the browse studio instead of a dead end. */
+    const held316 = (typeof ALL_PLAYS !== "undefined" && ALL_PLAYS.some((p) => p.id === pid316))
+      || (typeof CONTEST !== "undefined" && (CONTEST.entries || []).some((p) => p.id === pid316))
+      || (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(pid316));
+    if (held316 || typeof fetchLinkPlay249 !== "function") {
+      openHypeFrame(pid316);
+      if (typeof hfMpSetMode292 === "function") hfMpSetMode292("cards");
+    } else {
+      fetchLinkPlay249(pid316).then((play316) => {
+        if (play316) openHypeFrame(pid316);
+        else if (typeof openHfStudio281 === "function") openHfStudio281();
+        if (typeof hfMpSetMode292 === "function") hfMpSetMode292("cards");
+      });
+    }
+    return;
+  }
+  if (typeof openHfStudio281 === "function") openHfStudio281();
+  if (typeof hfMpSetMode292 === "function") hfMpSetMode292("cards");
+}
+/* The Store section's pack door (and the hero carousel's
+   "Get the Moment Pack" button): Round 289 sent families to
+   pick a play first; Round 316 opens the studio in browse
+   mode instead — the play is picked at the studio's own
+   Review gate. */
+window.mpStorePick289 = () => { openMpStudio316(); };
 (function wireMp289() {
   $$("#mpSheetOptions289 [data-mp-opt289]").forEach((b) => b.addEventListener("click", () => {
     if (b.hasAttribute("disabled")) return;
@@ -13948,7 +14006,7 @@ function feedSlideHtml189(h, i, showHint) {
   const posterTime223 = kind === "video" && !feed189.battle && Number(h.poster_time) > 0 ? Number(h.poster_time) : 0;
   return `<section class="feed189-slide" data-feed-slide="${h.id}" data-feed-kind="${kind}"${feed189.battle ? ` data-feed-battle="1"` : ""}${posterTime223 ? ` data-feed-poster-time="${posterTime223}"` : ""}>
     ${poster ? `<div class="feed189-bg" style="background-image:url(&quot;${esc(poster)}&quot;)"></div>` : `<div class="feed189-bg feed189-bg-plain"></div>`}
-    <div class="feed189-media">${feedMediaHtml189(h, kind)}</div>
+    <div class="feed189-media">${feedMediaHtml189(h, kind)}${kind === "video" && poster ? `<img class="feed316-hold" src="${esc(poster)}" alt="" aria-hidden="true">` : ""}</div>
     ${feed189.battle ? `<div class="feed189-ribbon">⚔️ Battle</div>` : ""}
     ${feed189.battle ? feedVsHtml189(h) : ""}
     <div class="feed189-caption">
@@ -13999,7 +14057,7 @@ function feedRender189(seq, battle) {
   /* Round 191: classify each slide by its media's real shape
      (portrait fills, wide runs edge-to-edge — see
      feedWireShape191). */
-  if (typeof track.querySelectorAll === "function") track.querySelectorAll("[data-feed-slide]").forEach((s) => { feedWireShape191(s); feedWireFill196(s); /* Round 223: tap-to-pause + the scrub bar, and the start-at-the-poster-moment seek — cross-block, so typeof-guarded like every call out of this block. */ if (typeof feedWireControls223 === "function") feedWireControls223(s); if (typeof feedWirePosterStart223 === "function") feedWirePosterStart223(s); });
+  if (typeof track.querySelectorAll === "function") track.querySelectorAll("[data-feed-slide]").forEach((s) => { feedWireShape191(s); feedWireFill196(s); /* Round 223: tap-to-pause + the scrub bar, and the start-at-the-poster-moment seek — cross-block, so typeof-guarded like every call out of this block. */ if (typeof feedWireControls223 === "function") feedWireControls223(s); if (typeof feedWirePosterStart223 === "function") feedWirePosterStart223(s); /* Round 316: the poster hold — the slide's poster covers the video until its first frame actually renders. */ if (typeof feedWireHold316 === "function") feedWireHold316(s); });
   if (typeof track.querySelectorAll === "function") track.querySelectorAll("video").forEach((v) => {
     if (typeof v.addEventListener !== "function") return;
     v.addEventListener("timeupdate", () => {
@@ -14035,7 +14093,7 @@ function feedActivate189(index) {
          keeps them honest for their own turn). */
       feedApplySound194(v);
       if (i === index) { try { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { /* a refused autoplay leaves the poster resting */ } }
-      else { try { v.pause(); } catch (e) {} }
+      else { try { v.pause(); } catch (e) {} /* Round 316: a slide this settle pauses re-arms its poster hold, so swiping back to it is covered until its frame renders again. A user tap-pause never passes through here, so a paused-by-hand slide is never covered. */ if (s._feedHold316) { try { s._feedHold316.restore(); } catch (e) {} } }
     });
     /* Round 193: the settle is authoritative — the loop above
        paused every early-started slide that isn't this one,
@@ -14441,12 +14499,54 @@ function heroMobile315() {
   try { return typeof window !== "undefined" && window.innerWidth <= 1023; } catch (e) { return false; }
 }
 function heroSrc315(h) {
-  if (heroMobile315() && h && h.stream_url_m) return h.stream_url_m;
+  // Round 316: the hero prefers its slate-cut renditions
+  // when the server made them (hero_url / hero_url_m) —
+  // the phone hero takes the cut phone encode first, then
+  // the Round 315 phone encode, then the cut desktop
+  // rendition; the desktop hero takes the cut rendition,
+  // then exactly the pre-316 resolution. A play with no
+  // slate resolves byte-for-byte as it did in Round 315.
+  if (heroMobile315() && h) {
+    if (h.hero_url_m) return h.hero_url_m;
+    if (h.stream_url_m) return h.stream_url_m;
+    if (h.hero_url) return h.hero_url;
+  }
+  if (h && h.hero_url) return h.hero_url;
   return (typeof playSrc192 === "function") ? playSrc192(h) : "";
 }
 function heroPoster315(h) {
   const p = (typeof posterUrlFor134 === "function") ? posterUrlFor134(h) : "";
   return heroMobile315() ? posterVar315(p, 640) : p;
+}
+/* ---------------- Round 316 (2026-12-04): tile poster chain ----------------
+   A board tile's base layer is now an <img> — the Round 315
+   variant — never a <video> element's first frame: the
+   poster paints whether or not the clip ever loads, and a
+   tile video layers over it only once it is actually
+   playing (the .tile-vid316 fade in styles.css). The chain
+   when an image fails: variant → the full poster → the
+   branded placeholder (.tile-ph316, the play's title on the
+   house dark ground) — a tile is never a black box.
+   tilePosterErr316 is the one handler every surface shares
+   (tile base layers, the More Plays rail, the Watch grid,
+   battle teasers, leaderboard thumbs); tileBase316 builds
+   the base + placeholder pair for the fameThumbHtml tiles. */
+window.tilePosterErr316 = (img) => {
+  try {
+    if (!img) return;
+    const full = img.getAttribute("data-full316") || "";
+    const cur = img.getAttribute("src") || "";
+    if (full && cur !== full) { img.src = full; return; }
+    img.style.display = "none";
+    const host = img.parentElement;
+    const ph = host && host.querySelector ? host.querySelector(".tile-ph316") : null;
+    if (ph) { ph.hidden = false; ph.classList.add("tile-ph-on316"); }
+  } catch (e) { /* a failed poster chain must never break the tile around it */ }
+};
+window.tileVidOn316 = (v) => { try { if (v) v.classList.add("tile-vid-on316"); } catch (e) {} };
+function tileBase316(posterRaw, title) {
+  if (!posterRaw) return "";
+  return `<img class="tile-poster316" src="${esc(posterVar315(posterRaw, 640))}" data-full316="${esc(posterRaw)}" alt="" onerror="tilePosterErr316(this)"><span class="tile-ph316" hidden><span class="tile-ph-title316">${esc(title || "")}</span><span class="tile-ph-brand316">HIGHLIGHTHYPE™</span></span>`;
 }
 
 /* ---------------- Round 217 (2026-11-26): tap-to-play latency ----------------
@@ -14832,6 +14932,64 @@ function feedWirePosterStart223(slide) {
     if (v) feedSeekPoster223(v, t);
   } catch (e) { /* an unseeked slide starts at 0:00, as before */ }
 }
+/* Round 316 (2026-12-04): the feed's poster hold. A slide
+   change could paint the incoming video's empty first paint
+   — a black frame — while it buffered and seeked to its
+   poster moment. Now the slide's own poster (the
+   .feed316-hold <img> the renderer lays over the video)
+   holds until the video has actually PRESENTED a frame at
+   its resting position, then crossfades out (~200ms, the
+   .feed316-out transition in styles.css). The reveal is
+   gated on readyState ≥ 2 AND not seeking, and prefers
+   requestVideoFrameCallback — "a frame was presented", not
+   "data arrived" — because the poster-start seek means the
+   first buffered frame is the wrong one to reveal on.
+   feedActivate189 re-arms the hold (restore) on every slide
+   it pauses, so a slide you swipe back to is covered the
+   same way; a user tap-pause never passes through that
+   path, so a hand-paused slide keeps its frame. Sound,
+   voting and the icon rail are untouched.
+   THE RESTING-FRAME RULE: a frame having presented is not
+   enough on a slide with a poster moment. The Round 193
+   warmer load()s every neighbour at every settle, which
+   resets a warmed video to frame 0 and spends the Round
+   223 poster's one-shot seek — so a warmed slide can sit
+   presenting frame 0 (pure black on a fade-in head, sky on
+   others) long before it is swiped to. The reveal therefore
+   also waits until the playhead reaches the slide's poster
+   moment (the same clamp feedSeekPoster223 applies): the
+   poster holds across the reset, the fade and the seek,
+   and lifts only over the frame the feed chose as the
+   play's first impression. A slide with no poster moment
+   reveals on its first presented frame, as above. */
+function feedWireHold316(slide) {
+  try {
+    if (!slide || typeof slide.querySelector !== "function") return;
+    const v = typeof feedMainVideo196 === "function" ? feedMainVideo196(slide) : slide.querySelector("video");
+    const hold = slide.querySelector(".feed316-hold");
+    if (!v || !hold || typeof v.addEventListener !== "function") return;
+    const t316 = (typeof slide.getAttribute === "function") ? Number(slide.getAttribute("data-feed-poster-time")) || 0 : 0;
+    let shown = false;
+    const reveal = () => {
+      if (shown) return;
+      let rs = 0, seeking = true, ct = 0;
+      try { rs = v.readyState || 0; seeking = !!v.seeking; ct = Number(v.currentTime) || 0; } catch (e) {}
+      if (rs < 2 || seeking) return;
+      if (t316 > 0) {
+        const d = Number(v.duration) || 0;
+        const tgt = d > 0 ? Math.min(t316, Math.max(0, d - 0.15)) : t316;
+        if (ct < tgt - 0.05) return; // a frame presented, but not the resting frame yet
+      }
+      shown = true; hold.classList.add("feed316-out");
+    };
+    const arm = () => {
+      if (typeof v.requestVideoFrameCallback === "function") { try { v.requestVideoFrameCallback(() => reveal()); return; } catch (e) {} }
+      reveal();
+    };
+    ["loadeddata", "seeked", "canplay", "playing", "timeupdate"].forEach((ev) => v.addEventListener(ev, arm));
+    slide._feedHold316 = { restore: () => { shown = false; hold.classList.remove("feed316-out"); } };
+  } catch (e) { /* a slide without its hold behaves exactly as before */ }
+}
 /* The feed vote button's label keeper (called from
    feedSyncCounts189 after every feed vote settles): the
    label reads "Voted" in the voted state and "Vote for this
@@ -15068,7 +15226,10 @@ function homePosterMedia230(h, imgAttrs) {
      first and only fall back to this helper when a play
      has no poster at all). */
   const sized315 = (typeof posterVar315 === "function") ? posterVar315(poster, 640) : poster;
-  if (poster) return `<img src="${esc(sized315)}" alt=""${imgAttrs || ""}>`;
+  /* Round 316: the still joins the tile poster chain — a
+     failed variant steps down to the full poster, a failed
+     full poster to the branded placeholder (tilePosterErr316). */
+  if (poster) return `<img src="${esc(sized315)}" data-full316="${esc(poster)}" alt="" onerror="tilePosterErr316(this)"${imgAttrs || ""}><span class="tile-ph316" hidden><span class="tile-ph-title316">${esc(h.title || "")}</span><span class="tile-ph-brand316">HIGHLIGHTHYPE™</span></span>`;
   /* Round 232 (2026-11-27, Emil — the battle card sat black):
      this helper must NEVER emit a <video>. The old fallback
      (fameThumbHtml) renders a real <video preload="metadata">
@@ -16137,7 +16298,7 @@ function hd302HeroHtml(h, pfx309) {
     </div></section>`
     : `<section class="hd306-slide">${media1}<div class="hd302-hero-scrim" aria-hidden="true"></div>
     <div class="hd302-hero-body">
-      <h2 class="hd302-hero-title">Your Moment.<br><span class="gold">Your Hype.</span></h2>
+      <h2 class="hd302-hero-title hd316-oneline">Your Moment. <span class="gold">Your Hype.</span></h2>
       <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
       <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Play featured highlight</button>
     </div>
@@ -16500,7 +16661,7 @@ function hm311HeroHtml(h) {
   const linkLabel = /walk[- ]off/i.test(String(h.title || "")) ? `Watch ${esc(name)}’s Walk-Off` : `Watch ${esc(name)}’s Highlight`;
   return `<div class="hm311-frame" role="button" tabindex="0" aria-label="${linkLabel}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${media}</div>
   <div class="hm314-copy">
-    <h2 class="hd302-hero-title">Your Moment.<br><span class="gold">Your Hype.</span></h2>
+    <h2 class="hd302-hero-title hm316-oneline">Your Moment. <span class="gold">Your Hype.</span></h2>
     <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
     <button type="button" class="hm314-link" onclick="homeOpenPlay232(${h.id})">${linkLabel} <span aria-hidden="true">→</span></button>
   </div>`;
