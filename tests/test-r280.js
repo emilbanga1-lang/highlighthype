@@ -33,7 +33,7 @@ const FRONT = "/hf-sample-front262.jpg";
 const COLORS = ["white", "black", "blue", "red", "green", "gold", "purple", "pink"];
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=316"') && home.includes('href="styles.css?v=316"'), "A: asset pins — app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // Step order + numbering + names.
 {
   const order = [...studio.matchAll(/data-hf-step256="(\w+)"/g)].map((m) => m[1]);
@@ -69,7 +69,7 @@ function jpegSize(buf) {
     assert(fs.existsSync(p), `A: public/${f} ships`);
     const buf = fs.readFileSync(p);
     const sz = jpegSize(buf);
-    assert(!!sz && sz.w === 492 && sz.h === 694, `A: ${f} is the stage's exact 492×694 frame`);
+    assert(!!sz && sz.w === 984 && sz.h === 1388, `A: ${f} is the stage's exact 984×1388 frame (→281: rebuilt at 2×; was 492×694)`);
     hashes.add(hash(p));
   }
   assert(hashes.size === 8, "A: Ombré's eight variants are eight genuinely different images");
@@ -139,15 +139,15 @@ function jpegSize(buf) {
   await wait(30);
 
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-brush279-blue.jpg", "B: entry still paints Brush in flat Blue");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-brush279-blue.jpg?v=284", "B: entry still paints Brush in flat Blue");
 
   // Ombré now resolves per color — with its mix.
   for (const c of COLORS) {
     S.style256 = "ombre"; S.letter256 = c[0].toUpperCase() + c.slice(1);
-    assert(sb.hfSampleBack264() === `/hf-sample-hoodie-ombre280-${c}.jpg`, `B: the resolver maps ombre + ${c} → the ${c} mix variant`);
+    assert(sb.hfSampleBack264() === `/hf-sample-hoodie-ombre280-${c}.jpg?v=284`, `B: the resolver maps ombre + ${c} → the ${c} mix variant`);
   }
   // The R279 flat matrix stands.
-  for (const [st, c, want] of [["brush", "Pink", "/hf-sample-hoodie-brush279-pink.jpg"], ["varsity", "Gold", "/hf-sample-hoodie-varsity279-gold.jpg"], ["vintage", "Red", "/hf-sample-stage279-red.jpg"]]) {
+  for (const [st, c, want] of [["brush", "Pink", "/hf-sample-hoodie-brush279-pink.jpg?v=284"], ["varsity", "Gold", "/hf-sample-hoodie-varsity279-gold.jpg?v=284"], ["vintage", "Red", "/hf-sample-stage279-red.jpg?v=284"]]) {
     S.style256 = st; S.letter256 = c;
     assert(sb.hfSampleBack264() === want, `B: the resolver still maps ${st} + ${c} → ${want}`);
   }
@@ -156,10 +156,10 @@ function jpegSize(buf) {
   sb.hfGarmentSync206();
   sb.hfPickStyle256("ombre");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-blue.jpg", "B: picking Ombré lands on the Blue mix (the original gradient)");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-blue.jpg?v=284", "B: picking Ombré lands on the Blue mix (the original gradient)");
   sb.hfPickLetter256("Pink");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-pink.jpg" && els["#hfThumbImg260"].src === FRONT, "B: picking Pink on Ombré repaints the stage to the Pink mix — Ombré answers color picks now");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-pink.jpg?v=284" && els["#hfThumbImg260"].src === FRONT, "B: picking Pink on Ombré repaints the stage to the Pink mix — Ombré answers color picks now");
 }
 
 /* ================= C. HTTP ================= */
@@ -174,7 +174,7 @@ function jpegSize(buf) {
     if (up) {
       const homeR = await fetch("http://127.0.0.1:12794/");
       const homeT = await homeR.text();
-      assert(homeR.status === 200 && homeT.includes('src="app.js?v=280"'), "C: the served homepage carries the v280 app.js pin");
+      assert(homeR.status === 200 && homeT.includes('src="app.js?v=316"'), "C: the served homepage carries the v280 app.js pin");
       const order = [...homeT.matchAll(/data-hf-step256="(\w+)"/g)].map((m) => m[1]);
       assert(JSON.stringify(order) === JSON.stringify(["style", "letter", "pers", "hoodie", "size"]), "C: the served studio steps stand in the new order");
       for (const c of COLORS) {

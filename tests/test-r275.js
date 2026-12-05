@@ -55,7 +55,7 @@ const home = read("public/index.html");
 const css = read("public/styles.css");
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'),
+assert(home.includes('src="app.js?v=316"') && home.includes('href="styles.css?v=316"'),
   "A: pins unchanged — app.js v263 / styles v252 (the round touches index.html only) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 
 const TRUST_BLOCK = `<div class="trust view-home">
@@ -74,14 +74,22 @@ const TRUST_BLOCK = `<div class="trust view-home">
         <p>A community young athletes are excited to wear, share, and belong to.</p>
       </div>
     </div>
-    <!-- Round 249: the third card (the safe, parent-managed
-         keepsake card) moved off this athlete-facing strip to
-         About + My Plays, its parent-voice homes. The two
-         athlete cards above stay. -->
+    <div class="t">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6z"/><path d="M9 11.8l2.2 2.2 4-4.2"/></svg>
+      <div>
+        <h3>Moments That Last</h3>
+        <p>A safe, parent-managed place to preserve big plays and memories.</p>
+      </div>
+    </div>
+    <!-- Round 284 (2026-11-30, Emil): the third card is back.
+         Round 249 moved it off this strip to About + My Plays;
+         Emil noticed the band "used to be three" and directed
+         the restore — byte-for-byte its pre-249 form. It stays
+         on About + My Plays too; nothing else changes. -->
   </div>
 </div>`;
 assert(home.includes(TRUST_BLOCK),
-  "A: the trust block ships byte-for-byte as its pre-deletion (R262) markup");
+  "A: the trust block ships byte-for-byte as its pre-deletion (R262) markup — \u2192284 RESTORED-BY-ASK (Emil 2026-11-30): the expected block is now the three-card form — the third card back byte-for-byte, the Round 249 note replaced by the Round 284 note");
 assert((home.match(/class="trust view-home"/g) || []).length === 1,
   "A: exactly one trust block on the homepage");
 assert(home.includes("<h3>Every Athlete Has a Moment</h3>") && home.includes("<h3>The Hype Generation</h3>"),
@@ -90,8 +98,8 @@ assert(home.includes("The first goal, the diving catch, the personal best — no
   "A: both sentences are back, word for word");
 assert(home.includes('M12 3.6l2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8z') && home.includes('<circle cx="9" cy="8" r="3.4"/>') && home.includes('<circle cx="17" cy="9" r="2.7"/>'),
   "A: both SVGs are back — the star (card 1) and the people (card 2)");
-assert(home.includes("Round 249: the third card") && !home.includes("Moments That Last"),
-  "A: the Round 249 comment rides inside the block; the third card does NOT return");
+assert(home.includes("Round 284") && home.includes("Moments That Last"),
+  "A: the Round 249 comment rides inside the block; the third card does NOT return — \u2192284 RESTORED-BY-ASK (Emil 2026-11-30): the third card returns byte-for-byte; the Round 284 note rides inside the block");
 assert(home.includes('<div class="trust view-home">'),
   "A: the block is a plain static .view-home element — no hidden attribute, exactly as before");
 
@@ -113,8 +121,8 @@ assert(css.includes(".trust{background:#050505;border-bottom:1px solid var(--lin
 assert(css.includes(".trust .t{flex-direction:column;gap:7px;padding:10px 12px}"),
   "A: the .trust phone rules are intact (one slim row at phone widths)");
 
-assert((home.match(/class="[^"]*view-home/g) || []).length === 8,
-  "A: the view-home count is eight again (seven + the restored trust band)");
+assert((home.match(/class="[^"]*view-home/g) || []).length === 10,
+  "A: the view-home count is ten — REPAIR (in the R309 pass): the count was already nine since R302 added the desk homepage section (this assertion's eight went stale then); →309's mobile hero carousel section (#homeHero309) makes ten");
 
 {
   const about = read("public/about.html");

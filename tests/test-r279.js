@@ -57,9 +57,10 @@ const PREFIX279 = {
   varsity: "/hf-sample-hoodie-varsity279-",
 };
 const variant = (st, c) => PREFIX279[st] + c + ".jpg";
+const variantUrl = (st, c) => variant(st, c) + "?v=284"; // Round 284: the resolver returns versioned URLs; variant() stays the bare file path — the suffix is the R284 image version, NOT the app pin (it stays 284 until the variants regenerate; a pin-bump sed swept it to 286 in R286 prep and this line is restored)
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=316"') && home.includes('href="styles.css?v=316"'), "A: asset pins — app.js now v279 (Round 279); styles keeps v252 (unchanged this round)");
 assert(appJs.includes("const HF_SAMPLE_COLOR279 = {"), "A: the color-variant prefix map ships");
 for (const st of Object.keys(PREFIX279)) {
   assert(appJs.includes(`${st}: "${PREFIX279[st]}"`), `A: the map names the ${st} variant prefix ${PREFIX279[st]}`);
@@ -67,7 +68,7 @@ for (const st of Object.keys(PREFIX279)) {
 assert(/HF_SAMPLE_COLOR279 = \{[^}]*ombre: "\/hf-sample-hoodie-ombre280-"/.test(appJs), "A: Ombré IS in the color map with its mix variants — →280 REMOVED-BY-SPEC (was R279: NOT in the map, its mix coloring never swapped; Emil, 2026-11-30: 'Ombré is not working' — a color pick that changed nothing read as broken)");
 {
   const resolver = appJs.slice(appJs.indexOf("function hfSampleBack264()"), appJs.indexOf("let hfPreloaded264"));
-  assert(resolver.includes("HF_SAMPLE_COLOR279[st]") && resolver.includes('".jpg"') && resolver.includes("letter256"), "A: the resolver appends the selected lettering color for flat styles");
+  assert(resolver.includes("HF_SAMPLE_COLOR279[st]") && resolver.includes('".jpg?v=284"') && resolver.includes("letter256"), "A: the resolver appends the selected lettering color for flat styles");
   assert(resolver.includes("HF_SAMPLE_BACK264[st] || HF_SAMPLE_BACK264.brush"), "A: the resolver still falls back to the R264 base map (Ombré's path)");
 }
 assert(appJs.includes("Object.values(HF_SAMPLE_COLOR279)"), "A: the preload warms the color variants on studio open");
@@ -92,7 +93,7 @@ function jpegSize(buf) {
       assert(fs.existsSync(p), `A: public/${f} ships`);
       const buf = fs.readFileSync(p);
       const sz = jpegSize(buf);
-      assert(!!sz && sz.w === 492 && sz.h === 694, `A: ${f} is the stage's exact 492×694 frame`);
+      assert(!!sz && sz.w === 984 && sz.h === 1388, `A: ${f} is the stage's exact 984×1388 frame (→281: rebuilt at 2×; was 492×694)`);
       assert(buf.length > 20000, `A: ${f} is a real image (${buf.length} bytes)`);
       hashes.add(hash(p));
     }
@@ -174,55 +175,55 @@ function jpegSize(buf) {
 
   // Entry: Brush + Blue preselected → flat Blue Brush stage.
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === variant("brush", "blue"), "B: entry paints Brush in flat BLUE (the preselected style + color)");
+  assert(els["#hfGarmentImg206"].src === variantUrl("brush", "blue"), "B: entry paints Brush in flat BLUE (the preselected style + color)");
   assert(els["#hfThumbImg260"].src === FRONT, "B: entry card wears the front sample");
 
   // Resolution matrix.
   for (const [st, c] of [["brush", "pink"], ["brush", "white"], ["varsity", "gold"], ["varsity", "black"], ["vintage", "red"], ["vintage", "green"]]) {
     S.style256 = st; S.letter256 = c[0].toUpperCase() + c.slice(1);
-    assert(sb.hfSampleBack264() === variant(st, c), `B: the resolver maps ${st} + ${c} → ${variant(st, c)}`);
+    assert(sb.hfSampleBack264() === variantUrl(st, c), `B: the resolver maps ${st} + ${c} → ${variantUrl(st, c)}`);
   }
   for (const c of ["Blue", "Pink", "Gold"]) {
     S.style256 = "ombre"; S.letter256 = c;
-    assert(sb.hfSampleBack264() === `/hf-sample-hoodie-ombre280-${c.toLowerCase()}.jpg`, `B: Ombré + ${c} → its ${c} mix variant — →280 REMOVED-BY-SPEC (was R279: the single R264 Ombré image for every color)`);
+    assert(sb.hfSampleBack264() === `/hf-sample-hoodie-ombre280-${c.toLowerCase()}.jpg?v=284`, `B: Ombré + ${c} → its ${c} mix variant — →280 REMOVED-BY-SPEC (was R279: the single R264 Ombré image for every color)`);
   }
   S.style256 = "brush"; S.letter256 = "";
-  assert(sb.hfSampleBack264() === variant("brush", "blue"), "B: a missing lettering selection falls back to Blue");
+  assert(sb.hfSampleBack264() === variantUrl("brush", "blue"), "B: a missing lettering selection falls back to Blue");
   S.letter256 = "Blue";
 
   // A color pick repaints the stage (Back view).
   sb.hfPickLetter256("Pink");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === variant("brush", "pink") && els["#hfThumbImg260"].src === FRONT, "B: picking Pink repaints the stage to Brush in flat Pink; the card keeps the front");
+  assert(els["#hfGarmentImg206"].src === variantUrl("brush", "pink") && els["#hfThumbImg260"].src === FRONT, "B: picking Pink repaints the stage to Brush in flat Pink; the card keeps the front");
 
   // A style pick keeps the color.
   sb.hfPickStyle256("varsity");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === variant("varsity", "pink"), "B: picking Varsity keeps Pink — the stage swaps to Varsity in flat Pink");
+  assert(els["#hfGarmentImg206"].src === variantUrl("varsity", "pink"), "B: picking Varsity keeps Pink — the stage swaps to Varsity in flat Pink");
   sb.hfPickStyle256("vintage");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === variant("vintage", "pink"), "B: picking Vintage keeps Pink — the stage swaps to Vintage in flat Pink");
+  assert(els["#hfGarmentImg206"].src === variantUrl("vintage", "pink"), "B: picking Vintage keeps Pink — the stage swaps to Vintage in flat Pink");
   sb.hfPickStyle256("ombre");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-pink.jpg", "B: picking Ombré keeps Pink — the stage swaps to Ombré in the Pink mix — →280 REMOVED-BY-SPEC (was R279: the single Ombré image whatever the color)");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-pink.jpg?v=284", "B: picking Ombré keeps Pink — the stage swaps to Ombré in the Pink mix — →280 REMOVED-BY-SPEC (was R279: the single Ombré image whatever the color)");
   sb.hfPickLetter256("Gold");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-gold.jpg", "B: a color pick while on Ombré repaints to that color's mix — →280 REMOVED-BY-SPEC (was R279: changed nothing on stage, by the design then in force)");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-gold.jpg?v=284", "B: a color pick while on Ombré repaints to that color's mix — →280 REMOVED-BY-SPEC (was R279: changed nothing on stage, by the design then in force)");
   sb.hfPickStyle256("brush");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === variant("brush", "gold"), "B: returning to Brush wears the CURRENT color (Gold), not a stale one");
+  assert(els["#hfGarmentImg206"].src === variantUrl("brush", "gold"), "B: returning to Brush wears the CURRENT color (Gold), not a stale one");
 
   // Front view: stage is the crest front; the card carries
   // the (style, color) back and follows color picks.
   S.garmentView206 = "front";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === FRONT && els["#hfThumbImg260"].src === variant("brush", "gold"), "B: on Front view the stage is the crest front and the card wears Brush in Gold");
+  assert(els["#hfGarmentImg206"].src === FRONT && els["#hfThumbImg260"].src === variantUrl("brush", "gold"), "B: on Front view the stage is the crest front and the card wears Brush in Gold");
   sb.hfPickLetter256("Red");
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === FRONT && els["#hfThumbImg260"].src === variant("brush", "red"), "B: a color pick on Front view repaints the card to the new color's back — the stage stays the front");
+  assert(els["#hfGarmentImg206"].src === FRONT && els["#hfThumbImg260"].src === variantUrl("brush", "red"), "B: a color pick on Front view repaints the card to the new color's back — the stage stays the front");
   S.garmentView206 = "back";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === variant("brush", "red"), "B: flipping back lands on the current (style, color) — Brush in Red");
+  assert(els["#hfGarmentImg206"].src === variantUrl("brush", "red"), "B: flipping back lands on the current (style, color) — Brush in Red");
 
   // Remaining invariance: name / hoodie color / size edits
   // never repaint.
@@ -231,7 +232,7 @@ function jpegSize(buf) {
   S.colorway = "Heather Gray";
   S.size = "AL";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === variant("brush", "red") && els["#hfThumbImg260"].src === FRONT, "B: name, hoodie-color and size changes do NOT repaint the stage or the card");
+  assert(els["#hfGarmentImg206"].src === variantUrl("brush", "red") && els["#hfThumbImg260"].src === FRONT, "B: name, hoodie-color and size changes do NOT repaint the stage or the card");
 }
 
 /* ================= C. HTTP ================= */
@@ -246,7 +247,7 @@ function jpegSize(buf) {
     if (up) {
       const homeR = await fetch("http://127.0.0.1:12793/");
       const homeT = await homeR.text();
-      assert(homeR.status === 200 && homeT.includes('src="app.js?v=280"'), "C: the served homepage carries the v279 app.js pin");
+      assert(homeR.status === 200 && homeT.includes('src="app.js?v=316"'), "C: the served homepage carries the v279 app.js pin");
       for (const st of Object.keys(PREFIX279)) {
         for (const c of COLORS) {
           const r = await fetch("http://127.0.0.1:12793" + variant(st, c));
