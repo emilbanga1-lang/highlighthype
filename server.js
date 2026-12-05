@@ -2881,6 +2881,51 @@ function posterUrl232(rawUrl) {
     return u + (u.includes("?") ? "&" : "?") + "v=" + sig.replace(":", "-");
   } catch { return u; }
 }
+/* Round 322 (2026-12-05): the hero renditions' version token.
+   WHY: the /uploads handler serves video files immutable for
+   a year (Round 192) because a rendition's bytes were never
+   supposed to change at a stable name — but the hero stage
+   DOES rewrite its two renditions in place: Round 321
+   re-derived play 75's hero files at the new encode targets
+   under the same names, and every phone that had cached the
+   old 854x480 encode kept serving it under the immutable
+   header (Emil, on his phone after the R321 deploy: the hero
+   still looked blurry — production was already serving the
+   new bytes). Posters solved this in Round 232 with a ?v=
+   token (above); the hero URLs get the same treatment here,
+   keyed on the hero stage's own identity instead of a file
+   stat: the token is built from the r316hero record's two
+   freshness markers — the Round 318 crop-spec signature
+   (r318spec) and the Round 321 encode marker (r321enc).
+   Those markers are exactly what r316EnsureHeroNow judges
+   freshness by, and the record is re-stamped only after a
+   re-cut lands, so the emitted URL changes in the same
+   moment the new encode becomes the record's truth and is
+   byte-stable on every boot in between — no cache-busting
+   churn. Applied at the same payload choke point as
+   posterUrl232 (publicHighlight, below); the STORED row
+   values stay bare — server internals (the hero stage, the
+   existence gate) keep resolving the bare filename — and
+   the /uploads handler routes on the pathname, so the query
+   rides through untouched, range requests included. A play
+   whose record carries neither marker (a hero rendition the
+   stage somehow left unrecorded) keeps its bare URL — the
+   pre-322 behavior is the floor. Scope: hero renditions
+   only — original uploads, streams and trimmed files are
+   never rewritten in place and keep their bare URLs. */
+function heroUrl322(rawUrl, ejRaw) {
+  const u = String(rawUrl || "");
+  if (!u || !u.startsWith("/uploads/")) return u;
+  let rec = null;
+  try { const ej = ejRaw ? JSON.parse(ejRaw) : null; rec = (ej && typeof ej.r316hero === "object" && ej.r316hero) || null; } catch { rec = null; }
+  if (!rec) return u;
+  const parts = [];
+  if (typeof rec.r318spec === "string" && rec.r318spec) parts.push(rec.r318spec);
+  if (typeof rec.r321enc === "string" && rec.r321enc) parts.push(rec.r321enc);
+  if (!parts.length) return u;
+  const token = parts.join("-").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return token ? u + (u.includes("?") ? "&" : "?") + "v=" + token : u;
+}
 /* Round 315: does this /uploads/ URL name a file that exists
    right now? The mobile-encode payload field is served only
    while its file does — a pipeline swap that renamed the
@@ -3076,8 +3121,13 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     // exactly like stream_url_m — served only while the
     // file exists, dark under the rendition switch. The
     // feed and the play detail never read these fields.
-    hero_url: (process.env.HH_NO_STREAM192 === "1" || !row.hero_url) ? "" : (r315UploadExists315(row.hero_url) ? row.hero_url : ""),
-    hero_url_m: (process.env.HH_NO_STREAM192 === "1" || !row.hero_url_m) ? "" : (r315UploadExists315(row.hero_url_m) ? row.hero_url_m : ""),
+    // Round 322: the served values are version-stamped by
+    // heroUrl322 (see above) — the hero stage rewrites
+    // these two files in place when its spec/markers move,
+    // and the immutable video cache would otherwise pin
+    // the old encode on every device that had it.
+    hero_url: (process.env.HH_NO_STREAM192 === "1" || !row.hero_url) ? "" : (r315UploadExists315(row.hero_url) ? heroUrl322(row.hero_url, row.enhance_json) : ""),
+    hero_url_m: (process.env.HH_NO_STREAM192 === "1" || !row.hero_url_m) ? "" : (r315UploadExists315(row.hero_url_m) ? heroUrl322(row.hero_url_m, row.enhance_json) : ""),
     // Round 223: see the computation above publicHighlight's
     // return — the feed's start-at-the-poster-moment offset.
     poster_time: posterTime223,
