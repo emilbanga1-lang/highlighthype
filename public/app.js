@@ -304,12 +304,21 @@ function mediaHtml(h, opts = {}) {
   if (h.media_kind === "link_video") return `<video src="${esc(h.media_url)}"${poster123} ${vidAttrs192}></video>`;
   return `<a class="watch-link" href="${esc(h.media_url)}" target="_blank" rel="noopener">▶ Watch on ${esc(h.host_label || "link")} ↗</a>`;
 }
-function athleteLine(h) {
+function athleteLine(h, opts = {}) {
   if (!h.player_name && !h.athlete_label) return "";
   const label = h.athlete_label || h.player_name;
   const parts = [label];
-  if (h.jersey) parts.push("#" + h.jersey);
-  if (h.team) parts.push(h.team);
+  /* Round 318 (Emil, 2026-12-04 — "Strip it"): inside the
+     athlete PROFILE the line shows the public name only — no
+     jersey number, no team (the profile header already follows
+     the sport-only decision; this line now matches it). The
+     standalone play detail and every other surface keep the
+     full line: opts.nameOnly318 is passed only by the profile
+     board's cards. */
+  if (!opts.nameOnly318) {
+    if (h.jersey) parts.push("#" + h.jersey);
+    if (h.team) parts.push(h.team);
+  }
   const tag = h.athlete_tag ? ` <span class="tagchip">${esc(h.athlete_tag)}</span>` : "";
   /* Round 317: the byline portrait rides inside the athlete
      link — the profile avatar (or this play's poster as the
@@ -394,7 +403,7 @@ function cardHtml(h, opts = {}) {
       <h3>${esc(h.title)}</h3>
       <p class="meta"><b>${esc(cap(h.sport))}</b>${h.play_type ? ` · ${esc(h.play_type)}` : ""} · ${h.division === "girls" ? "Girls" : h.division === "boys" ? "Boys" : "Coed"}</p>
       ${h.isSample ? `<p class="sample-line"><span class="sample-badge">⭐ SAMPLE PLAY</span></p><p class="meta sample-note">Sample play — posted by HighlightHype to show how it works.</p>` : ""}
-      ${athleteLine(h)}
+      ${athleteLine(h, opts)}
       ${typeof badgesHtml100 === "function" ? badgesHtml100(h) : ""}
       ${typeof momentChip162 === "function" ? momentChip162(h) : ""}
       ${typeof crownsHtml105 === "function" ? crownsHtml105(h, true) : ""}
@@ -2746,8 +2755,16 @@ function profilePronoun317(p) { return p && p.division === "girls" ? "her" : "hi
 function renderProfileBoard317() {
   if (!PROFILE317) return;
   const f = PROFILE317.filter || "all";
-  const plays = (PROFILE317.profile.plays || []).filter((h) => f === "all" || (h.category || "plays") === f);
-  $("#athleteBoard").innerHTML = plays.map((h) => cardHtml(h, { numbers: true })).join("");
+  /* →318 (Emil, from production): the pinned play rendered
+     TWICE — once in the pinned slot and again as a card in
+     this list (for a one-play athlete the page was the same
+     card twice). The list now excludes the currently pinned
+     play in the All view and every category view; unpinning
+     (profile.pinned null) returns it to the list. The list's
+     normal empty state covers a list the exclusion empties. */
+  const pinId318 = PROFILE317.profile.pinned ? PROFILE317.profile.pinned.id : null;
+  const plays = (PROFILE317.profile.plays || []).filter((h) => h.id !== pinId318 && (f === "all" || (h.category || "plays") === f));
+  $("#athleteBoard").innerHTML = plays.map((h) => cardHtml(h, { numbers: true, nameOnly318: true })).join("");
   const empty = $("#athleteEmpty");
   if (plays.length) { empty.style.display = "none"; }
   else {
@@ -7718,6 +7735,10 @@ function hfMpSync287() {
   const confirmEl = $("#hfConfirm256");
   const confirmLabel = confirmEl && confirmEl.closest ? confirmEl.closest("label") : null;
   if (confirmLabel) confirmLabel.style.display = cardsOnly ? "none" : "";
+  // →318: the send button re-syncs with the same mode change
+  // that stands the checkbox down (hfConfirmSync256 mirrors
+  // the send-time gate — see its note).
+  if (typeof hfConfirmSync256 === "function") hfConfirmSync256();
   // Round 291: the BUILD page's Moment Pack section paints
   // from the same state in the same sync — one selection, two
   // surfaces. It paints the raw pick (mpAdded287 /
@@ -8585,12 +8606,24 @@ function hfSetQty256(q) {
 }
 /* The send button follows the confirmation checkbox — the
    send is available exactly when the parent has made the
-   check (hfSubmitOrder206 gates the send itself as well). */
+   check (hfSubmitOrder206 gates the send itself as well).
+   →318 (overnight click-path audit — BLOCKER): the button
+   sync now mirrors the send-time gate exactly. A cards-only
+   order has no spelling confirmation to give — its checkbox
+   row stands hidden in Cards mode (hfMpSync287) — yet this
+   sync still required the tick, so the send button stayed
+   disabled forever and NO cards-only order could ever be
+   submitted (the audit proved the send itself is exempt:
+   ticking the hidden box programmatically let the identical
+   order submit). In Hoodie and Both modes the checkbox
+   requirement is unchanged. */
 function hfConfirmSync256() {
   const cf = $("#hfConfirm256");
   if (!cf || typeof cf.checked !== "boolean") return;
   const btn = $("#hfOrderForm button[type=submit]");
-  if (btn) btn.disabled = !cf.checked;
+  if (!btn) return;
+  const cardsOnly318 = !!(typeof hfMpActive287 === "function" && hfMpActive287() && hfState.mpAdded287 && hfState.mpCardsOnly287);
+  btn.disabled = cardsOnly318 ? false : !cf.checked;
   if (cf.checked) { const m = $("#hfConfirmMsg256"); if (m) m.hidden = true; }
 }
 function hfBuildLetters256() {
