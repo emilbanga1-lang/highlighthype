@@ -149,7 +149,7 @@ async function main() {
     const streamDur = await probeDur(stream75);
     const heroDur = await probeDur(heroFile), heroMDur = await probeDur(heroMFile);
     const cut = streamDur - heroDur;
-    ok(cut > 14.9 && cut < 15.1, `hero duration = stream − hero-C start (stream ${streamDur.toFixed(2)}s, hero ${heroDur.toFixed(2)}s, cut ${cut.toFixed(3)}s — →318: the hero now starts at 15.0s (Hero C); the 0.414s slate lies inside the skipped span)`);
+    ok(Math.abs(heroDur - 27.24) <= 0.5, `hero duration ≈27.24s (stream ${streamDur.toFixed(2)}s, hero ${heroDur.toFixed(2)}s) — →323: the hero is now the V3 edit (0-6.5 + 6.5-15 + 30-41, the 1.35-2.60 swing at 0.5x), superseding the R316/R318 "stream − start" shape; the slate still lies inside the skipped span`);
     ok(Math.abs(heroMDur - heroDur) < 0.35, `hero-m duration matches the hero's (${heroMDur.toFixed(2)}s vs ${heroDur.toFixed(2)}s)`);
     console.log(`    [r316 figures] play 75: stream ${fs.statSync(stream75).size}B/${streamDur.toFixed(2)}s → hero ${fs.statSync(heroFile).size}B/${heroDur.toFixed(2)}s, hero-m ${fs.statSync(heroMFile).size}B/${heroMDur.toFixed(2)}s, slate cut ${cut.toFixed(3)}s`);
     const hFirst = path.join(tmpRoot, "hero-first.jpg"), sFirst = path.join(tmpRoot, "stream-first.jpg"), sField = path.join(tmpRoot, "stream-field.jpg");

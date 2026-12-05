@@ -124,7 +124,7 @@ try {
   console.log("— boot A: hero derivation —");
   await boot();
   const idx = await get("/");
-  ok(idx.status === 200 && idx.body.includes("styles.css?v=322") && idx.body.includes("app.js?v=322"), "pins are v321 on the served index");
+  ok(idx.status === 200 && idx.body.includes("styles.css?v=323") && idx.body.includes("app.js?v=323"), "pins are v321 on the served index");
   const p75 = await waitHeroReady();
   ok(!!p75, `play 75 hero_url + hero_url_m in the payload (${p75 && p75.hero_url}, ${p75 && p75.hero_url_m})`);
   const heroFile = path.join(upDir, path.basename(((p75 && p75.hero_url) || "").split("?")[0]) /* →322: hero URLs carry the R322 ?v= token; the file name is the part before it */);
@@ -136,10 +136,10 @@ try {
   console.log(`    [r321 figures] hero ${hv.w}x${hv.h} video ${(hv.br / 1e6).toFixed(2)} Mbps, ${fs.statSync(heroFile).size}B, ${hv.dur.toFixed(2)}s · hero-m ${mv.w}x${mv.h} video ${(mv.br / 1e6).toFixed(2)} Mbps, ${fs.statSync(heroMFile).size}B, ${mv.dur.toFixed(2)}s`);
   ok(hv.w === 1280 && hv.h === 720, `desktop hero is 1280x720 (got ${hv.w}x${hv.h})`);
   ok(hv.br >= 1.8e6 && hv.br <= 2.2e6, `desktop hero video bitrate in the 1.8–2.2 Mbps band (got ${(hv.br / 1e6).toFixed(3)} Mbps)`);
-  ok(Math.abs(hv.dur - 45.48) <= 0.3, `desktop hero duration ≈45.48s (got ${hv.dur.toFixed(2)}s)`);
+  ok(Math.abs(hv.dur - 27.24) <= 0.5, `desktop hero duration ≈27.24s (got ${hv.dur.toFixed(2)}s) — →323: the hero is now the V3 edit, superseding the 45.48s Hero C cut; the encode targets this suite guards are unchanged`);
   ok(mv.w === 960 && mv.h === 540, `phone hero is 960x540 (got ${mv.w}x${mv.h})`);
   ok(mv.br >= 0.9e6 && mv.br <= 1.1e6, `phone hero video bitrate in the 0.9–1.1 Mbps band (got ${(mv.br / 1e6).toFixed(3)} Mbps)`);
-  ok(Math.abs(mv.dur - 45.48) <= 0.3, `phone hero duration ≈45.48s (got ${mv.dur.toFixed(2)}s)`);
+  ok(Math.abs(mv.dur - 27.24) <= 0.5, `phone hero duration ≈27.24s (got ${mv.dur.toFixed(2)}s) — →323: the V3 edit`);
   ok(Math.abs(mv.dur - hv.dur) < 0.35, "hero-m duration matches the hero's");
 
   /* Frame 0 still carries the Hero C edit. */
@@ -163,7 +163,7 @@ try {
   /* The marker + the treatment's exclusivity. */
   const recA = readHeroRecord();
   ok(recA && recA.r321enc === ENC_SIG, `the r316hero record carries the R321 encode marker ("${recA && recA.r321enc}")`);
-  ok(recA && typeof recA.r318spec === "string" && recA.r318spec.startsWith("r318c:15:914x514@170:30-330"), `the Hero C spec signature is intact ("${recA && recA.r318spec}")`);
+  ok(recA && typeof recA.r318spec === "string" && recA.r318spec.startsWith("r323v3:r323c:15:1372x772@254:44-494"), `the spec signature is the V3 signature ("${recA && recA.r318spec}") — →323: the edit supersedes Hero C in the r318spec slot`);
   const playsA = await payload();
   let onlyHero75 = true;
   for (const h of playsA) { if (h.id !== 75 && (h.hero_url || h.hero_url_m)) { onlyHero75 = false; console.log(`    play ${h.id} unexpectedly has hero renditions`); } }

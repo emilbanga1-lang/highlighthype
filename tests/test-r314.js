@@ -72,8 +72,8 @@ try {
 
   /* ---------- S. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=322"'), "S: app.js pin is v314");
-  assert(home.includes('href="styles.css?v=322"'), "S: styles pin is v314");
+  assert(home.includes('src="app.js?v=323"'), "S: app.js pin is v314");
+  assert(home.includes('href="styles.css?v=323"'), "S: styles pin is v314");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("hm314-copy") && appSrc.includes("hm314-link") && appSrc.includes("Round 314"), "S: the R314 copy block and text link ship in the hero builder");
   assert(!appSrc.includes("hm311-overlay") && !appSrc.includes("hm311-scrim"), "S: the builder no longer emits the overlay or the scrim");
@@ -117,7 +117,7 @@ try {
   });
   assert(heroB.feedOpen === false, "B1: a fresh phone load lands on the homepage — no arrival feed");
   assert(!heroB.inFrame.title && !heroB.inFrame.sub && !heroB.inFrame.link && !heroB.inFrame.btn && !heroB.inFrame.overlay && !heroB.inFrame.scrim,
-    "B2: THE FRAME IS CLEAN — no headline, sub, link, button, overlay or scrim inside the frame");
+    "B2: THE FRAME IS CLEAN — no headline, sub, link, button, overlay or scrim inside the frame (→323: the two Emil-directed exceptions ride the frame — the .hero-snd323 sound toggle and the .hero-stakes323 line, asserted in test-r323; none of the R311 overlay family returns)");
   assert(!heroB.heroWide.overlay && !heroB.heroWide.scrim && !heroB.heroWide.pill, "B2: the overlay, the scrim and the gold pill exist nowhere in the mobile hero");
   const ratioB = heroB.frame.w / heroB.frame.h;
   assert(Math.abs(ratioB - 1.6) < 0.03 && heroB.frame.w >= 385, "B3: the frame keeps R311's treatment — 8/5 (ratio " + ratioB.toFixed(3) + "), full-bleed (" + Math.round(heroB.frame.w) + "px)");

@@ -51,8 +51,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=322"'), "A: app.js pin is v308");
-  assert(home.includes('href="styles.css?v=322"'), "A: styles pin is v308");
+  assert(home.includes('src="app.js?v=323"'), "A: app.js pin is v308");
+  assert(home.includes('href="styles.css?v=323"'), "A: styles pin is v308");
   assert(home.includes('<div class="merch-teaser125 view-home" id="merchTeaser125" hidden>'), "A: the merch teaser starts hidden in the markup");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("Round 308") && appSrc.includes('merch308.hidden = false'), "A: renderHome230 lifts the flag in the home pass");

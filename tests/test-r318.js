@@ -149,7 +149,7 @@ async function main() {
   for (const s of ["R318_HERO_SPEC", "r318HeroCrop318", "r318spec", "R318_TITLES", "r318TitleMigration318", "R318_REPICKS", "r318RepickPosters318"])
     ok(serverSrc.includes(s), `server carries ${s}`);
   ok(appSrc.includes("nameOnly318") && appSrc.includes("nameOnly318: true"), "app.js carries the profile-scoped name-only athlete line");
-  ok(indexSrc.includes("styles.css?v=322") && indexSrc.includes("app.js?v=322"), "pins are v318");
+  ok(indexSrc.includes("styles.css?v=323") && indexSrc.includes("app.js?v=323"), "pins are v318");
 
   /* ---------- fixture truth ---------- */
   console.log("— fixture truth (pristine pinned nightly) —");
@@ -193,14 +193,14 @@ async function main() {
 
     /* ---------- (3) poster re-picks ---------- */
     console.log("— (3) varied-frame poster re-picks —");
-    const wantPoster = { 75: 20.0, 71: 5.0, 66: 17.5, 51: 7.75 }; // →319: play 71 settles at 5.0 — R318 takes it to 19.5 at this boot, then the Round 319 poster correction (the R318 post-deploy fix: production's 19.5s frame is dead) takes it to 5.0; asserted as a guard in test-r319 §11–12
+    const wantPoster = { 75: 15.0, 71: 5.0, 66: 17.5, 51: 7.75 }; // →319: play 71 settles at 5.0 — R318 takes it to 19.5 at this boot, then the Round 319 poster correction (the R318 post-deploy fix: production's 19.5s frame is dead) takes it to 5.0; asserted as a guard in test-r319 §11–12 // →323: play 75 settles at 15.0 — R316 takes it to 20.0 at this boot, then the Round 323 poster re-pick (the V3 cut's opening frame) takes it to 15.0
     let posterSettled = false;
     for (let i = 0; i < 90 && !posterSettled; i++) {
       plays = await payload();
       posterSettled = Object.entries(wantPoster).every(([id, t]) => { const p = plays.find((h) => h.id === Number(id)); return p && p.poster_time === t; });
       if (!posterSettled) await sleep(2000);
     }
-    ok(posterSettled, `poster_times settle at 75→20.0 (r316), 71→5.0 (→319: via 19.5, then the poster correction), 66→17.5, 51→7.75 (got ${Object.keys(wantPoster).map((id) => { const p = plays.find((h) => h.id === Number(id)); return `${id}=${p && p.poster_time}`; }).join(", ")})`);
+    ok(posterSettled, `poster_times settle at 75→15.0 (→323: via 20.0/r316, then the V3 opening-frame re-pick), 71→5.0 (→319: via 19.5, then the poster correction), 66→17.5, 51→7.75 (got ${Object.keys(wantPoster).map((id) => { const p = plays.find((h) => h.id === Number(id)); return `${id}=${p && p.poster_time}`; }).join(", ")})`);
     let othersUntouched = true;
     for (const h of plays) { if (!(h.id in wantPoster) && (h.poster_time ?? null) !== (fxPoster[h.id] ?? null)) { othersUntouched = false; console.log(`    play ${h.id}: poster_time ${h.poster_time} != fixture ${fxPoster[h.id]}`); } }
     ok(othersUntouched, "no other play's poster_time moved");
@@ -255,7 +255,7 @@ async function main() {
     ok(path.basename(heroFile).endsWith("-hero.mp4") && path.basename(heroMFile).endsWith("-hero-m.mp4"), "the rendition names are the R316 hero names (payload contract unchanged)");
     const streamDur = await probeDur(stream75);
     const heroDur = await probeDur(heroFile), heroMDur = await probeDur(heroMFile);
-    ok(Math.abs(heroDur - (streamDur - 15.0)) < 0.6, `hero duration ≈ stream − 15.0s (stream ${streamDur.toFixed(2)}s, hero ${heroDur.toFixed(2)}s)`);
+    ok(Math.abs(heroDur - 27.24) <= 0.5, `hero duration ≈27.24s (stream ${streamDur.toFixed(2)}s, hero ${heroDur.toFixed(2)}s) — →323: the hero is now the V3 edit (0-6.5 + 6.5-15 + 30-41 with the slow-mo swing), superseding the R318 "stream − 15.0s" shape; the V3 spec itself is asserted in test-r323`);
     ok(Math.abs(heroMDur - heroDur) < 0.35, `hero-m duration matches the hero's (${heroMDur.toFixed(2)}s vs ${heroDur.toFixed(2)}s)`);
     console.log(`    [r318 figures] play 75: stream ${fs.statSync(stream75).size}B/${streamDur.toFixed(2)}s → hero C ${fs.statSync(heroFile).size}B/${heroDur.toFixed(2)}s, hero-m ${fs.statSync(heroMFile).size}B/${heroMDur.toFixed(2)}s`);
     /* Frame 0 = Kameron at the plate: the direct crop of the
@@ -284,16 +284,27 @@ async function main() {
        corresponding stream frames. The band itself occupies
        the full frame's top ~35 rows (measured on the source);
        the crop window starts at y=170, so a hero that IS the
-       crop cannot contain it. */
+       crop cannot contain it.
+       →323: the hero is now the V3 edit, cut from the MASTER
+       on the V3 timeline — the samples ride the edit's own
+       screen→source map (0-1.35 at 1x, 1.35-3.83 the slowed
+       swing, then 1x through the segments) against the
+       modelled crop of the master (1372x772 @ y254 on the
+       1920x1080 basis, the preview's geometry), and the
+       sample points span all three segments. The grade is
+       the one expected difference (SSIM bar unchanged). */
+    const master75 = path.join(upDir, "1794695420867-8f5df70347ec-trimmed.mp4");
+    const screenToHero323 = (s) => s < 1.35 ? s : (s < 3.83 ? 1.35 + (s - 1.35) / 2 : (s < 7.73 ? 2.60 + (s - 3.83) : (s < 16.23 ? 6.5 + (s - 7.73) : 30 + (s - 16.23))));
+    const cropVf323 = (heroT) => `crop=1372:772:${Math.round(44 + 450 * Math.max(0, Math.min(1, (heroT - 2.5) / 2.5)))}:254,scale=1280:720`;
     let cropHolds = true;
-    for (const t of [5, 12, 30, 44]) {
+    for (const t of [5, 12, 20, 26]) {
       const hf = path.join(tmpRoot, `hc-f${t}.jpg`), df = path.join(tmpRoot, `hc-direct${t}.jpg`);
       await grabFrame(heroFile, t, hf);
-      await grabFrame(stream75, 15.0 + t, df, cropVf318(t));
+      await grabFrame(master75, 15.0 + screenToHero323(t), df, cropVf323(screenToHero323(t)));
       const s = await ssim(hf, df);
-      if (!(s > 0.85)) { cropHolds = false; console.log(`    hero frame at ${t}s: SSIM vs the modelled crop ${s.toFixed(3)}`); }
+      if (!(s > 0.85)) { cropHolds = false; console.log(`    hero frame at ${t}s: SSIM vs the modelled V3 crop ${s.toFixed(3)}`); }
     }
-    ok(cropHolds, "sampled hero frames (5s/12s/30s/44s) all match the modelled Hero C crop — the pan + window hold to the end of the clip");
+    ok(cropHolds, "sampled hero frames (5s/12s/20s/26s) all match the modelled crop on the V3 timeline — the pan + window hold to the end of the clip (→323: was the Hero C 5s/12s/30s/44s sampling of the 45.48s cut)");
     /* Band absence, directly: the hero frame 0's top-center
        (where the full frame carries the GAMECHANGER band) is
        uniform dusk sky — every sampled row is bright, none
@@ -312,8 +323,8 @@ async function main() {
     ok(onlyHero75, "no other fixture play has hero renditions");
     ok(p75.stream_url === "/uploads/1794695420867-8f5df70347ec-trimmed-stream.mp4", "play 75's stream_url (feed/detail source) is unchanged");
     let ejA = {}; { const d = readDbA(); const row = d.prepare("SELECT enhance_json FROM highlights WHERE id=75").get(); d.close(); try { ejA = JSON.parse(row.enhance_json || "{}"); } catch {} }
-    ok(ejA.r316hero && typeof ejA.r316hero.r318spec === "string" && ejA.r316hero.r318spec.startsWith("r318c:15:914x514@170:30-330"),
-      `the r316hero record carries the Hero C spec signature ("${ejA.r316hero && ejA.r316hero.r318spec}")`);
+    ok(ejA.r316hero && typeof ejA.r316hero.r318spec === "string" && ejA.r316hero.r318spec.startsWith("r323v3:r323c:15:1372x772@254:44-494"),
+      `the r316hero record carries the spec signature ("${ejA.r316hero && ejA.r316hero.r318spec}") — →323: the V3 edit's signature (the r318spec slot, cut from the 1080p master) supersedes the Hero C signature`);
     /* State for the idempotency boot (C). */
     const stateA = {
       hero: fs.statSync(heroFile).mtimeMs, heroM: fs.statSync(heroMFile).mtimeMs,
