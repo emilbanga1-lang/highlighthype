@@ -104,8 +104,8 @@ try {
 
     /* ---------- S. statics ---------- */
     const home = await (await fetch(A.base + "/")).text();
-    assert(home.includes('src="app.js?v=317"'), "S: app.js pin is v312");
-    assert(home.includes('href="styles.css?v=317"'), "S: styles pin is v312");
+    assert(home.includes('src="app.js?v=318"'), "S: app.js pin is v312");
+    assert(home.includes('href="styles.css?v=318"'), "S: styles pin is v312");
     const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
     assert(cssSrc.includes(".home-more230{padding-top:30px;padding-bottom:6px}"), "S: the R312 More Plays pads ship (30 top / 6 bottom)");
     assert(cssSrc.includes("#homeMore230 .hm252-rail{margin-top:0}"), "S: the rail's 4px top margin stands down at phone widths");
@@ -227,7 +227,7 @@ try {
     assert(/Watch Kameron/.test(railE.linkText), "E2: →314 REPAIR — the hero LINK names Kameron's play (\"" + railE.linkText + "\"; R312 read the same naming off the pill button, which R314 replaced with the text link)");
     assert(railE.tiles.length === 3, "E3: More Plays shows exactly three plays (got " + railE.tiles.length + ")");
     assert(!railE.tiles.some((t) => t.id === 75), "E4: THE CORRECTION — the hero play (75) is NOT in the row (tiles " + railE.tiles.map((t) => t.id).join(",") + ")");
-    assert(railE.tiles.length && railE.tiles[0].id === 71 && railE.tiles[0].title === "Double", "E5: the row leads with Nicholas's \"Double\" (first tile " + (railE.tiles[0] ? railE.tiles[0].id + " \"" + railE.tiles[0].title + "\"" : "none") + ")");
+    assert(railE.tiles.length && railE.tiles[0].id === 71 && railE.tiles[0].title === "Nicholas Crushes a Double", "E5: the row leads with Nicholas's \"Double\" (first tile " + (railE.tiles[0] ? railE.tiles[0].id + " \"" + railE.tiles[0].title + "\"" : "none") + ") — →318: the play's title is now the approved \"Nicholas Crushes a Double\" (was \"Double\")");
     assert(JSON.stringify(railE.tiles.map((t) => t.id)) === JSON.stringify([71, 66, 51]), "E6: the row is the next three in board order after the featured play (tiles " + railE.tiles.map((t) => t.id).join(",") + ")");
     await pageE.evaluate(() => document.querySelector("#homeMore230").scrollIntoView());
     await sleep(600);

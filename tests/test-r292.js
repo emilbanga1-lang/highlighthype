@@ -95,8 +95,8 @@ try {
 
   /* ---------- A. statics: pins + shipped markup / code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=317"'), "A: app.js pin is v292");
-  assert(home.includes('href="styles.css?v=317"'), "A: styles pin is v292");
+  assert(home.includes('src="app.js?v=318"'), "A: app.js pin is v292");
+  assert(home.includes('href="styles.css?v=318"'), "A: styles pin is v292");
   assert((home.match(/class="hf-mp-crown292"/g) || []).length === 1, "A: →293 the Crown showcase stands on the Review card only (the build section's figure moved into the Crown row)");
   assert(home.includes("Crown Edition 1/1 — sample, in its slab case"), "A: the showcase caption labels the slab a sample");
   assert(home.includes('id="hfMpBuildMode292"') && home.includes('id="hfMpModeSegReview292"'), "A: both Hoodie · Cards · Both selectors shipped");

@@ -138,8 +138,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=317"'), "A: app.js pin is v298");
-  assert(home.includes('href="styles.css?v=317"'), "A: styles pin is v298");
+  assert(home.includes('src="app.js?v=318"'), "A: app.js pin is v298");
+  assert(home.includes('href="styles.css?v=318"'), "A: styles pin is v298");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("fame-row-hof298") && appSrc.includes('opts.fame297 ? " fame-row-hof298" : ""'), "A: fameRowHtml134 marks fame rows with fame-row-hof298 (fame297 rows only)");
   assert(appSrc.includes("fame-crownwrap298") && appSrc.includes("fame-crownline298"), "A: the separator wrap + the full-width crown line shipped in the row markup");
@@ -217,7 +217,7 @@ try {
   const tabP = await pageP.evaluate(() => homeLbTab230);
   assert(tabP === "fame", "C1 (phone): the leaderboard opens on Hall of Fame (R296 default) — got \"" + tabP + "\"");
   const p75 = await rowGeom(pageP, 75);
-  assert(!!p75 && p75.h4Text.includes("Kameron") && p75.h4Text.includes("Walk-off game winner to make the playoffs"), "C2 (phone): the h4 holds the FULL title — got \"" + (p75 && p75.h4Text) + "\"");
+  assert(!!p75 && p75.h4Text.includes("Kameron") && p75.h4Text.includes("Kameron's Walk-Off Sends Them to the Playoffs"), "C2 (phone): the h4 holds the FULL title — got \"" + (p75 && p75.h4Text) + "\" — →318: the full title is now the approved \"Kameron's Walk-Off Sends Them to the Playoffs\" (was \"Walk-off game winner to make the playoffs\")");
   assert(!!p75 && p75.h4ScrollH <= p75.h4ClientH + 2, "C2 (phone): the title is not clipped (scrollHeight " + (p75 && p75.h4ScrollH) + " ≤ clientHeight " + (p75 && p75.h4ClientH) + " + 2)");
   assert(!!p75 && p75.h4ClientH > 44, "C2 (phone): the title box grew past the old 2-line clamp (clientHeight " + (p75 && p75.h4ClientH) + " > 44)");
   assert(!!p75 && p75.visibleChips.length === 1, "C3 (phone): exactly one crown chip is visible (got " + (p75 && p75.visibleChips.length) + ")");
@@ -263,7 +263,7 @@ try {
   assert(!!d75 && d75.chips.some((c) => c.text === "Hype of the Month · November 2026"), "D (desktop): the champion's row still renders its crown chip in the DOM, reading \"Hype of the Month · November 2026\"");
   assert(!!d75 && d75.visibleChips.length === 0, "D (desktop): no chip is visible inside the stood-down section (got " + (d75 && d75.visibleChips.length) + ")");
   assert(!!d75 && d75.rowScrollW <= d75.rowClientW, "D (desktop): the row has no horizontal overflow (scrollWidth " + (d75 && d75.rowScrollW) + " ≤ clientWidth " + (d75 && d75.rowClientW) + ")");
-  assert(!!d75 && d75.h4Text.includes("Walk-off game winner to make the playoffs") && d75.h4ScrollH <= d75.h4ClientH + 2, "D (desktop): the title is full and unclipped");
+  assert(!!d75 && d75.h4Text.includes("Kameron's Walk-Off Sends Them to the Playoffs") && d75.h4ScrollH <= d75.h4ClientH + 2, "D (desktop): the title is full and unclipped — →318: the approved title (see C2)");
   const d71 = await rowGeom(pageD, 71);
   assert(!!d71 && d71.chips.length === 0, "D (desktop): play 71's fame row has no crown chip");
   await ctxD.close();

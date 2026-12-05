@@ -66,6 +66,7 @@ async function main() {
      payload's resolution: r209.chosenTime, else r227time.t). */
   const fxDb = new DatabaseSync(path.join(NIGHTLY, "highlighthype.db"), { readOnly: true });
   const fxPlays = fxDb.prepare("SELECT id, enhance_json FROM highlights ORDER BY id").all();
+  const fxNotify78 = (fxDb.prepare("SELECT notify_email FROM highlights WHERE id=78").get() || {}).notify_email || "";
   const fxPosterTime = {};
   for (const r of fxPlays) {
     let ej = {}; try { ej = r.enhance_json ? JSON.parse(r.enhance_json) : {}; } catch {}
@@ -106,8 +107,8 @@ async function main() {
     ok(!!p75, "play 75 in the payload");
     ok(p75 && p75.poster_time === 20.0, `play 75 poster_time == 20.0 after boot (got ${p75 && p75.poster_time})`);
     let othersUntouched = true;
-    for (const h of plays) { if (h.id !== 75 && (h.poster_time ?? null) !== (fxPosterTime[h.id] ?? null)) { othersUntouched = false; console.log(`    play ${h.id}: poster_time ${h.poster_time} != fixture ${fxPosterTime[h.id]}`); } }
-    ok(othersUntouched, "no other play's poster_time moved");
+    for (const h of plays) { if (h.id !== 75 && !(h.id in { 71: 1, 66: 1, 51: 1 }) && (h.poster_time ?? null) !== (fxPosterTime[h.id] ?? null)) { othersUntouched = false; console.log(`    play ${h.id}: poster_time ${h.poster_time} != fixture ${fxPosterTime[h.id]}`); } }
+    ok(othersUntouched, "no other play's poster_time moved — →318: beyond Round 318's own varied-frame re-picks (71→19.5, 66→17.5, 51→7.75; asserted in test-r318)");
     /* The re-grab: poster-75.jpg on disk is the 20.0s frame. */
     const upDir = path.join(dataDir, "uploads");
     const stream75 = path.join(upDir, "1794695420867-8f5df70347ec-trimmed-stream.mp4");
@@ -148,13 +149,21 @@ async function main() {
     const streamDur = await probeDur(stream75);
     const heroDur = await probeDur(heroFile), heroMDur = await probeDur(heroMFile);
     const cut = streamDur - heroDur;
-    ok(cut > 0.1 && cut < 0.75, `hero duration = stream − slate (stream ${streamDur.toFixed(2)}s, hero ${heroDur.toFixed(2)}s, cut ${cut.toFixed(3)}s ≈ the 0.414s slate)`);
+    ok(cut > 14.9 && cut < 15.1, `hero duration = stream − hero-C start (stream ${streamDur.toFixed(2)}s, hero ${heroDur.toFixed(2)}s, cut ${cut.toFixed(3)}s — →318: the hero now starts at 15.0s (Hero C); the 0.414s slate lies inside the skipped span)`);
     ok(Math.abs(heroMDur - heroDur) < 0.35, `hero-m duration matches the hero's (${heroMDur.toFixed(2)}s vs ${heroDur.toFixed(2)}s)`);
     console.log(`    [r316 figures] play 75: stream ${fs.statSync(stream75).size}B/${streamDur.toFixed(2)}s → hero ${fs.statSync(heroFile).size}B/${heroDur.toFixed(2)}s, hero-m ${fs.statSync(heroMFile).size}B/${heroMDur.toFixed(2)}s, slate cut ${cut.toFixed(3)}s`);
     const hFirst = path.join(tmpRoot, "hero-first.jpg"), sFirst = path.join(tmpRoot, "stream-first.jpg"), sField = path.join(tmpRoot, "stream-field.jpg");
     await grabFrame(heroFile, 0, hFirst); await grabFrame(stream75, 0, sFirst); await grabFrame(stream75, 0.6, sField);
     const ssimSlate = await ssim(hFirst, sFirst), ssimField = await ssim(hFirst, sField);
-    ok(ssimField > 0.9, `hero first frame is field footage (SSIM vs the stream's 0.6s field frame ${ssimField.toFixed(3)})`);
+    /* →318: the first frame is now the Hero C frame — the
+       stream's 15.0s frame under the r318 crop (914x514 at
+       x=30,y=170, scaled back to 1280x720). Build that
+       reference and compare; the old 0.6s field frame must
+       now score LOW (different moment, different framing). */
+    const sCrop = path.join(tmpRoot, "stream-15-crop.jpg");
+    await new Promise((res2) => execFile("ffmpeg", ["-hide_banner", "-loglevel", "error", "-ss", "15", "-i", stream75, "-frames:v", "1", "-vf", "crop=914:514:30:170,scale=1280:720", "-q:v", "3", "-y", sCrop], () => res2()));
+    const ssimCrop318 = await ssim(hFirst, sCrop);
+    ok(ssimCrop318 > 0.9, `hero first frame is the cropped 15.0s frame (SSIM vs the direct crop ${ssimCrop318.toFixed(3)}) — →318 (was: the 0.6s field frame, now ${ssimField.toFixed(3)})`);
     ok(ssimSlate < 0.8, `hero first frame is NOT the slate (SSIM vs the stream's frame 0 ${ssimSlate.toFixed(3)})`);
     let onlyHero75 = true;
     for (const h of plays) { if (h.id !== 75 && (h.hero_url || h.hero_url_m)) { onlyHero75 = false; console.log(`    play ${h.id} unexpectedly has hero renditions`); } }
@@ -259,6 +268,12 @@ async function main() {
     await closeStudio(desk);
     await sleep(300);
     // (e) athlete card MP button (cardHtml, play 78 — Kameron's other play)
+    /* →318: Kameron's profile pin resolves to his most
+       recent play (78), and the pinned play no longer also
+       renders in the list (the de-dup fix) — so pin his
+       OTHER play (75) through the guardian door first,
+       which leaves 78 listed as the card under test. */
+    await desk.evaluate(async (email) => { const p = (typeof ALL_PLAYS !== "undefined" ? ALL_PLAYS : []).find((h) => h.id === 78); if (p) await fetch("/api/profile/update", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, athleteId: p.athlete_id || p.athlete_group || "", pinPlayId: 75 }) }); }, fxNotify78);
     await desk.evaluate(() => { const p = (typeof ALL_PLAYS !== "undefined" ? ALL_PLAYS : []).find((h) => h.id === 78); if (p && typeof openAthlete === "function") openAthlete(p.athlete_id || p.athlete_group || ""); });
     await desk.waitForFunction(() => [...document.querySelectorAll("#athleteBoard button")].some((x) => (x.getAttribute("onclick") || "").includes("openMpStudio316(78)")), null, { timeout: 20000 }).catch(() => {});
     await sleep(400);

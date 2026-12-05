@@ -111,8 +111,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=317"'), "A: app.js pin is v301");
-  assert(home.includes('href="styles.css?v=317"'), "A: styles pin is v301");
+  assert(home.includes('src="app.js?v=318"'), "A: app.js pin is v301");
+  assert(home.includes('href="styles.css?v=318"'), "A: styles pin is v301");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(cssSrc.includes("Round 301"), "A: the Round 301 block shipped");

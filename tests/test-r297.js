@@ -98,8 +98,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=317"'), "A: app.js pin is v297");
-  assert(home.includes('href="styles.css?v=317"'), "A: styles pin is v297");
+  assert(home.includes('src="app.js?v=318"'), "A: app.js pin is v297");
+  assert(home.includes('href="styles.css?v=318"'), "A: styles pin is v297");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function fameCrownHtml297") && appSrc.includes('c.kind === "monthly"') && appSrc.includes("monthly297[0].title"), "A: fameCrownHtml297 shipped — monthly crowns only, the latest one's title");
   assert(appSrc.includes("opts.fame297") && appSrc.includes("fameCrownHtml297(h)"), "A: fameRowHtml134 renders the marker only under opts.fame297");
@@ -171,7 +171,7 @@ try {
   assert(!!r75 && r75.chipIcon, "C1: the marker carries the crown icon (img.crown-ic227)");
   assert(!!r75 && (r75.chipText || "").includes("Hype of the Month · November 2026"), "C1: the marker reads \"Hype of the Month · November 2026\" — got \"" + (r75 && r75.chipText) + "\"");
   assert(!!r75 && r75.chipInMeta, "C1: the marker sits inside the row's .fame-info meta line (no extra row)");
-  assert(!!r75 && r75.rank === "1" && (r75.h4 || "").includes("Kameron") && (r75.h4 || "").includes("Walk-off") && (r75.pill || "").includes("14 votes"), "C4: the champion row's layout is intact — rank 1, name + title heading, \"14 votes\" pill");
+  assert(!!r75 && r75.rank === "1" && (r75.h4 || "").includes("Kameron") && (r75.h4 || "").includes("Walk-Off") && (r75.pill || "").includes("14 votes"), "C4: the champion row's layout is intact — rank 1, name + title heading, \"14 votes\" pill — →318: the heading now carries the approved title (\"Kameron's Walk-Off Sends Them to the Playoffs\" — capital O in Walk-Off, where the old title read \"Walk-off ...\")");
   const r71 = await rowInfo(71);
   assert(!!r71 && !r71.anyChip && !r71.text.includes("Hype of the Month ·"), "C2: play 71's fame row (Nicholas · Double, uncrowned) shows no crown marker");
   const strip = await page.evaluate(() => { const s = document.querySelector("#lastWinner"); return s ? { hidden: s.hidden, text: s.textContent.trim() } : null; });

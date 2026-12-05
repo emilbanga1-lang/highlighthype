@@ -61,7 +61,7 @@ try {
   for (const s of ["setProfileChip317", "setPlayCategory317", "profileManagerHtml317", "loadProfileManagers317", "saveProfile317", "setCategoryPick317", "profile-actions317"])
     ok(appJs.includes(s) || index.includes(s), `client carries ${s}`);
   ok(index.includes('data-cat-pick317="plays"') && index.includes('name="category" value="plays"'), "upload form carries the category pick, Plays pre-picked");
-  ok(index.includes("styles.css?v=317") && index.includes("app.js?v=317"), "pins are v317");
+  ok(index.includes("styles.css?v=318") && index.includes("app.js?v=318"), "pins are v318");
   ok(css.includes(".pchip317") && css.includes(".profile-mgr317"), "styles carry the 317 profile classes");
   const athleteSection = index.slice(index.indexOf('id="athlete"'), index.indexOf('id="athlete"') + 6000);
   ok(!/>Follow</.test(athleteSection), "NO Follow button in the athlete panel (Phase 2 is out of scope)");
@@ -265,8 +265,11 @@ try {
     chipsVisible: !document.querySelector("#profileChips317").hidden,
     followBtns: [...document.querySelectorAll("#athlete button")].filter((b) => /^follow\b/i.test(b.textContent.trim())).length,
     card71: !!document.querySelector('#athleteBoard .card[data-play-id="71"]'),
-    card71Vote: !!document.querySelector('#athleteBoard .card[data-play-id="71"] .votebtn'),
-    card71Pack: !!document.querySelector('#athleteBoard .card[data-play-id="71"] button[onclick*="openMpStudio316"]'),
+    /* →318: the pinned play is no longer duplicated in the
+       list (Emil's bug fix), so the card-capability probes
+       run on the profile board's own card render, attached
+       off-screen so computed styles resolve. */
+    cardRender: (() => { const play = (typeof ALL_PLAYS !== "undefined" ? ALL_PLAYS : []).find((p) => p.id === 71); if (!play) return null; const host = document.createElement("div"); host.style.cssText = "position:absolute;left:-9999px;top:0;width:340px"; host.innerHTML = cardHtml(play, { numbers: true }); document.body.appendChild(host); const c = host.querySelector(".card"); const out = c ? { vote: !!c.querySelector(".votebtn"), pack: !!c.querySelector('button[onclick*="openMpStudio316"]'), story: (c.querySelector(".story-line317") || {}).textContent || "", font: c.querySelector("h3") ? getComputedStyle(c.querySelector("h3")).fontFamily : "", av: !!c.querySelector(".athlete-link img.card-av317") } : null; host.remove(); return out; })(),
   }));
   ok(head.name === "Nicholas B.", `profile header names him in public form ("${head.name}")`);
   ok(head.meta === "Baseball", `the public line is the SPORT ONLY ("${head.meta}")`);
@@ -276,12 +279,11 @@ try {
   ok(head.pinnedVisible && head.pinnedText.includes("Double"), "the pinned moment shows (the Double)");
   ok(head.chipsVisible, "the category chips show");
   ok(head.followBtns === 0, "NO Follow button anywhere on the profile");
-  ok(head.card71 && head.card71Vote && head.card71Pack, "his Plays card keeps its Vote button and its per-play Moment Pack door");
-  const cardSpec = await page.evaluate(() => { const card = document.querySelector('#athleteBoard .card[data-play-id="71"]'); const h3 = card ? card.querySelector("h3") : null; return { font: h3 ? getComputedStyle(h3).fontFamily : "", av: !!(card && card.querySelector(".athlete-link img.card-av317")) }; });
-  ok(cardSpec.font.includes("Archivo") && !cardSpec.font.includes("Anton"), `(I) the profile grid's cards follow the same spec — title in Archivo ("${cardSpec.font}")`);
-  ok(cardSpec.av, "(I) the profile card's byline carries the athlete portrait inside the profile link");
-  const cardStory = await page.evaluate(() => { const el = document.querySelector('#athleteBoard .card[data-play-id="71"] .story-line317'); return el ? el.textContent : ""; });
-  ok(cardStory.includes("Baseball double absolute bomb SWOOSH!"), `(H) his profile card renders the story line ("${cardStory}")`);
+  ok(!head.card71, "→318: the pinned play is NOT duplicated as a card in the profile list (Emil's bug fix — it shows once, in the pinned slot)");
+  ok(head.cardRender && head.cardRender.vote && head.cardRender.pack, "his Plays card keeps its Vote button and its per-play Moment Pack door (probed on the profile board's card render — →318: the pinned card itself no longer sits in the list)");
+  ok(head.cardRender && head.cardRender.font.includes("Archivo") && !head.cardRender.font.includes("Anton"), `(I) the profile grid's cards follow the same spec — title in Archivo ("${head.cardRender && head.cardRender.font}")`);
+  ok(head.cardRender && head.cardRender.av, "(I) the profile card's byline carries the athlete portrait inside the profile link");
+  ok(head.cardRender && head.cardRender.story.includes("Baseball double absolute bomb SWOOSH!"), `(H) his profile card renders the story line ("${head.cardRender && head.cardRender.story}")`);
   await page.evaluate(() => openPlayDetail(75));
   await page.waitForFunction(() => { const el = document.querySelector(".watch-story317"); return el && el.textContent.includes("Last inning"); }, null, { timeout: 20000 });
   const detailStory = await page.evaluate(() => document.querySelector(".watch-story317").textContent);
@@ -299,7 +301,7 @@ try {
   ok(filt.cards === 0 && filt.emptyShown && filt.emptyText.includes("Skills & Firsts"), `the Skills & Firsts chip filters to the right (empty) set with an honest note ("${filt.emptyText}")`);
   await page.evaluate(() => setProfileChip317("all"));
   await sleep(300);
-  ok(await page.evaluate(() => !!document.querySelector('#athleteBoard .card[data-play-id="71"]')), "the All chip restores his play");
+  ok(await page.evaluate(() => !document.querySelector('#athleteBoard .card[data-play-id="71"]') && document.querySelector("#athleteEmpty").style.display !== "none"), "the All chip restores the full list — →318: his only play is the pinned one, so the restored list is the empty state, not a duplicate card");
   await page.click("#profileFrameBtn317");
   await page.waitForFunction(() => { const s = document.querySelector("#hfStudio"); return s && s.getClientRects().length > 0; }, null, { timeout: 15000 });
   const studioPlay = await page.evaluate(() => (typeof hfState !== "undefined" && hfState.play) ? hfState.play.id : null);

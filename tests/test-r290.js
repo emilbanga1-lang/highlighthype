@@ -68,8 +68,8 @@ try {
 
   /* ---------- A. static: pins + the tile button in source ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=317"'), "A: app.js pin is v290");
-  assert(home.includes('href="styles.css?v=317"'), "A: styles pin is v290");
+  assert(home.includes('src="app.js?v=318"'), "A: app.js pin is v290");
+  assert(home.includes('href="styles.css?v=318"'), "A: styles pin is v290");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const tileFn = appSrc.slice(appSrc.indexOf("function tileHtml"), appSrc.indexOf("function tileHtml") + 6000);
   assert(tileFn.includes("tile-mp-btn290"), "A: tileHtml carries the tile-mp-btn290 button");
@@ -106,6 +106,16 @@ try {
   /* B2. the rendered board — play 71's tile has the button; a sample tile has neither.
      The board lives in #viewAll, hidden until the visitor takes the
      "See all plays" path — the test takes the same path. */
+  /* →318 harness repair (annotated, no assert changed): let
+     the boot router settle before taking the See-all path.
+     Probed 2026-12-04 on BOTH the R317 and R318 trees: a
+     seeAllPlays() landing during boot is undone ~0.7s later
+     when the boot router re-applies its view (#viewAll back
+     to display:none, the B3 click then times out on a 0×0
+     button); after a settle wait the view sticks and the
+     click lands. The race is pre-existing — R317's battery
+     happened to win it; this VM's load does not. */
+  await page.waitForTimeout(3500);
   await page.evaluate(() => seeAllPlays());
   await page.waitForSelector('#allBoard [data-tile-id="71"] .tile-mp-btn290', { state: "visible" });
   assert(true, "B2: the rendered board tile for play 71 carries the Moment Pack button");
