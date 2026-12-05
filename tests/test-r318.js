@@ -149,7 +149,7 @@ async function main() {
   for (const s of ["R318_HERO_SPEC", "r318HeroCrop318", "r318spec", "R318_TITLES", "r318TitleMigration318", "R318_REPICKS", "r318RepickPosters318"])
     ok(serverSrc.includes(s), `server carries ${s}`);
   ok(appSrc.includes("nameOnly318") && appSrc.includes("nameOnly318: true"), "app.js carries the profile-scoped name-only athlete line");
-  ok(indexSrc.includes("styles.css?v=321") && indexSrc.includes("app.js?v=321"), "pins are v318");
+  ok(indexSrc.includes("styles.css?v=322") && indexSrc.includes("app.js?v=322"), "pins are v318");
 
   /* ---------- fixture truth ---------- */
   console.log("— fixture truth (pristine pinned nightly) —");
@@ -249,8 +249,8 @@ async function main() {
     }
     ok(heroReady, `play 75 hero_url + hero_url_m in the payload (${p75 && p75.hero_url}, ${p75 && p75.hero_url_m})`);
     const stream75 = path.join(upDir, "1794695420867-8f5df70347ec-trimmed-stream.mp4");
-    const heroFile = path.join(upDir, path.basename(p75.hero_url || ""));
-    const heroMFile = path.join(upDir, path.basename(p75.hero_url_m || ""));
+    const heroFile = path.join(upDir, path.basename((p75.hero_url || "").split("?")[0]) /* →322: hero URLs carry the R322 ?v= token; the file name is the part before it */);
+    const heroMFile = path.join(upDir, path.basename((p75.hero_url_m || "").split("?")[0]) /* →322 */);
     ok(fs.existsSync(heroFile) && fs.existsSync(heroMFile), "both Hero C rendition files exist on disk");
     ok(path.basename(heroFile).endsWith("-hero.mp4") && path.basename(heroMFile).endsWith("-hero-m.mp4"), "the rendition names are the R316 hero names (payload contract unchanged)");
     const streamDur = await probeDur(stream75);

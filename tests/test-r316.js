@@ -143,8 +143,8 @@ async function main() {
       await sleep(4000);
     }
     ok(heroReady, `play 75 hero_url + hero_url_m in the payload (got hero_url=${p75 && p75.hero_url}, hero_url_m=${p75 && p75.hero_url_m})`);
-    const heroFile = path.join(upDir, path.basename(p75.hero_url || ""));
-    const heroMFile = path.join(upDir, path.basename(p75.hero_url_m || ""));
+    const heroFile = path.join(upDir, path.basename((p75.hero_url || "").split("?")[0]) /* →322: hero URLs carry the R322 ?v= token; the file name is the part before it */);
+    const heroMFile = path.join(upDir, path.basename((p75.hero_url_m || "").split("?")[0]) /* →322 */);
     ok(fs.existsSync(heroFile) && fs.existsSync(heroMFile), "both hero rendition files exist on disk");
     const streamDur = await probeDur(stream75);
     const heroDur = await probeDur(heroFile), heroMDur = await probeDur(heroMFile);
@@ -220,10 +220,10 @@ async function main() {
     /* ---------- (3b) hero <video> sources ---------- */
     console.log("— (3b) hero video sources —");
     const deskRes = await desk.evaluate(() => { const p = ALL_PLAYS.find((h) => h.id === 75); const f = ALL_PLAYS.find((h) => h.id === 79); const v = document.querySelector("#hd302Hero .hd306-slide video.hd306-video"); return { p75: heroSrc315(p), featured: f ? heroSrc315(f) : "", dom: v ? (v.getAttribute("src") || "") : "", fStream: f ? f.stream_url : "" }; });
-    ok(deskRes.p75.endsWith("-hero.mp4"), `desktop: heroSrc315 resolves play 75 to its hero rendition (${deskRes.p75.split("/").pop()})`);
+    ok(deskRes.p75.split("?")[0].endsWith("-hero.mp4") /* →322: ignore the ?v= token */, `desktop: heroSrc315 resolves play 75 to its hero rendition (${deskRes.p75.split("/").pop()})`);
     ok(deskRes.dom === deskRes.featured && deskRes.featured === deskRes.fStream, `desktop: the featured play (79, no slate) keeps its stream source in the hero (${deskRes.dom.split("/").pop()})`);
     const mobRes = await mob.evaluate(() => { const p = ALL_PLAYS.find((h) => h.id === 75); const f = ALL_PLAYS.find((h) => h.id === 79); return { p75: heroSrc315(p), featured: f ? heroSrc315(f) : "", fStreamM: f ? f.stream_url_m : "" }; });
-    ok(mobRes.p75.endsWith("-hero-m.mp4"), `phone: heroSrc315 resolves play 75 to its hero phone rendition (${mobRes.p75.split("/").pop()})`);
+    ok(mobRes.p75.split("?")[0].endsWith("-hero-m.mp4") /* →322 */, `phone: heroSrc315 resolves play 75 to its hero phone rendition (${mobRes.p75.split("/").pop()})`);
     ok(mobRes.featured === mobRes.fStreamM && !!mobRes.fStreamM, `phone: the featured play (79, no slate) keeps its Round 315 phone encode (${mobRes.featured.split("/").pop()})`);
 
     /* ---------- (2) Moment Pack → studio ---------- */

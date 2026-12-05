@@ -80,8 +80,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=321"'), "A: app.js pin is v313");
-  assert(home.includes('href="styles.css?v=321"'), "A: styles pin is v313");
+  assert(home.includes('src="app.js?v=322"'), "A: app.js pin is v313");
+  assert(home.includes('href="styles.css?v=322"'), "A: styles pin is v313");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes(".hd302-hero-body{position:absolute;left:74px;bottom:26px;max-width:57%}"), "A: the desktop copy block stands at left:74px (was 30px — inside the Prev arrow's circle)");
   assert(cssSrc.includes("#hd302Hero .hd307-zoom{left:auto;width:45%}"), "A: the hoodie photo is confined to the slide's right 45%");

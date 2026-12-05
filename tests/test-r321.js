@@ -124,11 +124,11 @@ try {
   console.log("— boot A: hero derivation —");
   await boot();
   const idx = await get("/");
-  ok(idx.status === 200 && idx.body.includes("styles.css?v=321") && idx.body.includes("app.js?v=321"), "pins are v321 on the served index");
+  ok(idx.status === 200 && idx.body.includes("styles.css?v=322") && idx.body.includes("app.js?v=322"), "pins are v321 on the served index");
   const p75 = await waitHeroReady();
   ok(!!p75, `play 75 hero_url + hero_url_m in the payload (${p75 && p75.hero_url}, ${p75 && p75.hero_url_m})`);
-  const heroFile = path.join(upDir, path.basename((p75 && p75.hero_url) || ""));
-  const heroMFile = path.join(upDir, path.basename((p75 && p75.hero_url_m) || ""));
+  const heroFile = path.join(upDir, path.basename(((p75 && p75.hero_url) || "").split("?")[0]) /* →322: hero URLs carry the R322 ?v= token; the file name is the part before it */);
+  const heroMFile = path.join(upDir, path.basename(((p75 && p75.hero_url_m) || "").split("?")[0]) /* →322 */);
   ok(fs.existsSync(heroFile) && fs.existsSync(heroMFile), "both hero rendition files exist on disk");
   ok(path.basename(heroFile).endsWith("-hero.mp4") && path.basename(heroMFile).endsWith("-hero-m.mp4"), "the rendition names are the R316 hero names (payload contract unchanged)");
 
@@ -178,12 +178,12 @@ try {
     await desk.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await desk.waitForFunction(() => typeof heroSrc315 === "function" && typeof ALL_PLAYS !== "undefined" && ALL_PLAYS.some((h) => h.id === 75 && h.hero_url), null, { timeout: 60000 });
     const deskSrc = await desk.evaluate(() => heroSrc315(ALL_PLAYS.find((h) => h.id === 75)));
-    ok(deskSrc.endsWith("-hero.mp4") && !deskSrc.endsWith("-hero-m.mp4"), `desktop: the homepage hero resolves play 75 to the desktop hero rendition (${deskSrc.split("/").pop()})`);
+    ok(deskSrc.split("?")[0].endsWith("-hero.mp4") && !deskSrc.split("?")[0].endsWith("-hero-m.mp4") /* →322: ignore the ?v= token */, `desktop: the homepage hero resolves play 75 to the desktop hero rendition (${deskSrc.split("/").pop()})`);
     const mob = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await mob.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await mob.waitForFunction(() => typeof heroSrc315 === "function" && typeof ALL_PLAYS !== "undefined" && ALL_PLAYS.some((h) => h.id === 75 && h.hero_url_m), null, { timeout: 60000 });
     const mobSrc = await mob.evaluate(() => heroSrc315(ALL_PLAYS.find((h) => h.id === 75)));
-    ok(mobSrc.endsWith("-hero-m.mp4"), `phone: the homepage hero resolves play 75 to the phone hero rendition (${mobSrc.split("/").pop()})`);
+    ok(mobSrc.split("?")[0].endsWith("-hero-m.mp4") /* →322 */, `phone: the homepage hero resolves play 75 to the phone hero rendition (${mobSrc.split("/").pop()})`);
   } finally { await browser.close(); }
 
   const stateA = {
