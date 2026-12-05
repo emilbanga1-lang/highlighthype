@@ -317,7 +317,12 @@ function athleteLine(h, opts = {}) {
      board's cards. */
   if (!opts.nameOnly318) {
     if (h.jersey) parts.push("#" + h.jersey);
-    if (h.team) parts.push(h.team);
+    /* Round 320 (item 12): a team segment that merely repeats
+       the athlete's name (play 78's stored team IS "Kameron A")
+       is dropped — the line read "Athlete: Kameron A. ·
+       Kameron A". Same dedupe as the battle cards' Round 232
+       rule. */
+    if (h.team && !(typeof homeTeamDupAthlete232 === "function" && homeTeamDupAthlete232(h))) parts.push(h.team);
   }
   const tag = h.athlete_tag ? ` <span class="tagchip">${esc(h.athlete_tag)}</span>` : "";
   /* Round 317: the byline portrait rides inside the athlete
@@ -722,7 +727,13 @@ function tileInfoHtml(h, votes, voteLabel) {
      longer rendered here (the action row's sample chip still
      carries it). */
   const name = fullName153(h);
-  const rest = `${esc(cap(h.sport))} · ▶ ${fmtCount151(h.viewCount)} · <b>${votes}</b> vote${votes === 1 ? "" : "s"}`;
+  /* Round 320: the count is LABELED at the point of reading —
+     the board's counts are all-time unless the card threads a
+     month count (voteLabel), matching the detail sheet's
+     "14 all-time votes". (Round 153 dropped the label here;
+     the youth audit found unlabeled counts read as this
+     month's race.) */
+  const rest = `${esc(cap(h.sport))} · ▶ ${fmtCount151(h.viewCount)} · <b>${votes}</b> ${voteLabel === "this month" ? `vote${votes === 1 ? "" : "s"} this month` : "all-time votes"}`;
   /* Round 317: the tile's byline — portrait + public name,
      tappable into the profile (bylineHtml317; the
      stopPropagation inside keeps the tile's own tap — opening
@@ -972,7 +983,7 @@ function enterControl182(h, enteredHtml) {
   if (enteredHtml) return enteredHtml;
   if (h.contestSitOut) return SITOUT_BTN182;
   if (!h.hasGuardianEmail && !ownerToken()) return "";
-  return `<button type="button" class="mini-btn" onclick="enterContest(${h.id}, this)">🏆 Enter this play</button>`;
+  return `<button type="button" class="mini-btn" onclick="enterContest(${h.id}, this)">🏆 Enter in Hype of the Month</button>`;
 }
 window.enterContest = (id) => {
   const play = ALL_PLAYS.find((p) => p.id === id) || CONTEST.entries.find((p) => p.id === id);
@@ -1012,7 +1023,7 @@ window.enterContest = (id) => {
     <p class="card-msg-text">Parents/guardians: enter the email you posted this play with to enter it. The winner is featured on the homepage and claims free HighlightHype swag — always through a parent/guardian.</p>
     <input type="email" name="guardianEmail" required placeholder="Email used to post this play" autocomplete="email" aria-label="Email used to post this play">
     <div class="card-msg-btns">
-      <button type="submit" class="mini-btn">🏆 Enter this play</button>
+      <button type="submit" class="mini-btn">🏆 Enter in Hype of the Month</button>
       <button type="button" class="mini-btn" onclick="enterContestDismiss(${id})">Not now</button>
     </div>
   </form>`);
@@ -1743,7 +1754,7 @@ function fameRowHtml134(h, i, opts = {}) {
   return `<div class="fame-row${i === 0 ? " top" : ""}${hof298}" data-tile-id="${h.id}" role="button" tabindex="0" title="See this play's card" onclick="${tap134}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${tap134}}">
       <span class="fame-rank">${i + 1}</span>
       <span class="fame-thumb fame-thumb134">${thumb}</span>
-      <div class="fame-info"><h4>${name ? (h.athlete_id ? `<button type="button" class="athlete-link fame-name317" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')" onkeydown="event.stopPropagation()">${esc(name)}</button> · ` : `${esc(name)} · `) : ""}${esc(shortTitle(h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}${crown297 ? `<span class="fame-crownwrap298"> · ${crown297}</span>` : ""}</p>${pill220}</div>
+      <div class="fame-info"><h4>${name ? (h.athlete_id ? `<button type="button" class="athlete-link fame-name317" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')" onkeydown="event.stopPropagation()">${esc(name)}</button> · ` : `${esc(name)} · `) : ""}${esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}${crown297 ? `<span class="fame-crownwrap298"> · ${crown297}</span>` : ""}</p>${pill220}</div>
       ${crown297 ? `<div class="fame-crownline298" aria-hidden="true">${crown297}</div>` : ""}
     </div>`;
 }
@@ -1880,8 +1891,9 @@ function guardianPlaysHtml121(plays) {
       </select></label><span class="mine-cat-note317">Skills &amp; Firsts and Game Day live on the athlete's profile only — no votes, no contest.</span></div>`;
     return `
     <div class="queue-item mine-play-row">
-      <div class="mine-play-main"><b>${esc(p.title)}</b><br><span style="color:var(--muted)">${esc(p.athlete_label || "")}${p.athlete_tag ? ` · <span class="tagchip">${esc(p.athlete_tag)}</span>` : ""} · ${esc(cap(p.sport))}${p.team ? ` · ${esc(p.team)}` : ""}${when(p.created_at) ? ` · posted ${esc(when(p.created_at))}` : ""}</span><br>${chip(p)}${mpChip289}</div>
+      <div class="mine-play-main"><b>${esc(p.title)}</b><br><span style="color:var(--muted)">${esc(p.athlete_label || "")}${p.athlete_tag ? ` · <span class="tagchip">${esc(p.athlete_tag)}</span>` : ""} · ${esc(cap(p.sport))}${p.team && !(typeof homeTeamDupAthlete232 === "function" && homeTeamDupAthlete232(p)) ? ` · ${esc(p.team)}` : ""}${when(p.created_at) ? ` · posted ${esc(when(p.created_at))}` : ""}</span><br>${chip(p)}${mpChip289}</div>
       ${actions ? `<div class="mine-play-actions">${actions}</div>` : ""}
+      ${mpOrderable289 ? `<p class="mp-explain320">Your Play. As a Card. Four designs in a sealed pack — plus the one-of-one Crown Edition.</p>` : ""}
       ${catSel317}
       ${typeof cutRowHtml319 === "function" ? cutRowHtml319(p) : ""}
     </div>`;
@@ -2314,6 +2326,7 @@ function watchHtml107(h, entry, markPeriod) {
       h.category && h.category !== "plays" ? `<p class="cat-line317 watch-cat317"><span class="cat-chip317">${esc(h.category_label || "")}</span><span class="cat-note-inline317">On the athlete's profile — celebrated, not voted on.</span></p>` : `<div class="watch-vote">
       ${h.isSample ? "" : `<button type="button" class="votebtn watch-votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : `${CROWN227} Vote for Hype of the Month`}</button>`}
       <p class="watch-count"><b>${votes}</b> ${voteLabel} vote${votes === 1 ? "" : "s"}</p>
+      <p class="vote-purpose320">Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.</p>
     </div>`}
     <div class="card-actions watch-actions">
       ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
@@ -2324,6 +2337,7 @@ function watchHtml107(h, entry, markPeriod) {
       <button type="button" class="mini-btn" onclick="reportPlay(${h.id})">🚩 Report</button>
       ${ownerToken() && (entry || markPeriod) ? `<button type="button" class="mini-btn" onclick="markWinner(${h.id}, '${markPeriod || ""}')">Mark winner (owner)</button>` : ""}
     </div>
+    ${h.isSample ? "" : `<p class="mp-explain320">Your Play. As a Card. Four designs in a sealed pack — plus the one-of-one Crown Edition.</p>`}
     <div class="card-msg" data-enter-msg${ENTER_MSGS.has(h.id) ? "" : " hidden"}>${ENTER_MSGS.get(h.id) || ""}</div>
     <div class="card-msg" data-report-msg${REPORT_MSGS.has(h.id) ? "" : " hidden"}>${REPORT_MSGS.get(h.id) || ""}</div>
   </article>`;
@@ -7679,6 +7693,13 @@ function hfMpValidate287() {
 function hfMpSync287() {
   const card = $("#hfMpCard287");
   if (!card) return;
+  /* Round 320: the studio header's hoodie price line rides
+     the mode — shown whenever a hoodie is in the flow
+     (hoodie / both modes), hidden in Cards mode so a
+     cards-only session is never quoted a hoodie price at
+     the door. The MP section carries the card prices. */
+  const priceLine320 = $("#hfPriceLine320");
+  if (priceLine320) priceLine320.hidden = hfMpMode292() === "cards";
   const active = hfMpActive287();
   const added = !!(active && hfState.mpAdded287);
   const open = !!(active && (hfState.mpOpen287 || hfState.mpAdded287));
@@ -8300,6 +8321,26 @@ function mpSheetThanks289(r, email) {
    user-facing control opens it any more. Cards-only and
    Crown-only ordering run through the studio's Hoodie ·
    Cards · Both selector exactly as before. */
+/* Round 320: a Moment Pack door lands the visitor AT the
+   Moment Pack section, not at the studio top — the youth
+   audit found the pack sat five steps deep with no signpost.
+   openHypeFrame's top guard (Round 248) is stood down and
+   this landing re-asserts the section scroll on the same
+   cadence the guard used; it stands down the moment the
+   guard token moves (any newer studio entry supersedes). */
+function mpLandAtCards320() {
+  if (typeof hfCancelStudioTop248 !== "function") return;
+  hfCancelStudioTop248();
+  const token320 = hfTopGuard248;
+  const leap320 = () => {
+    if (token320 !== hfTopGuard248) return;
+    const sec = document.getElementById("hfMpBuild291");
+    if (!sec) return;
+    try { sec.scrollIntoView({ block: "start", behavior: "auto" }); } catch (e) { /* the studio is mid-render — the next re-assert lands it */ }
+  };
+  requestAnimationFrame(leap320);
+  [300, 800, 1600].forEach((ms) => setTimeout(leap320, ms));
+}
 function openMpStudio316(id) {
   if (id != null && Number(id) > 0) {
     const pid316 = Number(id);
@@ -8318,11 +8359,13 @@ function openMpStudio316(id) {
     if (held316 || typeof fetchLinkPlay249 !== "function") {
       openHypeFrame(pid316);
       if (typeof hfMpSetMode292 === "function") hfMpSetMode292("cards");
+      if (typeof mpLandAtCards320 === "function") mpLandAtCards320();
     } else {
       fetchLinkPlay249(pid316).then((play316) => {
         if (play316) openHypeFrame(pid316);
         else if (typeof openHfStudio281 === "function") openHfStudio281();
         if (typeof hfMpSetMode292 === "function") hfMpSetMode292("cards");
+        if (typeof mpLandAtCards320 === "function") mpLandAtCards320();
       });
     }
     return;
@@ -11573,7 +11616,7 @@ function d100MiniHTML(prefix, slot, p, opts) {
     <span class="btl-letter" aria-hidden="true">${slot}</span>
     <span class="btl-stamp">${CROWN227} WINNER</span>
     <span class="btl-yourpick">${CROWN227} Your pick</span>
-    <div class="btl-mbody"><p class="btl-mtitle">${esc(p.title)}</p><p class="btl-mmeta">${esc(cap(p.sport))} · ${p.division === "girls" ? "Girls" : "Boys"}${Number(p.viewCount) >= 1 ? ` · ▶ ${fmtCount151(p.viewCount)}` : ""}</p>${typeof badgesHtml100 === "function" ? badgesHtml100(p) : ""}${crowns179}</div>
+    <div class="btl-mbody"><p class="btl-mtitle">${esc(p.title)}</p><p class="btl-mmeta">${esc(cap(p.sport))} · ${p.division === "girls" ? "Girls" : "Boys"}${Number(p.viewCount) >= 1 ? ` · ▶ ${fmtCount151(p.viewCount)}` : ""}</p>${opts && opts.foe320 && typeof sameAthlete320 === "function" && sameAthlete320(p, opts.foe320) ? `<p class="btl-mshort320">${esc(shortPlayLabel320(p))}</p>` : ""}${typeof badgesHtml100 === "function" ? badgesHtml100(p) : ""}${crowns179}</div>
   </article>`;
 }
 function d100Watch(prefix, slot, play) {
@@ -11610,7 +11653,9 @@ function d100WireMatchup(prefix, plays, onWatch, opts) {
      (Daily + Battle Run media is always eager — it is either the
      top card or a run the visitor just started). */
   if (typeof btlRetireMatchup111 === "function") btlRetireMatchup111(matchup);
-  matchup.innerHTML = d100MiniHTML(prefix, "A", plays.A, opts) + '<div class="btl-vs">VS</div>' + d100MiniHTML(prefix, "B", plays.B, opts);
+  /* Round 320: each mini learns its opponent (foe320) so a
+     same-athlete matchup can carry the short play labels. */
+  matchup.innerHTML = d100MiniHTML(prefix, "A", plays.A, Object.assign({}, opts, { foe320: plays.B })) + '<div class="btl-vs">VS</div>' + d100MiniHTML(prefix, "B", plays.B, Object.assign({}, opts, { foe320: plays.A }));
   if (typeof btlInstallMedia111 === "function") btlInstallMedia111(matchup, { eager: true, poster226: !!(opts && opts.poster226) });
   matchup.querySelectorAll(".btl-mini").forEach((el) => {
     el.addEventListener("click", () => onWatch(el.dataset.slot));
@@ -15548,7 +15593,7 @@ function homeBattleCard230(slot, p, r) {
      cards' meta stays one line and the Vote buttons align. */
   return `<article class="hb230-card${mine ? " picked" : ""}">
     <div class="hb230-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(p))} — ${esc(p.title)}" onclick="homeOpenPlay232(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${p.id})}">${homePosterMedia230(p, ' fetchpriority="high" decoding="async"')}<span class="hb230-side">${slot}</span><span class="hb230-play"><svg width="20" height="22" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
-    <div class="hb230-info"><h4>${esc(p.title)}</h4><p>${esc(homeAthleteLabel230(p))} · ${esc(cap(p.sport))}${p.team && !homeTeamDupAthlete232(p) ? ` · ${esc(p.team)}` : ""}</p></div>
+    <div class="hb230-info"><h4>${esc(p.title)}</h4><p>${esc(homeAthleteLabel230(p))} · ${esc(cap(p.sport))}${p.team && !homeTeamDupAthlete232(p) ? ` · ${esc(p.team)}` : ""}${r && typeof sameAthlete320 === "function" && sameAthlete320(r.a, r.b) ? ` · ${esc(shortPlayLabel320(p))}` : ""}</p></div>
     ${btn}
   </article>`;
 }
@@ -15587,11 +15632,62 @@ function homeBattleHead255() {
   return `<div class="hb230-eyebrow"><span class="hb230-rule"></span><span>Today's Battle</span><span class="hb230-rule"></span></div>
     <h2 class="hb230-q">Which play wins?</h2>`;
 }
+/* Round 320: same-athlete battle labels. Two plays by the
+   SAME athlete (Charlotte vs Charlotte) were indistinguishable
+   on the name alone; each side now also carries a SHORT PLAY
+   LABEL derived from the play's title by this rule: collapse
+   whitespace; strip one leading "<FirstName>'s " or
+   "<FirstName> " prefix when it matches the athlete's first
+   name; if the result is ≤30 chars, use it as-is; otherwise
+   cut at the last space at or before char 29 and append "…"
+   (a hard cut at 29 + "…" when no space falls in range). */
+function sameAthlete320(a, b) {
+  if (!a || !b) return false;
+  if (a.athlete_id && b.athlete_id) return a.athlete_id === b.athlete_id;
+  const la = String(a.athlete_label || a.player_name || "").trim().toLowerCase();
+  const lb = String(b.athlete_label || b.player_name || "").trim().toLowerCase();
+  return !!la && la === lb;
+}
+/* Round 320 (item 12): the name-prefix strip, shared by the
+   battle short label below and the leaderboard rows
+   (fameRowHtml134). When a play's title begins with the
+   athlete's first name — possessive ("Kameron's …") or plain
+   ("Nicholas …") — the row format already leads with the
+   name link, so the displayed title drops that leading
+   token. The match is case-insensitive on the first name as
+   displayed (firstNameOf); a title that does not start with
+   the name is returned untouched. The STORED title never
+   changes — this is display only. */
+function stripNamePrefix320(play) {
+  let t = String((play && play.title) || "").replace(/\s+/g, " ").trim();
+  const first = typeof firstNameOf === "function" ? firstNameOf(play || {}) : "";
+  if (first) {
+    for (const pre of [`${first}'s `, `${first}’s `, `${first} `]) {
+      if (t.toLowerCase().startsWith(pre.toLowerCase())) { t = t.slice(pre.length).trim(); break; }
+    }
+  }
+  return t;
+}
+function shortPlayLabel320(play) {
+  const t = stripNamePrefix320(play);
+  if (t.length <= 30) return t;
+  const cut = t.lastIndexOf(" ", 29);
+  return (cut > 0 ? t.slice(0, cut) : t.slice(0, 29)) + "…";
+}
 function homeBattleTeaser255(r) {
-  const side = (p) => `<span class="hb255-side" data-play-id="${p.id}">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hb255-name">${esc(homeAthleteLabel230(p))}</span></span>`;
-  return `<button type="button" class="hb255-teaser" onclick="homeBattleOpen255()" aria-label="Open today's battle — ${esc(homeAthleteLabel230(r.a))} versus ${esc(homeAthleteLabel230(r.b))}">
+  const same320 = sameAthlete320(r.a, r.b);
+  const side = (p) => `<span class="hb255-side" data-play-id="${p.id}">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hb255-name">${esc(homeAthleteLabel230(p))}</span>${same320 ? `<span class="hb255-play320">${esc(shortPlayLabel320(p))}</span>` : ""}</span>`;
+  /* Round 320: the tag states the true stakes — on an official
+     day the picks decide today's winner (the battle view's own
+     line); "Just for fun" undersold it. A practice teaser says
+     so plainly. Battle picks still never cast contest votes. */
+  const tag320 = r.practice ? "Practice matchup" : "Picks decide today's winner";
+  const aria320 = same320
+    ? `Open today's battle — ${esc(homeAthleteLabel230(r.a))}: ${esc(shortPlayLabel320(r.a))} versus ${esc(homeAthleteLabel230(r.b))}: ${esc(shortPlayLabel320(r.b))}`
+    : `Open today's battle — ${esc(homeAthleteLabel230(r.a))} versus ${esc(homeAthleteLabel230(r.b))}`;
+  return `<button type="button" class="hb255-teaser" onclick="homeBattleOpen255()" aria-label="${aria320}">
     <span class="hb255-label">Today's Battle</span>
-    <span class="hb255-fun263">Just for fun</span>
+    <span class="hb255-fun263">${tag320}</span>
     <span class="hb255-row">${side(r.a)}<span class="hb255-vs" aria-hidden="true">VS</span>${side(r.b)}</span>
     <span class="hb255-cta">${r.yourPick ? "Your pick is in — tap to view" : "Tap to play"} <span aria-hidden="true">→</span></span>
   </button>`;
@@ -16264,8 +16360,16 @@ function renderHomeLb230() {
      it, so it rolls forward on its own each month. */
   const month311 = document.getElementById("homeLbMonth311");
   if (month311) {
-    const pp311 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
-    month311.textContent = pp311[0] && pp311[1] && typeof MONTHS !== "undefined" ? MONTHS[pp311[1] - 1] : "";
+    /* Round 320: on the Hall of Fame tab the line names the
+       Hall of Fame — the current month's name over the
+       all-time list read as a mislabel in the youth audit.
+       The This Month tab keeps the month exactly as before. */
+    if (homeLbTab230 === "fame") {
+      month311.textContent = "Hall of Fame";
+    } else {
+      const pp311 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
+      month311.textContent = pp311[0] && pp311[1] && typeof MONTHS !== "undefined" ? MONTHS[pp311[1] - 1] : "";
+    }
   }
   if (homeLbTab230 === "fame") {
     /* The Hall of Fame ranking, computed exactly as renderFame
@@ -16750,6 +16854,7 @@ function hd302LbHtml() {
       <button type="button" class="hd302-lb-tab${tab !== "fame" ? " on" : ""}" aria-pressed="${tab !== "fame"}" onclick="hd302SetTab('month')">This Month</button>
       <button type="button" class="hd302-lb-tab${tab === "fame" ? " on" : ""}" aria-pressed="${tab === "fame"}" onclick="hd302SetTab('fame')">Hall of Fame</button>
     </div>
+    <p class="vote-purpose320">Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.</p>
     <div class="hd302-rows">${rows}</div>
     ${tail}`;
 }

@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=319" />
+<link rel="stylesheet" href="styles.css?v=320" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -962,6 +962,7 @@
         </div>
       </div>
       <div id="homeLbRows230"></div>
+      <p class="vote-purpose320">Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.</p>
       <button type="button" class="hlb311-vote" id="homeLbVote311" onclick="homeMoreAll252(event)">Vote for Your Favorite</button>
       <p class="hlb311-enter">Have a play of your own? <button type="button" class="hlb311-enter-btn" onclick="goSubmit()">Post your play to enter →</button></p>
     </div>
@@ -1434,10 +1435,11 @@
            Round 18 desktop grid. -->
       <button type="button" class="upload-close" id="uploadClose" aria-label="Close the upload form">✕</button>
       <h3 id="post">Post a play</h3>
-      <!-- Round 125 (2026-11-13): the youth message is Dyanna's
-           exact wording, and the "Quick upload" line under it is
-           gone at her direction (unnecessary clutter). -->
-      <div class="upload-parent-banner">A message to our youth athletes! Ask your parent or guardian to help you post your clip. Once they give permission using their email or cell phone number, you can then post your video. Their contact information is how we'll notify you if your video wins the most votes for the month!</div>
+      <!-- Round 320 (2026-12-05, Emil): the youth-message banner
+           that stood here (Round 125) is REMOVED — the upload
+           form opens on the dropzone. The parent/guardian
+           contact section further down, with its win-gate copy,
+           is untouched: it carries the actual rule. -->
 
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Add your video or photo — tap to pick a clip from your camera roll, or drop a file here">
         <svg class="dz-icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
@@ -1958,6 +1960,7 @@
         <div class="hf-head260">
           <h3 class="hf-title260">Hype Frame Studio</h3>
           <p class="hf-tag260"><span class="hf-rule260" aria-hidden="true"></span><span class="hf-tag-text260">Your moment. Your hoodie.</span><span class="hf-rule260" aria-hidden="true"></span></p>
+          <p class="hf-price320" id="hfPriceLine320">Hype Frame hoodie — $110 · Made to order</p>
         </div>
         <div class="hf-v2-256">
         <div class="hf-v2-prev256 hf-prev260">
@@ -3523,6 +3526,6 @@
   </div>
 </div>
 
-<script src="app.js?v=319"></script>
+<script src="app.js?v=320"></script>
 </body>
 </html>
