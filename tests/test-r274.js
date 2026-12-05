@@ -103,7 +103,7 @@ function checkLd(html, label) {
 
 // ---------- A. statics ----------
 const home = read("public/index.html");
-assert(home.includes('src="app.js?v=319"') && home.includes('href="styles.css?v=319"'),
+assert(home.includes('src="app.js?v=320"') && home.includes('href="styles.css?v=320"'),
   "A: asset pins stand — app.js v263 / styles v252 (Round 271); Round 274 touches HTML only — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 for (const f of PAGES) checkLd(read(`public/${f}`), `A: ${f}`);
 
