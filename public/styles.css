@@ -6403,3 +6403,28 @@ button.byline317{min-height:40px;padding-top:9px;padding-bottom:9px;margin-top:-
    gated; the intro overlay keeps its own hidden state and
    is untouched. */
 body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) footer{visibility:hidden}
+
+/* ================= Round 323 (2026-12-05): hero sound toggle + stakes line =================
+   Emil picked the V3 hero cut and approved both add-ons.
+   The toggle is a pill riding the video: bottom-right of
+   the phone frame, and on the desktop slide stacked under
+   the carousel's pause button (top-right) — the two corners
+   the stakes line and the caption leave free. 44px tall,
+   speaker icon + "Sound" label (the feed rail's icon+label
+   language), dark glass backing so it reads over any frame.
+   The stakes line is the hero play's own line (the server's
+   hero_stakes), bottom-left on the phone frame and stacked
+   above the caption at the desktop slide's bottom-right,
+   small-caps over a subtle dark backing, pointer-events
+   none so the frame's own tap still opens the play. It is
+   the ONE overlay line Emil directed onto the video,
+   superseding Round 314's no-overlay rule for itself only;
+   the copy and gold link below the phone frame are
+   untouched. */
+.hero-snd323{position:absolute;right:10px;bottom:10px;z-index:6;display:inline-flex;align-items:center;gap:6px;min-width:44px;height:44px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:rgba(10,10,12,.55);color:#fff;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.02em;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.hero-snd323:hover{background:rgba(10,10,12,.8)}
+.hero-snd323.on{border-color:#f5c518;color:#f5c518}
+.hero-snd323 .hero-snd-ic{width:20px;height:20px;flex:none}
+.hero-stakes323{position:absolute;left:10px;bottom:10px;z-index:5;margin:0;max-width:calc(100% - 118px);padding:6px 9px;border-radius:8px;background:rgba(10,10,12,.48);color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;line-height:1.35;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.65);pointer-events:none}
+#hd302Hero .hero-snd323{top:58px;right:14px;bottom:auto}
+#hd302Hero .hero-stakes323{left:auto;right:16px;bottom:42px;max-width:38%;text-align:right}

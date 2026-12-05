@@ -16715,7 +16715,7 @@ function hd302HeroHtml(h, pfx309) {
       <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
       <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> ${heroBtnLabel317}</button>
     </div>
-    <p class="hd302-hero-cap">${esc(firstNameOf(h))} · ${esc(shortTitle(h.title))}</p></section>`;
+    <p class="hd302-hero-cap">${esc(firstNameOf(h))} · ${esc(shortTitle(h.title))}</p>${playable ? `${heroStakes323(h)}${heroSndBtn323()}` : ""}</section>`;
   /* Round 307 lineup (Emil, on the R306 build): the champion
      poster slide is out — "the still image is boring" — the
      hoodie moves up to slide 2 brought into frame (the
@@ -16948,6 +16948,7 @@ function renderHomeDesk302() {
   if (heroEl) heroEl.innerHTML = featured ? hd302HeroHtml(featured) : "";
   /* Round 306: every desk render restarts the hero carousel. */
   try { if (featured && typeof hd306Start === "function") hd306Start(); } catch (e) { /* the hero stands static without it */ }
+  try { heroSoundApply323(); } catch (e) { /* Round 323: a re-render keeps the session's sound state */ }
   const lbEl = document.getElementById("hd302Lb");
   if (lbEl) lbEl.innerHTML = hd302LbHtml();
   const tiles = hd302WatchPlays(featured);
@@ -17055,6 +17056,67 @@ function hm311Start() {
    a compact gold text link naming the play. The frame,
    the link and the old button all ride homeOpenPlay232,
    the same door the earlier heroes' Play buttons rode. */
+/* ================= Round 323 (2026-12-05): hero sound toggle + stakes line =================
+   Emil picked the V3 hero cut and approved two add-ons:
+   a tap-for-sound toggle on the hero video and ONE stakes
+   line overlaid on the video itself (the line's text is the
+   server's hero_stakes field — R323_HERO_STAKES — so a hero
+   without one renders exactly as before). The stakes line
+   deliberately supersedes Round 314's no-overlay-copy rule
+   for this one line at Emil's explicit direction; the R314
+   structure (clean frame, copy and gold link BELOW it) is
+   otherwise untouched.
+
+   THE TOGGLE: a pill button riding the video's bottom-right
+   corner on the phone hero and under the carousel's pause
+   button on the desktop hero (top-right stack), ≥44px tall,
+   speaker icon + "Sound" label (the feed rail's icon+label
+   language). State is one page-session flag — no storage:
+   the feed's hhFeedSound preference is a different surface
+   and stays untouched, board tiles stay forced-muted, and
+   the Battles gating is not involved. Applying the flag
+   sets .muted on BOTH hero videos and restyles every toggle
+   instance; it runs after each hero render so a re-render
+   keeps the state, and the flag lives on the session, not
+   the element, so it survives the video's loop and any
+   re-render. The carousel's own rule still governs motion:
+   hd306Paint plays the hero video only while slide 1 is up,
+   so advancing the carousel silences the hero exactly as
+   before — the toggle never overrides the paint rules, it
+   only unmutes within them. The button stops its click from
+   reaching the phone frame's open-the-play handler. */
+let heroSoundOn323 = false;
+function heroSoundVideos323() {
+  return [...document.querySelectorAll("#hd302Hero .hd306-video, #hm309Hero .hd306-video")];
+}
+function heroSoundApply323() {
+  for (const v of heroSoundVideos323()) { try { v.muted = !heroSoundOn323; } catch (e) {} }
+  for (const b of document.querySelectorAll(".hero-snd323")) {
+    b.classList.toggle("on", heroSoundOn323);
+    b.setAttribute("aria-pressed", heroSoundOn323 ? "true" : "false");
+    b.setAttribute("aria-label", heroSoundOn323 ? "Mute the hero sound" : "Play the hero with sound");
+    const on = b.querySelector(".hero-snd-ic-on"), off = b.querySelector(".hero-snd-ic-off");
+    if (on) on.hidden = !heroSoundOn323;
+    if (off) off.hidden = heroSoundOn323;
+  }
+}
+window.heroSoundToggle323 = (e) => {
+  if (e) { try { e.stopPropagation(); } catch (err) {} }
+  heroSoundOn323 = !heroSoundOn323;
+  heroSoundApply323();
+  /* Unmuting an element the paint rules have paused (the
+     desktop carousel sitting on a later slide) must not
+     resurrect it — the paints re-run and decide as always. */
+  try { if (typeof hm309Paint === "function") hm309Paint(); } catch (err) {}
+  try { if (typeof hd306Paint === "function") hd306Paint(); } catch (err) {}
+};
+function heroSndBtn323() {
+  return `<button type="button" class="hero-snd323" onclick="heroSoundToggle323(event)" onkeydown="event.stopPropagation()" aria-pressed="false" aria-label="Play the hero with sound"><svg class="hero-snd-ic hero-snd-ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.2 9.2l5.3 5.3M21.5 9.2l-5.3 5.3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><svg class="hero-snd-ic hero-snd-ic-on" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.4 8.7a4.6 4.6 0 010 6.6M18.9 6.2a8.2 8.2 0 010 11.6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="hero-snd-lab">Sound</span></button>`;
+}
+function heroStakes323(h) {
+  const s = h && typeof h.hero_stakes === "string" ? h.hero_stakes.trim() : "";
+  return s ? `<p class="hero-stakes323">${esc(s)}</p>` : "";
+}
 function hm311HeroHtml(h) {
   /* Round 315: same viewport pick as the desktop hero
      (heroSrc315 / heroPoster315) — this section renders at
@@ -17074,7 +17136,7 @@ function hm311HeroHtml(h) {
     : (poster ? `<img class="hd302-hero-img" src="${esc(poster)}" alt="" fetchpriority="high" decoding="async">` : homePosterMedia230(h));
   const name = firstNameOf(h);
   const linkLabel = /walk[- ]off/i.test(String(h.title || "")) ? `Watch ${esc(name)}’s Walk-Off` : `Watch ${esc(name)}’s Highlight`;
-  return `<div class="hm311-frame" role="button" tabindex="0" aria-label="${linkLabel}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${media}</div>
+  return `<div class="hm311-frame" role="button" tabindex="0" aria-label="${linkLabel}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${media}${playable ? `${heroStakes323(h)}${heroSndBtn323()}` : ""}</div>
   <div class="hm314-copy">
     <h2 class="hd302-hero-title hm316-oneline">Your Moment. <span class="gold">Your Hype.</span></h2>
     <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
@@ -17094,6 +17156,7 @@ function renderHomeHero309() {
   heroEl.innerHTML = featured ? hm311HeroHtml(featured) : "";
   sec.hidden = !featured;
   try { if (featured && typeof hm311Start === "function") hm311Start(); } catch (e) { /* the hero stands static without it */ }
+  try { heroSoundApply323(); } catch (e) { /* Round 323: a re-render keeps the session's sound state */ }
 }
 /* Round 310 (2026-12-04, Emil): the Round 309 arrival
    block — arrivalFeedIds309, arrivalFeedShouldShow309 and
