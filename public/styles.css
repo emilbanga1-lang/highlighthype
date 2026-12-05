@@ -6369,3 +6369,37 @@ button.byline317{min-height:40px;padding-top:9px;padding-bottom:9px;margin-top:-
    a ≥36px hit height at every width. */
 .feed189-raillabel{font-size:12px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.05em;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .feed189-tabs button{min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+
+/* ================= Round 322 (2026-12-05): pre-boot paint gate =================
+   WHY: Emil, on his phone (2026-12-05): "when the site first
+   loads there is a quick flash of something that then goes
+   away." Reproduced on the rig by holding app.js back on a
+   cold phone-width load: the pre-JS paint is the page's
+   static skeleton — every home section starts `hidden` and
+   waits for its renderer, so the only content the browser
+   can paint is what is static and unhidden: the board
+   deck's filter chrome (the All Sports dropdown + the
+   Boys/Girls seg, inside the statically-active #plays
+   panel), the trust band and the footer with its big gold
+   lockup, all stacked at the top of the page. The moment
+   app.js boots and the home renderers lift their sections,
+   that stack is displaced to its real positions far down
+   the page — the flash. The cause is an initial-state
+   mismatch: the static document defaults to a skeleton no
+   route ever shows. The gate below extends the home
+   sections' own start-hidden contract to the three blocks
+   that were missing it: until app.js adds .booted322 (the
+   hhBootPaint322 lift in app.js — fired the moment the
+   first loadData render lands, with a boot-timer fallback),
+   the deck, the trust band and the footer stay
+   visibility:hidden. visibility, not display:none: the
+   blocks keep their layout boxes, so the renderers that
+   measure and paint into the deck during the first load
+   see real geometry, and when the lift fires the three
+   blocks simply appear — already in their settled
+   positions, because the home sections above them rendered
+   first. The header and the fixed Post a Play pill are in
+   their final positions from the first paint and are NOT
+   gated; the intro overlay keeps its own hidden state and
+   is untouched. */
+body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) footer{visibility:hidden}

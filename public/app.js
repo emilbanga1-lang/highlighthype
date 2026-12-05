@@ -159,6 +159,24 @@ let lane162 = false;
 let defaultViewPending = true;
 let bootHashTarget = false;
 
+/* Round 322 (2026-12-05): the pre-boot paint gate's lift.
+   styles.css keeps the board deck, the trust band and the
+   footer visibility:hidden until the body carries
+   .booted322 — before this round the pre-JS paint showed
+   exactly those static blocks stacked at the top of the
+   page (the home sections all start hidden), and the first
+   render displaced them: Emil's "quick flash of something
+   that then goes away" on first load. The lift fires at
+   the end of the first loadData render (below) — the
+   moment the home sections have rendered and the three
+   gated blocks sit in their settled positions — and boot()
+   arms a plain-timer fallback so a first load that never
+   settles can never strand the page behind the gate. The
+   typeof guards keep the helper runnable from the suites
+   that slice this file. */
+function hhBootPaint322() {
+  try { if (typeof document !== "undefined" && document.body && document.body.classList) document.body.classList.add("booted322"); } catch (e) { /* the gate is a paint nicety — a failure here must never break the load */ }
+}
 async function loadData() {
   const [h, c] = await Promise.all([
     api(`/api/highlights?division=all&sort=top&voterToken=${voterToken}`),
@@ -187,6 +205,12 @@ async function loadData() {
   }
   applyDefaultView();
   renderAll();
+  /* Round 322: the first render has landed — the home
+     sections stand in their places and the gated blocks
+     (deck, trust band, footer) sit in theirs. Lift the
+     pre-boot paint gate. Later loadData calls re-add the
+     same class: a no-op. */
+  if (typeof hhBootPaint322 === "function") hhBootPaint322();
   /* Round 86 (2026-11-09, Emil): an in-site "All Hypes / Watch
      Highlights" tap from a sub-page flagged its intent before
      navigating — land on the board, once. A fresh /?view=all visit
@@ -10678,6 +10702,12 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
   if (typeof hhPlainHomeLoad261 === "function" && hhPlainHomeLoad261(bootPath, bootPathTarget)) hhArmTopGuard261();
   syncFilterUI();
   loadData().then(() => { if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); if (hm) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); /* Round 310: no arrival surface hangs off this load — the Round 309 arrival swipe page was removed the same morning it shipped (Emil, on his phone: it doesn't look good; take them directly to the homepage). A plain load lands on the homepage itself, the R307 state. */ });
+  /* Round 322: the paint gate's fallback — loadData lifts
+     .booted322 itself when its first render lands; if that
+     load ever hangs or dies before rendering, this timer
+     lifts the gate anyway so the deck, trust band and
+     footer can never stay invisible behind it. */
+  setTimeout(() => { if (typeof hhBootPaint322 === "function") hhBootPaint322(); }, 6000);
   if (location.hash === "#shop") { bootHashTarget = true; showStore(); }
   /* Round 108: the pre-108 homepage anchor #stories (shared links,
      old bookmarks) lands on the Stories panel now that the section
