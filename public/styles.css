@@ -270,7 +270,7 @@
   .badge.real{background:#fff;color:#0a0a0a}
   .ranktag{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);color:#fff;font-size:12px;font-weight:800;letter-spacing:.05em;padding:5px 10px;border-radius:999px;z-index:2}
   .card-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:5px;flex:1}
-  .card h3{font-family:"Anton",sans-serif;font-size:23px;margin:0;text-transform:uppercase;letter-spacing:.02em;line-height:1.05}
+  .card h3{font-family:"Archivo",sans-serif;font-weight:800;font-size:21px;margin:0;text-transform:none;letter-spacing:-.01em;line-height:1.18;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .card .meta{color:var(--muted);font-size:14px;font-weight:500}
   .card .meta b{color:#fff;font-weight:700}
   .card .votes{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -802,7 +802,7 @@
      black .tile-media background now only shows for a play
      with no poster on file. */
   .tile-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
-  .tile-title{font-family:"Anton",sans-serif;font-size:16px;margin:0;text-transform:uppercase;letter-spacing:.02em;line-height:1.12;color:#fff}
+  .tile-title{font-family:"Archivo",sans-serif;font-weight:800;font-size:16px;margin:0;text-transform:none;letter-spacing:-.01em;line-height:1.2;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .tile-meta{color:var(--muted);font-size:12.5px;font-weight:500;margin:0}
   .tile-meta b{color:#fff;font-weight:700}
   .tile-sample{margin:2px 0 0}
@@ -1337,7 +1337,7 @@
   .tile-grid > .tile-featured-slot > .tile .tile-disc{width:74px;height:74px}
   .tile-toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   .tile-toprow .tile-title{flex:1;min-width:0}
-  .tile-title{font-style:italic;font-size:17px}
+  .tile-title{font-style:normal;font-size:17px}
   .tile .votebtn{flex:none;border-color:var(--line2)}
   .tile .votebtn[aria-pressed="true"]{background:var(--volt);color:var(--volt-ink);border-color:transparent}
   .tile-votes{justify-content:flex-end}
@@ -4448,7 +4448,7 @@ video.tile-vid316.tile-vid-on316{opacity:1}
 .hm230-media img,.hm230-media video{width:100%;height:100%;object-fit:cover;display:block}
 .hm230-watches{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.7);border-radius:6px;font-size:11.5px;font-weight:700;padding:2px 7px;color:var(--white)}
 .hm230-body{padding:10px 12px 12px}
-.hm230-body h4{font-family:"Anton",sans-serif;font-style:italic;font-size:15.5px;text-transform:uppercase;margin:0;line-height:1.12}
+.hm230-body h4{font-family:"Archivo",sans-serif;font-weight:800;font-style:normal;font-size:15.5px;text-transform:none;margin:0;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hm230-body p{margin:2px 0 0;color:var(--muted);font-size:12.5px;font-weight:600}
 .hm230-votebtn{margin-top:9px;background:var(--gold);color:#0a0a0a;border:0;border-radius:999px;font-weight:800;font-size:13.5px;padding:8px 14px;cursor:pointer;font-family:"Archivo",sans-serif;display:inline-block}
 .hm230-votebtn.voted{background:#d9a92f;box-shadow:inset 0 0 0 2px rgba(23,18,0,.35)}
@@ -5698,7 +5698,7 @@ body.hf-mp-zoom-open293{overflow:hidden}
   .hd302-tile-media .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .hd302-tile-play{position:absolute;left:10px;bottom:10px;width:30px;height:30px;border-radius:999px;background:rgba(0,0,0,.55);display:grid;place-items:center;pointer-events:none}
   .hd302-tile-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
-  .hd302-tile-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:16.5px;line-height:1.18;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hd302-tile-title{font-family:"Archivo",sans-serif;font-weight:800;font-style:normal;text-transform:none;font-size:16.5px;line-height:1.22;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .hd302-tile-row{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .hd302-tile-sub{color:var(--muted);font-size:13px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hd302-votebtn{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:7px 16px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;flex:none}
@@ -6233,3 +6233,62 @@ body.page-battles304 #deck.view-home{display:block}
   .hm314-copy .hd302-hero-sub{color:#ecece5;font-size:12.5px;font-weight:600;line-height:1.4;margin:8px 0 0;max-width:330px}
   .hm314-link{background:none;border:0;border-radius:0;padding:0;margin:12px 0 0;font:inherit;font-size:14.5px;font-weight:800;color:var(--gold);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 }
+
+/* Round 317 (2026-12-04): Athlete Profiles Phase 1 — the profile
+   header furniture (avatar frame, guardian line, Hype Frame door,
+   pinned moment, category chips), the category tag that replaces
+   the vote row on Skills & Firsts / Game Day cards, the upload
+   form's category pick, and the My Plays manager. Modeled on the
+   Phase 1 mock (dark surfaces, gold #f0b400) in the site's own
+   variables where they exist. */
+.athlete-avatar.has-img317{overflow:hidden;padding:0}
+.athlete-avatar.has-img317 img{width:100%;height:100%;object-fit:cover;display:block}
+.athlete-guardian317{color:var(--muted);font-size:12px;font-weight:600}
+.profile-actions317{display:flex;gap:8px;margin:14px 0 4px}
+.profile-frame-btn317{flex:1;text-align:center;padding:11px 0;border-radius:999px;font-size:14px;font-weight:800;background:var(--gold,#f0b400);color:#141414;border:1px solid var(--gold,#f0b400);cursor:pointer}
+.profile-pinned317{margin:12px 0 4px}
+.pin-card317{position:relative;display:block;width:100%;padding:0;border:1px solid #2c2c33;border-radius:16px;overflow:hidden;background:#17171c;cursor:pointer;text-align:left}
+.pin-card317 img{width:100%;max-height:420px;object-fit:cover;display:block}
+.pin-tag317{position:absolute;top:10px;left:10px;background:var(--gold,#f0b400);color:#141414;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:4px 8px;border-radius:6px}
+.pin-play317{position:absolute;left:12px;bottom:46px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid rgba(255,255,255,.5)}
+.pin-title317{position:absolute;left:12px;bottom:12px;right:110px;font-size:19px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.pin-meta317{position:absolute;right:12px;bottom:14px;font-size:11px;color:#e8e2d2;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.profile-chips317{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 2px}
+.pchip317{padding:7px 13px;border-radius:999px;border:1px solid #3a3a42;background:none;font-size:12.5px;font-weight:600;color:var(--text,#f5f1e6);cursor:pointer}
+.pchip317.on{background:var(--gold,#f0b400);color:#141414;border-color:var(--gold,#f0b400)}
+.cat-line317{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cat-chip317{font-size:9.5px;font-weight:800;letter-spacing:1.2px;padding:3px 7px;border-radius:5px;background:rgba(0,0,0,.35);color:var(--gold,#f0b400);border:1px solid rgba(240,180,0,.5);text-transform:uppercase}
+.cat-note-inline317{font-size:12px;color:var(--muted)}
+.watch-cat317{margin:10px 0}
+.fame-name317{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.tile-name317{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.cat-note317{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.45}
+.mine-cat317{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.mine-cat317 select{margin-left:6px}
+.mine-cat-note317{font-size:11.5px;color:var(--muted)}
+.profile-mgr317{border:1px solid #2c2c33;border-radius:14px;padding:14px;margin:0 0 14px;background:#141417}
+.profile-mgr-head317{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.mgr-row317{display:block;font-size:13px;font-weight:600;margin:8px 0}
+.mgr-row317 select,.mgr-row317 input[type="text"]{display:block;width:100%;margin-top:5px}
+.mgr-sport317{display:flex;gap:8px}
+.mgr-sport317 input{flex:1}
+.mgr-hide317{font-weight:500;color:var(--muted)}
+.mgr-hide317 input{margin-right:7px}
+.mgr-msg317{font-size:12.5px;color:var(--gold,#f0b400);margin:8px 0 0}
+/* Round 317: the "Why this moment mattered" line — one line,
+   ellipsized, in the family's words (rendered only when a
+   consented story exists; the server derives story_line). */
+.story-line317{font-size:12.5px;line-height:1.4;color:var(--muted);font-style:italic;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watch-story317{font-size:14px}
+.tile-story317{margin-top:4px}
+.hm230-story317{font-size:11.5px;margin:3px 0 0}
+.hd302-story317{font-size:12px;margin:4px 0 0}
+.name-link317{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+/* Round 317: the card byline — portrait + public name, one
+   tappable row into the profile (Emil's card redesign: plain
+   Archivo for names + titles; Anton stays on the big headings). */
+.byline317{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:0;font:inherit;color:inherit;vertical-align:middle}
+button.byline317{cursor:pointer;text-align:left}
+.byline-av317{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(240,180,0,.55);background:#26262c}
+.byline-name317{font-family:"Archivo",sans-serif;font-weight:700;white-space:nowrap}
+.card-av317{width:20px;height:20px;vertical-align:-5px;margin-right:6px}

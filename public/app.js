@@ -311,7 +311,12 @@ function athleteLine(h) {
   if (h.jersey) parts.push("#" + h.jersey);
   if (h.team) parts.push(h.team);
   const tag = h.athlete_tag ? ` <span class="tagchip">${esc(h.athlete_tag)}</span>` : "";
-  if (h.athlete_id) return `<p class="meta">Athlete: <button type="button" class="athlete-link" onclick="openAthlete('${esc(h.athlete_id)}')">${esc(parts.join(" · "))}</button>${tag}</p>`;
+  /* Round 317: the byline portrait rides inside the athlete
+     link — the profile avatar (or this play's poster as the
+     fallback frame) — so the card's byline is portrait + name,
+     tappable as one piece into the profile. */
+  const av317 = h.athlete_avatar_url || h.poster_url ? `<img class="byline-av317 card-av317" src="${esc(h.athlete_avatar_url || h.poster_url)}" alt="" loading="lazy" decoding="async">` : "";
+  if (h.athlete_id) return `<p class="meta">Athlete: <button type="button" class="athlete-link" onclick="openAthlete('${esc(h.athlete_id)}')">${av317}${esc(parts.join(" · "))}</button>${tag}</p>`;
   return `<p class="meta">Athlete: ${esc(parts.join(" · "))}${tag}</p>`;
 }
 /* Round 100 (2026-11-11): play badges — the server computes the
@@ -394,12 +399,15 @@ function cardHtml(h, opts = {}) {
       ${typeof momentChip162 === "function" ? momentChip162(h) : ""}
       ${typeof crownsHtml105 === "function" ? crownsHtml105(h, true) : ""}
       ${opts.numbers && typeof numbersHtml105 === "function" ? numbersHtml105(h) : ""}
-      ${h.story ? `<p class="meta">${esc(h.story)}</p>` : ""}
+      ${typeof storyLineHtml317 === "function" ? storyLineHtml317(h) : ""}
       ${opts.prizeEligible === false ? `<p><span class="tagchip warn">Can't win — no parent/guardian contact on file</span></p>` : ""}
-      <div class="votes">
+      ${/* Round 317: a Skills & Firsts / Game Day card carries its
+           category tag and NO vote row at all — the server refuses
+           its votes too; this is the visible half of the same rule. */
+        h.category && h.category !== "plays" ? `<p class="cat-line317"><span class="cat-chip317">${esc(h.category_label || "")}</span><span class="cat-note-inline317">On the athlete's profile — celebrated, not voted on.</span></p>` : `<div class="votes">
         ${h.isSample ? `<span class="tile-demo-tag" title="Sample play — a demo, not in the contest">Demo</span>` : `<button type="button" class="votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : "Vote"}</button>`}
         <span class="votecount"><b>${votes}</b> ${voteLabel} vote${votes === 1 ? "" : "s"}</span>
-      </div>
+      </div>`}
       <div class="card-actions">
         ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
         ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openMpStudio316(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button>`}
@@ -656,6 +664,38 @@ function humanAge(createdAt, now = Date.now()) {
   if (weeks < 52) return `${weeks}w ago`;
   return `${Math.floor(weeks / 52)}y ago`;
 }
+/* Round 317: the "Why this moment mattered" line — the server
+   derives story_line from the guardian's story ONLY with their
+   share consent (absent consent = empty string = no line, no
+   placeholder), already first-line + normalized; the CSS
+   ellipsizes it to the one line each surface allows. (Defined
+   here, beside the tile helpers, so every renderer's slice of
+   this file — the VM test chains included — can see it.) */
+function storyLineHtml317(h, cls) { return h && h.story_line ? `<p class="story-line317 ${cls || ""}">&ldquo;${esc(h.story_line)}&rdquo;</p>` : ""; }
+/* Round 317: a tappable athlete name for the compact homepage
+   tiles (More Plays rail, desktop Watch grid) — the same
+   profile door as the cards / tiles / rows, in the tile's own
+   inline idiom. Falls back to plain text without an athlete. */
+function athleteNameLink317(h, label) {
+  if (!h || !h.athlete_id || !label) return esc(label || "");
+  return `<button type="button" class="athlete-link name-link317" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')">${esc(label)}</button>`;
+}
+/* Round 317: the card BYLINE — a small round athlete portrait
+   (the profile avatar: guardian-picked frame, else the top
+   play's poster; the play's own poster is the last fallback)
+   + the athlete's public name, the whole row tappable into
+   the profile. This is the profiles' home on the card: it
+   rides the board tiles' info line, the homepage tiles' sub
+   line and (as an <img> inside the existing athlete link)
+   the full cards. Plain span when the play has no athlete. */
+function bylineHtml317(h, label) {
+  const name = label || (h && (h.athlete_label || h.player_name)) || "";
+  if (!name) return "";
+  const img = (h && (h.athlete_avatar_url || h.poster_url)) || "";
+  const inner = `${img ? `<img class="byline-av317" src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}<span class="byline-name317">${esc(name)}</span>`;
+  if (h && h.athlete_id) return `<button type="button" class="byline317" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')">${inner}</button>`;
+  return `<span class="byline317">${inner}</span>`;
+}
 function tileInfoHtml(h, votes, voteLabel) {
   /* Round 45 (2026-11-08): ONE muted line under the title.
      Round 153 (2026-11-14): the HYBRID line, from Emil's pick of
@@ -674,7 +714,14 @@ function tileInfoHtml(h, votes, voteLabel) {
      carries it). */
   const name = fullName153(h);
   const rest = `${esc(cap(h.sport))} · ▶ ${fmtCount151(h.viewCount)} · <b>${votes}</b> vote${votes === 1 ? "" : "s"}`;
-  return `<p class="tile-meta tile-info tile-meta153">${name ? `<span class="meta-name153">${esc(name)}</span><span class="meta-rest153"> · ${rest}</span>` : `<span class="meta-rest153">${rest}</span>`}</p>`;
+  /* Round 317: the tile's byline — portrait + public name,
+     tappable into the profile (bylineHtml317; the
+     stopPropagation inside keeps the tile's own tap — opening
+     the play — from firing underneath it, the fame pill's
+     pattern). It leads the info line, under the title; the
+     consented story line rides under the byline (tileHtml). */
+  const nameHtml317 = name ? (typeof bylineHtml317 === "function" ? bylineHtml317(h, name) : `<span class="meta-name153">${esc(name)}</span>`) : "";
+  return `<p class="tile-meta tile-info tile-meta153">${name ? `${nameHtml317}<span class="meta-rest153"> · ${rest}</span>` : `<span class="meta-rest153">${rest}</span>`}</p>`;
 }
 /* Round 153 (2026-11-14): the hybrid card's name + avatar
    helpers, adapted from the YouTube mock's tileHtmlYT (the
@@ -755,6 +802,7 @@ function tileHtml(h, opts = {}) {
             <h3 class="tile-title">${esc(h.title)}</h3>
           </div>
           ${tileInfoHtml(h, votes, voteLabel)}
+          ${typeof storyLineHtml317 === "function" ? storyLineHtml317(h, "tile-story317") : ""}
         </div>
       </div>
       <div class="tile-actrow181">
@@ -907,6 +955,10 @@ const WINNER_BTN182 = `<button type="button" class="mini-btn" disabled>🏆 Hype
 const SITOUT_BTN182 = `<button type="button" class="mini-btn" disabled>🏆 Champions sit out this month after a win — back next month</button>`;
 function enterControl182(h, enteredHtml) {
   if (!h || h.isSample) return "";
+  // Round 317: no Enter control exists for a Skills & Firsts /
+  // Game Day post — profile-only, on every surface that renders
+  // this control (cards, the play detail, the profile grid).
+  if (h.category && h.category !== "plays") return "";
   if (h.contestRetired) return WINNER_BTN182;
   if (enteredHtml) return enteredHtml;
   if (h.contestSitOut) return SITOUT_BTN182;
@@ -920,6 +972,13 @@ window.enterContest = (id) => {
   // The server refuses samples too, with the same message.
   if (play && play.isSample) {
     setEnterMsg(id, `<p class="card-msg-text">Sample plays can't enter Hype of the Month.</p>`);
+    return;
+  }
+  // Round 317: the flow itself refuses a non-Plays post (a stale
+  // render could still carry a live button) — the server refuses
+  // it too, with the same words.
+  if (play && play.category && play.category !== "plays") {
+    setEnterMsg(id, `<p class="card-msg-text">Only Plays can enter Hype of the Month — Skills &amp; Firsts and Game Day posts live on the athlete's profile.</p>`);
     return;
   }
   // Round 182: the integrity states guard the flow itself too
@@ -1675,7 +1734,7 @@ function fameRowHtml134(h, i, opts = {}) {
   return `<div class="fame-row${i === 0 ? " top" : ""}${hof298}" data-tile-id="${h.id}" role="button" tabindex="0" title="See this play's card" onclick="${tap134}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${tap134}}">
       <span class="fame-rank">${i + 1}</span>
       <span class="fame-thumb fame-thumb134">${thumb}</span>
-      <div class="fame-info"><h4>${esc(name ? `${name} · ` : "")}${esc(shortTitle(h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}${crown297 ? `<span class="fame-crownwrap298"> · ${crown297}</span>` : ""}</p>${pill220}</div>
+      <div class="fame-info"><h4>${name ? (h.athlete_id ? `<button type="button" class="athlete-link fame-name317" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')" onkeydown="event.stopPropagation()">${esc(name)}</button> · ` : `${esc(name)} · `) : ""}${esc(shortTitle(h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}${crown297 ? `<span class="fame-crownwrap298"> · ${crown297}</span>` : ""}</p>${pill220}</div>
       ${crown297 ? `<div class="fame-crownline298" aria-hidden="true">${crown297}</div>` : ""}
     </div>`;
 }
@@ -1800,13 +1859,94 @@ function guardianPlaysHtml121(plays) {
          Crown options already stood down). */
       mpOrderable289 ? `<button type="button" class="mini-btn" onclick="openMpStudio316(${p.id})">${p.crownClaimed ? "🎴 Order another pack · $49.99" : "🎴 Get the Moment Pack · $49.99"}</button>` : "",
     ].filter(Boolean).join("");
+    /* Round 317: the category select — the guardian moves the
+       post between Plays / Skills & Firsts / Game Day right
+       here. Moving away from Plays also withdraws the post
+       from the contest (server-side, same write). */
+    const catSel317 = `<div class="mine-cat317"><label>Post category
+      <select data-cur317="${p.category || "plays"}" onchange="setPlayCategory317(${p.id}, this)">
+        <option value="plays"${(p.category || "plays") === "plays" ? " selected" : ""}>Plays</option>
+        <option value="skills"${p.category === "skills" ? " selected" : ""}>Skills &amp; Firsts</option>
+        <option value="gameday"${p.category === "gameday" ? " selected" : ""}>Game Day</option>
+      </select></label><span class="mine-cat-note317">Skills &amp; Firsts and Game Day live on the athlete's profile only — no votes, no contest.</span></div>`;
     return `
     <div class="queue-item mine-play-row">
       <div class="mine-play-main"><b>${esc(p.title)}</b><br><span style="color:var(--muted)">${esc(p.athlete_label || "")}${p.athlete_tag ? ` · <span class="tagchip">${esc(p.athlete_tag)}</span>` : ""} · ${esc(cap(p.sport))}${p.team ? ` · ${esc(p.team)}` : ""}${when(p.created_at) ? ` · posted ${esc(when(p.created_at))}` : ""}</span><br>${chip(p)}${mpChip289}</div>
       ${actions ? `<div class="mine-play-actions">${actions}</div>` : ""}
+      ${catSel317}
     </div>`;
   }).join("") + (plays.some((p) => p.status === "approved" || p.linkLive) ? `<p class="mine-find-msg">🎴 Families can reorder packs any time. A Crown, once claimed, is never reissued.</p>` : "");
 }
+/* Round 317: the "My Profile" manager — one card per athlete in
+   the guardian's lookup, rendered above the play rows by the
+   lookup handler. Pin / avatar picks name the athlete's OWN
+   posts (the avatar is that post's poster frame — never an
+   uploaded photo); the sport line is editable; hiding the
+   profile closes the profile page for everyone else while the
+   plays keep their board / contest life. Current values load
+   from /api/profile (loadProfileManagers317) once the cards
+   are in the DOM; every change saves on its own via
+   /api/profile/update with the lookup email as the proof. */
+function profileManagerHtml317(athleteId, plays) {
+  const label = (plays[0] && (plays[0].athlete_label || plays[0].player_name)) || "Athlete";
+  const opts = (sel) => plays.map((p) => `<option value="${p.id}">${esc(p.title)}</option>`).join("");
+  return `<div class="profile-mgr317" data-mgr317="${esc(athleteId)}">
+    <div class="profile-mgr-head317"><b>My Profile — ${esc(label)}</b><button type="button" class="mini-btn" onclick="openAthlete('${esc(athleteId)}')">View profile →</button></div>
+    <label class="mgr-row317">Pinned moment
+      <select data-mgr-pin317 onchange="saveProfile317('${esc(athleteId)}', { pinPlayId: this.value ? Number(this.value) : null }, this)"><option value="">Most recent post (default)</option>${opts()}</select></label>
+    <label class="mgr-row317">Profile picture — a frame from a post
+      <select data-mgr-avatar317 onchange="saveProfile317('${esc(athleteId)}', { avatarPlayId: this.value ? Number(this.value) : null }, this)"><option value="">Top post's frame (default)</option>${opts()}</select></label>
+    <label class="mgr-row317">Sport on the profile
+      <span class="mgr-sport317"><input type="text" data-mgr-sport317 maxlength="40" placeholder="e.g. baseball"><button type="button" class="mini-btn" onclick="saveProfile317('${esc(athleteId)}', { sport: this.closest('.mgr-sport317').querySelector('input').value }, this)">Save</button></span></label>
+    <label class="mgr-row317 mgr-hide317"><input type="checkbox" data-mgr-hidden317 onchange="saveProfile317('${esc(athleteId)}', { hidden: this.checked }, this)"> Hide this profile — the page closes for everyone else; the plays stay on the boards.</label>
+    <p class="mgr-msg317" data-mgr-msg317 hidden></p>
+  </div>`;
+}
+window.saveProfile317 = async (athleteId, patch, el) => {
+  const email = ($("#mineEmail")?.value || "").trim();
+  const card = el ? el.closest("[data-mgr317]") : null;
+  const msg = card ? card.querySelector("[data-mgr-msg317]") : null;
+  try {
+    await api("/api/profile/update", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, athleteId, ...patch }) });
+    if (msg) { msg.hidden = false; msg.textContent = "Saved ✓"; setTimeout(() => { msg.hidden = true; }, 2500); }
+  } catch (e) {
+    if (msg) { msg.hidden = false; msg.textContent = e.message; }
+    if (el && el.type === "checkbox") el.checked = !el.checked;
+  }
+};
+window.loadProfileManagers317 = async (email) => {
+  const cards = $$("[data-mgr317]");
+  for (const card of cards) {
+    const athleteId = card.dataset.mgr317;
+    try {
+      const d = await api(`/api/profile?athlete_id=${encodeURIComponent(athleteId)}&email=${encodeURIComponent(email)}`);
+      const p = d.profile;
+      const pinSel = card.querySelector("[data-mgr-pin317]"), avSel = card.querySelector("[data-mgr-avatar317]");
+      const sportIn = card.querySelector("[data-mgr-sport317]"), hideBox = card.querySelector("[data-mgr-hidden317]");
+      /* The selects show the guardian's STORED picks (the
+         payload's stored block, guardian reads only) — a stored
+         pin names itself; null stays on the default option,
+         whose effective value the profile page itself shows. */
+      if (sportIn) sportIn.value = p.sport || "";
+      if (hideBox) hideBox.checked = !!p.hidden;
+      if (pinSel && p.stored) pinSel.value = p.stored.pin_play_id ? String(p.stored.pin_play_id) : "";
+      if (avSel && p.stored) avSel.value = p.stored.avatar_play_id ? String(p.stored.avatar_play_id) : "";
+    } catch { /* a card that can't load keeps its defaults */ }
+  }
+};
+window.setPlayCategory317 = async (id, sel) => {
+  const email = ($("#mineEmail")?.value || "").trim();
+  const prev = sel.dataset.cur317 || "plays";
+  sel.disabled = true;
+  try {
+    await api(`/api/highlights/${id}/category`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, category: sel.value }) });
+    const findForm = $("#mineFind");
+    if (findForm) findForm.requestSubmit();
+  } catch (e) {
+    sel.disabled = false; sel.value = prev;
+    sel.insertAdjacentHTML("afterend", `<p class="mine-find-msg">${esc(e.message)}</p>`);
+  }
+};
 /* Round 130 (2026-11-13): withdraw from Hype of the Month, right
    where the guardian sees the entered chip. The email they just
    looked up with rides along — the server matches it against the
@@ -1894,7 +2034,18 @@ $("#mineFind").addEventListener("submit", async (e) => {
     const d = await api(`/api/athletes/lookup?${q}`);
     if (!tag) {
       const plays = d.plays || [];
-      if (plays.length) { box.innerHTML = guardianPlaysHtml121(plays); return; }
+      if (plays.length) {
+        /* Round 317: the My Profile manager cards ride above
+           the play rows — one per athlete in this guardian's
+           list — and their stored values load once the cards
+           are in the DOM. */
+        const byAthlete317 = new Map();
+        for (const p of plays) { if (p.athlete_id) { if (!byAthlete317.has(p.athlete_id)) byAthlete317.set(p.athlete_id, []); byAthlete317.get(p.athlete_id).push(p); } }
+        const mgrs317 = [...byAthlete317.entries()].map(([aid, ps]) => profileManagerHtml317(aid, ps)).join("");
+        box.innerHTML = mgrs317 + guardianPlaysHtml121(plays);
+        if (typeof loadProfileManagers317 === "function") loadProfileManagers317(email);
+        return;
+      }
       box.innerHTML = `<p class="mine-find-msg">No plays found for that email yet. Double-check it's the email used to post the play — or try the athlete's HH tag to see their public plays.</p>`;
       return;
     }
@@ -2135,18 +2286,21 @@ function watchHtml107(h, entry, markPeriod) {
       <h2 class="watch-title">${esc(h.title)}</h2>
       <p class="watch-line"><b>${esc(cap(h.sport))}</b>${h.play_type ? ` · ${esc(h.play_type)}` : ""} · ${h.division === "girls" ? "Girls" : h.division === "boys" ? "Boys" : "Coed"}${athleteBit ? ` · ${athleteBit}` : ""}</p>
       <p class="watch-views151">👁 ${fmtCount151(h.viewCount)} view${Number(h.viewCount) === 1 ? "" : "s"}</p>
+      ${typeof storyLineHtml317 === "function" ? storyLineHtml317(h, "watch-story317") : ""}
       ${h.linkLive ? `<p class="link-live-chip249">🔗 In review — joins the public board after a quick safety check</p>` : ""}
       ${typeof badgesHtml100 === "function" ? badgesHtml100(h) : ""}
       ${typeof momentChip162 === "function" ? momentChip162(h) : ""}
       ${typeof crownsHtml105 === "function" ? crownsHtml105(h, true) : ""}
       ${h.isSample ? `<p class="sample-line"><span class="sample-badge">⭐ SAMPLE PLAY</span> <span class="watch-demo">Demo</span></p><p class="meta sample-note">Sample play — posted by HighlightHype to show how it works.</p>` : ""}
-      ${h.story ? `<p class="meta">${esc(h.story)}</p>` : ""}
       ${entry && entry.prizeEligible === false ? `<p><span class="tagchip warn">Can't win — no parent/guardian contact on file</span></p>` : ""}
     </div>
-    <div class="watch-vote">
+    ${/* Round 317: a Skills & Firsts / Game Day detail carries
+         its category tag in place of the vote block — no vote
+         button, no count (the server refuses its votes too). */
+      h.category && h.category !== "plays" ? `<p class="cat-line317 watch-cat317"><span class="cat-chip317">${esc(h.category_label || "")}</span><span class="cat-note-inline317">On the athlete's profile — celebrated, not voted on.</span></p>` : `<div class="watch-vote">
       ${h.isSample ? "" : `<button type="button" class="votebtn watch-votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : `${CROWN227} Vote for Hype of the Month`}</button>`}
       <p class="watch-count"><b>${votes}</b> ${voteLabel} vote${votes === 1 ? "" : "s"}</p>
-    </div>
+    </div>`}
     <div class="card-actions watch-actions">
       ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
       ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openMpStudio316(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button>`}
@@ -2182,7 +2336,10 @@ function renderPlayDetail() {
   /* Round 249: a link-live play renders WITHOUT the Up Next
      rail — that rail is a public-listing surface, and the
      link page stands alone until approval. */
-  body.innerHTML = watchHtml107(entry || play, entry, markPeriod295) + (play.linkLive ? "" : upNextHtml(play));
+  /* Round 317: a profile-only post (Skills & Firsts / Game Day)
+     stands alone in the detail too — no Up Next rail, the same
+     way a link-live play stands alone (Round 249's rule). */
+  body.innerHTML = watchHtml107(entry || play, entry, markPeriod295) + (play.linkLive || (play.category && play.category !== "plays") ? "" : upNextHtml(play));
   hydrateDurPills();
   if (typeof wireWatchVertical113 === "function") wireWatchVertical113(body);
   /* Round 123: the watch player joins the Round 118/119 pattern —
@@ -2573,6 +2730,34 @@ window.seeAllPlays = () => {
 };
 
 /* ---------------- athlete collection ---------------- */
+/* Round 317 (2026-12-04): the athlete page IS the Phase 1
+   profile now — one fetch to /api/profile returns the header
+   (public name, sport only, guardian line), the avatar frame,
+   the pinned moment and every approved post in every category.
+   The board below keeps the full cards it has always had (the
+   Round 8 rule: athlete pages are not tiled) — the mock's tile
+   grid gives way to that rule; the category chips filter the
+   same cards client-side from the loaded payload. A hidden
+   profile answers 404 from the server and lands on the plain
+   "isn't available" state below — indistinguishable from a
+   missing athlete, by design. */
+let PROFILE317 = null; // { profile, filter } for the open profile
+function profilePronoun317(p) { return p && p.division === "girls" ? "her" : "his"; }
+function renderProfileBoard317() {
+  if (!PROFILE317) return;
+  const f = PROFILE317.filter || "all";
+  const plays = (PROFILE317.profile.plays || []).filter((h) => f === "all" || (h.category || "plays") === f);
+  $("#athleteBoard").innerHTML = plays.map((h) => cardHtml(h, { numbers: true })).join("");
+  const empty = $("#athleteEmpty");
+  if (plays.length) { empty.style.display = "none"; }
+  else {
+    empty.textContent = f === "all" ? "No approved public plays for this athlete yet." : `No ${{ skills: "Skills & Firsts", gameday: "Game Day", plays: "Plays" }[f] || ""} posts yet — they will live right here.`;
+    empty.style.display = "block";
+  }
+  $$("#profileChips317 .pchip317").forEach((b) => b.classList.toggle("on", b.dataset.pchip317 === f));
+}
+window.setProfileChip317 = (f) => { if (!PROFILE317) return; PROFILE317.filter = f; renderProfileBoard317(); };
+window.openProfileFrame317 = () => { if (PROFILE317 && PROFILE317.profile.pinned) openHypeFrame(PROFILE317.profile.pinned.id); };
 window.openAthlete = async (athleteId) => {
   showPanel("athlete");
   if (typeof hhSetAthlete139 === "function") hhSetAthlete139(athleteId);
@@ -2582,27 +2767,52 @@ window.openAthlete = async (athleteId) => {
      visitor came from. Boot deep links keep the replace. */
   const pushed139 = typeof hhNavPush139 === "function" && hhNavPush139(typeof hhPlace139 === "function" ? hhPlace139() : null, `#athlete-${athleteId}`);
   if (!pushed139) history.replaceState(history.state, "", `#athlete-${athleteId}`);
+  PROFILE317 = null;
   try {
-    const d = await api(`/api/highlights?division=all&athlete_id=${encodeURIComponent(athleteId)}&voterToken=${voterToken}`);
-    const plays = d.highlights || [];
-    const first = plays[0];
-    const label = first ? (first.athlete_label || first.player_name || "Athlete") : "Athlete";
-    $("#athleteAvatar").textContent = (label || "?")[0].toUpperCase();
+    const mineEmail317 = ($("#mineEmail")?.value || "").trim();
+    const d = await api(`/api/profile?athlete_id=${encodeURIComponent(athleteId)}&voterToken=${encodeURIComponent(voterToken)}${mineEmail317 ? `&email=${encodeURIComponent(mineEmail317)}` : ""}`);
+    const p = d.profile;
+    PROFILE317 = { profile: p, filter: "all" };
+    const label = p.display_name || "Athlete";
+    const av = $("#athleteAvatar");
+    if (p.avatar_url) { av.innerHTML = `<img src="${esc(p.avatar_url)}" alt="">`; av.classList.add("has-img317"); }
+    else { av.textContent = (label || "?")[0].toUpperCase(); av.classList.remove("has-img317"); }
     $("#athleteName").textContent = label;
-    const meta = [];
-    if (first?.jersey) meta.push("#" + first.jersey);
-    if (first?.team) meta.push(first.team);
-    if (first) meta.push(first.division === "girls" ? "Girls" : "Boys");
-    if (first?.athlete_tag) meta.push(first.athlete_tag);
-    $("#athleteMeta").textContent = meta.join(" · ");
-    $("#athleteCount").textContent = plays.length;
+    /* Emil's decision (4): the public line is the SPORT ONLY —
+       no team, no division, no jersey on the profile header. */
+    $("#athleteMeta").textContent = p.sport ? cap(p.sport) : "";
+    const pron = profilePronoun317(p);
+    $("#athleteGuardian317").textContent = `Profile managed by ${pron} parent`;
+    $("#athleteCount").textContent = (p.plays || []).length;
     /* Round 172: the header's Share button always names the
        athlete on screen — shareAthlete reads this stamp. */
     const shareBtn172 = $("#athleteShareBtn");
     if (shareBtn172) shareBtn172.dataset.athleteId = athleteId;
-    $("#athleteBoard").innerHTML = plays.map((h) => cardHtml(h, { numbers: true })).join("");
-    $("#athleteEmpty").style.display = plays.length ? "none" : "block";
-  } catch (e) { $("#athleteEmpty").textContent = "Could not load this athlete's plays: " + e.message; $("#athleteEmpty").style.display = "block"; }
+    const frameBtn = $("#profileFrameBtn317");
+    if (frameBtn) { frameBtn.textContent = `Get ${pron} Hype Frame`; frameBtn.onclick = () => window.openProfileFrame317(); }
+    $("#profileActions317").hidden = !p.pinned;
+    const pinBox = $("#profilePinned317");
+    if (p.pinned) {
+      const pin = p.pinned;
+      pinBox.innerHTML = `<button type="button" class="pin-card317" onclick="openPlayDetail(${pin.id})">
+        ${pin.poster_url ? `<img src="${esc(pin.poster_url)}" alt="">` : ""}
+        <span class="pin-tag317">📌 PINNED</span>
+        <span class="pin-play317">▶</span>
+        <span class="pin-title317">${esc(pin.title)}</span>
+        <span class="pin-meta317">${esc(cap(pin.sport))}${pin.category && pin.category !== "plays" ? ` · ${esc(pin.category_label || "")}` : ""}</span>
+      </button>`;
+      pinBox.hidden = false;
+    } else { pinBox.innerHTML = ""; pinBox.hidden = true; }
+    $("#profileChips317").hidden = !(p.plays || []).length;
+    renderProfileBoard317();
+  } catch (e) {
+    $("#athleteBoard").innerHTML = "";
+    $("#profileActions317").hidden = true; $("#profilePinned317").hidden = true; $("#profileChips317").hidden = true;
+    $("#athleteName").textContent = "Athlete profile";
+    $("#athleteMeta").textContent = ""; $("#athleteGuardian317").textContent = "";
+    $("#athleteEmpty").textContent = "This profile isn't available right now.";
+    $("#athleteEmpty").style.display = "block";
+  }
   document.getElementById("athlete").scrollIntoView({ behavior: "smooth" });
 };
 
@@ -9112,10 +9322,32 @@ function setMomentPick162(kind) {
 }
 window.syncMomentPick162 = () => { const form = $("#uploadForm"); if (form && form.elements.momentKind) form.elements.momentKind.value = ""; $$("[data-moment-pick]").forEach((b) => b.setAttribute("aria-pressed", "false")); };
 $$("[data-moment-pick]").forEach((b) => b.addEventListener("click", () => setMomentPick162(b.dataset.momentPick)));
+/* Round 317: the category pick — the same quick-pick shape
+   (buttons write a hidden field), with Plays PRE-selected
+   (Emil's decision: default Plays, changeable). Picking Skills
+   & Firsts or Game Day unchecks + disables the Hype of the
+   Month opt-in and shows the profile-only note: those posts
+   are celebrated on the profile, never entered. The server
+   zeroes the opt-in for non-Plays posts regardless — this is
+   the honest-form half of the same rule. */
+function setCategoryPick317(cat) {
+  const form = $("#uploadForm"); if (!form || !form.elements.category) return;
+  const next = ["plays", "skills", "gameday"].includes(cat) ? cat : "plays";
+  form.elements.category.value = next;
+  $$("[data-cat-pick317]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.catPick317 === next)));
+  const box = form.elements.contestOptin, note = $("#catNote317");
+  if (box) {
+    if (next !== "plays") { box.checked = false; box.disabled = true; }
+    else { box.disabled = false; }
+  }
+  if (note) note.hidden = next === "plays";
+}
+window.syncCategory317 = () => setCategoryPick317("plays");
+$$("[data-cat-pick317]").forEach((b) => b.addEventListener("click", () => setCategoryPick317(b.dataset.catPick317)));
 $$("[data-div-pick]").forEach((b) => b.addEventListener("click", () => setDivPick(b.dataset.divPick)));
 // After a successful submit the form resets; re-sync the toggle and
 // the sport dropdown with the reset field values (Boys, no sport).
-window.syncQuickPicks = () => { setDivPick("boys"); setSportPick(""); if (window.syncMomentPick162) window.syncMomentPick162(); };
+window.syncQuickPicks = () => { setDivPick("boys"); setSportPick(""); if (window.syncMomentPick162) window.syncMomentPick162(); if (window.syncCategory317) window.syncCategory317(); };
 
 /* ---------------- upload + athlete prompt ---------------- */
 /* Round 145 (2026-11-13, Emil's own ask): the upload button
@@ -15854,7 +16086,7 @@ function homeMoreTile230(h) {
     : `<button type="button" class="hm230-votebtn${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "✓ Voted" : "Vote"}</button>`;
   return `<article class="hm230-tile">
     <div class="hm230-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${homePosterMedia230(h, ' decoding="async"')}${Number(h.viewCount) >= 1 ? `<span class="hm230-watches">▶ ${fmtCount151(h.viewCount)}</span>` : ""}<span class="hm311-badge" aria-hidden="true"><svg width="13" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
-    <div class="hm230-body"><h4>${esc(shortTitle(h.title))}</h4><p>${esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>${pill}</div>
+    <div class="hm230-body"><h4>${esc(shortTitle(h.title))}</h4><p>${typeof bylineHtml317 === "function" ? bylineHtml317(h, homeAthleteLabel230(h)) : esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>${typeof storyLineHtml317 === "function" ? storyLineHtml317(h, "hm230-story317") : ""}${pill}</div>
   </article>`;
 }
 /* Round 240: the "View full leaderboard" tail of the short
@@ -16271,6 +16503,15 @@ function hd302HeroHtml(h, pfx309) {
      so this markup is byte-for-byte unchanged there. */
   const poster = typeof heroPoster315 === "function" ? heroPoster315(h) : (typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "");
   const src = typeof heroSrc315 === "function" ? heroSrc315(h) : (typeof playSrc192 === "function" ? playSrc192(h) : "");
+  /* Round 317 (2026-12-04, Emil): the slide-1 button label —
+     the old generic wording undersells the reason to click.
+     Both branches (desktop + the hm309 instance) now carry the
+     SAME derivation the mobile hero link (hm311) already uses:
+     a walk-off title names the walk-off, anything else names
+     the highlight, always with the athlete's first name. The
+     icon, the onclick and the caption line are unchanged; the
+     older byte-for-byte notes above yield to this label only. */
+  const heroBtnLabel317 = /walk[- ]off/i.test(String(h.title || "")) ? `Watch ${esc(firstNameOf(h))}’s Walk-Off` : `Watch ${esc(firstNameOf(h))}’s Highlight`;
   const playable = !!(src && h && h.media_kind === "file");
   const media1 = playable
     ? `<video class="hd302-hero-img hd306-video" src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted loop playsinline preload="metadata" aria-label="${esc(firstNameOf(h))} — ${esc(shortTitle(h.title))}"></video>`
@@ -16293,14 +16534,14 @@ function hd302HeroHtml(h, pfx309) {
     <div class="hd302-hero-body hm310-body">
       <h2 class="hd302-hero-title">Your Moment.<br><span class="gold">Your Hype.</span></h2>
       <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
-      <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Play featured highlight</button>
+      <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> ${heroBtnLabel317}</button>
       <p class="hd302-hero-cap hm310-cap">${esc(firstNameOf(h))} · ${esc(shortTitle(h.title))}</p>
     </div></section>`
     : `<section class="hd306-slide">${media1}<div class="hd302-hero-scrim" aria-hidden="true"></div>
     <div class="hd302-hero-body">
       <h2 class="hd302-hero-title hd316-oneline">Your Moment. <span class="gold">Your Hype.</span></h2>
       <p class="hd302-hero-sub">Watch youth sports highlights and vote for your favorite plays.</p>
-      <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> Play featured highlight</button>
+      <button type="button" class="hd302-hero-btn" onclick="homeOpenPlay232(${h.id})"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="currentColor"/></svg> ${heroBtnLabel317}</button>
     </div>
     <p class="hd302-hero-cap">${esc(firstNameOf(h))} · ${esc(shortTitle(h.title))}</p></section>`;
   /* Round 307 lineup (Emil, on the R306 build): the champion
@@ -16481,7 +16722,8 @@ function hd302TileHtml(h) {
   return `<article class="hd302-tile">
     <div class="hd302-tile-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${homePosterMedia230(h, ' loading="lazy" decoding="async"')}<span class="hd302-tile-play"><svg width="11" height="12" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
     <div class="hd302-tile-body"><h4 class="hd302-tile-title">${esc(shortTitle(h.title))}</h4>
-    <div class="hd302-tile-row"><p class="hd302-tile-sub">${esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>${pill}</div></div>
+    <div class="hd302-tile-row"><p class="hd302-tile-sub">${typeof bylineHtml317 === "function" ? bylineHtml317(h, homeAthleteLabel230(h)) : esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>${pill}</div>
+    ${typeof storyLineHtml317 === "function" ? storyLineHtml317(h, "hd302-story317") : ""}</div>
   </article>`;
 }
 /* The grid's four: the current contest leader first, then

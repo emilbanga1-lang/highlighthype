@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=316" />
+<link rel="stylesheet" href="styles.css?v=317" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1508,6 +1508,23 @@
           <option value="wrestling">Wrestling</option>
         </select>
       </div>
+      <!-- Round 317 (2026-12-04): the post category — Plays is
+           pre-picked (Emil's decision: default Plays, changeable,
+           never forced). Skills & Firsts and Game Day posts live
+           on the athlete's profile only: no votes, no contest, no
+           Battles. Picking one unchecks + disables the contest
+           box below (wired in app.js); the server zeroes the
+           opt-in for non-Plays posts regardless. -->
+      <div class="quick-field">
+        <span class="quick-label" id="catPickLabel317">Where does this post belong?</span>
+        <div class="seg quick-divseg cat-seg317" role="group" aria-labelledby="catPickLabel317">
+          <button type="button" data-cat-pick317="plays" aria-pressed="true">Plays</button>
+          <button type="button" data-cat-pick317="skills" aria-pressed="false">Skills &amp; Firsts</button>
+          <button type="button" data-cat-pick317="gameday" aria-pressed="false">Game Day</button>
+        </div>
+        <input type="hidden" name="category" value="plays">
+        <p class="cat-note317" id="catNote317" hidden>Skills &amp; Firsts and Game Day posts live on the athlete's profile — they're celebrated there, not voted on or entered in Hype of the Month.</p>
+      </div>
       <label>What happened? (optional) <input type="text" name="title" placeholder="e.g. Walk-off home run — blank is fine, we title it from the athlete's name"></label>
 
       <!-- Guardian contact (Round 6, 2026-11-05): this used to sit
@@ -1710,10 +1727,34 @@
       <div>
         <h2 id="athleteName" style="font-family:Anton,sans-serif;text-transform:uppercase;margin:0;font-size:clamp(30px,5vw,46px)">Athlete</h2>
         <p id="athleteMeta" style="margin:4px 0 0;color:var(--muted);font-weight:600"></p>
+        <!-- Round 317: the profile's guardian line — profiles are
+             parent-managed (Phase 1 has no Follow; that is Phase 2,
+             gated on the counsel look). Wording set by the profile
+             renderer ("his"/"her" from the athlete's division). -->
+        <p id="athleteGuardian317" class="athlete-guardian317" style="margin:2px 0 0"></p>
         <!-- Round 172: share this athlete's page — data-athlete-id is (re)stamped by openAthlete on every render; shareAthlete (app.js) runs the share/clipboard chain. -->
         <p style="margin:10px 0 0"><button type="button" class="mini-btn" id="athleteShareBtn" data-athlete-id="" onclick="shareAthlete(this.dataset.athleteId, this)">🔗 Share this athlete's page</button></p>
       </div>
       <div class="mine-count"><b id="athleteCount">0</b><span>Public plays</span></div>
+    </div>
+    <!-- Round 317: the profile's commerce door + pinned moment,
+         per the Phase 1 mock. The Hype Frame button opens the
+         studio with the athlete's pinned play attached (the same
+         openHypeFrame door the play cards use). The pinned block
+         hides itself when the athlete has no approved posts. -->
+    <div class="profile-actions317" id="profileActions317" hidden>
+      <button type="button" class="btn gold profile-frame-btn317" id="profileFrameBtn317">Get the Hype Frame</button>
+    </div>
+    <div class="profile-pinned317" id="profilePinned317" hidden></div>
+    <!-- Round 317: the category chips — All / Plays / Skills &
+         Firsts / Game Day. They filter the athlete's own posts
+         below (rendered client-side from the profile payload);
+         Skills & Firsts and Game Day posts live ONLY here. -->
+    <div class="profile-chips317" id="profileChips317" hidden>
+      <button type="button" class="pchip317 on" data-pchip317="all" onclick="setProfileChip317('all')">All</button>
+      <button type="button" class="pchip317" data-pchip317="plays" onclick="setProfileChip317('plays')">Plays</button>
+      <button type="button" class="pchip317" data-pchip317="skills" onclick="setProfileChip317('skills')">Skills &amp; Firsts</button>
+      <button type="button" class="pchip317" data-pchip317="gameday" onclick="setProfileChip317('gameday')">Game Day</button>
     </div>
     <div class="board" id="athleteBoard"></div>
     <div class="empty" id="athleteEmpty">No approved public plays for this athlete yet.</div>
@@ -3420,6 +3461,6 @@
   </div>
 </div>
 
-<script src="app.js?v=316"></script>
+<script src="app.js?v=317"></script>
 </body>
 </html>
