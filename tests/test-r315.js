@@ -89,8 +89,8 @@ try {
 
   /* ---------- S. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=320"'), "S: app.js pin is v316");
-  assert(home.includes('href="styles.css?v=320"'), "S: styles pin is v316");
+  assert(home.includes('src="app.js?v=321"'), "S: app.js pin is v316");
+  assert(home.includes('href="styles.css?v=321"'), "S: styles pin is v316");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function posterVar315") && appSrc.includes("function heroSrc315") && appSrc.includes("stream_url_m"), "S: the R315 client helpers ship (posterVar315 / heroSrc315 / stream_url_m)");
   const srvSrc = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");

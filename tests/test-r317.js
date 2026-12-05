@@ -61,7 +61,7 @@ try {
   for (const s of ["setProfileChip317", "setPlayCategory317", "profileManagerHtml317", "loadProfileManagers317", "saveProfile317", "setCategoryPick317", "profile-actions317"])
     ok(appJs.includes(s) || index.includes(s), `client carries ${s}`);
   ok(index.includes('data-cat-pick317="plays"') && index.includes('name="category" value="plays"'), "upload form carries the category pick, Plays pre-picked");
-  ok(index.includes("styles.css?v=320") && index.includes("app.js?v=320"), "pins are v318");
+  ok(index.includes("styles.css?v=321") && index.includes("app.js?v=321"), "pins are v318");
   ok(css.includes(".pchip317") && css.includes(".profile-mgr317"), "styles carry the 317 profile classes");
   const athleteSection = index.slice(index.indexOf('id="athlete"'), index.indexOf('id="athlete"') + 6000);
   ok(!/>Follow</.test(athleteSection), "NO Follow button in the athlete panel (Phase 2 is out of scope)");
