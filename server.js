@@ -1056,6 +1056,8 @@ try { db.exec("ALTER TABLE highlights ADD COLUMN stream_url TEXT DEFAULT ''"); }
 // '' = no mobile encode yet; the hero falls back to
 // stream_url / media_url exactly as before.
 try { db.exec("ALTER TABLE highlights ADD COLUMN stream_url_m TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN hero_url TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN hero_url_m TEXT DEFAULT ''"); } catch {}
 // Round 195 (2026-11-25): the head-trim + upscale stage's
 // per-play evaluation stamp — set when the Round 195 stage has
 // evaluated a play (both stages decided, applied or not), and
@@ -2927,6 +2929,12 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     // HH_NO_STREAM192 switch as stream_url, so the one
     // switch restores pre-192 playback whole.
     stream_url_m: (process.env.HH_NO_STREAM192 === "1" || !row.stream_url_m) ? "" : (r315UploadExists315(row.stream_url_m) ? row.stream_url_m : ""),
+    // Round 316: the hero's slate-cut renditions, gated
+    // exactly like stream_url_m — served only while the
+    // file exists, dark under the rendition switch. The
+    // feed and the play detail never read these fields.
+    hero_url: (process.env.HH_NO_STREAM192 === "1" || !row.hero_url) ? "" : (r315UploadExists315(row.hero_url) ? row.hero_url : ""),
+    hero_url_m: (process.env.HH_NO_STREAM192 === "1" || !row.hero_url_m) ? "" : (r315UploadExists315(row.hero_url_m) ? row.hero_url_m : ""),
     // Round 223: see the computation above publicHighlight's
     // return — the feed's start-at-the-poster-moment offset.
     poster_time: posterTime223,
@@ -3700,6 +3708,9 @@ async function r192StreamAfterEnhance(id) {
     // made from the rendition this call just ensured, so a
     // fresh upload's hero is phone-sized from its first paint.
     try { await r315EnsureStreamM(bins, id); } catch (e) { console.error(`[r315] upload ${id}: mobile stage error (rendition kept):`, e.message); }
+    // Round 316: the hero slate-cut renditions ride the
+    // same stage — cut from the rendition ensured above.
+    try { await r316EnsureHero(bins, id); } catch (e) { console.error(`[r316] upload ${id}: hero stage error (stream sources kept):`, e.message); }
   } catch (e) { console.error(`[r192] upload ${id}: stream stage error (master kept):`, e.message); }
 }
 // Boot-time backfill: existing plays get their renditions (and
@@ -3956,6 +3967,195 @@ async function r315Backfill() {
     }
     console.log(`[r315] backfill complete (${present} mobile encodes present, ${rows.length} file plays scanned)`);
   } catch (e) { console.error("[r315] backfill error:", e.message); }
+}
+
+/* ================= Round 316 (2026-12-04): hero slate cut =================
+   WHY: Emil, watching the homepage hero on his phone
+   (2026-12-04): play 75's clip opens on a black GameChanger
+   title card ("Kameron A #25 / Single • Batting / Mayhem -
+   Vigorito 11U vs. Massapequa Cyclones - Gold 11U") — it
+   rests in the hero frame before the first tap and flashes
+   again on every loop. The card is burned into the clip
+   itself (frame 0 of the master, the rendition and the
+   phone encode alike), so no client-side treatment removes
+   it; the hero gets its OWN renditions with the card cut.
+   DETECTION: blackdetect over the head of the STREAM
+   rendition, read twice. The candidate read (pix_th 0.10,
+   pic_th 0.90) finds a segment that starts at t=0 and is
+   at least a tenth card graphics rather than picture
+   black; the pure read (pic_th 0.995) finds a head that is
+   black to three decimal places. A candidate whose span
+   the pure read also covers is a fade-in, not a card — the
+   fade is content and the offset stays 0. A candidate
+   ending inside [0.25, 3.0]s with no pure cover is the
+   slate, and the hero renditions start at its end.
+   Fixture calibration (the 2026-12-02 nightly, verified
+   frame by frame before building): play 75's card ends at
+   0.414s; play 50's head is a pure-black fade (candidate
+   0.567s, pure 0.5s) and keeps offset 0; the other
+   thirteen file plays show no candidate at all.
+   RENDITIONS: <stream-base>-hero.mp4 at the Round 192
+   stream spec and <stream-base>-hero-m.mp4 at the Round
+   315 phone spec, both cut with an input seek to the
+   offset by ONE encode body (r316EncodeHeroNow), so §47's
+   ffmpeg call-site count moves by exactly two (the detect
+   scan + the encode). The verdict is recorded under
+   `r316hero` in enhance_json with the source name + mtime
+   it was read from, so a boot whose source has not moved
+   costs no re-scan; the recorded rendition names are the
+   identity, as in Round 315. Exposed additively as
+   hero_url / hero_url_m; the homepage hero prefers them
+   and falls back to today's stream sources, and the FEED
+   and the play detail never read them. FALLBACK CONTRACT
+   (the house rule): best-effort, never a gate — any
+   failure leaves hero_url empty and the hero serves the
+   stream sources; HH_NO_STREAM192=1 disables generation
+   and serving with the rendition's own switch. */
+function r316HeroName316(streamName, mobile) {
+  const base = String(streamName || "").replace(/\.[^.]+$/, "");
+  return base ? base + (mobile ? "-hero-m.mp4" : "-hero.mp4") : "";
+}
+async function r316DetectSlate316(bins, abs) {
+  // { offset, reason } — offset stays 0 unless a title card
+  // is proven; the reason rides the log line and the
+  // r316hero record, so a kept head is always explained.
+  const scan = async (picTh) => {
+    const { err, stderr } = await r138SerializeFfmpeg(() => r124Run(bins.ffmpeg, ["-nostats", "-i", abs, "-vf", `blackdetect=d=0.15:pix_th=0.10:pic_th=${picTh}`, "-t", "4", "-an", "-f", "null", "-"], 120000));
+    if (err) return null;
+    const m = String(stderr || "").match(/black_start:\s*([\d.]+)\s+black_end:\s*([\d.]+)/);
+    return m ? { start: +m[1], end: +m[2] } : null;
+  };
+  const cand = await scan("0.90");
+  if (!cand || cand.start > 0.1) return { offset: 0, reason: "no opening black segment" };
+  if (cand.end < 0.25 || cand.end > 3.0) return { offset: 0, reason: `opening black segment ends at ${cand.end}s — outside the slate window` };
+  const pure = await scan("0.995");
+  if (pure && pure.start <= 0.1 && pure.end >= cand.end - 0.1) return { offset: 0, reason: "opening black is near-total (a fade-in, no card graphics) — head kept" };
+  return { offset: Math.round(cand.end * 1000) / 1000, reason: "title card" };
+}
+async function r316EncodeHero316(bins, inFile, outFile, dims, offset, mobile) {
+  return r138SerializeFfmpeg(() => r316EncodeHeroNow316(bins, inFile, outFile, dims, offset, mobile));
+}
+async function r316EncodeHeroNow316(bins, inFile, outFile, dims, offset, mobile) {
+  // One body, two specs: the desktop hero rendition carries
+  // the Round 192 stream spec (CRF 28 under a 2000k cap,
+  // AAC 96k); the phone one carries the Round 315 spec
+  // (CRF 30 under a 200k cap, AAC 64k). Both cut the slate
+  // with an input seek to the detected offset, strip all
+  // metadata (the kids'-platform GPS rule binds every
+  // display file) and faststart, like every encode here.
+  const args = ["-y", "-ss", String(offset), "-i", inFile, "-map", "0:v:0", "-map", "0:a:0?",
+    "-map_metadata", "-1",
+    "-vf", `scale=${dims.w}:${dims.h}`,
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", mobile ? "30" : "28", "-preset", "veryfast",
+    "-maxrate", mobile ? "200k" : "2000k", "-bufsize", mobile ? "400k" : "4000k",
+    "-c:a", "aac", "-b:a", mobile ? "64k" : "96k", "-movflags", "+faststart", "-threads", "2", outFile];
+  const { err, stderr } = await r124Run(bins.ffmpeg, args, 240000);
+  if (err) { console.error("[r316] hero encode failed:", err.message, String(stderr || "").slice(-300)); return false; }
+  return true;
+}
+// Per-play promise gate, the r192/r315 pattern.
+const r316InFlight = new Map();
+async function r316EnsureHero(bins, id) {
+  while (r316InFlight.has(id)) { try { await r316InFlight.get(id); } catch {} }
+  const p = r316EnsureHeroNow(bins, id);
+  r316InFlight.set(id, p);
+  try { return await p; } finally { if (r316InFlight.get(id) === p) r316InFlight.delete(id); }
+}
+async function r316EnsureHeroNow(bins, id) {
+  try {
+    if (process.env.HH_NO_STREAM192 === "1") return false;
+    const row = db.prepare("SELECT media_kind, stream_url, hero_url, hero_url_m, enhance_json FROM highlights WHERE id=?").get(id);
+    if (!row || row.media_kind !== "file") return false;
+    // Source: the streaming rendition — the hero renditions
+    // are cuts OF it, at its spec and its phone spec.
+    const srcName = path.basename(row.stream_url || "");
+    if (!srcName || !/\.(mp4|mov|webm|avi|m4v)$/i.test(srcName)) return false;
+    const srcAbs = path.join(UPLOAD_DIR, srcName);
+    if (!fs.existsSync(srcAbs)) return false;
+    const srcMtime = fs.statSync(srcAbs).mtimeMs;
+    let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+    const rec = (ej && typeof ej.r316hero === "object" && ej.r316hero) || null;
+    const heroName = row.hero_url ? path.basename(row.hero_url) : r316HeroName316(srcName, false);
+    const heroMName = row.hero_url_m ? path.basename(row.hero_url_m) : r316HeroName316(srcName, true);
+    let offset = null;
+    if (rec && rec.src === srcName && rec.srcMtime === srcMtime && Number.isFinite(Number(rec.offset))) offset = Number(rec.offset);
+    if (offset === null) {
+      const det = await r316DetectSlate316(bins, srcAbs);
+      offset = det.offset;
+      try {
+        const freshRow = db.prepare("SELECT enhance_json FROM highlights WHERE id=?").get(id);
+        let ejNow = {}; try { ejNow = freshRow && freshRow.enhance_json ? JSON.parse(freshRow.enhance_json) : {}; } catch {}
+        ejNow.r316hero = { offset, src: srcName, srcMtime, reason: det.reason, at: new Date().toISOString() };
+        db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ejNow), id);
+      } catch (e) { console.error(`[r316] play ${id}: slate record failed (scan repeats next boot):`, e.message); }
+      console.log(`[r316] play ${id}: slate scan of ${srcName} — ${det.reason}; offset ${offset}s`);
+    }
+    if (!(offset > 0)) return false; // no slate: the hero serves the stream sources, as before
+    const fresh316 = (n) => { try { const s = fs.statSync(path.join(UPLOAD_DIR, n)); return s.size > 0 && s.mtimeMs >= srcMtime; } catch { return false; } };
+    const info = r124VideoInfo(await r124Probe(bins, srcAbs));
+    if (!info || !info.width || !info.height) { console.error(`[r316] play ${id}: stream source did not probe as video — no hero renditions`); return false; }
+    let present = 0;
+    const jobs = [
+      { name: heroName, col: "hero_url", mobile: false, dims: r192FitDims192(info.dispWidth, info.dispHeight) },
+      { name: heroMName, col: "hero_url_m", mobile: true, dims: r315FitDims315(info.dispWidth, info.dispHeight) },
+    ];
+    for (const job of jobs) {
+      if (!job.name) continue;
+      if (fresh316(job.name)) {
+        if (!row[job.col]) db.prepare(`UPDATE highlights SET ${job.col}=? WHERE id=?`).run(`/uploads/${job.name}`, id);
+        present++;
+        continue;
+      }
+      const tmpOut = path.join(UPLOAD_DIR, job.name.replace(/\.mp4$/, "") + ".r316tmp.mp4");
+      if (!(await r316EncodeHero316(bins, srcAbs, tmpOut, job.dims, offset, job.mobile))) { try { fs.unlinkSync(tmpOut); } catch {} continue; }
+      const chk = r124VideoInfo(await r124Probe(bins, tmpOut));
+      if (!chk || chk.codec !== "h264" || chk.pixFmt !== "yuv420p" || !r124IsFaststart(tmpOut)) {
+        try { fs.unlinkSync(tmpOut); } catch {}
+        console.error(`[r316] play ${id}: hero encode did not verify as H.264/yuv420p/faststart — stream sources kept`);
+        continue;
+      }
+      // Media-changed recheck (the r192 discipline): if the
+      // rendition moved mid-encode, the cut belongs to a
+      // retired file — discard it; the next ensure re-cuts
+      // against the current source.
+      const rowNow = db.prepare("SELECT stream_url FROM highlights WHERE id=?").get(id);
+      if (!rowNow || path.basename(rowNow.stream_url || "") !== srcName) { try { fs.unlinkSync(tmpOut); } catch {} console.log(`[r316] play ${id}: stream source changed during hero encode — cut discarded`); continue; }
+      fs.renameSync(tmpOut, path.join(UPLOAD_DIR, job.name));
+      db.prepare(`UPDATE highlights SET ${job.col}=? WHERE id=?`).run(`/uploads/${job.name}`, id);
+      console.log(`[r316] play ${id}: hero rendition ${job.name} (${job.dims.w}x${job.dims.h}, slate ${offset}s cut)`);
+      present++;
+    }
+    return present === 2;
+  } catch (e) { console.error(`[r316] play ${id}: hero stage failed (stream sources kept):`, e.message); return false; }
+}
+// Boot-time backfill: approved file plays get their slate
+// scans (and hero renditions, where a card is proven)
+// without a re-upload. Fire-and-forget from the listen
+// callback on the same late start as the other media
+// scans; convergence passes ride out a play whose pipeline
+// is still moving on this boot.
+async function r316Backfill() {
+  try {
+    if (process.env.HH_NO_STREAM192 === "1") { console.log("[r316] hero backfill disabled via HH_NO_STREAM192"); return; }
+    const bins = await r124ResolveBins();
+    if (!bins) { console.log("[r316] hero backfill deferred — ffmpeg unavailable (will retry next boot)"); return; }
+    const rows = db.prepare("SELECT id FROM highlights WHERE media_kind='file' AND status='approved'").all();
+    for (let pass = 0; pass < 4; pass++) {
+      for (const row of rows) { try { await r316EnsureHero(bins, row.id); } catch (e) { console.error(`[r316] hero backfill row ${row.id} failed:`, e.message); } }
+      // Settled = every play's verdict is recorded and every
+      // proven slate has both renditions on disk.
+      let missing = 0;
+      for (const row of rows) {
+        const r = db.prepare("SELECT hero_url, hero_url_m, enhance_json FROM highlights WHERE id=?").get(row.id);
+        let off = null; try { const e2 = r && r.enhance_json ? JSON.parse(r.enhance_json) : {}; off = e2.r316hero ? Number(e2.r316hero.offset) : null; } catch {}
+        if (off === null || !Number.isFinite(off)) { missing++; continue; }
+        if (off > 0 && (!r315UploadExists315(r.hero_url) || !r315UploadExists315(r.hero_url_m))) missing++;
+      }
+      if (!missing) break;
+      if (pass < 3) await new Promise((res) => setTimeout(res, 5000));
+    }
+    console.log(`[r316] hero backfill complete (${rows.length} approved file plays scanned)`);
+  } catch (e) { console.error("[r316] hero backfill error:", e.message); }
 }
 
 /* ================= Round 195 (2026-11-25): head trim + sub-720 upscale =================
@@ -9521,4 +9721,78 @@ async function r254Repick71() {
     } catch (e) { console.error(`[r254] play ${R254_REPICK.id}: poster auto-clean pass error (poster stands; the r227 stage retries unsettled posters):`, e && e.message); }
   } catch (e) { console.error("[r254] grab phase failed:", e && e.message); }
 }
-server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); });
+/* ================= Round 316 (2026-12-04): the play-75 poster re-pick (17.5 → 20.0) =================
+   WHY: Emil, reviewing play 75's surfaces (2026-12-04): the
+   poster sits at 17.5s; the frame he picked — Kameron
+   running to first as the run scores on the walk-off hit —
+   is at 20.0s. poster_time is not a column: the payload
+   resolves it from enhance_json (the Round 209 chosenTime
+   first, then the Round 227 r227time record), and deploys
+   ship code only, so the re-pick rides a boot migration in
+   the Round 241 / 254 shape. Play 75's operative record
+   today is r227time {t:17.5, origin:"repick-r240"} (its
+   r209 verdict is kept-flat, chosenTime null), so the
+   migration moves whichever record is operative — and ONLY
+   when the effective time is exactly 17.5, which makes it
+   idempotent across boots and blind to every other play.
+   Phase 1 (the records) is synchronous, so the Round 227
+   re-pick gate (8s) always sees the recorded time and
+   never re-picks this poster; phase 2 re-grabs the frame
+   through the standard poster path (r124MakePoster at the
+   new time, from the rendition the other re-picks use,
+   plus the Round 227 detect+clean), reverting the records
+   if the grab fails. The new poster file's mtime moves the
+   Round 232 ?v= token, and the Round 315 variants refresh
+   off the new mtime on their next ensure. */
+const R316_PLAY75_OLD = 17.5, R316_PLAY75_NEW = 20.0;
+function r316EffectivePosterTime316(ej) {
+  const ct = ej && ej.r209 ? Number(ej.r209.chosenTime) : NaN;
+  if (Number.isFinite(ct) && ct > 0) return { t: ct, slot: "r209" };
+  const t227 = ej && ej.r227time ? Number(ej.r227time.t) : NaN;
+  if (Number.isFinite(t227) && t227 > 0) return { t: t227, slot: "r227time" };
+  return { t: null, slot: null };
+}
+async function r316Repick75() {
+  // Phase 1 — records (synchronous; see the banner above).
+  let phase = null;
+  try {
+    const row = db.prepare("SELECT enhance_json FROM highlights WHERE id=75").get();
+    if (!row) return;
+    let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+    const eff = r316EffectivePosterTime316(ej);
+    if (eff.t !== R316_PLAY75_OLD || !eff.slot) return; // not standing at 17.5 — nothing to do, this boot or any other
+    phase = { slot: eff.slot, prev: JSON.parse(JSON.stringify(ej[eff.slot])) };
+    if (eff.slot === "r209") ej.r209.chosenTime = R316_PLAY75_NEW;
+    else ej.r227time = { ...(ej.r227time || {}), t: R316_PLAY75_NEW, origin: "repick-r316", prevOrigin: (ej.r227time && ej.r227time.origin) || null, at: new Date().toISOString() };
+    db.prepare("UPDATE highlights SET enhance_json=? WHERE id=75").run(JSON.stringify(ej));
+    console.log(`[r316] play 75 poster re-pick: ${eff.slot} ${R316_PLAY75_OLD} → ${R316_PLAY75_NEW} (repick-r316)`);
+  } catch (e) { console.error("[r316] play 75 poster record failed (poster unchanged):", e.message); return; }
+  if (!phase) return;
+  // Phase 2 — re-grab + clean; the records revert on failure.
+  try {
+    const bins = await r124ResolveBins();
+    if (!bins) throw new Error("ffmpeg unavailable");
+    const row = db.prepare("SELECT media_url, stream_url, enhance_json FROM highlights WHERE id=75").get();
+    let ejNow = {}; try { ejNow = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+    if (r316EffectivePosterTime316(ejNow).t !== R316_PLAY75_NEW) throw new Error("poster time record moved before the re-grab");
+    const srcName = path.basename(row.stream_url || row.media_url || "");
+    const videoAbs = path.join(UPLOAD_DIR, srcName);
+    const posterAbs = path.join(UPLOAD_DIR, "poster-75.jpg");
+    if (!srcName || !fs.existsSync(videoAbs)) throw new Error("play 75 video file missing");
+    const grab = await r124MakePoster(bins, videoAbs, posterAbs, R316_PLAY75_NEW);
+    if (!grab) throw new Error("poster grab failed");
+    const verdict = await r227ProcessPoster227(bins, 75, ejNow, { force: true });
+    db.prepare("UPDATE highlights SET enhance_json=? WHERE id=75").run(JSON.stringify(ejNow));
+    console.log(`[r316] play 75 poster re-grabbed at ${R316_PLAY75_NEW}s (${verdict})`);
+  } catch (e) {
+    try {
+      const row = db.prepare("SELECT enhance_json FROM highlights WHERE id=75").get();
+      let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+      if (phase.slot === "r209") ej.r209 = phase.prev; else ej.r227time = phase.prev;
+      db.prepare("UPDATE highlights SET enhance_json=? WHERE id=75").run(JSON.stringify(ej));
+    } catch {}
+    console.error("[r316] play 75 poster re-grab failed — time records reverted to 17.5:", e.message);
+  }
+}
+
+server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
