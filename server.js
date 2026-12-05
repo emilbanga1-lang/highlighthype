@@ -1072,6 +1072,26 @@ try { db.exec("ALTER TABLE highlights ADD COLUMN reel_source TEXT DEFAULT ''"); 
    and there is deliberately NO picker: the field rides along
    empty ('' everywhere) until a real library lands. */
 try { db.exec("ALTER TABLE highlights ADD COLUMN music_track TEXT DEFAULT ''"); } catch {}
+/* Round 319 (2026-12-04): "Upload a Hype" template cuts — the
+   family's cut request + render state ride the play row itself
+   (the reel_source pattern): what they asked for (template,
+   marked moment in seconds into the source clip, beat id,
+   stakes line, My First title, full-clip flag), where the
+   render stands (cut_status: '' none / 'queued' / 'rendering'
+   / 'ready' / 'failed'), and the finished file (cut_url, an
+   /uploads/ path with a cache-busting version query). The
+   render itself lives in the Round 319 section by the request
+   handler; a cut is requested at upload or from My Plays and
+   only ever RENDERS once the play is approved. */
+try { db.exec("ALTER TABLE highlights ADD COLUMN cut_status TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN cut_template TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN cut_moment REAL"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN cut_beat TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN cut_stakes TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN cut_first_title TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN cut_full INTEGER DEFAULT 0"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN cut_url TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN cut_requested_at TEXT DEFAULT ''"); } catch {}
 // A contest play is prize-eligible when the owner can actually reach a
 // parent/guardian: a guardian email on file, OR a guardian mobile WITH
 // text consent. No reachable guardian = not prize-eligible.
@@ -3029,6 +3049,15 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     // exists yet; see the music_track migration note). Public
     // and safe: it is a track title, never guardian data.
     musicTrack: row.music_track || "",
+    // Round 319: the template cut's public state — the status
+    // and (once ready) the file itself, for APPROVED plays
+    // only: the play detail renders the finished cut with its
+    // download/share actions from these two fields. The
+    // request's settings stay in the guardian's own lookup
+    // payload (below), never here.
+    cut_status: row.status === "approved" ? (row.cut_status || "") : "",
+    cut_template: row.status === "approved" ? (row.cut_template || "") : "",
+    cut_url: row.status === "approved" && row.cut_status === "ready" ? (row.cut_url || "") : "",
     // Round 192: the streaming rendition URL for in-page
     // playback ('' when the play has none — clients fall back
     // to media_url). The HH_NO_STREAM192=1 kill switch serves
@@ -7160,6 +7189,365 @@ function storageIsFull() {
   } catch { return false; }
 }
 
+/* ================= Round 319 (2026-12-04): "Upload a Hype" template cuts =================
+   Emil's design (spec: upload-a-hype-templates-spec-2026-12-04.md):
+   the upload flow gains Pick a style → Mark the big moment →
+   Preview → Submit; the cut renders ASYNC, only once the play is
+   APPROVED, from reusable template settings on the existing
+   ffmpeg pipeline (the r124 bins + the r138 serializer), and
+   lands on the play detail + in My Plays as a download/share
+   artifact. HighlightHype never posts it anywhere.
+
+   TEMPLATES (the parameter table is CUT319_TEMPLATES):
+   - clutch: a window anchored on the marked moment (5s of
+     buildup, the decisive move, 11s of reaction), the stakes
+     line over the opening action (gone before the decisive
+     move), the beat's drop ON the moment, and the
+     music ducked at the moment + through the reaction — the
+     play's real sound wins (Emil's signature rule).
+   - runitback: the full play at normal speed, then the
+     decisive seconds once more at half speed (play sound
+     ducked hard in the replay; the music carries it).
+   - myfirst: a title card ("MY FIRST HOME RUN"), then a
+     tail-weighted window that ends on the reaction.
+   Every cut is 720×1280 portrait (a centered 9:16 crop of the
+   display frame — the r318 hero crop's crop-then-scale shape,
+   generalized; the hero's pan keyframes are play-75 art, not a
+   template parameter) and ends with the ~1.2s end card in the
+   approved reference cut's form (HIGHLIGHTHYPE in gold, the
+   athlete's public name, the play title, the site URL — laid
+   out like the reference; the letterforms are the Round 165
+   embedded bitmap type, because the production ffmpeg-static
+   build has no drawtext — see r319StakesPng319's note).
+   "Keep Original sound" = no beat in the mix. "Use full clip"
+   = no trim (template styling over the whole clip).
+
+   MUSIC: beats are a server-side registry — a directory
+   (HH_BEATS_DIR319, else DATA_DIR/beats) holding the audio
+   files plus beats.json: [{ id, name, file, drop }] where
+   `drop` is the beat's drop point in seconds. Only beats whose
+   file exists are offered or accepted; with none present the
+   picker is Original sound only and every code path is the
+   same when the commissioned beats land.
+
+   LIFECYCLE: a request is stored on the play row at upload
+   (fields ride the form; absent fields = no request, exactly
+   the pre-319 behavior) or via POST /api/highlights/:id/cut
+   from My Plays (guardian email-hash auth, the reel rule).
+   cut_status walks queued → rendering → ready / failed. The
+   render starts only from r319MaybeStartCut, which refuses
+   anything not APPROVED, any sample, and any non-file play —
+   so a pending play's cut cannot exist, and approving a play
+   (owner status route, the email moderation link, or the
+   trusted fast lane) is what releases a queued one. A boot
+   scan re-queues anything a restart stranded. HH_NO_CUT319=1
+   stands the whole feature down (requests still store; no
+   render starts, the cut endpoint refuses). */
+const CUT319_TEMPLATES = {
+  clutch: { pre: 5, post: 11, stakesSec: 1.9, duckTo: 0.16, musicBase: 0.85, duckDelay: 0.3 },
+  runitback: { replayPre: 2.5, replayPost: 3.5, slowFactor: 2, replayPlayVol: 0.12, duckTo: 0.25, musicBase: 0.9 },
+  myfirst: { titleSec: 1.6, pre: 4, post: 12, duckTo: 0.16, musicBase: 0.85, duckDelay: 0.3 },
+};
+const CUT319_END_CARD_SEC = 1.2;
+const r319BeatsDir = () => process.env.HH_BEATS_DIR319 || path.join(DATA_DIR, "beats");
+function r319Beats() {
+  try {
+    const arr = JSON.parse(fs.readFileSync(path.join(r319BeatsDir(), "beats.json"), "utf8"));
+    if (!Array.isArray(arr)) return [];
+    const out = [];
+    for (const b of arr) {
+      if (!b || !b.id || !b.file) continue;
+      const file = path.basename(String(b.file));
+      if (!fs.existsSync(path.join(r319BeatsDir(), file))) continue;
+      out.push({ id: String(b.id), name: String(b.name || b.id), file, drop: Math.max(0, Number(b.drop) || 0) });
+    }
+    return out;
+  } catch { return []; }
+}
+/* Cut text (stakes lines, card titles) is drawn from a textfile,
+   never interpolated into a filter string; the sanitizer still
+   strips the characters drawtext would expand (% and friends)
+   plus anything non-printable, and caps the length. */
+function r319CutText(s, max) {
+  return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f%\\'"]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+/* The shared request validator for the upload fields and the
+   My Plays endpoint: returns the normalized request, or null
+   when no valid template was named (the caller decides whether
+   null means "no request" — upload — or a 400 — the endpoint).
+   A beat id that is not in the live registry degrades to
+   Original sound rather than failing the request. */
+function r319SanitizeCutRequest(f) {
+  const tpl = String((f && f.template) || "").trim().toLowerCase();
+  if (!CUT319_TEMPLATES[tpl]) return null;
+  let moment = f && f.moment !== "" && f.moment != null ? Number(f.moment) : NaN;
+  if (!Number.isFinite(moment) || moment < 0) moment = null;
+  if (moment != null) moment = Math.min(moment, 7200);
+  const beatId = String((f && f.beat) || "").trim();
+  const beat = beatId && r319Beats().some((b) => b.id === beatId) ? beatId : "";
+  return {
+    template: tpl,
+    moment,
+    beat,
+    stakes: r319CutText(f && f.stakes, 90),
+    firstTitle: r319CutText(f && f.firstTitle, 60),
+    full: f && (f.fullClip === 1 || f.fullClip === "1" || f.fullClip === true || f.fullClip === "on") ? 1 : 0,
+  };
+}
+function r319StoreCutRequest(id, cut) {
+  db.prepare("UPDATE highlights SET cut_status='queued', cut_template=?, cut_moment=?, cut_beat=?, cut_stakes=?, cut_first_title=?, cut_full=?, cut_url='', cut_requested_at=datetime('now') WHERE id=?")
+    .run(cut.template, cut.moment, cut.beat, cut.stakes, cut.firstTitle, cut.full, id);
+}
+const r319CutEligible = (row) => !!row && row.status === "approved" && !row.is_sample
+  && row.media_kind === "file" && String(row.mime || "").startsWith("video/")
+  && String(row.media_url || "").startsWith("/uploads/");
+/* The edit plan for a stored request: every number the render
+   (and the client's preview) needs, derived from the source
+   duration and the marked moment (default: 40% in, when the
+   family skipped the marking step). */
+function r319Plan(row, duration) {
+  const D = Math.max(0.2, duration || 0);
+  let M = row.cut_moment != null ? Number(row.cut_moment) : NaN;
+  if (!Number.isFinite(M) || M < 0) M = D * 0.4;
+  M = Math.min(M, Math.max(0, D - 0.05));
+  const tpl = CUT319_TEMPLATES[row.cut_template] ? row.cut_template : "clutch";
+  const P = CUT319_TEMPLATES[tpl];
+  const plan = { template: tpl, moment: M, duration: D, titleSec: 0, winStart: 0, winEnd: D, replayStart: 0, replayEnd: 0 };
+  if (tpl === "runitback") {
+    plan.replayStart = Math.max(0, M - P.replayPre);
+    plan.replayEnd = Math.min(D, M + P.replayPost);
+    if (plan.replayEnd - plan.replayStart < 2) { plan.replayStart = Math.max(0, M - 1); plan.replayEnd = Math.min(D, plan.replayStart + 2); }
+    plan.contentSec = D + (plan.replayEnd - plan.replayStart) * P.slowFactor;
+    plan.momentInContent = M;
+    return plan;
+  }
+  if (row.cut_full) { plan.winStart = 0; plan.winEnd = D; }
+  else if (tpl === "myfirst") {
+    let S = Math.max(0, M - P.pre), E = Math.min(D, M + P.post);
+    if (E - S < 16) { S = Math.max(0, S - (16 - (E - S))); E = Math.min(D, E + (16 - (E - S))); }
+    plan.winStart = S; plan.winEnd = E; plan.titleSec = P.titleSec;
+  } else {
+    let S = Math.max(0, M - P.pre), E = Math.min(D, M + P.post);
+    if (E - S < 16) { E = Math.min(D, E + (16 - (E - S))); S = Math.max(0, S - (16 - (E - S))); }
+    plan.winStart = S; plan.winEnd = E;
+  }
+  plan.contentSec = plan.titleSec + (plan.winEnd - plan.winStart);
+  plan.momentInContent = plan.titleSec + (M - plan.winStart);
+  return plan;
+}
+/* The centered 9:16 crop + scale, in display space (ffmpeg
+   autorotates on decode; r124VideoInfo's disp dims are the
+   frame the filters see). Same crop-then-scale shape as the
+   r318 hero crop. */
+function r319CropScaleVf(info) {
+  const W = info.dispWidth || info.width || 0, H = info.dispHeight || info.height || 0;
+  if (!(W > 0 && H > 0)) return "scale=720:1280,setsar=1,fps=30,format=yuv420p";
+  const target = 9 / 16;
+  let cw, ch, cx, cy;
+  if (W / H > target) { ch = H; cw = Math.max(2, Math.round(H * target)); cx = Math.floor((W - cw) / 2); cy = 0; }
+  else { cw = W; ch = Math.max(2, Math.round(W / target)); if (ch > H) ch = H; cx = 0; cy = Math.floor((H - ch) / 2); }
+  return `crop=${cw}:${ch}:${cx}:${cy},scale=720:1280,setsar=1,fps=30,format=yuv420p`;
+}
+const r319Fnum = (n) => String(Math.round(Number(n) * 1000) / 1000);
+/* The cut's text (stakes line, title card, end card) renders
+   to PNG with the Round 165 embedded bitmap renderer — the
+   production ffmpeg (ffmpeg-static, the first binary the
+   r124 resolution finds) has NO drawtext filter (verified
+   against the shipped binary in this round), which is the
+   same reason the reels render their stings this way: the
+   type is identical on every machine the app runs on. The
+   cards composite over a black lavfi source, reel-style. */
+function r319StakesPng319(text) {
+  const W = 720, H = 1280;
+  let px = 92;
+  while (px > 30 && r165MeasureText(text, px) > 630) px -= 4;
+  const tw = r165MeasureText(text, px);
+  const baselineY = 250;
+  const buf = Buffer.alloc(W * H * 4);
+  const x0 = Math.max(0, Math.round(W / 2 - tw / 2 - 26)), x1 = Math.min(W - 1, Math.round(W / 2 + tw / 2 + 26));
+  const y0 = Math.max(0, Math.round(baselineY - px * 1.02)), y1 = Math.min(H - 1, Math.round(baselineY + px * 0.38));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = (y * W + x) * 4; buf[i + 3] = 140; }
+  r165DrawLine(buf, W, H, text, W / 2, baselineY, px, R165_WHITE);
+  return r165EncodePng(buf, W, H);
+}
+function r319EndCardPng319(row) {
+  /* The wordmark must fit whole: the wrap helper ellipsizes a
+     lone over-wide word rather than failing, so the brand size
+     is fitted by measurement here, not left to the stack. */
+  let brandPx319 = 104;
+  while (brandPx319 > 40 && r165MeasureText("HIGHLIGHTHYPE", brandPx319) > 660) brandPx319 -= 4;
+  const items = [
+    { text: "HIGHLIGHTHYPE", px: brandPx319, rgb: R165_GOLD, maxLines: 1, gap: 34 },
+    { text: r165SanitizeText(athleteDisplayName(row.player_name || "") || row.player_name || "", 40), px: 48, rgb: R165_WHITE, maxLines: 1, gap: 20 },
+    { text: r165SanitizeText(row.title || "", 90), px: 36, rgb: R165_SOFT, maxLines: 2, gap: 24 },
+    { text: "highlighthype.com", px: 38, rgb: [191, 191, 191], maxLines: 1, gap: 0 },
+  ].filter((it) => it.text);
+  const lines = r165FitLines(items, 660, 560, 940) || r165FitLines([items[0]], 660, 560, 940) || [];
+  return r165CardPng(720, 1280, lines);
+}
+function r319TitleCardPng319(text) {
+  const items = [{ text: r165SanitizeText(text, 60).toUpperCase(), px: 96, rgb: R165_WHITE, maxLines: 3, gap: 0 }];
+  const lines = r165FitLines(items, 640, 620, 1020) || [];
+  return r165CardPng(720, 1280, lines);
+}
+async function r319BuildCutNow(bins, row, srcAbs, outAbs, workDir) {
+  const probe = await r124Probe(bins, srcAbs);
+  const info = r124VideoInfo(probe);
+  if (!info || !(info.duration > 0)) throw new Error("the play's video couldn't be read well enough to cut");
+  const hasAudio = (probe.streams || []).some((s) => s.codec_type === "audio");
+  const plan = r319Plan(row, info.duration);
+  const P = CUT319_TEMPLATES[plan.template];
+  const cropVf = r319CropScaleVf(info);
+  const beat = row.cut_beat ? r319Beats().find((b) => b.id === row.cut_beat) : null;
+  fs.mkdirSync(workDir, { recursive: true });
+  const stakesText = r319CutText((row.cut_stakes || "").trim()
+    || (row.story_consent ? String(row.story || "").split(/\n/)[0] : "")
+    || row.title || "", 42).toUpperCase();
+  const firstTitleText = (row.cut_first_title || "").trim()
+    || `MY FIRST ${(row.play_type || "MOMENT").toUpperCase()}`;
+  /* PNG text layers (see the note above) + the input table.
+     Indices: 0 = source, then the beat, then whichever PNG
+     layers this template needs, then the black card source
+     and the silence source. */
+  const inputs = [{ kind: "file", src: srcAbs }];
+  const idx = {};
+  if (beat) { idx.beat = inputs.length; inputs.push({ kind: "beat", src: path.join(r319BeatsDir(), beat.file) }); }
+  if (plan.template === "clutch" && stakesText) {
+    const f = path.join(workDir, "stakes.png"); fs.writeFileSync(f, r319StakesPng319(stakesText));
+    idx.stakes = inputs.length; inputs.push({ kind: "loop", src: f });
+  }
+  if (plan.template === "myfirst") {
+    const f = path.join(workDir, "title.png"); fs.writeFileSync(f, r319TitleCardPng319(firstTitleText));
+    idx.title = inputs.length; inputs.push({ kind: "loop", src: f });
+  }
+  { const f = path.join(workDir, "endcard.png"); fs.writeFileSync(f, r319EndCardPng319(row));
+    idx.end = inputs.length; inputs.push({ kind: "loop", src: f }); }
+  idx.card = inputs.length; inputs.push({ kind: "lavfi", src: "color=c=black:s=720x1280:r=30" });
+  idx.sil = inputs.length; inputs.push({ kind: "lavfi", src: "anullsrc=r=48000:cl=stereo" });
+  const fc = [];
+  const S = plan.winStart, E = plan.winEnd;
+  /* ---- video: content ---- */
+  if (plan.template === "runitback") {
+    fc.push(`[0:v]${cropVf}[vm319]`);
+    fc.push(`[0:v]trim=start=${r319Fnum(plan.replayStart)}:end=${r319Fnum(plan.replayEnd)},setpts=${P.slowFactor}*(PTS-STARTPTS),${cropVf}[vr319]`);
+    fc.push(`[vm319][vr319]concat=n=2:v=1:a=0[cv319]`);
+  } else {
+    fc.push(`[0:v]trim=start=${r319Fnum(S)}:end=${r319Fnum(E)},setpts=PTS-STARTPTS,${cropVf}[vw319]`);
+    if (plan.template === "clutch") {
+      if (idx.stakes != null) fc.push(`[vw319][${idx.stakes}:v]overlay=0:0:shortest=1:enable='between(t,0,${P.stakesSec})'[cv319]`);
+      else fc.push(`[vw319]null[cv319]`);
+    } else { /* myfirst: the title card leads */
+      fc.push(`[${idx.card}:v]split=2[bgA319][bgB319]`);
+      fc.push(`[bgA319]trim=0:${P.titleSec},setpts=PTS-STARTPTS,format=yuv420p[bgAt319]`);
+      fc.push(`[bgAt319][${idx.title}:v]overlay=0:0:shortest=1,setsar=1,format=yuv420p,fps=30[tv319]`);
+      fc.push(`[tv319][vw319]concat=n=2:v=1:a=0[cv319]`);
+    }
+  }
+  /* ---- video: end card ---- */
+  const cardSrc = plan.template === "myfirst" ? "bgB319" : `${idx.card}:v`;
+  fc.push(`[${cardSrc}]trim=0:${CUT319_END_CARD_SEC},setpts=PTS-STARTPTS,format=yuv420p[ebg319]`);
+  fc.push(`[ebg319][${idx.end}:v]overlay=0:0:shortest=1,setsar=1,format=yuv420p,fps=30[ev319]`);
+  fc.push(`[cv319][ev319]concat=n=2:v=1:a=0[outv319]`);
+  /* ---- audio: the play's own sound is the foreground ---- */
+  const aFmt = ",aresample=48000";
+  if (plan.template === "runitback") {
+    if (hasAudio) {
+      fc.push(`[0:a]atrim=start=0:end=${r319Fnum(plan.duration)},asetpts=PTS-STARTPTS${aFmt}[pa319]`);
+      fc.push(`[0:a]atrim=start=${r319Fnum(plan.replayStart)}:end=${r319Fnum(plan.replayEnd)},atempo=0.5,asetpts=PTS-STARTPTS,volume=${P.replayPlayVol}${aFmt}[pr319]`);
+      fc.push(`[pa319][pr319]concat=n=2:v=0:a=1[playa319]`);
+    } else fc.push(`[${idx.sil}:a]atrim=0:${r319Fnum(plan.contentSec)},asetpts=PTS-STARTPTS[playa319]`);
+  } else if (hasAudio) {
+    fc.push(`[0:a]atrim=start=${r319Fnum(S)}:end=${r319Fnum(E)},asetpts=PTS-STARTPTS${aFmt}[paw319]`);
+    if (plan.titleSec) fc.push(`[${idx.sil}:a]atrim=0:${plan.titleSec},asetpts=PTS-STARTPTS[sil319]`, `[sil319][paw319]concat=n=2:v=0:a=1[playa319]`);
+    else fc.push(`[paw319]anull[playa319]`);
+  } else fc.push(`[${idx.sil}:a]atrim=0:${r319Fnum(plan.contentSec)},asetpts=PTS-STARTPTS[playa319]`);
+  /* ---- audio: the beat, dropped on the moment, ducked under
+     the play (the signature rule). The drop transient rings at
+     full level for duckDelay, then the music sits under the
+     moment + the reaction. Run It Back ducks only across the
+     decisive seconds of the main pass — the replay is where
+     the music carries. ---- */
+  let contentAudio = "[playa319]";
+  if (beat) {
+    const shift = beat.drop - plan.momentInContent;
+    const pre = shift >= 0 ? `atrim=start=${r319Fnum(shift)},asetpts=PTS-STARTPTS` : `atrim=start=0,asetpts=PTS-STARTPTS,adelay=${Math.round(-shift * 1000)}|${Math.round(-shift * 1000)}`;
+    const duck = plan.template === "runitback"
+      ? `if(between(t,${r319Fnum(plan.moment - 0.2)},${r319Fnum(plan.moment + 0.8)}),${P.duckTo},${P.musicBase})`
+      : `if(gte(t,${r319Fnum(plan.momentInContent + P.duckDelay)}),${P.duckTo},${P.musicBase})`;
+    fc.push(`[${idx.beat}:a]${pre},volume='${duck}':eval=frame,atrim=0:${r319Fnum(plan.contentSec)},asetpts=PTS-STARTPTS${aFmt}[beat319]`);
+    fc.push(`[playa319][beat319]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[ca319]`);
+    contentAudio = "[ca319]";
+  }
+  fc.push(`[${idx.sil}:a]atrim=0:${CUT319_END_CARD_SEC},asetpts=PTS-STARTPTS[cardsil319]`);
+  fc.push(`${contentAudio}[cardsil319]concat=n=2:v=0:a=1[outa319]`);
+  const args = ["-y"];
+  for (const inp of inputs) {
+    if (inp.kind === "beat") args.push("-stream_loop", "-1", "-i", inp.src);
+    else if (inp.kind === "loop") args.push("-loop", "1", "-framerate", "30", "-i", inp.src);
+    else if (inp.kind === "lavfi") args.push("-f", "lavfi", "-i", inp.src);
+    else args.push("-i", inp.src);
+  }
+  args.push("-filter_complex", fc.join(";"),
+    "-map", "[outv319]", "-map", "[outa319]",
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23", "-preset", "veryfast", "-threads", "2",
+    "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-ar", "48000", "-movflags", "+faststart", outAbs);
+  const { err, stderr } = await r124Run(bins.ffmpeg, args, 300000);
+  if (err) throw new Error("cut render failed: " + String(stderr || err.message).slice(-300));
+  const outProbe = await r124Probe(bins, outAbs);
+  const outInfo = r124VideoInfo(outProbe);
+  if (!outInfo || !(outInfo.duration > 0)) throw new Error("cut render produced an unreadable file");
+  return { plan, duration: outInfo.duration };
+}
+const r319InFlight = new Map();
+function r319StartCut(id) {
+  if (process.env.HH_NO_CUT319 === "1") return;
+  if (r319InFlight.has(id)) return;
+  const job = (async () => {
+    try {
+      const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
+      if (!r319CutEligible(row) || row.cut_status !== "queued") return;
+      db.prepare("UPDATE highlights SET cut_status='rendering' WHERE id=?").run(id);
+      const bins = await r124ResolveBins();
+      if (!bins) throw new Error("ffmpeg unavailable");
+      const srcAbs = path.join(UPLOAD_DIR, path.basename(row.media_url));
+      if (!fs.existsSync(srcAbs)) throw new Error("the play's video file can't be found");
+      const outName = `cut-${id}.mp4`;
+      const tmpAbs = path.join(UPLOAD_DIR, `cut-${id}-${Date.now()}.tmp.mp4`);
+      const workDir = path.join(DATA_DIR, "cuts-tmp", String(id));
+      try {
+        await r138SerializeFfmpeg(() => r319BuildCutNow(bins, row, srcAbs, tmpAbs, workDir));
+        fs.renameSync(tmpAbs, path.join(UPLOAD_DIR, outName));
+        db.prepare("UPDATE highlights SET cut_status='ready', cut_url=? WHERE id=?")
+          .run(`/uploads/${outName}?v=${Date.now()}`, id);
+      } finally {
+        try { fs.rmSync(tmpAbs, { force: true }); } catch {}
+        try { fs.rmSync(workDir, { recursive: true, force: true }); } catch {}
+      }
+    } catch (e) {
+      console.error(`[r319] cut render for play ${id} failed:`, e.message);
+      try { db.prepare("UPDATE highlights SET cut_status='failed' WHERE id=? AND cut_status IN ('queued','rendering')").run(id); } catch {}
+    }
+  })();
+  r319InFlight.set(id, job);
+  job.finally(() => { if (r319InFlight.get(id) === job) r319InFlight.delete(id); });
+}
+/* The one gate every approval path calls: a queued cut starts
+   exactly when its play is approved + eligible, and never
+   before (see the lifecycle note above). */
+function r319MaybeStartCut(id) {
+  const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(Number(id));
+  if (row && row.cut_status === "queued" && r319CutEligible(row)) r319StartCut(row.id);
+}
+/* Boot scan: a restart strands 'rendering' rows (the process
+   died mid-encode) and can strand 'queued' ones whose approval
+   raced the shutdown — reset and re-drive the eligible ones. */
+function r319BootScan319() {
+  try {
+    db.prepare("UPDATE highlights SET cut_status='queued' WHERE cut_status='rendering'").run();
+    for (const r of db.prepare("SELECT id FROM highlights WHERE cut_status='queued'").all()) r319MaybeStartCut(r.id);
+  } catch (e) { console.error("[r319] boot scan failed:", e.message); }
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://localhost");
@@ -7591,6 +7979,23 @@ const server = http.createServer(async (req, res) => {
           // crown_claims registry read the public payload
           // makes (crownClaimed287).
           crownClaimed: crownClaimed287(r.id),
+          // Round 319: the guardian's own template-cut state —
+          // the door ("Make a template cut") renders for an
+          // approved, non-sample video play (canCut mirrors the
+          // cut endpoint's own eligibility), and the stored
+          // request rides along so the editor opens on the
+          // family's last settings, not on defaults.
+          canCut: r319CutEligible(r),
+          cut: {
+            status: r.cut_status || "",
+            template: r.cut_template || "",
+            moment: r.cut_moment != null ? Number(r.cut_moment) : null,
+            beat: r.cut_beat || "",
+            stakes: r.cut_stakes || "",
+            firstTitle: r.cut_first_title || "",
+            full: !!r.cut_full,
+            url: r.cut_status === "ready" ? (r.cut_url || "") : "",
+          },
           created_at: r.created_at,
         }));
       }
@@ -7716,6 +8121,49 @@ const server = http.createServer(async (req, res) => {
     }
 
     // ---- Round 165: Hype Reel download (guardian-only) ----
+    // GET /api/cuts/beats — the live beat registry for the cut
+    // pickers (upload + My Plays): id + display name + drop
+    // point for every beat whose file exists server-side. With
+    // no beats landed yet this is an empty list and the pickers
+    // offer Original sound only (Round 319).
+    if (p === "/api/cuts/beats" && req.method === "GET") {
+      return sendJson(res, 200, { ok: true, beats: r319Beats().map((b) => ({ id: b.id, name: b.name, drop: b.drop })) });
+    }
+
+    // POST /api/highlights/:id/cut { email, template, moment,
+    // beat, stakes, firstTitle, fullClip } — the My Plays
+    // "Make a template cut" door (Round 319). Authorization is
+    // the reel rule verbatim: the email hashes to THIS play's
+    // notify_email_hash or nothing happens. Only an APPROVED,
+    // non-sample play with a local video file can be cut (the
+    // same eligibility the render gate enforces); the request
+    // stores on the play row and the render starts at once —
+    // re-cutting replaces the previous cut when the new render
+    // lands. A cut never touches contest / vote / battle state.
+    const cutMatch319 = p.match(/^\/api\/highlights\/(\d+)\/cut$/);
+    if (cutMatch319 && req.method === "POST") {
+      if (reelRateLimited(req)) return sendJson(res, 429, { ok: false, message: "Too many cut requests from this connection right now — please try again in a little while." });
+      if (process.env.HH_NO_CUT319 === "1") return sendJson(res, 400, { ok: false, message: "Template cuts are switched off right now." });
+      let cutBody319 = {};
+      try { cutBody319 = JSON.parse((await readBody(req)).toString("utf8") || "{}"); } catch { cutBody319 = {}; }
+      const cutRow319 = db.prepare("SELECT * FROM highlights WHERE id=?").get(Number(cutMatch319[1]));
+      if (!cutRow319) return sendJson(res, 404, { ok: false, message: "Play not found." });
+      const givenCutHash319 = cutBody319.email ? sha(normIdentity(cutBody319.email)) : "";
+      if (!givenCutHash319 || !cutRow319.notify_email_hash || givenCutHash319 !== cutRow319.notify_email_hash)
+        return sendJson(res, 403, { ok: false, message: "That email doesn't match the one used to post this play — try the one you posted with." });
+      if (cutRow319.status !== "approved")
+        return sendJson(res, 400, { ok: false, message: "Only a play that's live on the board can be made into a cut." });
+      if (cutRow319.is_sample)
+        return sendJson(res, 400, { ok: false, message: "Sample plays don't get template cuts." });
+      if (cutRow319.media_kind !== "file" || !String(cutRow319.mime || "").startsWith("video/") || !String(cutRow319.media_url || "").startsWith("/uploads/"))
+        return sendJson(res, 400, { ok: false, message: "This play doesn't have a video file to make a cut from." });
+      const cutReq319 = r319SanitizeCutRequest(cutBody319);
+      if (!cutReq319) return sendJson(res, 400, { ok: false, message: "Pick a cut style first — Clutch, Run It Back, or My First." });
+      r319StoreCutRequest(cutRow319.id, cutReq319);
+      r319MaybeStartCut(cutRow319.id);
+      return sendJson(res, 200, { ok: true, cut_status: "queued" });
+    }
+
     // POST /api/highlights/:id/reel { email } → the branded MP4
     // itself (attachment), generated on first request and then
     // served from the DATA_DIR/reels cache. The authorization
@@ -8116,6 +8564,18 @@ const server = http.createServer(async (req, res) => {
       // category guard is the second wall).
       const category317v = validCategory317(fields.category);
       const contestOptin317 = category317v !== "plays" ? 0 : contestOptin130;
+      // Round 319: the template-cut request rides the same
+      // submit (cutTemplate / cutMoment / cutBeat / cutStakes /
+      // cutFirstTitle / cutFullClip). The browser form always
+      // sends them (its silent default is Clutch + Original
+      // sound); a submission WITHOUT them — every legacy/API
+      // upload — stores no request and behaves exactly as
+      // before. Only a video FILE upload can carry one (a photo
+      // or a link has nothing to cut); the render itself waits
+      // for approval (r319MaybeStartCut is the only starter).
+      const cutReq319 = file && file.filename && (file.ctype || "").startsWith("video/")
+        ? r319SanitizeCutRequest({ template: fields.cutTemplate, moment: fields.cutMoment, beat: fields.cutBeat, stakes: fields.cutStakes, firstTitle: fields.cutFirstTitle, fullClip: fields.cutFullClip })
+        : null;
       // Upload Assist (Round 99): the browser's AI result rides along
       // as an untrusted label (see sanitizeAiField) — display only.
       const aiJson = sanitizeAiField(fields.ai);
@@ -8140,8 +8600,9 @@ const server = http.createServer(async (req, res) => {
       const trusted155 = aiGateBlocksLane155(aiJson) ? null : trustedGuardianFor155(guardianHash155);
       const insertStatus155 = trusted155 ? "approved" : "pending";
       const fastLanedAt155 = trusted155 ? new Date().toISOString().replace("T", " ").slice(0, 19) : null;
-      const info = db.prepare(`INSERT INTO highlights(title,sport,division,play_type,player_name,story,media_kind,media_url,mime,embed_url,host_label,status,review,team,notify_email,notify_email_hash,athlete_id,athlete_tag,athlete_group,jersey,guardian_phone,text_consent,guardian_consent_at,story_consent,story_consent_at,ai_json,contest_optin,media_hash,fast_laned_at,moment_kind,category)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(title, sport, division, fields.playType || "", fields.playerName || "", fields.story || "", media_kind, media_url, mime, embed_url, host_label, insertStatus155, JSON.stringify(review), String(fields.team || "").trim(), notifyEmail155, guardianHash155, athlete.athlete_id, athlete.athlete_tag, athlete.athlete_group, String(fields.jersey || "").trim(), guardianPhone, textConsent, new Date().toISOString(), storyConsent, storyConsent ? new Date().toISOString() : "", aiJson, contestOptin317, mediaHash145, fastLanedAt155, momentKind162v, category317v);
+      const info = db.prepare(`INSERT INTO highlights(title,sport,division,play_type,player_name,story,media_kind,media_url,mime,embed_url,host_label,status,review,team,notify_email,notify_email_hash,athlete_id,athlete_tag,athlete_group,jersey,guardian_phone,text_consent,guardian_consent_at,story_consent,story_consent_at,ai_json,contest_optin,media_hash,fast_laned_at,moment_kind,category,cut_status,cut_template,cut_moment,cut_beat,cut_stakes,cut_first_title,cut_full,cut_requested_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(title, sport, division, fields.playType || "", fields.playerName || "", fields.story || "", media_kind, media_url, mime, embed_url, host_label, insertStatus155, JSON.stringify(review), String(fields.team || "").trim(), notifyEmail155, guardianHash155, athlete.athlete_id, athlete.athlete_tag, athlete.athlete_group, String(fields.jersey || "").trim(), guardianPhone, textConsent, new Date().toISOString(), storyConsent, storyConsent ? new Date().toISOString() : "", aiJson, contestOptin317, mediaHash145, fastLanedAt155, momentKind162v, category317v,
+        cutReq319 ? "queued" : "", cutReq319 ? cutReq319.template : "", cutReq319 ? cutReq319.moment : null, cutReq319 ? cutReq319.beat : "", cutReq319 ? cutReq319.stakes : "", cutReq319 ? cutReq319.firstTitle : "", cutReq319 ? cutReq319.full : 0, cutReq319 ? new Date().toISOString().replace("T", " ").slice(0, 19) : "");
       const newPlayId = Number(info.lastInsertRowid);
       // Round 124: the media pipeline runs BEFORE the response —
       // a converted file and its poster are part of the finished
@@ -8167,6 +8628,10 @@ const server = http.createServer(async (req, res) => {
         if (laneRow155 && laneRow155.notify_email) notifyApproved(laneRow155.title, laneRow155.id, laneRow155.notify_email);
         if (laneRow155) notifyGuardianText(laneRow155, `HighlightHype: good news — your play "${laneRow155.title}" was approved and is now live! See it here: https://highlighthype.com/#play-${laneRow155.id}`);
         if (laneRow155) autoEnterOnApproval130(laneRow155);
+        // Round 319: a fast-laned play is approved at insert —
+        // its queued template cut (if the form carried one)
+        // starts now, the same release the approval paths give.
+        r319MaybeStartCut(newPlayId);
       } else {
         notifyPending(title, sport, newPlayId, review);
         // Round 156: the owners' text alert rides the same
@@ -8919,6 +9384,9 @@ const server = http.createServer(async (req, res) => {
       // the contest (the helper refuses samples — approve_sample
       // lands here with is_sample=1 already set on `after`).
       if (status === "approved" && before.status !== "approved") autoEnterOnApproval130(after);
+      // Round 319: the email-link approval releases a queued
+      // template cut too (the helper re-checks eligibility).
+      if (status === "approved" && before.status !== "approved") r319MaybeStartCut(id);
       const message = action === "approve_sample" ? "Approved as a sample play — this play is now live on the board, marked as a sample." : status === "approved" ? "Approved — this play is now live on the board." : "Declined — this play is hidden and will not appear on the board.";
       return sendHtml(res, 200, moderatePage(after, token, message));
     }
@@ -9599,6 +10067,10 @@ const server = http.createServer(async (req, res) => {
       // so a same-call { sample: true } approval is refused by the
       // helper's sample guard, exactly like the moderate path.
       if (body.status === "approved" && before && before.status !== "approved") autoEnterOnApproval130(db.prepare("SELECT * FROM highlights WHERE id=?").get(Number(statusMatch[1])));
+      // Round 319: approval releases a queued template cut —
+      // this transition is the moment the render becomes legal
+      // (the helper re-checks eligibility, samples included).
+      if (body.status === "approved" && before && before.status !== "approved") r319MaybeStartCut(Number(statusMatch[1]));
       return sendJson(res, 200, { ok: true, status: body.status, isSample: hasSample ? !!body.sample : !!(before && before.is_sample) });
     }
     const delMatch = p.match(/^\/api\/highlights\/(\d+)$/);
@@ -10030,7 +10502,7 @@ async function r254Repick71() {
     if (!got) { console.log(`[r254] play ${R254_REPICK.id}: not found — at-bat re-pick skipped`); return; }
     const { row, ej } = got;
     if (row.status === "trashed" || row.media_kind !== "file" || !row.media_url) { console.log(`[r254] play ${R254_REPICK.id}: not a live file play — at-bat re-pick skipped`); return; }
-    if (ej.r227time && (ej.r227time.origin === "repick-r254" || ej.r227time.origin === "repick-r318")) return; // applied — self-retired (→318: "repick-r318" is this re-pick SUPERSEDED by Round 318's 19.5s pick — retired either way; without it a second boot re-recorded 2.0 and re-grabbed before R318 re-applied)
+    if (ej.r227time && (ej.r227time.origin === "repick-r254" || ej.r227time.origin === "repick-r318" || ej.r227time.origin === "repick-r319")) return; // applied — self-retired (→318: "repick-r318" is this re-pick SUPERSEDED by Round 318's 19.5s pick — retired either way; without it a second boot re-recorded 2.0 and re-grabbed before R318 re-applied) (→319: "repick-r319" is the R318 post-deploy correction SUPERSEDING repick-r318 — retired the same way; without it a second boot re-recorded 2.0 over the corrected 5.0)
     const ct254 = ej.r209 ? Number(ej.r209.chosenTime) : NaN;
     if (Number.isFinite(ct254) && ct254 > 0) { console.log(`[r254] play ${R254_REPICK.id}: a smart pick owns poster_time (r209.chosenTime ${ct254}) — the r227time re-pick could not take effect, skipped`); return; }
     const videoAbs = path.join(UPLOAD_DIR, path.basename(row.media_url));
@@ -10264,4 +10736,81 @@ async function r318RepickPosters318() {
   }
 }
 
-server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
+/* ================= Round 319 (2026-12-05): play 71 poster correction (the R318 post-deploy fix) =================
+   WHY: R318 set play 71's poster_time to 19.5s from the
+   FIXTURE footage (a helmet-up celebration there). The
+   builder flagged at staging that the fixture's play-71
+   footage differs from production's, and post-deploy
+   production verification (2026-12-05) confirmed it: in the
+   production footage 19.5s is a dead frame (a helmet lying
+   at home plate, the catcher walking off). The production
+   stream was scanned by hand: the swing is at ~5s (the
+   batter's follow-through at the plate, catcher/umpire
+   behind — the strongest frame in the clip; the rest is
+   running, fence views and dead time). This correction
+   moves the pick 19.5 → 5.0 in the R318 style, with the
+   guard tightened to the R318 ORIGIN: it applies ONLY
+   while the operative record is exactly R318's (effective
+   time 19.5 in the r227time slot with origin
+   "repick-r318") — a later family, owner or smart (r209)
+   change is never stomped, and a row already corrected
+   (origin "repick-r319") no-ops. SEQUENCING: the pass runs
+   on a 12s timer, not in the listen callback — on a
+   database where R318 itself is only now applying (the
+   pinned fixture), R318's phase-2 grab must settle first;
+   its own guard would (correctly) revert against a record
+   this pass had already moved. On production, where R318
+   applied at its own deploy, the timer is a formality.
+   The grab mirrors R318 phase 2: the outgoing poster is
+   preserved as poster-71-prerepick319.jpg, the frame is
+   re-grabbed through r124MakePoster from the stream
+   rendition and run through the Round 227 detect+clean;
+   a failed grab reverts the record so a frame time never
+   claims a frame the poster does not show. */
+async function r319Repick71Correction319() {
+  const ID = 71, FROM = 19.5, TO = 5.0;
+  let prev = null, recorded = false;
+  try {
+    const row = db.prepare("SELECT enhance_json FROM highlights WHERE id=?").get(ID);
+    if (!row) { console.log(`[r319] play ${ID}: not found — poster correction skipped`); return; }
+    let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+    const eff = r316EffectivePosterTime316(ej);
+    if (eff.slot === "r227time" && ej.r227time && ej.r227time.origin === "repick-r319" && eff.t === TO) return; // already applied — idempotent no-op
+    if (!(eff.slot === "r227time" && ej.r227time && ej.r227time.origin === "repick-r318" && eff.t === FROM)) {
+      console.log(`[r319] play ${ID}: poster record is not R318's (slot ${eff.slot || "none"}, t ${eff.t}, origin ${(ej.r227time && ej.r227time.origin) || "none"}) — correction skipped, never stomped`);
+      return;
+    }
+    prev = JSON.parse(JSON.stringify(ej.r227time));
+    ej.r227time = { ...ej.r227time, t: TO, origin: "repick-r319", prevOrigin: "repick-r318", at: new Date().toISOString() };
+    db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ej), ID);
+    recorded = true;
+    console.log(`[r319] play ${ID} poster correction: r227time ${FROM} → ${TO} (repick-r319, supersedes repick-r318)`);
+  } catch (e) { console.error(`[r319] play ${ID} poster correction record failed (poster unchanged):`, e.message); return; }
+  try {
+    const bins = await r124ResolveBins();
+    if (!bins) throw new Error("ffmpeg unavailable");
+    const row = db.prepare("SELECT media_url, stream_url, enhance_json FROM highlights WHERE id=?").get(ID);
+    let ejNow = {}; try { ejNow = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+    if (r316EffectivePosterTime316(ejNow).t !== TO) throw new Error("poster time record moved before the re-grab");
+    const srcName = path.basename(row.stream_url || row.media_url || "");
+    const videoAbs = path.join(UPLOAD_DIR, srcName);
+    const posterAbs = path.join(UPLOAD_DIR, `poster-${ID}.jpg`);
+    if (!srcName || !fs.existsSync(videoAbs)) throw new Error(`play ${ID} video file missing`);
+    try { if (fs.existsSync(posterAbs)) fs.copyFileSync(posterAbs, path.join(UPLOAD_DIR, `poster-${ID}-prerepick319.jpg`)); } catch (e) { console.error(`[r319] play ${ID}: outgoing poster preservation failed (continuing):`, e.message); }
+    const grab = await r124MakePoster(bins, videoAbs, posterAbs, TO);
+    if (!grab) throw new Error("poster grab failed");
+    const verdict = await r227ProcessPoster227(bins, ID, ejNow, { force: true });
+    db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ejNow), ID);
+    console.log(`[r319] play ${ID} poster re-grabbed at ${TO}s (${verdict})`);
+  } catch (e) {
+    try {
+      const row = db.prepare("SELECT enhance_json FROM highlights WHERE id=?").get(ID);
+      let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+      if (prev) ej.r227time = prev;
+      db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ej), ID);
+    } catch {}
+    console.error(`[r319] play ${ID} poster correction grab failed — time record reverted to ${FROM}:`, e.message);
+  }
+}
+
+server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
