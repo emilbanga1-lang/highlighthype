@@ -54,7 +54,7 @@ const SHOTS = process.env.HH_SHOTS267 || "/tmp/hh-r267-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v260 / styles v248 (Round 267; styles untouched) — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=316"') && home.includes('href="styles.css?v=316"'), "A: asset pins — app.js v260 / styles v248 (Round 267; styles untouched) — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // (1) The gate is gone; the write stays; the plain-landing test still decides.
 assert(!appJs.includes("introSeen265"), "A(1): no introSeen265 remains in app.js — the flag's read side is gone entirely");
 assert(!appJs.includes('hhStorageGet("hhIntroSeen265")'), "A(1): the show decision never reads hhIntroSeen265");
@@ -64,7 +64,7 @@ assert(appJs.includes('hhStorageSet("hhIntroSeen265", "1")') && appJs.includes("
   assert(gate.includes("hhPlainHomeLoad261(path, target)") && !gate.includes("Seen"), "A(1/3): introShouldShow265 decides on the Round 261 plain-landing test alone — no flag consult");
   assert(gate.includes('sp.has("view") || sp.has("hf_order")'), "A(3): explicit targets (a view or an order link) still fail the plain-landing test — deep doors stay intro-free");
 }
-assert(appJs.includes("if (introShouldShow265()) openIntro265();"), "A(3): the gate is still evaluated exactly once, at boot — in-app view changes cannot re-open the intro");
+assert(!appJs.includes("if (introShouldShow265()) openIntro265();"), "A(3): →307 — the boot gate call is GONE: no landing auto-opens the intro (the carousel replaced the film); only the Brand film doors open it");
 // (2) The dismissal doors and the muted start are untouched.
 assert(appJs.includes('addEventListener("ended"') && appJs.includes('getElementById("introSkip265")') && appJs.includes('getElementById("introWatch265")'), "A(2): all three dismissal doors stand — Skip, the film ending, Watch highlights");
 assert(css.includes("body.intro-open265{overflow:hidden}"), "A(2): while the intro is up, the page behind it does not scroll");
@@ -122,7 +122,13 @@ function introSandbox({ seen = false, pathname = "/" } = {}) {
 }
 {
   const { REG, store, body, ov, v } = introSandbox({});
-  assert(ov.hidden === false, "B(a): a first-ever load (no flag) shows the intro");
+  /* →307 (Emil 2026-12-03): R267's every-landing rule is
+     retired — no landing auto-shows the film; the hero
+     carousel replaced it. The door flow keeps the
+     B(1)/B(2) behavior coverage. */
+  assert(ov.hidden === true && v.played === 0, "B(a): →307 — a first-ever load (no flag) does NOT show the intro");
+  REG.get("brandFilmBtn265").listeners.click();
+  assert(ov.hidden === false, "B(a): the Brand film door opens the intro on demand");
   assert(store.get("hhIntroSeen265") === "1", "B(1): the flag is still written the moment the intro shows");
   assert(v.src === "/hero-film.mp4" && v.muted === true && v.played >= 1, "B(2): the film starts on the connection pick, muted, playing");
   assert(body.classList.contains("intro-open265"), "B(2): the scroll lock is on while the intro is up");
@@ -131,7 +137,8 @@ function introSandbox({ seen = false, pathname = "/" } = {}) {
 }
 {
   const { REG, ov } = introSandbox({ seen: true });
-  assert(ov.hidden === false, "B(b): with hhIntroSeen265 ALREADY set, a plain landing STILL shows the intro — the reversal holds at the controller level");
+  assert(ov.hidden === true, "B(b): →307 — with hhIntroSeen265 ALREADY set, a plain landing shows nothing either; arrival is the homepage for every device");
+  REG.get("brandFilmBtn265").listeners.click();
   REG.get("introWatch265").listeners.click();
   assert(ov.hidden === true, "B(d): the Watch highlights button dismisses the intro");
 }
@@ -191,28 +198,43 @@ async function boot(port, dir) {
     });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    assert(true, "C(a): a first-ever load shows the intro");
+    /* →307: a first-ever load shows NO intro — the feed is
+       the arrival. The film opens through its door. */
+    await page.waitForTimeout(1200);
+    const arrA = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
+    assert(arrA === false, "C(a): →307 — a first-ever load does NOT show the intro");
+    await page.evaluate(() => window.openIntro265());
+    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 10000 });
+    assert(true, "C(a): opened on demand, the intro is up");
     const flag = await page.evaluate(() => localStorage.getItem("hhIntroSeen265"));
     assert(flag === "1", "C(1): the flag is written on the live page the moment the intro shows");
     await page.locator("#introSkip265").click();
     await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
     assert(true, "C(c): Skip dismisses the intro");
-    await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
-    await page.waitForSelector("#homeFeedTrack265 .hfeed265-card", { timeout: 30000 });
+    await page.waitForSelector("#homeFeed265:not([hidden])", { state: "attached", timeout: 30000 });
+    /* →309: the strip's cards render attached, not visible —
+       below 1024 its stage stands down (see below).
+       →311: the section itself is display:none on phones
+       now, so this wait is ATTACHED too. */
+    await page.waitForSelector("#homeFeedTrack265 .hfeed265-card", { state: "attached", timeout: 30000 });
     const cardCount = await page.evaluate(() => document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length);
-    assert(cardCount === 7, `C(c): the feed is usable after dismissal — every contest play + the end card render (got ${cardCount})`);
-    // the R266 dot navigation still works under the dismissed intro
-    await page.locator("#homeFeedDots265 .hfeed265-dot").nth(2).click();
-    await page.waitForTimeout(900);
-    const dotOn = await page.evaluate(() => [...document.querySelectorAll("#homeFeedDots265 .hfeed265-dot")].findIndex((d) => d.classList.contains("on")));
-    assert(dotOn === 2, "C(c): the feed navigates after dismissal (dot 3 lit via the R266 clickable dots)");
-    // a reload on the same device greets again
+    assert(cardCount === 7, `C(c): the strip still renders after dismissal — every contest play + the end card (got ${cardCount})`);
+    /* →309 SUPERSESSION (Emil, 2026-12-04): the R266 dot
+       navigation check that stood here tested the strip as
+       the phone's top section; the hero carousel holds that
+       place now and the strip's stage + dots stand down.
+       The dots' math stays proven in test-r266 section B;
+       the carousel's phone behavior is test-r309's ground. */
+    const sup267 = await page.evaluate(() => {
+      const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+      return { stage: disp(".hfeed265-stage266"), hero: disp("#homeHero309"), heroSlides: document.querySelectorAll("#hm309Hero .hd306-slide").length, heroFrame: !!document.querySelector("#hm309Hero .hm311-frame") };
+    });
+    assert(sup267.stage === "none" && sup267.hero !== "none" && sup267.heroSlides === 0 && sup267.heroFrame === true, "C(c): →311 — after dismissal the phone homepage's top section is the PERMANENT hero; the strip stands down (stage \"" + sup267.stage + "\", hero \"" + sup267.hero + "\")");
+    // a reload on the same device greets no one (→307)
     await page.reload({ waitUntil: "load" });
-    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    assert(true, "C(b): a reload on the same device shows the intro AGAIN — every visit greets");
-    await page.locator("#introSkip265").click();
-    await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
+    await page.waitForTimeout(1500);
+    const reloadIntro = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
+    assert(reloadIntro === false, "C(b): →307 — a reload on the same device does NOT show the intro; no visit greets anymore");
     await ctx.close();
     // --- (b)+(d)+(f): flag pre-set before any page script; Watch-highlights dismissal; in-app return ---
     const ctx2 = await browser.newContext({
@@ -221,27 +243,45 @@ async function boot(port, dir) {
     await ctx2.addInitScript(() => { try { localStorage.setItem("hhIntroSeen265", "1"); } catch (e) { /* seeded below instead */ } });
     const p2 = await ctx2.newPage();
     await p2.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await p2.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    assert(true, "C(b): with hhIntroSeen265 pre-set before the page loads, the intro STILL shows");
+    await p2.waitForTimeout(1200);
+    const arrB = await p2.evaluate(() => !document.getElementById("homeIntro265").hidden);
+    assert(arrB === false, "C(b): →307 — with hhIntroSeen265 pre-set before the page loads, the intro still does NOT show; the flag gates nothing");
     const flag2 = await p2.evaluate(() => localStorage.getItem("hhIntroSeen265"));
-    assert(flag2 === "1", "C(b): the pre-set flag is really in place (the show was not a seeding miss)");
+    assert(flag2 === "1", "C(b): the pre-set flag is really in place (the no-show was not a seeding miss)");
+    await p2.evaluate(() => window.openIntro265());
+    await p2.waitForSelector("#homeIntro265:not([hidden])", { timeout: 10000 });
     await p2.waitForTimeout(900);
     await p2.screenshot({ path: path.join(SHOTS, "r267-intro-repeat-visit-phone.png") });
     await p2.locator("#introWatch265").click();
     await p2.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
     assert(true, "C(d): the gold Watch highlights button dismisses the intro");
-    await p2.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
+    await p2.waitForSelector("#homeFeed265:not([hidden])", { state: "attached", timeout: 30000 });
     await p2.waitForTimeout(800);
     await p2.screenshot({ path: path.join(SHOTS, "r267-homepage-after-dismiss-phone.png") });
     // (f) in-app: open a play in Watch, come back home — no intro
-    await p2.locator("#homeFeedTrack265 .hfeed265-card .hfeed265-media").first().click();
+    /* →309: the strip media tap that opened the play here is
+       retired with the strip (see C(c) above).
+       →310 (Emil, 2026-12-04): the arrival swipe page that
+       used to sit under the dismissed intro is REMOVED —
+       this load landed on the homepage itself, so the play
+       is opened from the homepage directly. The door is a
+       More Highlights rail card (.hm230-media →
+       homeOpenPlay232, the homepage's feed door): the →309
+       repair's "#allBoard .tile" never actually ran (r267
+       sat out the R309 battery) and cannot work —
+       #allBoard lives in the deck's hidden All panel, so
+       its tiles are never visible on the homepage. */
+    assert(await p2.evaluate(() => typeof feed189 !== "undefined" && !feed189.open), "C(f): →310 — no arrival feed under the dismissed intro; the homepage is the landing");
+    await p2.locator(".hm230-media").first().click();
     await p2.waitForSelector("#feed189:not([hidden])", { timeout: 20000 });
-    assert(true, "C(f): setup — a feed media tap opens the play in Watch (in-app)");
+    assert(true, "C(f): setup — a board tile tap opens the play in Watch (in-app)");
     await p2.locator("#feedClose189").click();
     await p2.waitForFunction(() => document.getElementById("feed189").hidden, { timeout: 10000 });
     await p2.waitForTimeout(600);
     const introBack = await p2.evaluate(() => !document.getElementById("homeIntro265").hidden);
-    assert(introBack === false, "C(f): returning home in-app does NOT re-open the intro — only arriving at the site greets");
+    assert(introBack === false, "C(f): returning home in-app does NOT re-open the intro — nothing opens it but its Brand film doors");
+    const feedBack = await p2.evaluate(() => typeof feed189 !== "undefined" && feed189.open);
+    assert(feedBack === false, "C(f): →310 — returning home in-app does NOT re-open the feed either; and since Round 310 no fresh load opens it on arrival at all");
     await ctx2.close();
     // --- (e): deep links never show the intro ---
     const ctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: phoneUA });

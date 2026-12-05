@@ -68,7 +68,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins + markers ----
-assert(home.includes('href="styles.css?v=252"') && home.includes('src="app.js?v=280"'), "A: asset pins — app.js v246 / styles v235 (Round 252) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('href="styles.css?v=316"') && home.includes('src="app.js?v=316"'), "A: asset pins — app.js v246 / styles v235 (Round 252) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 assert(css.includes("Round 252") && appJs.includes("Round 252"), "A: the Round 252 markers ship in app.js + styles.css");
 assert(!serverJs.includes("Round 252"), "A: server.js carries no Round 252 code — the rail is client-only");
 
@@ -83,7 +83,7 @@ assert(css.includes(".hm230-grid.hm252-rail[hidden]{display:none}"), "B: the rai
 assert(css.includes(".hm252-endcard{") && css.includes("@media(prefers-reduced-motion:reduce){ .hm230-grid.hm252-rail{scroll-snap-type:x proximity} }"), "B: the end card ships styled, and reduced motion drops the snap to proximity");
 assert(css.includes(":root{--sec-gap:40px}") && css.includes(".home-more230{padding-top:calc(var(--sec-gap) - 4px);padding-bottom:30px}"), "B: the 40px section-gap standard around the section is untouched (R247)");
 const moreRender = appJs.slice(appJs.indexOf("function renderHomeMore230"), appJs.indexOf("function renderHome230()"));
-assert(moreRender.includes(".slice(0, 4)") && moreRender.includes("homeSameAthlete230(x, h)") && moreRender.includes("renderHomeLb230()"), "B: renderHomeMore230's selection stands — athlete-identity filter, the four-tile cap, the leaderboard call");
+assert(moreRender.includes(".slice(0, 3)") && moreRender.includes("homeSameAthlete230(x, h)") && moreRender.includes("renderHomeLb230()"), "B: renderHomeMore230's selection stands — athlete-identity filter, the tile cap (→311: three tiles, Emil's mock — was four), the leaderboard call");
 assert(moreRender.includes('tiles.map(homeMoreTile230).join("") + (tiles.length ? homeMoreAllCard252() : "")'), "B: the end card is appended after the tiles, and only when tiles exist");
 const r252 = appJs.slice(appJs.indexOf("/* ---------------- Round 252"), appJs.indexOf("} catch (e) { /* no DOM in this context — the guard simply stays unwired */ }"));
 assert(r252.includes("homeMoreAllCard252") && r252.includes("See all plays") && r252.includes('href="/?view=all"'), "B: the end card — 'See all plays', riding the board's own /?view=all href as its fallback");
@@ -147,8 +147,8 @@ assert(appJs.includes('if (typeof homeRailBind252 === "function") homeRailBind25
   run("renderHomeMore230()");
   const grid = $id("homeMoreGrid230").innerHTML;
   const tileIds = [...grid.matchAll(/onclick="homeOpenPlay232\((\d+)\)/g)].map((m) => Number(m[1]));
-  assert(JSON.stringify(tileIds) === JSON.stringify([50, 77, 76, 66]), "C: the rail's tiles are the old grid's selection EXACTLY — exclusions by athlete identity (75/78/99 featured, 71/51 battle pair), payload order, capped at 4 (80 cut): " + tileIds.join(","));
-  assert((grid.match(/hm230-tile/g) || []).length === 4 && grid.includes("toggleVote(50, this)"), "C: four tiles, Vote still wired to toggleVote on the card");
+  assert(JSON.stringify(tileIds) === JSON.stringify([50, 77, 76]), "C: the rail's tiles are the old grid's selection EXACTLY — exclusions by athlete identity (75/78/99 featured, 71/51 battle pair), payload order, capped at 3 (→311: three tiles — 66 and 80 cut): " + tileIds.join(","));
+  assert((grid.match(/hm230-tile/g) || []).length === 3 && grid.includes("toggleVote(50, this)"), "C: three tiles (→311), Vote still wired to toggleVote on the card");
   assert(!grid.includes("<video") && grid.includes('<img src="/uploads/poster-50.jpg"'), "C: rail tiles are poster stills — no <video> element ever renders in the rail (R247/R251 load discipline)");
   const endAt = grid.indexOf("hm252-endcard");
   assert(endAt > grid.indexOf("homeOpenPlay232(66)") && grid.includes("See all plays") && grid.includes('onclick="homeMoreAll252(event)"'), "C: the 'See all plays' end card renders AFTER the last tile, wired to homeMoreAll252");

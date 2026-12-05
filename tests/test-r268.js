@@ -102,7 +102,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const md5 = (buf) => crypto.createHash("md5").update(buf).digest("hex");
 
 // ---------- A. statics + file identity ----------
-assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v261 / styles v249 (Round 268) — →269: app.js now v262; styles now v250 (the V7 film + slim intro round; this suite's film assertions were flipped to the V7 assets at ?v=269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →273: pins stand (app.js v263 / styles v252); this suite's film assertions were flipped to the V8.2 assets at ?v=273 — →276: pins stand; film assertions flipped to the R276 delivery at ?v=276 (same picture, cleaned v3 bed) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=316"') && home.includes('href="styles.css?v=316"'), "A: asset pins — app.js v261 / styles v249 (Round 268) — →269: app.js now v262; styles now v250 (the V7 film + slim intro round; this suite's film assertions were flipped to the V7 assets at ?v=269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →273: pins stand (app.js v263 / styles v252); this suite's film assertions were flipped to the V8.2 assets at ?v=273 — →276: pins stand; film assertions flipped to the R276 delivery at ?v=276 (same picture, cleaned v3 bed) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 const FILMS = ["hero-film.mp4", "hero-film-mobile.mp4", "hero-film-lite.mp4", "hero-poster.jpg"];
 for (const f of FILMS) {
   const pub = fs.readFileSync(path.join(ROOT, "public", f));
@@ -192,8 +192,15 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: phoneUA });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    assert(true, "C: the intro shows on arrival (R267 every-visit, against the new film)");
+    /* →307 (Emil 2026-12-03): the film no longer plays on
+       arrival — it opens through its Brand film doors.
+       The delivery assertions below exercise it there. */
+    await page.waitForTimeout(1000);
+    const arr268 = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
+    assert(arr268 === false, "C: →307 — the intro does not show on arrival");
+    await page.evaluate(() => window.openIntro265());
+    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 10000 });
+    assert(true, "C: opened on demand, the intro loads the new film");
     await page.waitForFunction(() => { const v = document.getElementById("introVideo265"); return v && v.readyState >= 2 && v.duration > 0; }, { timeout: 30000 });
     const pv = await page.evaluate(() => {
       const v = document.getElementById("introVideo265");
@@ -206,22 +213,23 @@ try {
     assert(pv.fit === "cover", "C: on a portrait phone viewport the film keeps object-fit:cover (the standing presentation)");
     await page.waitForTimeout(1200);
     await page.screenshot({ path: path.join(SHOTS, "r268-intro-phone.png") });
-    // R267: dismissal + a reload greets again, flag written.
+    // The flag write stands (recorded the moment the intro
+    // showed — now via the door); a reload greets no one.
     const flag = await page.evaluate(() => localStorage.getItem("hhIntroSeen265"));
-    assert(flag === "1", "C: the R267 flag write stands (recorded the moment the intro showed)");
+    assert(flag === "1", "C: the flag write stands (recorded the moment the intro showed)");
     await page.locator("#introSkip265").click();
     await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
     await page.reload({ waitUntil: "load" });
-    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    assert(true, "C: a reload greets again — R267 every-visit behavior intact on the new film");
-    await page.locator("#introSkip265").click();
-    await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });
+    await page.waitForTimeout(1500);
+    const reload268 = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
+    assert(reload268 === false, "C: →307 — a reload does NOT greet; the film waits behind its doors");
     await ctx.close();
     // --- desktop: contain on a landscape viewport ---
     const dctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const dp = await dctx.newPage();
     await dp.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await dp.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
+    await dp.evaluate(() => window.openIntro265());
+    await dp.waitForSelector("#homeIntro265:not([hidden])", { timeout: 10000 });
     await dp.waitForFunction(() => { const v = document.getElementById("introVideo265"); return v && v.readyState >= 2 && v.duration > 0; }, { timeout: 30000 });
     const dv = await dp.evaluate(() => {
       const v = document.getElementById("introVideo265");

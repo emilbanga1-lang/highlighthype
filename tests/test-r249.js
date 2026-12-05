@@ -32,7 +32,7 @@ const appJs = read("public/app.js");
 const css = read("public/styles.css");
 const server = read("server.js");
 
-assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: index pins app.js v243 / styles v232 (Round 249) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=316"') && home.includes('href="styles.css?v=316"'), "A: index pins app.js v243 / styles v232 (Round 249) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 
 /* ---- the reorder ---- */
 const howPanel = home.slice(home.indexOf("HOW IT WORKS"), home.indexOf('id="ownerPanel"'));
@@ -44,7 +44,7 @@ const guide = home.slice(home.indexOf("Posting guidelines"));
 assert(guide.includes("checked by a person before it reaches the board"), "A: 'Reviewed before it's live' lives in the posting guidelines now");
 assert(guide.includes("Winners are contacted through the parent/guardian — never the child directly"), "A: the contest contact rule lives in the guidelines now");
 assert(guide.includes("Your share link works right away"), "A: the guidelines carry the link rule");
-assert(!home.includes("Moments That Last"), "A: the trust card left the homepage trust band");
+assert(home.includes("Moments That Last"), "A: the trust card left the homepage trust band — \u2192284 RESTORED-BY-ASK (Emil 2026-11-30): the third card is back on the band; it also stays on About");
 assert(about.includes("Moments That Last") && about.includes("a safe, parent-managed place"), "A: 'Moments That Last' lives on About now");
 assert(about.includes("reviewed by a real person") && about.includes("private share link"), "A: About carries the review + private-link explanation");
 assert(home.includes("This athlete's plays — across months and teams.") && !home.includes("Pending or private clips never appear here"), "A: the athlete board-note is plays-only (privacy mechanics left the athlete surface)");

@@ -46,7 +46,7 @@ const SHOTS = process.env.HH_SHOTS266 || "/tmp/hh-r266-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=316"') && home.includes('href="styles.css?v=316"'), "A: asset pins — app.js v259 / styles v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const prev = home.indexOf('id="homeFeedPrev266"'), track = home.indexOf('id="homeFeedTrack265"'), next = home.indexOf('id="homeFeedNext266"');
   assert(prev > -1 && track > prev && next > track, "A(4): the stage wraps the track — prev arrow, track, next arrow in DOM order");
@@ -217,79 +217,30 @@ async function boot(port, dir) {
       await page.mouse.up();
     };
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await page.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    await page.locator("#introSkip265").click();
-    await page.waitForSelector("#homeFeed265:not([hidden])", { timeout: 30000 });
-    await page.waitForSelector("#homeFeedTrack265 .hfeed265-card", { timeout: 30000 });
+    /* →307 (Emil 2026-12-03): no intro greets the arrival
+       anymore — the film is behind its Brand film doors.
+       The feed mechanics below never needed it. */
+    await page.waitForTimeout(1000);
+    const arr266 = await page.evaluate(() => !document.getElementById("homeIntro265").hidden);
+    assert(arr266 === false, "C: →307 — the intro does not show on arrival");
+    await page.waitForFunction(() => document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length >= 2, null, { timeout: 30000 });
     await page.waitForTimeout(900);
-    // (g) arrows at desktop width
-    const arrows = await page.evaluate(() => {
-      const p = document.getElementById("homeFeedPrev266"), n = document.getElementById("homeFeedNext266");
-      const vis = (el) => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return cs.display !== "none" && r.width > 0; };
-      return { prevVis: vis(p), nextVis: vis(n), prevDis: p.disabled, nextDis: n.disabled };
+    /* R302 supersession (2026-12-03): the desktop mouse drive
+       that stood here (arrows, dot clicks, drags at 1280px)
+       is retired with the desktop feed itself — Emil's mock
+       homepage stands the feed down at >=1024px and
+       #homeDesk302 serves instead. The feed's mechanics stay
+       proven where the feed serves: the stub-DOM drive
+       (section B), the phone drive below, and test-r301's
+       phone section. What this context still proves is the
+       supersession itself, plus the 720px arrow split just
+       under the desktop gate. */
+    const sup266 = await page.evaluate(() => {
+      const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+      return { feed: disp("#homeFeed265"), desk: disp("#homeDesk302") };
     });
-    assert(arrows.prevVis && arrows.nextVis, "C(g): at 1280px both arrows are visible, flanking the track");
-    assert(arrows.prevDis === true && arrows.nextDis === false, "C(g): on the first card prev starts disabled, next live");
+    assert(sup266.feed === "none" && sup266.desk !== "none", "C(g): R302 supersession — at 1280px the feed stands down and the desk homepage serves (feed \"" + sup266.feed + "\", desk \"" + sup266.desk + "\")");
     await page.screenshot({ path: path.join(SHOTS, "r266-feed-desktop-arrows.png") });
-    // (f) dot clicks — a middle card, then the end card's dot
-    await page.locator("#homeFeedDots265 .hfeed265-dot").nth(2).click();
-    await waitIdx(2);
-    assert(true, "C(f): clicking dot 3 smooth-scrolls the track to card 3 and the active dot follows");
-    await page.locator("#homeFeedDots265 .hfeed265-dot").nth(6).click();
-    await waitIdx(6);
-    const atEnd = await page.evaluate(() => document.getElementById("homeFeedNext266").disabled);
-    assert(atEnd === true, "C(f): the end card's dot behaves the same — and next disables on the end card");
-    // (g) arrows retreat and advance one card
-    await page.locator("#homeFeedPrev266").click();
-    await waitIdx(5);
-    assert(true, "C(g): the prev arrow retreats exactly one card");
-    await page.locator("#homeFeedNext266").click();
-    await waitIdx(6);
-    assert(true, "C(g): the next arrow advances exactly one card");
-    await page.locator("#homeFeedDots265 .hfeed265-dot").nth(0).click();
-    await waitIdx(0);
-    // (a)+(b) a mouse drag on the card body advances one card — no vote, no Watch
-    const votesBefore = await contestStr();
-    await trackInView();
-    const bodyBox = await page.locator("#homeFeedTrack265 .hfeed265-card .hfeed265-body").first().boundingBox();
-    await mouseDragLeft(bodyBox, 0.55);
-    await waitIdx(1);
-    const afterA = await feedState();
-    assert(afterA.idx === 1 && afterA.dotOn === 1, "C(a): a mouse drag left on the track advances exactly one card and the active dot follows");
-    assert((await contestStr()) === votesBefore, "C(b): that drag cast NO vote (counts byte-identical)");
-    assert(afterA.feedOpen === false, "C(b): that drag did not open Watch on release");
-    await page.screenshot({ path: path.join(SHOTS, "r266-feed-after-mouse-drag.png") });
-    // (c) a mouse drag starting on the media advances too — still no Watch, no vote
-    await trackInView();
-    const mediaBox = await page.locator("#homeFeedTrack265 .hfeed265-card .hfeed265-media").nth(1).boundingBox();
-    await mouseDragLeft(mediaBox, 0.55);
-    await waitIdx(2);
-    const afterC = await feedState();
-    assert(afterC.idx === 2, "C(c): a mouse drag starting on the media also advances the feed");
-    assert(afterC.feedOpen === false && (await contestStr()) === votesBefore, "C(c): the media drag neither opened Watch nor cast a vote");
-    // (d) a clean mouse click on the media still opens Watch
-    await page.locator("#homeFeedDots265 .hfeed265-dot").nth(0).click();
-    await waitIdx(0);
-    await trackInView();
-    const media0 = await page.locator("#homeFeedTrack265 .hfeed265-card .hfeed265-media").first().boundingBox();
-    await page.mouse.move(media0.x + media0.width / 2, media0.y + media0.height / 2);
-    await page.mouse.down();
-    await page.mouse.up();
-    await page.waitForSelector("#feed189:not([hidden])", { timeout: 20000 });
-    assert(true, "C(d): a clean mouse click on the media (no move) still opens the play in Watch");
-    await page.locator("#feedClose189").click();
-    await page.waitForFunction(() => document.getElementById("feed189").hidden, { timeout: 10000 });
-    // (e) a clean mouse click on the Vote button still votes
-    await trackInView();
-    const voteBox = await page.locator("#homeFeedTrack265 .hfeed265-card .feat-vote134").first().boundingBox();
-    await page.mouse.move(voteBox.x + voteBox.width / 2, voteBox.y + voteBox.height / 2);
-    await page.mouse.down();
-    await page.mouse.up();
-    await page.waitForFunction(() => {
-      const b = document.querySelector("#homeFeedTrack265 .hfeed265-card .feat-vote134");
-      return b && b.textContent.includes("13 votes");
-    }, { timeout: 20000 });
-    assert(true, "C(e): a clean mouse click on the Vote button still votes (12 → 13)");
     // (g) the 720px split, both sides of the line
     await page.setViewportSize({ width: 719, height: 800 });
     await page.waitForTimeout(400);
@@ -300,30 +251,42 @@ async function boot(port, dir) {
     const at720 = await page.evaluate(() => getComputedStyle(document.getElementById("homeFeedNext266")).display);
     assert(at720 !== "none", "C(g): at 720px the arrows show");
     await ctx.close();
-    // phone width: no arrows, dots still work
+    // phone width: no arrows; the strip itself now stands down
     const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p2 = await ctx2.newPage();
     await p2.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load", timeout: 60000 });
-    await p2.waitForSelector("#homeIntro265:not([hidden])", { timeout: 30000 });
-    await p2.locator("#introSkip265").click();
-    await p2.waitForSelector("#homeFeedTrack265 .hfeed265-card", { timeout: 30000 });
+    await p2.waitForSelector("#homeFeedTrack265 .hfeed265-card", { state: "attached", timeout: 30000 });
     await p2.waitForTimeout(800);
     const phoneArrows = await p2.evaluate(() => getComputedStyle(document.getElementById("homeFeedNext266")).display);
     assert(phoneArrows === "none", "C(g): at phone width (390px) the arrows stay hidden — the swipe owns the feed");
     await p2.screenshot({ path: path.join(SHOTS, "r266-feed-phone-no-arrows.png") });
-    await p2.locator("#homeFeedDots265 .hfeed265-dot").nth(1).click();
-    // Below 860px the track carries 20px side padding, so the
-    // snap landing sits one padding-width past the naive step
-    // (card 1 settles at 390, not 370) — the honest signal is
-    // the active dot + a settled scroll past half a step.
-    await p2.waitForFunction(() => {
-      const track = document.getElementById("homeFeedTrack265");
-      const card = track.querySelector(".hfeed265-card");
-      const step = card.offsetWidth + 12;
-      return track.scrollLeft > step / 2
-        && [...document.querySelectorAll("#homeFeedDots265 .hfeed265-dot")].findIndex((d) => d.classList.contains("on")) === 1;
-    }, { timeout: 15000 });
-    assert(true, "C(f): on a phone the dots are buttons too — a tap jumps a card");
+    /* →309 SUPERSESSION (Emil, 2026-12-04): the dot-tap drive
+       that stood here tested the strip as the phone's top
+       section. Below 1024 the hero carousel holds that place
+       now and the strip's stage stands down — the dot drive
+       is retired with the surface (the dots' renderer and
+       goTo math stay proven in section B's stub-DOM drive).
+       What this context still proves: the stand-down itself,
+       and the replacement's own advance — tap the carousel's
+       next arrow, land on slide 2. The carousel's full phone
+       geometry is test-r309's ground.
+       →310 (Emil, 2026-12-04): the arrival feed this context
+       used to dismiss first is REMOVED — the phone landing
+       is the homepage itself, so the carousel is reachable
+       directly. */
+    const sup266p = await p2.evaluate(() => {
+      const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : "missing"; };
+      return { stage: disp(".hfeed265-stage266"), dots: disp(".hfeed265-dots"), hero: disp("#homeHero309") };
+    });
+    assert(sup266p.stage === "none" && sup266p.dots === "none" && sup266p.hero !== "none", "C(f): →311 — on a phone the strip (stage + dots) stands down and the permanent hero serves (stage \"" + sup266p.stage + "\", hero \"" + sup266p.hero + "\")");
+    assert(await p2.evaluate(() => typeof feed189 !== "undefined" && !feed189.open), "C(f): →310 — no arrival feed over the phone landing to dismiss");
+    /* →311 SUPERSESSION: the carousel advance this block
+       tapped (→309) retired with the mobile carousel —
+       the phone top section is the permanent hero now:
+       one frame, no arrows. Its geometry is test-r311's
+       section C ground. */
+    const hero266 = await p2.evaluate(() => ({ frame: !!document.querySelector("#hm309Hero .hm311-frame"), next: !!document.querySelector("#hm309Hero .hd306-next"), slides: document.querySelectorAll("#hm309Hero .hd306-slide").length }));
+    assert(hero266.frame === true && hero266.next === false && hero266.slides === 0, "C(f): →311 — the phone top section is the permanent hero: one frame, no carousel arrows to advance");
     await ctx2.close();
   } finally {
     await browser.close();

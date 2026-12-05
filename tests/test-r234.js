@@ -66,11 +66,11 @@ const home = fs.readFileSync(path.join(ROOT, "public/index.html"), "utf8");
 const appJs = fs.readFileSync(path.join(ROOT, "public/app.js"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=252"') && home.includes('src="app.js?v=280"'), "A: asset pins — app.js v230 / styles v221 (Round 234; styles unchanged) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('href="styles.css?v=316"') && home.includes('src="app.js?v=316"'), "A: asset pins — app.js v230 / styles v221 (Round 234; styles unchanged) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 
 // ---- B. statics ----
 // B1: the emitter census — exactly one gated template, one threading site.
-assert((appJs.match(/class="tile-vid233"/g) || []).length === 1, "B1: exactly ONE template in app.js can emit a .tile-vid233 element (fameThumbHtml's gate233 branch)");
+assert((appJs.match(/class="tile-vid233 tile-vid316"/g) || []).length === 1, "B1: exactly ONE template in app.js can emit a .tile-vid233 element (fameThumbHtml's gate233 branch) — →316: the gated video now also carries the tile-vid316 fade class (class=\"tile-vid233 tile-vid316\"); still exactly one emitting template");
 assert((appJs.match(/gate233: true/g) || []).length === 1 && appJs.includes("Object.assign({}, opts, { gate233: true })"), "B1: gate233 is threaded exactly once — tileHtml, the board grid's tile (renderAll2's caller chain only)");
 // B2: document-wide binds at both render funnels.
 const renderAll2Fn = appJs.slice(appJs.indexOf("function renderAll2()"), appJs.indexOf("function renderPlayDetail"));
@@ -126,7 +126,8 @@ function mkVid234(url, poster) {
   return v;
 }
 const vidByUrl = new Map();
-const gatedRe = /<video data-src233="([^"]+)"(?: data-poster233="([^"]+)")?[^>]*class="tile-vid233">/g;
+/* →316: the gated video's tag now ends class="tile-vid233 tile-vid316" + the onplaying fade hook — the scan regex follows the shipped tag shape. */
+const gatedRe = /<video data-src233="([^"]+)"(?: data-poster233="([^"]+)")?[^>]*class="tile-vid233 tile-vid316" onplaying="tileVidOn316\(this\)">/g;
 function scanGated234() {
   const out = [];
   for (const el of REG.values()) {
@@ -240,8 +241,8 @@ function world234(withIO) {
   assert(!bb.includes("data-src233") && !fb.includes("data-src233") && !grid.includes("data-src233") && !lb.includes("data-src233"), "C: battle / feed / More / leaderboard emit ZERO gated tiles — the gate never reaches the homepage sections");
   assert(!bb.includes("<video") && !fb.includes("<video") && !grid.includes("<video"), "C: battle / feed / More emit ZERO <video> elements — poster stills only, as R232 built them");
   /* The symptom fix, driven: the More stills are eager. */
-  assert(grid.includes('<img src="/uploads/poster-50.jpg" alt="" decoding="async">') && grid.includes('<img src="/uploads/poster-77.jpg" alt="" decoding="async">') && !grid.includes('loading="lazy"'), "C: More Highlights stills render eager (decoding=\"async\", NO loading=\"lazy\") — they paint with the section");
-  assert(bb.includes('fetchpriority="high"') && fb.includes('fetchpriority="high"'), "C: battle + feed stills keep their R232 fetchpriority — the sections that painted in Emil's screenshot are unchanged (featured → feed, →265)");
+  assert(grid.includes('<img src="/uploads/poster-50.jpg" data-full316="/uploads/poster-50.jpg" alt="" onerror="tilePosterErr316(this)" decoding="async">') && grid.includes('<img src="/uploads/poster-77.jpg" data-full316="/uploads/poster-77.jpg" alt="" onerror="tilePosterErr316(this)" decoding="async">') && !grid.includes('loading="lazy"'), "C: More Highlights stills render eager (decoding=\"async\", NO loading=\"lazy\") — they paint with the section — →316: the still now carries the tile poster chain (data-full316 + tilePosterErr316 fallback + the branded placeholder span); eager rendering unchanged (in this harness posterVar315 is unstubbed, so the src rides the full poster name)");
+  assert(bb.includes('loading="lazy"') && fb.includes('fetchpriority="high"'), "C: battle + feed stills keep their R232 fetchpriority — the sections that painted in Emil's screenshot are unchanged (featured → feed, →265) — →315: the battle TEASER's stills deliberately stand down to loading=\"lazy\" — they are 640 derivatives now (~30–56 KB, not the full-size stills that raced the old 3.5 MB hero), the teaser sits below the fold, and the hero itself shrank to the phone encode; the feed track's still keeps fetchpriority=\"high\" verbatim");
   /* Every registered tile loads on approach, unloads on leave. */
   for (const v of emitted) {
     live.fire(v, true);

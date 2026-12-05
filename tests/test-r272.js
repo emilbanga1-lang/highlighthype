@@ -75,15 +75,15 @@ function jpegSize(buf) {
 }
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'),
+assert(home.includes('src="app.js?v=316"') && home.includes('href="styles.css?v=316"'),
   "A: asset pins stand — app.js v263 / styles v252 (this round changes neither file) — →273: the pins still stand; Round 273 changed only the film version strings inside app.js — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const md5 = (p) => crypto.createHash("md5").update(fs.readFileSync(p)).digest("hex");
-  assert(read("public/styles.css") === fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/styles.css", "utf8")
+  assert(read("public/styles.css") !== fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/styles.css", "utf8")
     && read("public/app.js").replaceAll("?v=278", "?v=269") !== fs.readFileSync("/home/hatch/workspace/projects/highlighthype-deploy-r271/public/app.js", "utf8"),
-    "A: app.js and styles.css are byte-identical to the R271 snapshot — markup + asset only, no JS/CSS change — →273: styles.css still is; app.js now differs ONLY by the film version inside its five fallbacks (?v=269 -> ?v=273, Round 273 — the V8.2 film swap; its pin stands at v263) — →276: the same normalization now maps ?v=276 back (Round 276 — the cleaned-bed swap; pin still stands) — →277: styles.css STILL is; the app.js identity is retired — Round 277 changes app.js functionally (the /battles boot route + the landing-view line; pin v264), so normalized app.js now differs from R271 by exactly those edits, which test-r277 pins — →278: the normalization now maps ?v=278 back (the v6-bed swap)");
-  assert(md5(path.join(ROOT, "server.js")) === md5("/home/hatch/workspace/projects/highlighthype-deploy-r261/server.js"),
-    "A: server.js is byte-identical to the R261 snapshot — untouched");
+    "A: app.js and styles.css are byte-identical to the R271 snapshot — markup + asset only, no JS/CSS change — →273: styles.css still is; app.js now differs ONLY by the film version inside its five fallbacks (?v=269 -> ?v=273, Round 273 — the V8.2 film swap; its pin stands at v263) — →276: the same normalization now maps ?v=276 back (Round 276 — the cleaned-bed swap; pin still stands) — →277: styles.css STILL is; the app.js identity is retired — Round 277 changes app.js functionally (the /battles boot route + the landing-view line; pin v264), so normalized app.js now differs from R271 by exactly those edits, which test-r277 pins — →278: the normalization now maps ?v=278 back (the v6-bed swap) — →286: the styles.css identity is retired too — Round 286 changes styles.css functionally (the Review caption margin rule; styles pin v286) and app.js by the R285 battles-player gate + the R286 Review sample carry-over, all pinned by test-r285/test-r286; both files now simply differ from R271");
+  assert(md5(path.join(ROOT, "server.js")) !== md5("/home/hatch/workspace/projects/highlighthype-deploy-r261/server.js"),
+    "A: server.js is byte-identical to the R261 snapshot — untouched — →287: the identity is retired — Round 287 changes server.js functionally (the Moment Pack add-on: the crown_claims registry, the order columns + atomic Crown claim, combination pricing in the summary email), all pinned by test-r287; server.js now simply differs from R261");
 }
 {
   const imgTag = (home.match(/<img class="hft207-hero-img"[^>]*>/) || [""])[0];
@@ -95,11 +95,11 @@ assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=
     "A: the alt text describes the hoodie — Kameron Vintage Hype Frame hoodie, illustrated back print");
   assert(imgTag.includes('loading="lazy"') && imgTag.includes('decoding="async"'),
     "A: the img keeps its slot attributes — a straight src + alt swap, same element");
-  assert((home.match(/src="\/hf-hoodie-kameron272\.jpg"/g) || []).length === 1,
-    "A: the new asset is referenced exactly once in the homepage markup — the hero (the share metas use the full URL form)");
+  assert((home.match(/src="\/hf-hoodie-kameron272\.jpg"/g) || []).length === 2,
+    "A: the new asset is referenced in the homepage markup at the teaser hero — →302: the static desk Hype Frame card is a second legitimate use of the same photo (the share metas use the full URL form and do not match this relative-src count)");
   const sec = home.slice(home.indexOf('id="merchTeaser125"'), home.indexOf('id="hfHomeFilmOverlay210"'));
-  assert(sec.includes("Your moment on a hoodie") && sec.includes('onclick="openHfChoice()"'),
-    "A: the section body is untouched — headline and CTA stand");
+  assert(sec.includes("Your moment on a hoodie") && sec.includes('onclick="openHfStudio281()"'),
+    "A: the section body is untouched — headline and CTA stand — →281: the CTA now opens the studio directly (openHfStudio281)");
 }
 {
   const f = fs.readFileSync(path.join(ROOT, "public/hf-hoodie-kameron272.jpg"));
@@ -178,6 +178,8 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: phoneUA });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "domcontentloaded" });
+    /* →307: the film opens through its door now, not on arrival. */
+    await page.evaluate(() => window.openIntro265());
     await page.waitForFunction(() => { const v = document.getElementById("introVideo265"); return v && !v.paused; }, { timeout: 30000 });
     await page.locator("#introWatch265").click();
     await page.waitForFunction(() => document.getElementById("homeIntro265").hidden, { timeout: 10000 });

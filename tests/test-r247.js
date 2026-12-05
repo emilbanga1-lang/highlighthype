@@ -37,8 +37,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 {
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert(home.includes('href="styles.css?v=252"'), "A: index pins styles v230 — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271)");
-  assert(home.includes('src="app.js?v=280"'), "A: app.js pin stays v241 (CSS-only round) — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+  assert(home.includes('href="styles.css?v=316"'), "A: index pins styles v230 — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271)");
+  assert(home.includes('src="app.js?v=316"'), "A: app.js pin stays v241 (CSS-only round) — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
   assert(css.includes(":root{--sec-gap:40px}"), "A: the --sec-gap:40px token ships on :root");
   const r247 = css.slice(css.indexOf("Round 247"));
   /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the Featured
@@ -311,13 +311,19 @@ const near20 = (label, v) => assert(v !== null && Math.abs(v - 12) <= 2, `B: ${l
           heroTiles: G.box("#hsBySport").top - G.box("#hsHero").bottom,
           tilesGrid: G.box("#hsGridSection").top - G.box("#hsBySport").bottom,
           gridFeat: G.box("#hsHfFeature").top - G.box("#hsGridSection").bottom,
-          featTeaser: G.box("#hsTeaser").top - G.box("#hsHfFeature").bottom,
+          featMp: G.box("#hsMpSection289").top - G.box("#hsHfFeature").bottom,
+          mpTeaser: G.box("#hsTeaser").top - G.box("#hsMpSection289").bottom,
         };
       }, GAPFN.toString());
       near40("shop hero→by sport", r.heroTiles);
       near40("shop by sport→grid", r.tilesGrid);
       near40("shop grid→HF feature", r.gridFeat);
-      near40("shop HF feature→teaser", r.featTeaser);
+      /* →289: the Moment Pack section now sits between the
+         Hype Frame feature and the teaser (Emil's approved
+         placement) — the feature→teaser pair becomes the two
+         pairs around it, each held to the same 40px standard. */
+      near40("shop HF feature→Moment Pack", r.featMp);
+      near40("shop Moment Pack→teaser", r.mpTeaser);
     }
     // STANDALONE pages
     const seq = async (url, sels, label) => {

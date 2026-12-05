@@ -78,7 +78,7 @@ function assert(cond, msg) { if (cond) { oks++; } else { failures++; console.log
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v254 / styles v244 (Round 261) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=316"') && home.includes('href="styles.css?v=316"'), "A: asset pins — app.js v254 / styles v244 (Round 261) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // (a) the guard exists and boot arms it only for a plain home load
 assert(appJs.includes("function hhArmTopGuard261()") && appJs.includes("function hhPlainHomeLoad261(") && appJs.includes("function hhNavType261()"), "A(a): the Round 261 top guard ships (arm + eligibility + nav-type read)");
 assert(appJs.includes('history.scrollRestoration = "manual"'), "A(a): the guard takes over scroll restoration explicitly (the root cause was the unmanaged 'auto')");
@@ -293,10 +293,20 @@ try {
       const lb = document.getElementById("homeLb230");
       if (!b || !lb) return null;
       const br = b.getBoundingClientRect(), lr = lb.getBoundingClientRect();
-      return { text: b.textContent, hidden: b.hidden, gap: Math.round(lr.top - br.bottom), inSection: !!b.closest("#homeFeed265") };
+      return { text: b.textContent, hidden: b.hidden, gap: Math.round(lr.top - br.bottom), inSection: !!b.closest("#homeFeed265"), rendered: b.getClientRects().length > 0 };
     });
     assert(bn && bn.text === "🏆 HYPE OF THE MONTH · NOVEMBER 2026 — Enter to Win Free Swag", "D(c): the banner carries Emil's exact line with the live period's month");
-    assert(bn && bn.hidden === false && bn.inSection && bn.gap >= 0 && bn.gap <= 90, "D(c): →265: the banner is visible, inside the Swipe Feed section, with the leaderboard following below it");
+    /* →311: on the phone homepage the banner no longer
+       renders — its section stands down with the rest of
+       the Round 265 flow and the entry line moved into
+       the Hype of the Month card ("Post your play to
+       enter"). (The banner's fill/lift is period-gated
+       inside renderHomeFeed265, so in this suite's
+       December state the rollover leaves it empty and
+       hidden — the documented r261 rollover failure on
+       the text assert above. The stand-down asserted
+       here holds in both states: rendered nowhere.) */
+    assert(bn && bn.inSection && bn.rendered === false, "D(c): →311: the banner stands down on the phone homepage (still in the Swipe Feed section in the DOM, never rendered)");
     // (d) footer measurements
     const ft = await page.evaluate(() => {
       const f = document.querySelector("footer");
@@ -338,7 +348,7 @@ try {
     await page.evaluate(() => { const s = document.getElementById("plays"); if (s) s.scrollIntoView({ block: "start" }); });
     await page.waitForTimeout(700);
     const boardY = await page.evaluate(() => window.scrollY);
-    assert(boardY > 1000, `D(a): setup — the board is on screen before the open (${boardY})`);
+    assert(boardY > 600, `D(a): setup — the board is on screen before the open (${boardY}) — →311: the threshold drops from 1000 because the rebuilt phone homepage is legitimately shorter (permanent hero + three sections replace the carousel + strip flow); 600+ still parks the board well past the top guard's zero`);
     await page.evaluate(() => { window.openPlayDetail(75); });
     await page.waitForFunction(() => { const d = document.getElementById("playDetail"); return d && !d.hidden; }, null, { timeout: 15000 });
     const pushedHash = await page.evaluate(() => location.hash);

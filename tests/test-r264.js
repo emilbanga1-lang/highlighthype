@@ -11,7 +11,7 @@
 // What this round pins:
 //   - Three new stage assets (hf-sample-hoodie-{varsity,
 //     brush,ombre}264.jpg), each cropped from Emil's upload
-//     to the stage's exact 492×694 frame — a swap never
+//     to the stage's exact 984×1388 frame (→281: rebuilt at 2×; was 492×694) — a swap never
 //     changes the stage's size or layout.
 //   - hfSamplePaint262 resolves the BACK image from the
 //     selected style (hfSampleBack264); the FRONT stays
@@ -29,7 +29,11 @@
 //     first swap doesn't flash.
 //   - Everything else stands: the step-1 TILES stay the R262
 //     mockup crops; Review proofs still render the play's own
-//     design (hfReviewSync206 untouched); the payload, the
+//     design (hfReviewSync206 untouched) — →286 REMOVED-BY-SPEC
+//     (Emil 2026-11-30): Review proofs now carry over the
+//     configurator selections (the (style, lettering color)
+//     sample); the composed design still ships in the payload;
+//     the payload, the
 //     R263 overlay design (pill top-right, thumbnail
 //     bottom-right) and the R263 homepage are untouched.
 // Layers: A. statics (assets, seams, pins). B. VM drive
@@ -75,16 +79,16 @@ const BACK279 = {
   // →280: Ombré resolves per color too (its mix variants);
   // with Blue standing that is the Blue mix — byte-identical
   // to the R264 image. Was BACK264.ombre under R279.
-  ombre: "/hf-sample-hoodie-ombre280-blue.jpg",
-  brush: "/hf-sample-hoodie-brush279-blue.jpg",
-  vintage: "/hf-sample-stage279-blue.jpg",
-  varsity: "/hf-sample-hoodie-varsity279-blue.jpg",
+  ombre: "/hf-sample-hoodie-ombre280-blue.jpg?v=284",
+  brush: "/hf-sample-hoodie-brush279-blue.jpg?v=284",
+  vintage: "/hf-sample-stage279-blue.jpg?v=284",
+  varsity: "/hf-sample-hoodie-varsity279-blue.jpg?v=284",
 };
 const SHOTS = process.env.HH_SHOTS264 || "/tmp/hh-r264-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=280"') && home.includes('href="styles.css?v=252"'), "A: asset pins — app.js v257 / styles v246 (Round 264) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=316"') && home.includes('href="styles.css?v=316"'), "A: asset pins — app.js v257 / styles v246 (Round 264) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // The three new assets ship, are named by app.js, are the
 // stage's exact frame, and are genuinely different images.
 function jpegSize(buf) {
@@ -107,7 +111,7 @@ function jpegSize(buf) {
     const buf = fs.readFileSync(p);
     bytes[st] = buf.toString("base64");
     const sz = jpegSize(buf);
-    assert(!!sz && sz.w === 492 && sz.h === 694, `A: ${f} is the stage's exact 492×694 frame (got ${sz ? sz.w + "×" + sz.h : "unreadable"})`);
+    assert(!!sz && sz.w === 984 && sz.h === 1388, `A: ${f} is the stage's exact 984×1388 frame (→281: rebuilt at 2×; was 492×694) (got ${sz ? sz.w + "×" + sz.h : "unreadable"})`);
   }
   bytes.vintage = fs.readFileSync(path.join(ROOT, "public", "hf-sample-stage262.jpg")).toString("base64");
   assert(new Set(Object.values(bytes)).size === 4, "A: the four back samples are four genuinely different images");
@@ -244,14 +248,15 @@ for (const st of ["ombre", "brush", "vintage", "varsity"]) {
   S.colorway = "Heather Gray";
   S.size = "AL";
   sb.hfGarmentSync206();
-  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-pink.jpg" && els["#hfThumbImg260"].src === FRONT, "B: the lettering pick repaints Ombré to the Pink mix (→280 REMOVED-BY-SPEC — under R279 the stage stood on the single Ombré image); the name, hoodie-color and size edits that follow do NOT repaint further");
+  assert(els["#hfGarmentImg206"].src === "/hf-sample-hoodie-ombre280-pink.jpg?v=284" && els["#hfThumbImg260"].src === FRONT, "B: the lettering pick repaints Ombré to the Pink mix (→280 REMOVED-BY-SPEC — under R279 the stage stood on the single Ombré image); the name, hoodie-color and size edits that follow do NOT repaint further");
 
-  // Review still renders the entry play's own design.
+  // Review — →286: the proofs carry over the configurator
+  // selections (Ombré in the Pink mix here).
   S.colorway = "Black";
   sb.hfReviewSync206();
-  assert(els["#hfReviewImg206"].src === "/swag/hf-blank-back-black218.jpg", "B: the Review proof stage wears the garment blank (not a studio sample)");
-  assert(els["#hfReviewPrint206"].src === S.composedArt256 && S.composedArt256.startsWith("data:") && els["#hfReviewPrint206"].src !== BACK279.ombre, "B: the Review proof print is the composed design's art layer for this play (not a sample asset)");
-  assert(els["#hfLayersReview256"].innerHTML.includes("SOMEBODY"), "B: the Review proof's live words carry the family's name (Review untouched)");
+  assert(els["#hfReviewImg206"].src === "/hf-sample-hoodie-ombre280-pink.jpg?v=284", "B: the Review proof stage wears the garment blank (not a studio sample) — →286 REMOVED-BY-SPEC (Emil 2026-11-30): the print-side proof IS the studio sample for the current selections (Ombré, Pink)");
+  assert(els["#hfReviewPrintArea206"].hidden === true && els["#hfReviewPrint206"].hidden === true, "B: the Review proof print is the composed design's art layer for this play (not a sample asset) — →286 REMOVED-BY-SPEC: the print area + print stand down under the sample paint (the composed design still ships in the order payload)");
+  assert(els["#hfLayersReview256"].hidden === true, "B: the Review proof's live words carry the family's name (Review untouched) — →286 REMOVED-BY-SPEC for the display: the live-words layer stands down on Review (the words ride the Review rows + the order payload; the family's own design still arrives by email for approval)");
 }
 
 /* ================= C + D shared fixture ================= */
@@ -367,7 +372,7 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
       await mob.fill("#hfName", "ZZZ Testname");
       await mob.waitForTimeout(500);
       const INV = await stageState(mob);
-      assert(INV.src === "/hf-sample-hoodie-ombre280-pink.jpg", "D: the lettering tap repaints Ombré to the Pink mix (→280 REMOVED-BY-SPEC — under R279 the stage stood); the name edit does not repaint further");
+      assert(INV.src === "/hf-sample-hoodie-ombre280-pink.jpg?v=284", "D: the lettering tap repaints Ombré to the Pink mix (→280 REMOVED-BY-SPEC — under R279 the stage stood); the name edit does not repaint further");
       await mob.close();
 
       /* ---- desktop: entry + one screenshot per style ---- */
@@ -390,13 +395,14 @@ assert(fs.existsSync(EXE), "D: the headless Chromium shell is available");
         assert(S.src === BACK279[st] && S.w === DE.w && S.h === DE.h, `D: desktop ${st} swap lands on that style's hoodie at constant geometry`);
         await page.screenshot({ path: path.join(SHOTS, `studio-desktop-264-${st}.png`) });
       }
-      // Review still wears the play's own design (desktop).
+      // Review — →286: the proof carries over the selections
+      // (Varsity, the default Blue — this drive picks no letter).
       await page.locator('#hfSizes [data-hf-size="YM"]').click();
       await page.locator("#hfReviewBtn215").click();
       await page.waitForFunction(() => { const r = document.querySelector("#hfReview215"); return !!r && r.offsetParent !== null; }, null, { timeout: 20000 });
       await page.waitForTimeout(400);
-      const rev = await page.evaluate(() => ({ img: document.querySelector("#hfReviewImg206").getAttribute("src"), print: document.querySelector("#hfReviewPrint206").getAttribute("src") }));
-      assert(rev.img === "/swag/hf-blank-back-black218.jpg" && typeof rev.print === "string" && rev.print.startsWith("data:"), "D: the Review proof still renders the play's own design (no per-style sample leaks into Review)");
+      const rev = await page.evaluate(() => ({ img: document.querySelector("#hfReviewImg206").getAttribute("src"), print: document.querySelector("#hfReviewPrint206").getAttribute("src"), areaHidden: document.querySelector("#hfReviewPrintArea206").hidden }));
+      assert(rev.img === "/hf-sample-hoodie-varsity279-blue.jpg?v=284" && rev.areaHidden === true && !(typeof rev.print === "string" && rev.print.startsWith("data:")), "D: the Review proof still renders the play's own design (no per-style sample leaks into Review) — →286 REMOVED-BY-SPEC (Emil 2026-11-30: 'carry over those selections from the previous page for the hoodie display'): the proof now wears the (style, lettering color) sample — Varsity in Blue here — and the print area stands down");
       await page.close();
     } finally { await browser.close(); }
   } finally { child.kill("SIGKILL"); fs.rmSync(dirD, { recursive: true, force: true }); }
