@@ -104,8 +104,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=316"'), "A: app.js pin is v299");
-  assert(home.includes('href="styles.css?v=316"'), "A: styles pin is v299");
+  assert(home.includes('src="app.js?v=317"'), "A: app.js pin is v299");
+  assert(home.includes('href="styles.css?v=317"'), "A: styles pin is v299");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("Round 299"), "A: the Round 299 block shipped");
   assert(cssSrc.includes(".wrap{max-width:1180px}"), "A: the desktop column cap shipped (1180px at ≥1024)");

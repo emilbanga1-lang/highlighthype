@@ -120,8 +120,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=316"'), "A: app.js pin is v311");
-  assert(home.includes('href="styles.css?v=316"'), "A: styles pin is v311");
+  assert(home.includes('src="app.js?v=317"'), "A: app.js pin is v311");
+  assert(home.includes('href="styles.css?v=317"'), "A: styles pin is v311");
   assert(home.includes('id="homePair311"') && home.includes("His walk-off. His hoodie."), "A: the merch pair section is in the markup with its headline");
   assert(home.includes('id="homeLbMonth311"') && home.includes('id="homeLbVote311"') && home.includes("Vote for Your Favorite"), "A: the Hype of the Month card carries the month line and the Vote button");
   assert(home.includes('<h2 class="hm230-title">More Plays</h2>'), "A: the rail's head reads More Plays");

@@ -104,8 +104,8 @@ try {
 
     /* ---------- S. statics ---------- */
     const home = await (await fetch(A.base + "/")).text();
-    assert(home.includes('src="app.js?v=316"'), "S: app.js pin is v312");
-    assert(home.includes('href="styles.css?v=316"'), "S: styles pin is v312");
+    assert(home.includes('src="app.js?v=317"'), "S: app.js pin is v312");
+    assert(home.includes('href="styles.css?v=317"'), "S: styles pin is v312");
     const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
     assert(cssSrc.includes(".home-more230{padding-top:30px;padding-bottom:6px}"), "S: the R312 More Plays pads ship (30 top / 6 bottom)");
     assert(cssSrc.includes("#homeMore230 .hm252-rail{margin-top:0}"), "S: the rail's 4px top margin stands down at phone widths");
