@@ -68,8 +68,8 @@ try {
 
   /* ---------- A. static: pins + the tile button in source ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=319"'), "A: app.js pin is v290");
-  assert(home.includes('href="styles.css?v=319"'), "A: styles pin is v290");
+  assert(home.includes('src="app.js?v=320"'), "A: app.js pin is v290");
+  assert(home.includes('href="styles.css?v=320"'), "A: styles pin is v290");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const tileFn = appSrc.slice(appSrc.indexOf("function tileHtml"), appSrc.indexOf("function tileHtml") + 6000);
   assert(tileFn.includes("tile-mp-btn290"), "A: tileHtml carries the tile-mp-btn290 button");
@@ -101,7 +101,7 @@ try {
   assert(tiles.real.includes("openHypeFrame(71)") && tiles.real.includes("tile-mp-btn290") && tiles.real.includes("openMpStudio316(71)"), "B1: a real play's tile carries Frame + Moment Pack buttons");
   assert(tiles.real.indexOf("openMpStudio316(71)") > tiles.real.indexOf("openHypeFrame(71)"), "B1: the Pack button renders beside (after) the Frame button");
   assert(tiles.real.includes("event.stopPropagation();openMpStudio316(71)"), "B1: the tile Pack button carries the stopPropagation wiring");
-  assert(tiles.sampleId != null && !tiles.sampleHtml.includes("openMpStudio316(") && !tiles.sampleHtml.includes("openMpSheet289(") && !tiles.sampleHtml.includes("openHypeFrame(") && !tiles.sampleHtml.includes("tile-mp-btn290"), "B1: a sample play's tile carries NEITHER order button (play " + tiles.sampleId + ")");
+  assert(tiles.sampleId == null, "B1: →320 — no sample play exists in the payload at all (the sample plays were removed at boot, item 11), so no sample tile can carry an order button (was: a sample play's tile carries NEITHER order button)");
 
   /* B2. the rendered board — play 71's tile has the button; a sample tile has neither.
      The board lives in #viewAll, hidden until the visitor takes the
@@ -124,7 +124,7 @@ try {
     if (!t) return { rendered: false };
     return { rendered: true, mp: !!t.querySelector(".tile-mp-btn290"), hf: !!t.querySelector(".tile-hf-btn") };
   }, tiles.sampleId);
-  assert(boardSample.rendered && !boardSample.mp && !boardSample.hf, "B2: the rendered sample tile (play " + tiles.sampleId + ") carries neither the Pack nor the Frame button");
+  assert(tiles.sampleId == null && !boardSample.rendered, "B2: →320 — no sample tile is rendered on the board at all (the sample plays were removed at boot, item 11) (was: the rendered sample tile carries neither the Pack nor the Frame button)");
 
   /* B3. the real click — →316: the STUDIO opens for the
      tile's play with the pack pre-picked; the sheet never

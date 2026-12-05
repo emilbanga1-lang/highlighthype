@@ -61,7 +61,7 @@ try {
   for (const s of ["setProfileChip317", "setPlayCategory317", "profileManagerHtml317", "loadProfileManagers317", "saveProfile317", "setCategoryPick317", "profile-actions317"])
     ok(appJs.includes(s) || index.includes(s), `client carries ${s}`);
   ok(index.includes('data-cat-pick317="plays"') && index.includes('name="category" value="plays"'), "upload form carries the category pick, Plays pre-picked");
-  ok(index.includes("styles.css?v=319") && index.includes("app.js?v=319"), "pins are v318");
+  ok(index.includes("styles.css?v=320") && index.includes("app.js?v=320"), "pins are v318");
   ok(css.includes(".pchip317") && css.includes(".profile-mgr317"), "styles carry the 317 profile classes");
   const athleteSection = index.slice(index.indexOf('id="athlete"'), index.indexOf('id="athlete"') + 6000);
   ok(!/>Follow</.test(athleteSection), "NO Follow button in the athlete panel (Phase 2 is out of scope)");
@@ -100,7 +100,7 @@ try {
   ok(profOwn.body.profile && profOwn.body.profile.yours === true, "the guardian's read (her email) is yours=true");
   ok((await jget("/api/profile?athlete_id=deadbeefdeadbeef")).status === 404, "an unknown athlete 404s");
   const maya = await jget(`/api/profile?athlete_id=${MAYA}`);
-  ok(maya.status === 200 && (maya.body.profile.plays || []).some((p) => p.id === 31), "samples get profiles like any athlete (Maya → play 31)");
+  ok(maya.status === 404, "→320: the sample plays are removed (item 11) — Maya's profile no longer exists: her only play (31) is deleted at boot, so the profile 404s (was: samples get profiles like any athlete)");
 
   /* ---------- (C) upload categories + server-side integrity ---------- */
   console.log("— (C) Skills & Firsts integrity —");
@@ -184,7 +184,7 @@ try {
   ok(hideSample.status === 200, "the owner can hide a sample profile (samples have no guardian email)");
   ok((await jget(`/api/profile?athlete_id=${MAYA}`)).status === 404, "the hidden sample profile 404s");
   const board5 = await jget("/api/highlights?division=all");
-  ok((board5.body.highlights || []).some((h) => h.id === 31), "hiding a sample profile does not change sample behavior elsewhere (play 31 still on the board)");
+  ok(!(board5.body.highlights || []).some((h) => h.id === 31), "→320: play 31 is not on the board at all — the sample plays were removed at boot (item 11), independent of any profile hiding (was: play 31 still on the board)");
   await jpost("/api/profile/update", { email: "", athleteId: MAYA, hidden: false }, { "x-owner-token": OWNER });
 
   /* ---------- (H) the "Why this moment mattered" line ---------- */

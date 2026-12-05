@@ -365,7 +365,7 @@ async function main() {
       return { count: bases.length, loaded: bases.filter((img) => img.complete && img.naturalWidth > 0).length,
         plays: [...document.querySelectorAll(".tile-media")].map((t) => { const m = (t.closest("[data-play-id]") || {}).dataset; return m ? m.playId : null; }) };
     });
-    ok(tileReport.count >= 15 && tileReport.loaded === tileReport.count, `board tiles: every tile's poster <img> loaded (${tileReport.loaded}/${tileReport.count})`);
+    ok(tileReport.count >= 9 && tileReport.loaded === tileReport.count, `board tiles: every tile's poster <img> loaded (${tileReport.loaded}/${tileReport.count}) — →320: the floor is 9, not 15 (the six sample plays were removed at boot, item 11)`);
     /* Variant 404 → full poster. */
     const fb = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await fb.route("**/uploads/poster-71-640.jpg**", (route) => route.fulfill({ status: 404, body: "nope" }));
@@ -396,7 +396,7 @@ async function main() {
     console.log("— (4) feed transitions never show black —");
     const feed = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await feed.goto(BASE + "/", { waitUntil: "domcontentloaded" });
-    await feed.waitForFunction(() => typeof openPlay189 === "function" && typeof ALL_PLAYS !== "undefined" && ALL_PLAYS.length >= 10, null, { timeout: 30000 });
+    await feed.waitForFunction(() => typeof openPlay189 === "function" && typeof ALL_PLAYS !== "undefined" && ALL_PLAYS.length >= 9, null, { timeout: 30000 }); /* →320: >= 9, not 10 — the sample plays were removed (item 11) */
     await feed.evaluate(() => { openFeed189(ALL_PLAYS.map((h) => h.id), ALL_PLAYS[0].id, null); });
     await feed.waitForFunction(() => typeof feed189 !== "undefined" && feed189.open && document.querySelectorAll("[data-feed-slide]").length > 3, null, { timeout: 30000 });
     const feedIds = await feed.evaluate(() => feed189.ids.slice());

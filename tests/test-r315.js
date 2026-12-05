@@ -89,8 +89,8 @@ try {
 
   /* ---------- S. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=319"'), "S: app.js pin is v316");
-  assert(home.includes('href="styles.css?v=319"'), "S: styles pin is v316");
+  assert(home.includes('src="app.js?v=320"'), "S: app.js pin is v316");
+  assert(home.includes('href="styles.css?v=320"'), "S: styles pin is v316");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function posterVar315") && appSrc.includes("function heroSrc315") && appSrc.includes("stream_url_m"), "S: the R315 client helpers ship (posterVar315 / heroSrc315 / stream_url_m)");
   const srvSrc = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
@@ -131,7 +131,7 @@ try {
   }
   const allPlays = await getHighlights();
   const filePlays = allPlays.filter((p) => p.media_kind === "file");
-  assert(filePlays.length >= 10 && filePlays.every((p) => !p.stream_url || !!p.stream_url_m), "A4: every file play with a rendition carries a mobile encode");
+  assert(filePlays.length >= 9 && filePlays.every((p) => !p.stream_url || !!p.stream_url_m), "A4: every file play with a rendition carries a mobile encode — →320: the floor is 9, not 10 (the six sample plays were removed at boot, item 11; 15 fixture plays − 6 samples = 9)");
 
   /* ---------- B. poster derivatives over HTTP ---------- */
   const fetchBytes = async (u) => { const r = await fetch(BASE + u); return { status: r.status, type: r.headers.get("content-type") || "", bytes: (await r.arrayBuffer()).byteLength }; };

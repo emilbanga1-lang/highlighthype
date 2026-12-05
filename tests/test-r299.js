@@ -104,8 +104,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=319"'), "A: app.js pin is v299");
-  assert(home.includes('href="styles.css?v=319"'), "A: styles pin is v299");
+  assert(home.includes('src="app.js?v=320"'), "A: app.js pin is v299");
+  assert(home.includes('href="styles.css?v=320"'), "A: styles pin is v299");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("Round 299"), "A: the Round 299 block shipped");
   assert(cssSrc.includes(".wrap{max-width:1180px}"), "A: the desktop column cap shipped (1180px at ≥1024)");
@@ -306,7 +306,7 @@ try {
   await loadLb(pageE);
   const e75 = await rowGeom(pageE, 75);
   assert(!!e75 && e75.visibleChips.length === 1 && e75.visibleChips[0].inLine && !e75.visibleChips[0].inMeta, "E (phone): the visible crown chip is R298's full-width-line copy, not the meta-line copy");
-  assert(!!e75 && e75.h4Text.includes("Kameron's Walk-Off Sends Them to the Playoffs") && e75.h4ScrollH <= e75.h4ClientH + 2, "E (phone): the fame title is still full and unclipped — →318: the full title is now the approved \"Kameron's Walk-Off Sends Them to the Playoffs\" (was \"Walk-off game winner to make the playoffs\")");
+  assert(!!e75 && e75.h4Text.includes("· Walk-Off Sends Them to the Playoffs") && !e75.h4Text.includes("Kameron's") && e75.h4ScrollH <= e75.h4ClientH + 2, "E (phone): the fame title is still full and unclipped — →318: the full title is now the approved \"Kameron's Walk-Off Sends Them to the Playoffs\" (was \"Walk-off game winner to make the playoffs\") — →320 (item 12): the row shows the name ONCE — the displayed title drops its leading name token; the stored title is unchanged");
   await openBrowse(pageE);
   const eBar = await pageE.evaluate(() => {
     const bar = document.querySelector(".hf-stickybar293");

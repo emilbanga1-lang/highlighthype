@@ -89,8 +89,8 @@ try {
 
   /* ---------- A. static: pins + shipped markup ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=319"'), "A: app.js pin is v289");
-  assert(home.includes('href="styles.css?v=319"'), "A: styles pin is v289");
+  assert(home.includes('src="app.js?v=320"'), "A: app.js pin is v289");
+  assert(home.includes('href="styles.css?v=320"'), "A: styles pin is v289");
   assert(home.includes('id="mpSheet289"'), "A: the shared Moment Pack sheet shipped");
   assert(home.includes('id="hsMpSection289"'), "A: the Store Moment Pack section shipped");
   assert(home.includes('id="mpSheetForm289"') && home.includes('id="mpSheetGuardianEmail289"'), "A: the sheet carries the guardian form");
@@ -139,7 +139,7 @@ try {
       sampleId: sample ? sample.id : null, sampleHtml: sample ? watchHtml107(sample) : "" };
   });
   assert(btns.realMp && btns.realHf, "C1: the play view shows Moment Pack beside Hype Frame for a real play");
-  assert(btns.sampleId != null && !btns.sampleHtml.includes("openMpStudio316(") && !btns.sampleHtml.includes("openMpSheet289(") && !btns.sampleHtml.includes("openHypeFrame("), "C1: a sample play's view carries neither order button (play " + btns.sampleId + ")");
+  assert(btns.sampleId == null, "C1: →320 — no sample play exists in the payload at all (the sample plays were removed at boot, item 11), so no sample view can carry an order button (was: a sample play's view carries neither order button)");
 
   /* C2. the sheet's three options — totals + shipping as REAL visibility. */
   await page.evaluate(() => openMpSheet289(71));
