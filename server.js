@@ -4217,6 +4217,52 @@ function r318HeroCrop318(spec, srcW, srcH) {
   const xExpr = `${xa}+${xc - xa}*clip((t-${spec.crop.panStart})/${d},0,1)`;
   return { vf: `crop=${cw}:${ch}:'${xExpr}':${cy}`, sig: `r318c:${spec.start}:${cw}x${ch}@${cy}:${xa}-${xc}` };
 }
+/* ================= Round 321 (2026-12-05): hero encode quality =================
+   WHY: Emil, on the live homepage (2026-12-05): the hero
+   "looks blurry". Measured on the production files that
+   morning: play 75's desktop hero rendition ran ~334 kbps
+   and the phone rendition 854x480 at ~138 kbps, while the
+   master is 1080p at ~2.1 Mbps and the plain stream reads
+   crisp — the Round 315/316 encode targets starved the
+   hero renditions: CRF 28 under a 2000k cap (desktop) and
+   CRF 30 under a 200k cap (phone) sit far under their caps
+   on this footage, so the caps never engaged. Emil
+   reviewed the prepared options and picked A: the SAME
+   45.48s Hero C edit at higher quality.
+   TARGETS (the r316 hero encode body only — the stream
+   rendition keeps the Round 192 spec and stream_url_m
+   keeps the Round 315 spec): desktop hero 1280x720 at a
+   2000k video target; phone hero at the new 960-wide fit
+   below (play 75: 960x540) at a 1000k target. The targets
+   ride -b:v with an equal -maxrate (ABR, not CRF):
+   measured on play 75's fixture stream before building,
+   CRF 20/23 landed at 971k/444k while the ABR targets
+   landed at 2033k/1017k — inside the accepted bands
+   (desktop 1.8–2.2 Mbps, phone 0.9–1.1 Mbps). Audio
+   treatment is unchanged (AAC 96k desktop / 64k phone).
+   REGENERATION: the r316hero record gains `r321enc`, an
+   encode-version marker in the Round 318 signature style —
+   a hero rendition on disk counts as fresh only when the
+   recorded marker matches the current targets, so the
+   first R321 boot re-cuts every existing hero rendition
+   exactly once, through the existing r316 backfill on its
+   usual boot timer (boot is never blocked), and later
+   boots no-op. The Hero C edit itself — source window,
+   crop, pan, duration, poster, and which <video> source
+   each viewport gets — is untouched; only the encode
+   targets and the hero phone fit moved. No new ffmpeg
+   call sites: the targets ride the existing encode body. */
+const R321_HERO_ENC = "r321e:d2000-m1000x960";
+function r321HeroDims321(w, h) {
+  // The hero phone fit: width inside 960, never upscale;
+  // the height follows the display aspect. Even dimensions
+  // for yuv420p. (The Round 315 fit at 854 still governs
+  // stream_url_m — only the hero rendition moved to 960.)
+  const s = Math.min(1, 960 / w);
+  const ow = Math.max(2, Math.floor((w * s) / 2) * 2);
+  const oh = Math.max(2, Math.floor((h * (ow / w)) / 2) * 2);
+  return { w: ow, h: oh };
+}
 async function r316DetectSlate316(bins, abs) {
   // { offset, reason } — offset stays 0 unless a title card
   // is proven; the reason rides the log line and the
@@ -4238,21 +4284,24 @@ async function r316EncodeHero316(bins, inFile, outFile, dims, offset, mobile, cr
   return r138SerializeFfmpeg(() => r316EncodeHeroNow316(bins, inFile, outFile, dims, offset, mobile, cropVf));
 }
 async function r316EncodeHeroNow316(bins, inFile, outFile, dims, offset, mobile, cropVf) {
-  // One body, two specs: the desktop hero rendition carries
-  // the Round 192 stream spec (CRF 28 under a 2000k cap,
-  // AAC 96k); the phone one carries the Round 315 spec
-  // (CRF 30 under a 200k cap, AAC 64k). Both cut the slate
-  // with an input seek to the detected offset, strip all
-  // metadata (the kids'-platform GPS rule binds every
-  // display file) and faststart, like every encode here.
+  // One body, two specs (Round 321 targets): the desktop
+  // hero rendition is 1280x720 at a 2000k video target
+  // (AAC 96k); the phone one is at the 960-wide hero fit
+  // at a 1000k target (AAC 64k). Both ride -b:v with an
+  // equal -maxrate — ABR, not the CRF the earlier rounds
+  // used (see the Round 321 section for the measurements).
+  // Both cut the slate with an input seek to the detected
+  // offset, strip all metadata (the kids'-platform GPS
+  // rule binds every display file) and faststart, like
+  // every encode here.
   // Round 318: a play carrying a hero spec (play 75) seeks
   // to the spec's start instead and crops ahead of the
   // scale — cropVf is that play's filter, null for the rest.
   const args = ["-y", "-ss", String(offset), "-i", inFile, "-map", "0:v:0", "-map", "0:a:0?",
     "-map_metadata", "-1",
     "-vf", cropVf ? `${cropVf},scale=${dims.w}:${dims.h}` : `scale=${dims.w}:${dims.h}`,
-    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", mobile ? "30" : "28", "-preset", "veryfast",
-    "-maxrate", mobile ? "200k" : "2000k", "-bufsize", mobile ? "400k" : "4000k",
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
+    "-b:v", mobile ? "1000k" : "2000k", "-maxrate", mobile ? "1000k" : "2000k", "-bufsize", mobile ? "2000k" : "4000k",
     "-c:a", "aac", "-b:a", mobile ? "64k" : "96k", "-movflags", "+faststart", "-threads", "2", outFile];
   const { err, stderr } = await r124Run(bins.ffmpeg, args, 240000);
   if (err) { console.error("[r316] hero encode failed:", err.message, String(stderr || "").slice(-300)); return false; }
@@ -4303,6 +4352,12 @@ async function r316EnsureHeroNow(bins, id) {
        on disk embody the current spec (see the jobs loop). */
     const spec318 = id === R318_HERO_SPEC.id ? R318_HERO_SPEC : null;
     const recSpec318 = rec && typeof rec.r318spec === "string" ? rec.r318spec : "";
+    /* Round 321: the encode-version marker — a rendition on
+       disk only counts as fresh when the record carries the
+       current targets' marker, so the first R321 boot
+       re-cuts every existing hero rendition exactly once. */
+    const recEnc321 = rec && typeof rec.r321enc === "string" ? rec.r321enc : "";
+    const encCurrent321 = recEnc321 === R321_HERO_ENC;
     if (!(offset > 0) && !spec318) return false; // no slate: the hero serves the stream sources, as before
     const start316 = spec318 ? spec318.start : offset;
     const fresh316 = (n) => { try { const s = fs.statSync(path.join(UPLOAD_DIR, n)); return s.size > 0 && s.mtimeMs >= srcMtime; } catch { return false; } };
@@ -4314,11 +4369,11 @@ async function r316EnsureHeroNow(bins, id) {
     let present = 0;
     const jobs = [
       { name: heroName, col: "hero_url", mobile: false, dims: r192FitDims192(info.dispWidth, info.dispHeight) },
-      { name: heroMName, col: "hero_url_m", mobile: true, dims: r315FitDims315(info.dispWidth, info.dispHeight) },
+      { name: heroMName, col: "hero_url_m", mobile: true, dims: r321HeroDims321(info.dispWidth, info.dispHeight) },
     ];
     for (const job of jobs) {
       if (!job.name) continue;
-      if (specCurrent318 && fresh316(job.name)) {
+      if (specCurrent318 && encCurrent321 && fresh316(job.name)) {
         if (!row[job.col]) db.prepare(`UPDATE highlights SET ${job.col}=? WHERE id=?`).run(`/uploads/${job.name}`, id);
         present++;
         continue;
@@ -4342,16 +4397,23 @@ async function r316EnsureHeroNow(bins, id) {
       console.log(`[r316] play ${id}: hero rendition ${job.name} (${job.dims.w}x${job.dims.h}, ${crop318 ? `hero-C cut: start ${start316}s, ${crop318.sig}` : `slate ${offset}s cut`})`);
       present++;
     }
-    /* Round 318: both renditions now embody the spec — record
-       its signature on the r316hero record so later boots
-       count the files fresh. A short count leaves the record
-       stale on purpose: the next boot re-cuts what is missing. */
-    if (crop318 && present === 2 && recSpec318 !== specSig318) {
+    /* Round 318 + 321: both renditions now embody the
+       current specs — record the signatures on the r316hero
+       record so later boots count the files fresh (the
+       Hero C crop signature where a spec applies, and the
+       Round 321 encode marker for every hero play). A short
+       count leaves the record stale on purpose: the next
+       boot re-cuts what is missing. */
+    if (present === 2 && ((crop318 && recSpec318 !== specSig318) || recEnc321 !== R321_HERO_ENC)) {
       try {
         const freshRow = db.prepare("SELECT enhance_json FROM highlights WHERE id=?").get(id);
         let ejNow = {}; try { ejNow = freshRow && freshRow.enhance_json ? JSON.parse(freshRow.enhance_json) : {}; } catch {}
-        if (ejNow.r316hero && typeof ejNow.r316hero === "object") { ejNow.r316hero.r318spec = specSig318; db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ejNow), id); }
-      } catch (e) { console.error(`[r316] play ${id}: r318 spec record failed (renditions re-cut next boot):`, e.message); }
+        if (ejNow.r316hero && typeof ejNow.r316hero === "object") {
+          if (crop318) ejNow.r316hero.r318spec = specSig318;
+          ejNow.r316hero.r321enc = R321_HERO_ENC;
+          db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ejNow), id);
+        }
+      } catch (e) { console.error(`[r316] play ${id}: hero spec record failed (renditions re-cut next boot):`, e.message); }
     }
     return present === 2;
   } catch (e) { console.error(`[r316] play ${id}: hero stage failed (stream sources kept):`, e.message); return false; }
