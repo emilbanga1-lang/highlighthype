@@ -973,6 +973,87 @@ try { db.exec("ALTER TABLE highlights ADD COLUMN appeal_count INTEGER DEFAULT 0"
    at both write paths (upload + the owner's retro-tag) by
    momentKind162 below; never trusted raw. */
 try { db.exec("ALTER TABLE highlights ADD COLUMN moment_kind TEXT"); } catch {}
+/* Round 317 (2026-12-04): Athlete Profiles Phase 1 — the upload
+   CATEGORY. One of CATEGORIES317 ('plays' | 'skills' | 'gameday'),
+   defaulting to 'plays' for every row that predates the round
+   (the ALTER's DEFAULT fills them, so the backfill is a no-op
+   read). Only 'plays' videos can enter Hype of the Month, be
+   picked for Battles, or collect votes; 'skills' (Skills &
+   Firsts) and 'gameday' (Game Day) posts live on the athlete's
+   profile only. Validated at every write path by
+   validCategory317 below; never trusted raw. */
+try { db.exec("ALTER TABLE highlights ADD COLUMN category TEXT DEFAULT 'plays'"); } catch {}
+const CATEGORIES317 = { plays: "Plays", skills: "Skills & Firsts", gameday: "Game Day" };
+const validCategory317 = (v) => { const k = String(v || "").trim().toLowerCase(); return Object.prototype.hasOwnProperty.call(CATEGORIES317, k) ? k : "plays"; };
+const categoryOf317 = (row) => validCategory317(row && row.category);
+/* Round 317: the per-athlete profile record — the small table
+   the spec calls for. Everything else about a profile is DERIVED
+   from the athlete's plays (name/sport/avatar/pin defaults), so
+   this row only stores what a guardian actually chose: the pin,
+   the avatar pick (a play of THIS athlete — its poster is the
+   frame; frames come from the athlete's own plays only, never
+   an upload), a sport override, and the hidden flag. A missing
+   row is a normal state (defaults everywhere). */
+db.exec(`CREATE TABLE IF NOT EXISTS athlete_profiles(
+  athlete_key TEXT PRIMARY KEY,
+  pin_play_id INTEGER,
+  avatar_play_id INTEGER,
+  sport TEXT DEFAULT '',
+  hidden INTEGER DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);`);
+const profileRow317 = (athleteKey) => db.prepare("SELECT * FROM athlete_profiles WHERE athlete_key=?").get(athleteKey) || null;
+/* Round 317: the public one-line story — consent first (an
+   unconsented story yields ""), then the FIRST LINE of the
+   family's words with whitespace normalized; a line longer
+   than the cap is cut at its last sentence end inside the cap,
+   else hard-cut with an ellipsis. The client ellipsizes to
+   fit its column on top of this, so the cap is about payload
+   hygiene, not layout. */
+/* Round 317: the athlete's card byline portrait — the profile
+   avatar (guardian's stored pick) or, by default, the poster
+   of the athlete's top play (most all-time votes, newest on a
+   tie). Always a frame from the athlete's OWN plays. Two small
+   queries per payload row; the board lists are ~15 plays, and
+   correctness beats caching here (a stale avatar after a
+   guardian re-pick would be worse than the queries). */
+function athleteAvatarUrl317(athleteId) {
+  if (!athleteId) return "";
+  try {
+    const prof = profileRow317(athleteId);
+    let row = null;
+    if (prof && prof.avatar_play_id) row = db.prepare("SELECT * FROM highlights WHERE id=? AND athlete_id=? AND status='approved'").get(Number(prof.avatar_play_id), athleteId);
+    if (!row) row = db.prepare("SELECT * FROM highlights WHERE athlete_id=? AND status='approved' ORDER BY (SELECT COUNT(*) FROM votes WHERE highlight_id=highlights.id) DESC, id DESC LIMIT 1").get(athleteId);
+    return row ? (posterUrl232(row) || "") : "";
+  } catch { return ""; }
+}
+function storyLine317(row) {
+  if (!row || !row.story_consent) return "";
+  const raw = String(row.story || "");
+  if (!raw.trim()) return "";
+  let line = String(raw.split(/\r\n|\r|\n/)[0] || "").replace(/\s+/g, " ").trim();
+  if (line.length > 140) {
+    const cut = line.slice(0, 140);
+    const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    line = end > 40 ? cut.slice(0, end + 1) : cut.trimEnd() + "…";
+  }
+  return line;
+}
+/* Round 317: guardian proof for profile writes — the Round 121
+   rule in its two stored forms: the email's hash must equal the
+   athlete registry's email_hash OR the notify_email_hash of any
+   of the athlete's plays (a family that changed emails between
+   posts still owns every play they posted). The owner token is
+   the override path, exactly as at contest enter. */
+function guardianOwnsAthlete317(req, athleteKey, email) {
+  if (ownerAuthorized(req)) return true;
+  const given = email ? sha(normIdentity(email)) : "";
+  if (!given) return false;
+  const a = db.prepare("SELECT email_hash FROM athletes WHERE athlete_key=?").get(athleteKey);
+  if (a && a.email_hash && a.email_hash === given) return true;
+  const p = db.prepare("SELECT 1 FROM highlights WHERE athlete_id=? AND notify_email_hash=? AND notify_email_hash<>'' LIMIT 1").get(athleteKey, given);
+  return !!p;
+}
 /* Round 165 (2026-11-14): the Hype Reel cache record — when a
    play's branded reel was generated and WHAT it was built
    from. The cache at DATA_DIR/reels/<id>.mp4 is reused only
@@ -1588,6 +1669,12 @@ function contestBlock182(row, period) {
 // leaving the approval itself untouched.
 function autoEnterOnApproval130(row) {
   if (!row || row.status !== "approved" || row.is_sample || !row.contest_optin) return false;
+  // Round 317: a Skills & Firsts / Game Day post is profile-only
+  // — it never auto-enters, whatever the opt-in flag says (the
+  // upload handler also zeroes the flag for non-Plays posts;
+  // this guard is the second wall, for rows written any other
+  // way).
+  if (categoryOf317(row) !== "plays") { console.log(`[r317] auto-entry skipped for play ${row.id}: category '${categoryOf317(row)}' is profile-only`); return false; }
   const period = currentPeriod();
   if (db.prepare("SELECT 1 FROM contest_entries WHERE highlight_id=? AND period=?").get(row.id, period)) return false;
   // Round 182: the integrity rules gate auto-entry too — a
@@ -2635,7 +2722,13 @@ function ensureTodayDaily() {
     row = null;
   }
   const approved = db.prepare("SELECT * FROM highlights WHERE status='approved' ORDER BY id ASC").all();
-  const real = approved.filter((r) => !r.is_sample);
+  // Round 317: the REAL pool is Plays only — a Skills & Firsts or
+  // Game Day post is never auto-picked for a battle, on any rung.
+  // The sample practice rung below is untouched (the demo posts
+  // are all Plays), and the final any-pair fallback is filtered
+  // to Plays too — a day with only non-Plays approved posts
+  // simply has no battle rather than drafting a profile post.
+  const real = approved.filter((r) => !r.is_sample && categoryOf317(r) === "plays");
   const cutoff = etDateMinus(today, 14);
   const recent = new Set(db.prepare("SELECT play_a_id, play_b_id FROM daily_battles WHERE date>=?").all(cutoff).map((r) => [Math.min(r.play_a_id, r.play_b_id), Math.max(r.play_a_id, r.play_b_id)].join("_")));
   const pairsOf = (list) => { const out = []; for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) out.push([list[i], list[j]]); return out; };
@@ -2644,7 +2737,7 @@ function ensureTodayDaily() {
   let sameSport = [];
   bySport.forEach((list) => { sameSport = sameSport.concat(pairsOf(list)); });
   const notRecent = (pairs) => pairs.filter(([a, b]) => !recent.has([Math.min(a.id, b.id), Math.max(a.id, b.id)].join("_")));
-  const pick = notRecent(sameSport)[0] || sameSport[0] || notRecent(pairsOf(real))[0] || pairsOf(real)[0] || pairsOf(approved.filter((r) => r.is_sample))[0] || pairsOf(approved)[0];
+  const pick = notRecent(sameSport)[0] || sameSport[0] || notRecent(pairsOf(real))[0] || pairsOf(real)[0] || pairsOf(approved.filter((r) => r.is_sample))[0] || pairsOf(approved.filter((r) => categoryOf317(r) === "plays"))[0];
   if (!pick) return null;
   const practice = (pick[0].is_sample || pick[1].is_sample) ? 1 : 0;
   try {
@@ -2841,7 +2934,17 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     sport: row.sport,
     play_type: row.play_type,
     player_name: row.player_name,
-    story: row.story,
+    // Round 317: the story is consent-gated HERE, at the one
+    // public payload every surface reads — a story the family
+    // did not consent to share never leaves the server (before
+    // this round the raw column rode along and the renderers
+    // decided; the spotlight payload already gated its own).
+    story: row.story_consent ? (row.story || "") : "",
+    // Round 317: the one-line form for the clip surfaces —
+    // "Why this moment mattered" in a single line: the story's
+    // first line, whitespace-normalized, sentence-capped.
+    // "" whenever there is no consented story (no placeholder).
+    story_line: storyLine317(row),
     media_kind: row.media_kind,
     media_url: row.media_url,
     // Round 124: server-generated poster (see the media pipeline
@@ -2887,6 +2990,17 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     // safe: the family picked the category themselves.
     moment_kind: row.moment_kind || null,
     moment_label: row.moment_kind ? (MOMENT_LABELS162[row.moment_kind] || "") : "",
+    // Round 317: the upload category ('plays' for every pre-317
+    // row). Public and safe: the family picked it themselves.
+    // The client renders Skills & Firsts / Game Day posts with
+    // no vote or enter controls from this field; the server
+    // enforces the same rule at the vote / enter / battle
+    // endpoints, so the payload flag is never the only guard.
+    category: categoryOf317(row),
+    category_label: CATEGORIES317[categoryOf317(row)],
+    // Round 317: the byline portrait for the card surfaces —
+    // the athlete's profile avatar (see athleteAvatarUrl317).
+    athlete_avatar_url: athleteAvatarUrl317(row.athlete_id),
     // Round 100 badges (see badgesFor): computed per play, samples
     // always []. The client renders gold chips from these keys.
     badges: badgesFor(row),
@@ -7362,6 +7476,12 @@ const server = http.createServer(async (req, res) => {
           canAppeal: r.status === "hidden" && !!r.reject_reason && Number(r.appeal_count || 0) < 1,
           appealed: Number(r.appeal_count || 0) > 0,
           inContest: r.status === "approved" ? !!db.prepare("SELECT 1 FROM contest_entries WHERE highlight_id=? AND period=?").get(r.id, period) : false,
+          // Round 317: the family's own category for each post —
+          // My Plays renders the category select from it, and a
+          // move away from Plays withdraws the entry server-side
+          // (the category endpoint), never just relabels it.
+          category: categoryOf317(r),
+          category_label: CATEGORIES317[categoryOf317(r)],
           // Round 182: the guardian's own contest-integrity
           // states — My Plays shows the winner / sit-out chip
           // from these instead of leaving a family to wonder
@@ -7390,6 +7510,124 @@ const server = http.createServer(async (req, res) => {
         }));
       }
       return sendJson(res, 200, { ok: true, athletes, plays });
+    }
+
+    // ---- Round 317: Athlete Profiles Phase 1 ----
+    // GET /api/profile?athlete_id=&email= — the public profile,
+    // DERIVED from the athlete's approved plays plus the small
+    // athlete_profiles row (pin / avatar pick / sport / hidden).
+    // 404 discipline: an unknown athlete, an athlete with no
+    // approved plays (for a stranger), and a HIDDEN profile (for
+    // anyone but the guardian or the owner) all answer the same
+    // plain 404 — a hidden profile is indistinguishable from a
+    // missing one, and the athlete's plays keep their normal
+    // board / contest life either way. The email rides as a
+    // query param here only because this is a read the profile
+    // page itself makes for the signed-in-family case; it is
+    // compared as a hash and never echoed back.
+    if (p === "/api/profile" && req.method === "GET") {
+      const athleteId = String(u.searchParams.get("athlete_id") || "").trim();
+      const email = String(u.searchParams.get("email") || "").trim();
+      const athlete = athleteId ? db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(athleteId) : null;
+      if (!athlete) return sendJson(res, 404, { ok: false, message: "Profile not found." });
+      const yours = guardianOwnsAthlete317(req, athleteId, email);
+      const prof = profileRow317(athleteId);
+      if (prof && prof.hidden && !yours) return sendJson(res, 404, { ok: false, message: "Profile not found." });
+      const rows = db.prepare("SELECT * FROM highlights WHERE athlete_id=? AND status='approved' ORDER BY id DESC").all(athleteId);
+      if (!rows.length && !yours) return sendJson(res, 404, { ok: false, message: "Profile not found." });
+      const voter317 = u.searchParams.get("voterToken") || "";
+      const plays = rows.map((r) => publicHighlight(r, voter317, playViewCounts151()));
+      // Pin: the guardian's stored choice while it still names
+      // one of the athlete's approved plays; else the default —
+      // the athlete's most recent play (the newest approved row).
+      const pinnedStored = prof && prof.pin_play_id ? plays.find((pl) => pl.id === Number(prof.pin_play_id)) : null;
+      const pinned = pinnedStored || plays[0] || null;
+      // Avatar: the stored pick's poster while it still belongs
+      // to this athlete; else the top play's poster (most hype,
+      // newest on a tie) — always a frame from the athlete's
+      // OWN plays, never an uploaded photo (Emil's decision).
+      const topPlay = plays.slice().sort((a, b) => (b.voteCount - a.voteCount) || (b.id - a.id))[0] || null;
+      const avatarStored = prof && prof.avatar_play_id ? plays.find((pl) => pl.id === Number(prof.avatar_play_id)) : null;
+      const avatarPlay = avatarStored || topPlay;
+      // Sport: the guardian's override, else the most recent
+      // play's sport (plays are newest-first, so rows[0]).
+      const sport = (prof && prof.sport) || (rows[0] && rows[0].sport) || athlete.sport || "";
+      return sendJson(res, 200, {
+        ok: true,
+        profile: {
+          athlete_id: athleteId,
+          athlete_tag: athlete.tag || "",
+          display_name: athleteDisplayName(athlete.display_name || (rows[0] && rows[0].player_name) || ""),
+          division: athlete.division || (rows[0] && rows[0].division) || "",
+          sport,
+          hidden: !!(prof && prof.hidden),
+          yours,
+          avatar_url: avatarPlay ? (avatarPlay.poster_url || "") : "",
+          avatar_play_id: avatarPlay ? avatarPlay.id : null,
+          pin_play_id: pinned ? pinned.id : null,
+          // The guardian's STORED picks (null = default), so the
+          // My Profile manager can show what was actually chosen
+          // rather than the resolved default. Guardian-only: a
+          // stranger's read carries nulls.
+          stored: yours ? { pin_play_id: prof && prof.pin_play_id ? Number(prof.pin_play_id) : null, avatar_play_id: prof && prof.avatar_play_id ? Number(prof.avatar_play_id) : null } : { pin_play_id: null, avatar_play_id: null },
+          pinned,
+          plays,
+        },
+      });
+    }
+
+    // POST /api/profile/update { email, athleteId, pinPlayId,
+    // avatarPlayId, sport, hidden } — guardian (or owner) writes
+    // to the athlete_profiles row. Pin / avatar picks must name
+    // one of THIS athlete's plays (any status for pin/avatar —
+    // the read side only ever serves approved ones, so a pick
+    // pointing at a pending post simply falls back until it
+    // clears review); null clears a pick back to the default.
+    // `hidden` is a boolean when present; absent fields are left
+    // untouched, so the manager can save one control at a time.
+    if (p === "/api/profile/update" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const athleteId = String(body.athleteId || "").trim();
+      const athlete = athleteId ? db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(athleteId) : null;
+      if (!athlete) return sendJson(res, 404, { ok: false, message: "Profile not found." });
+      if (!guardianOwnsAthlete317(req, athleteId, String(body.email || ""))) return sendJson(res, 403, { ok: false, message: "Only this athlete's parent or guardian can manage the profile." });
+      const cur = profileRow317(athleteId) || { pin_play_id: null, avatar_play_id: null, sport: "", hidden: 0 };
+      const owns317 = (v) => { const id = Number(v); if (!Number.isInteger(id) || id <= 0) return null; const r = db.prepare("SELECT id FROM highlights WHERE id=? AND athlete_id=?").get(id, athleteId); return r ? id : undefined; };
+      let pin = cur.pin_play_id, avatar = cur.avatar_play_id, sport = cur.sport || "", hidden = cur.hidden ? 1 : 0;
+      if (Object.prototype.hasOwnProperty.call(body, "pinPlayId")) { if (body.pinPlayId === null) pin = null; else { const v = owns317(body.pinPlayId); if (v === undefined) return sendJson(res, 400, { ok: false, message: "That play isn't this athlete's." }); pin = v; } }
+      if (Object.prototype.hasOwnProperty.call(body, "avatarPlayId")) { if (body.avatarPlayId === null) avatar = null; else { const v = owns317(body.avatarPlayId); if (v === undefined) return sendJson(res, 400, { ok: false, message: "That play isn't this athlete's." }); avatar = v; } }
+      if (Object.prototype.hasOwnProperty.call(body, "sport")) sport = String(body.sport || "").trim().slice(0, 40);
+      if (Object.prototype.hasOwnProperty.call(body, "hidden")) hidden = body.hidden ? 1 : 0;
+      db.prepare("INSERT INTO athlete_profiles(athlete_key,pin_play_id,avatar_play_id,sport,hidden,updated_at) VALUES(?,?,?,?,?,datetime('now')) ON CONFLICT(athlete_key) DO UPDATE SET pin_play_id=excluded.pin_play_id, avatar_play_id=excluded.avatar_play_id, sport=excluded.sport, hidden=excluded.hidden, updated_at=datetime('now')").run(athleteId, pin, avatar, sport, hidden);
+      return sendJson(res, 200, { ok: true, profile: { athlete_id: athleteId, pin_play_id: pin, avatar_play_id: avatar, sport, hidden: !!hidden } });
+    }
+
+    // POST /api/highlights/:id/category { email, category } —
+    // the guardian moves one of their posts between Plays /
+    // Skills & Firsts / Game Day (My Plays). Moving AWAY from
+    // Plays withdraws the play's contest entries for the
+    // current and future periods in the same write — a category
+    // change can never leave a profile-only post holding a
+    // contest slot (past months' standings are history and stay
+    // untouched). Moving back to Plays does NOT re-enter it;
+    // the family uses the normal Enter door, like any play.
+    const categoryMatch317 = p.match(/^\/api\/highlights\/(\d+)\/category$/);
+    if (categoryMatch317 && req.method === "POST") {
+      const id = Number(categoryMatch317[1]);
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
+      if (!row) return sendJson(res, 404, { ok: false, message: "Play not found." });
+      const email = String(body.email || "");
+      const ownsPlay = ownerAuthorized(req) || (email && row.notify_email_hash && sha(normIdentity(email)) === row.notify_email_hash);
+      if (!ownsPlay) return sendJson(res, 403, { ok: false, message: "Only the posting parent or guardian can change this post's category." });
+      const next = validCategory317(body.category);
+      const prev = categoryOf317(row);
+      if (next !== prev) {
+        db.prepare("UPDATE highlights SET category=? WHERE id=?").run(next, id);
+        if (next !== "plays") db.prepare("DELETE FROM contest_entries WHERE highlight_id=? AND period>=?").run(id, currentPeriod());
+        console.log(`[r317] play ${id} category ${prev} -> ${next} (guardian move)`);
+      }
+      return sendJson(res, 200, { ok: true, id, category: next, category_label: CATEGORIES317[next] });
     }
 
     // ---- Round 165: Hype Reel download (guardian-only) ----
@@ -7674,6 +7912,13 @@ const server = http.createServer(async (req, res) => {
       let rows = db.prepare("SELECT * FROM highlights WHERE status='approved'").all();
       const athleteId = u.searchParams.get("athlete_id") || "";
       if (athleteId) rows = rows.filter((r) => r.athlete_id === athleteId);
+      // Round 317: the board list is a PLAYS surface — Skills &
+      // Firsts and Game Day posts are profile-only, so they never
+      // ride the board / feed / grid payload. The athlete
+      // collection query above (athlete_id=) is the profile's
+      // road and keeps every category, exactly as the profile
+      // endpoint serves them.
+      if (!athleteId) rows = rows.filter((r) => categoryOf317(r) === "plays");
       if (sport !== "all") rows = rows.filter((r) => r.sport === sport);
       // No Coed option any more, but older plays stored as coed still show
       // on both boards until they are re-tagged.
@@ -7777,6 +8022,15 @@ const server = http.createServer(async (req, res) => {
       // validated by the allowlist helper: a valid kind stores,
       // anything else (or nothing) stores NULL = untagged.
       const momentKind162v = momentKind162(fields.momentKind);
+      // Round 317: the upload category — allowlisted, defaulting
+      // to 'plays' (Emil's decision: pre-set, changeable, never
+      // forced). A non-Plays post is profile-only, so its contest
+      // opt-in is zeroed here at the source: the box may sit
+      // checked in a stale form, but a Skills & Firsts / Game Day
+      // post can never ride it into the contest (autoEnter's own
+      // category guard is the second wall).
+      const category317v = validCategory317(fields.category);
+      const contestOptin317 = category317v !== "plays" ? 0 : contestOptin130;
       // Upload Assist (Round 99): the browser's AI result rides along
       // as an untrusted label (see sanitizeAiField) — display only.
       const aiJson = sanitizeAiField(fields.ai);
@@ -7801,8 +8055,8 @@ const server = http.createServer(async (req, res) => {
       const trusted155 = aiGateBlocksLane155(aiJson) ? null : trustedGuardianFor155(guardianHash155);
       const insertStatus155 = trusted155 ? "approved" : "pending";
       const fastLanedAt155 = trusted155 ? new Date().toISOString().replace("T", " ").slice(0, 19) : null;
-      const info = db.prepare(`INSERT INTO highlights(title,sport,division,play_type,player_name,story,media_kind,media_url,mime,embed_url,host_label,status,review,team,notify_email,notify_email_hash,athlete_id,athlete_tag,athlete_group,jersey,guardian_phone,text_consent,guardian_consent_at,story_consent,story_consent_at,ai_json,contest_optin,media_hash,fast_laned_at,moment_kind)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(title, sport, division, fields.playType || "", fields.playerName || "", fields.story || "", media_kind, media_url, mime, embed_url, host_label, insertStatus155, JSON.stringify(review), String(fields.team || "").trim(), notifyEmail155, guardianHash155, athlete.athlete_id, athlete.athlete_tag, athlete.athlete_group, String(fields.jersey || "").trim(), guardianPhone, textConsent, new Date().toISOString(), storyConsent, storyConsent ? new Date().toISOString() : "", aiJson, contestOptin130, mediaHash145, fastLanedAt155, momentKind162v);
+      const info = db.prepare(`INSERT INTO highlights(title,sport,division,play_type,player_name,story,media_kind,media_url,mime,embed_url,host_label,status,review,team,notify_email,notify_email_hash,athlete_id,athlete_tag,athlete_group,jersey,guardian_phone,text_consent,guardian_consent_at,story_consent,story_consent_at,ai_json,contest_optin,media_hash,fast_laned_at,moment_kind,category)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(title, sport, division, fields.playType || "", fields.playerName || "", fields.story || "", media_kind, media_url, mime, embed_url, host_label, insertStatus155, JSON.stringify(review), String(fields.team || "").trim(), notifyEmail155, guardianHash155, athlete.athlete_id, athlete.athlete_tag, athlete.athlete_group, String(fields.jersey || "").trim(), guardianPhone, textConsent, new Date().toISOString(), storyConsent, storyConsent ? new Date().toISOString() : "", aiJson, contestOptin317, mediaHash145, fastLanedAt155, momentKind162v, category317v);
       const newPlayId = Number(info.lastInsertRowid);
       // Round 124: the media pipeline runs BEFORE the response —
       // a converted file and its poster are part of the finished
@@ -7934,6 +8188,12 @@ const server = http.createServer(async (req, res) => {
       // non-approved play still refuses exactly as before.
       const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
       if (!row || (row.status !== "approved" && !linkLive249(row))) return sendJson(res, 404, { ok: false, message: "Play not found or not yet approved." });
+      // Round 317: Skills & Firsts / Game Day posts carry no
+      // votes at all — celebrated on the profile, never counted.
+      // Refused at the endpoint (not just hidden client-side) so
+      // no path can put a number on them. A pending link-live
+      // post in those categories refuses too — it is not a Play.
+      if (categoryOf317(row) !== "plays") return sendJson(res, 400, { ok: false, message: "This one lives on the athlete's profile — only Plays collect hype votes." });
       const period = currentPeriod();
       const existing = db.prepare("SELECT 1 FROM votes WHERE highlight_id=? AND voter_token=? AND (period IS NULL OR period=?)").get(id, voter, period);
       if (existing) db.prepare("DELETE FROM votes WHERE highlight_id=? AND voter_token=? AND (period IS NULL OR period=?)").run(id, voter, period);
@@ -8296,6 +8556,11 @@ const server = http.createServer(async (req, res) => {
       const a = getPlayRow(aId), b = getPlayRow(bId);
       if (!a || !b || a.status !== "approved" || b.status !== "approved")
         return sendJson(res, 400, { ok: false, message: "Both plays must be approved." });
+      // Round 317: a hand-set battle obeys the same rule as the
+      // auto-pick — a non-sample Skills & Firsts / Game Day post
+      // can never be one side of a battle.
+      if ((!a.is_sample && categoryOf317(a) !== "plays") || (!b.is_sample && categoryOf317(b) !== "plays"))
+        return sendJson(res, 400, { ok: false, message: "Only Plays can battle — Skills & Firsts and Game Day posts live on the athlete's profile." });
       finalizeDailyBattles();
       const existing = db.prepare("SELECT * FROM daily_battles WHERE date=?").get(date);
       const practice = (a.is_sample || b.is_sample) ? 1 : 0;
@@ -8381,7 +8646,7 @@ const server = http.createServer(async (req, res) => {
       // query itself excludes them.
       const viewCounts151 = playViewCounts151(); // Round 151: one grouped query for the whole contest board
       const rows = db.prepare(`SELECT h.* FROM contest_entries e JOIN highlights h ON h.id=e.highlight_id
-        WHERE e.period=? AND h.status='approved' AND COALESCE(h.is_sample,0)=0`).all(period).map((r) => ({ ...publicHighlight(r, voter, viewCounts151), voteCount: monthlyVoteCount(r.id, period), isWinner: r.id === winnerId, prizeEligible: prizeEligibleFor(r) }));
+        WHERE e.period=? AND h.status='approved' AND COALESCE(h.is_sample,0)=0 AND COALESCE(h.category,'plays')='plays'`).all(period).map((r) => ({ ...publicHighlight(r, voter, viewCounts151), voteCount: monthlyVoteCount(r.id, period), isWinner: r.id === winnerId, prizeEligible: prizeEligibleFor(r) }));
       rows.sort((a, b) => b.voteCount - a.voteCount || a.id - b.id);
       const sportCounts = {};
       for (const r of rows) sportCounts[r.sport] = (sportCounts[r.sport] || 0) + 1;
@@ -8397,6 +8662,10 @@ const server = http.createServer(async (req, res) => {
       // Sample plays are demos (Round 7): they can collect votes but
       // can never take a contest slot or a prize.
       if (row.is_sample) return sendJson(res, 400, { ok: false, message: "Sample plays can't enter Hype of the Month." });
+      // Round 317: only Plays enter — a Skills & Firsts or Game
+      // Day post lives on the athlete's profile and can never
+      // take a contest slot, whoever asks (guardian or owner).
+      if (categoryOf317(row) !== "plays") return sendJson(res, 400, { ok: false, reason317: "category", message: "Only Plays can enter Hype of the Month — Skills & Firsts and Game Day posts live on the athlete's profile." });
       // Round 121 (2026-11-12): entering is the POSTING GUARDIAN's
       // call — the old one-tap button let any visitor enter anyone's
       // play (the youth-agent test entered Charlotte's play as a
