@@ -8028,10 +8028,14 @@ const server = http.createServer(async (req, res) => {
       const voter317 = u.searchParams.get("voterToken") || "";
       const plays = rows.map((r) => publicHighlight(r, voter317, playViewCounts151()));
       // Pin: the guardian's stored choice while it still names
-      // one of the athlete's approved plays; else the default —
-      // the athlete's most recent play (the newest approved row).
+      // one of the athlete's approved plays; else the default.
+      // Round 320: the default is the athlete's MOST-VOTED play
+      // (all-time voteCount, newest on a tie — the same
+      // comparator as the avatar topPlay below), not the most
+      // recent play; the header sport follows the resolved pin.
       const pinnedStored = prof && prof.pin_play_id ? plays.find((pl) => pl.id === Number(prof.pin_play_id)) : null;
-      const pinned = pinnedStored || plays[0] || null;
+      const pinnedDefault320 = plays.slice().sort((a, b) => (b.voteCount - a.voteCount) || (b.id - a.id))[0] || null;
+      const pinned = pinnedStored || pinnedDefault320 || null;
       // Avatar: the stored pick's poster while it still belongs
       // to this athlete; else the top play's poster (most hype,
       // newest on a tie) — always a frame from the athlete's
@@ -8039,9 +8043,12 @@ const server = http.createServer(async (req, res) => {
       const topPlay = plays.slice().sort((a, b) => (b.voteCount - a.voteCount) || (b.id - a.id))[0] || null;
       const avatarStored = prof && prof.avatar_play_id ? plays.find((pl) => pl.id === Number(prof.avatar_play_id)) : null;
       const avatarPlay = avatarStored || topPlay;
-      // Sport: the guardian's override, else the most recent
-      // play's sport (plays are newest-first, so rows[0]).
-      const sport = (prof && prof.sport) || (rows[0] && rows[0].sport) || athlete.sport || "";
+      // Sport: the guardian's override, else the RESOLVED
+      // pinned play's sport (Round 320 — a multi-sport
+      // athlete's header names the pinned play's sport), else
+      // the most recent play's sport (plays are newest-first,
+      // so rows[0]).
+      const sport = (prof && prof.sport) || (pinned && pinned.sport) || (rows[0] && rows[0].sport) || athlete.sport || "";
       return sendJson(res, 200, {
         ok: true,
         profile: {
@@ -10653,6 +10660,47 @@ function r318TitleMigration318() {
   } catch (e) { console.error("[r318] title migration failed (titles unchanged):", e.message); }
 }
 
+/* ================= Round 320 (2026-12-05): the sample plays are removed =================
+   WHY: Emil (2026-12-05): the six sample plays — the is_sample
+   set (ids 31, 32, 33, 34, 35, 48: Maya, Caleb, Sofia, Liam,
+   Marcus, Sample Athlete) — leave the product entirely. This
+   guarded boot migration deletes the highlight rows AND every
+   dependent row that references them, so nothing dangles:
+   votes, contest entries and winners, the daily battles that
+   fielded a sample (and those battles' picks, plus any pick
+   naming a sample), play crowns, Crown claims, reports and
+   moderation-log rows. A guardian profile pin/avatar pointing
+   at a sample is nulled, so the profile falls back to its
+   defaults. The media FILES stay on disk untouched — file
+   cleanup is a separate decision. Idempotent by construction:
+   the set is selected by the is_sample flag, so a second boot
+   finds no rows and no-ops. Synchronous in the listen callback
+   with the other boot migrations, ahead of the daily-battle
+   generator, so no surface can deal or render a sample after
+   this pass. Aggregate stat_events counters are history, not
+   a surface, and are left alone. */
+function r320RemoveSamples320() {
+  try {
+    const ids = db.prepare("SELECT id FROM highlights WHERE COALESCE(is_sample,0)=1 ORDER BY id").all().map((r) => r.id);
+    if (!ids.length) return;
+    const ph = ids.map(() => "?").join(",");
+    db.prepare(`DELETE FROM daily_battle_picks WHERE daily_id IN (SELECT id FROM daily_battles WHERE play_a_id IN (${ph}) OR play_b_id IN (${ph}))`).run(...ids, ...ids);
+    db.prepare(`DELETE FROM daily_battle_picks WHERE pick_id IN (${ph})`).run(...ids);
+    db.prepare(`DELETE FROM daily_battles WHERE play_a_id IN (${ph}) OR play_b_id IN (${ph})`).run(...ids, ...ids);
+    db.prepare(`DELETE FROM votes WHERE highlight_id IN (${ph})`).run(...ids);
+    db.prepare(`DELETE FROM contest_entries WHERE highlight_id IN (${ph})`).run(...ids);
+    db.prepare(`DELETE FROM contest_winners WHERE highlight_id IN (${ph})`).run(...ids);
+    db.prepare(`DELETE FROM play_crowns WHERE highlight_id IN (${ph})`).run(...ids);
+    db.prepare(`DELETE FROM crown_claims WHERE highlight_id IN (${ph})`).run(...ids);
+    db.prepare(`DELETE FROM reports WHERE highlight_id IN (${ph})`).run(...ids);
+    db.prepare(`DELETE FROM moderation_log WHERE play_id IN (${ph})`).run(...ids);
+    db.prepare(`UPDATE athlete_profiles SET pin_play_id=NULL WHERE pin_play_id IN (${ph})`).run(...ids);
+    db.prepare(`UPDATE athlete_profiles SET avatar_play_id=NULL WHERE avatar_play_id IN (${ph})`).run(...ids);
+    db.prepare(`DELETE FROM highlights WHERE id IN (${ph})`).run(...ids);
+    console.log(`[r320] removed sample plays ${ids.join(", ")} and their dependent rows (media files left on disk)`);
+  } catch (e) { console.error("[r320] sample removal failed:", e.message); }
+}
+
 /* ================= Round 318 (2026-12-04): varied-frame poster re-picks =================
    WHY: Emil (2026-12-04): on mobile the homepage row's two
    baseball batting thumbnails (plays 71 and 66) read alike at
@@ -10813,4 +10861,4 @@ async function r319Repick71Correction319() {
   }
 }
 
-server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
+server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
