@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=318" />
+<link rel="stylesheet" href="styles.css?v=319" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1456,6 +1456,62 @@
            the chain-link makes the fence nearly vanish in
            future clips, no clean-up needed. -->
       <p class="small dz-fence-tip222">📸 Filming through a fence? Rest your phone's lens right against the chain-link — the fence nearly disappears from the shot.</p>
+
+      <!-- Round 319 (2026-12-04): the template-cut block — steps
+           2–4 of Upload a Hype (Pick a style → Mark the big
+           moment → Preview), riding the same submit. It appears
+           once a video clip is picked (wired in app.js, which
+           also keeps the hidden cut* fields below in sync — the
+           submit handler's FormData carries them untouched).
+           Skipping the block entirely is a real choice: the
+           defaults standing here (Clutch + original sound, the
+           moment unmarked) are exactly what the server applies,
+           and the cut renders after the play is approved. -->
+      <div class="quick-field cut-block319" id="cutBlock319" hidden>
+        <span class="quick-label">✂️ Make it a template cut (optional)</span>
+        <p class="small">Pick a style, tap the big moment, preview it — we build the cut once your play is approved. Skip this and we'll make a Clutch cut with your clip's own sound.</p>
+        <div class="seg quick-divseg cut-style319" role="group" aria-label="Cut style">
+          <button type="button" data-cut-style319="clutch" aria-pressed="true">🔥 Clutch</button>
+          <button type="button" data-cut-style319="runitback" aria-pressed="false">⏪ Run It Back</button>
+          <button type="button" data-cut-style319="myfirst" aria-pressed="false">🌟 My First</button>
+        </div>
+        <div class="cut-esc319">
+          <button type="button" class="mini-btn cut-chip319 cut-orig319" aria-pressed="true">🔊 Keep original sound</button>
+          <button type="button" class="mini-btn cut-chip319 cut-full319" aria-pressed="false">🎞️ Use full clip</button>
+        </div>
+        <div class="cut-beat-row319" hidden>
+          <label>HighlightHype beat <select class="cut-beat-sel319"></select></label>
+          <p class="small cut-beat-note319" hidden>HighlightHype beats are on the way — for now every cut uses your clip's own sound.</p>
+        </div>
+        <label class="cut-stakes-row319">Stakes line — shows over the opening
+          <input type="text" class="cut-stakes-in319" maxlength="42" placeholder="GAME ON THE LINE" autocomplete="off"></label>
+        <div class="cut-first-row319" hidden>
+          <label>Title card
+            <input type="text" class="cut-first-in319" maxlength="60" placeholder="MY FIRST HOME RUN" autocomplete="off"></label>
+          <div class="cut-first-chips319"></div>
+        </div>
+        <div class="cut-mark319">
+          <p class="small cut-mark-help319">Drag the slider to the big moment — where the shot drops, the bat cracks, or the routine lands. The edit is built around it.</p>
+          <div class="cut-video-wrap319">
+            <video class="cut-video319" playsinline preload="metadata"></video>
+            <div class="cut-overlay319" hidden></div>
+          </div>
+          <input type="range" class="cut-scrub319" min="0" max="0" step="0.1" value="0" aria-label="The big moment">
+          <div class="cut-mark-row319">
+            <button type="button" class="mini-btn cut-nudge-b319">−0.5s</button>
+            <span class="cut-moment-label319">Big moment: —</span>
+            <button type="button" class="mini-btn cut-nudge-f319">+0.5s</button>
+            <button type="button" class="mini-btn cut-preview-btn319">▶ Preview the cut</button>
+          </div>
+          <p class="small cut-preview-msg319" hidden></p>
+        </div>
+        <input type="hidden" name="cutTemplate" value="clutch">
+        <input type="hidden" name="cutMoment" value="">
+        <input type="hidden" name="cutBeat" value="">
+        <input type="hidden" name="cutStakes" value="">
+        <input type="hidden" name="cutFirstTitle" value="">
+        <input type="hidden" name="cutFullClip" value="0">
+      </div>
 
       <!-- Upload Assist (Round 99, 2026-11-11): an AI first pass reads
            a few frames of the picked clip and pre-fills the sport,
@@ -3467,6 +3523,6 @@
   </div>
 </div>
 
-<script src="app.js?v=318"></script>
+<script src="app.js?v=319"></script>
 </body>
 </html>

@@ -1883,6 +1883,7 @@ function guardianPlaysHtml121(plays) {
       <div class="mine-play-main"><b>${esc(p.title)}</b><br><span style="color:var(--muted)">${esc(p.athlete_label || "")}${p.athlete_tag ? ` · <span class="tagchip">${esc(p.athlete_tag)}</span>` : ""} · ${esc(cap(p.sport))}${p.team ? ` · ${esc(p.team)}` : ""}${when(p.created_at) ? ` · posted ${esc(when(p.created_at))}` : ""}</span><br>${chip(p)}${mpChip289}</div>
       ${actions ? `<div class="mine-play-actions">${actions}</div>` : ""}
       ${catSel317}
+      ${typeof cutRowHtml319 === "function" ? cutRowHtml319(p) : ""}
     </div>`;
   }).join("") + (plays.some((p) => p.status === "approved" || p.linkLive) ? `<p class="mine-find-msg">🎴 Families can reorder packs any time. A Crown, once claimed, is never reissued.</p>` : "");
 }
@@ -2053,6 +2054,10 @@ $("#mineFind").addEventListener("submit", async (e) => {
         const mgrs317 = [...byAthlete317.entries()].map(([aid, ps]) => profileManagerHtml317(aid, ps)).join("");
         box.innerHTML = mgrs317 + guardianPlaysHtml121(plays);
         if (typeof loadProfileManagers317 === "function") loadProfileManagers317(email);
+        /* Round 319: if any of the family's template cuts is
+           still rendering, arm the self-refresh so the finished
+           cut lands here on its own. */
+        if (typeof armCutPoll319 === "function") armCutPoll319();
         return;
       }
       box.innerHTML = `<p class="mine-find-msg">No plays found for that email yet. Double-check it's the email used to post the play — or try the athlete's HH tag to see their public plays.</p>`;
@@ -2348,7 +2353,7 @@ function renderPlayDetail() {
   /* Round 317: a profile-only post (Skills & Firsts / Game Day)
      stands alone in the detail too — no Up Next rail, the same
      way a link-live play stands alone (Round 249's rule). */
-  body.innerHTML = watchHtml107(entry || play, entry, markPeriod295) + (play.linkLive || (play.category && play.category !== "plays") ? "" : upNextHtml(play));
+  body.innerHTML = watchHtml107(entry || play, entry, markPeriod295) + (play.linkLive || (play.category && play.category !== "plays") ? "" : upNextHtml(play)) + (typeof cutDetailHtml319 === "function" ? cutDetailHtml319(play) : "");
   hydrateDurPills();
   if (typeof wireWatchVertical113 === "function") wireWatchVertical113(body);
   /* Round 123: the watch player joins the Round 118/119 pattern —
@@ -17162,4 +17167,416 @@ function homeLbLanding232(tab) {
     const go = () => { const s = document.getElementById("homeLb230") || document.getElementById("homeMore230"); if (s && !s.hidden && typeof s.scrollIntoView === "function") s.scrollIntoView({ behavior: "smooth", block: "start" }); };
     if (typeof setTimeout === "function") setTimeout(go, 60); else go();
   } catch (e) { /* scrolling is a courtesy — the tab is already painted */ }
+}
+
+/* ================= Round 319 (2026-12-04): Upload a Hype — template cuts (client) =================
+   The five-step flow's steps 2–4 (Pick a style → Mark the big
+   moment → Preview) as ONE control set wired twice: in the
+   upload form (the static #cutBlock319 in index.html, its
+   hidden cut* fields synced on every change so the submit's
+   FormData carries the request untouched) and in the My Plays
+   editor (the same markup generated per play, saved through
+   POST /api/highlights/:id/cut). The preview is a SIMULATION:
+   the picked clip plays back through the template's own plan
+   (windows, title card, slow-mo replay) with the stakes line
+   overlaid as DOM — the real render happens server-side after
+   approval, from the same parameters (CUT319_PARAMS mirrors
+   CUT319_TEMPLATES in server.js — keep them in sync). */
+const CUT319_PARAMS = {
+  clutch: { pre: 5, post: 11, stakesSec: 1.9 },
+  runitback: { replayPre: 2.5, replayPost: 3.5, slowFactor: 2 },
+  myfirst: { titleSec: 1.6, pre: 4, post: 12 },
+};
+function cutPlanClient319(st, D) {
+  D = Math.max(0.2, Number(D) || 0);
+  let M = st.moment != null ? Number(st.moment) : NaN;
+  if (!Number.isFinite(M) || M < 0) M = D * 0.4;
+  M = Math.min(M, Math.max(0, D - 0.05));
+  const P = CUT319_PARAMS[st.template] || CUT319_PARAMS.clutch;
+  const plan = { template: st.template, moment: M, winStart: 0, winEnd: D, titleSec: 0, replayStart: 0, replayEnd: 0 };
+  if (st.template === "runitback") {
+    plan.replayStart = Math.max(0, M - P.replayPre);
+    plan.replayEnd = Math.min(D, M + P.replayPost);
+    if (plan.replayEnd - plan.replayStart < 2) { plan.replayStart = Math.max(0, M - 1); plan.replayEnd = Math.min(D, plan.replayStart + 2); }
+    return plan;
+  }
+  if (st.full) { plan.winStart = 0; plan.winEnd = D; }
+  else if (st.template === "myfirst") {
+    let S = Math.max(0, M - P.pre), E = Math.min(D, M + P.post);
+    if (E - S < 16) { S = Math.max(0, S - (16 - (E - S))); E = Math.min(D, E + (16 - (E - S))); }
+    plan.winStart = S; plan.winEnd = E; plan.titleSec = P.titleSec;
+  } else {
+    let S = Math.max(0, M - P.pre), E = Math.min(D, M + P.post);
+    if (E - S < 16) { E = Math.min(D, E + (16 - (E - S))); S = Math.max(0, S - (16 - (E - S))); }
+    plan.winStart = S; plan.winEnd = E;
+  }
+  return plan;
+}
+const fmtCutT319 = (s) => { if (s == null || !Number.isFinite(Number(s))) return "—"; const t = Math.max(0, Number(s)); const m = Math.floor(t / 60), r = (t - m * 60).toFixed(1); return `${m}:${String(r).padStart(4, "0")}`; };
+let cutBeats319Cache = null;
+async function loadCutBeats319() {
+  if (cutBeats319Cache) return cutBeats319Cache;
+  try { const d = await api("/api/cuts/beats"); cutBeats319Cache = Array.isArray(d.beats) ? d.beats : []; }
+  catch { cutBeats319Cache = []; }
+  return cutBeats319Cache;
+}
+/* One wiring for both surfaces. opts: { initial, onSync,
+   stakesSuggestion(), firstSuggestions(), onSave (editor only —
+   its presence adds the Save row's behavior) }. Returns the
+   controller { state, setVideoSrc, reset }. */
+function wireCutControls319(root, opts) {
+  if (!root) return null;
+  const q = (s) => root.querySelector(s);
+  const st = Object.assign({ template: "clutch", beat: "", original: true, full: false, moment: null, stakes: "", firstTitle: "" }, opts.initial || {});
+  st.original = !st.beat;
+  const video = q(".cut-video319"), scrub = q(".cut-scrub319"), label = q(".cut-moment-label319");
+  const overlay = q(".cut-overlay319"), msg = q(".cut-preview-msg319");
+  let previewToken = 0;
+  function paint() {
+    root.querySelectorAll("[data-cut-style319]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cutStyle319 === st.template)));
+    const orig = q(".cut-orig319"), full = q(".cut-full319");
+    if (orig) orig.setAttribute("aria-pressed", String(!!st.original));
+    if (full) full.setAttribute("aria-pressed", String(!!st.full));
+    const beatRow = q(".cut-beat-row319"); if (beatRow) beatRow.hidden = !!st.original;
+    const stakesRow = q(".cut-stakes-row319"); if (stakesRow) stakesRow.hidden = st.template !== "clutch";
+    const firstRow = q(".cut-first-row319"); if (firstRow) firstRow.hidden = st.template !== "myfirst";
+    if (label) label.textContent = `Big moment: ${fmtCutT319(st.moment)}`;
+    if (typeof opts.onSync === "function") opts.onSync({ ...st });
+  }
+  async function fillBeats() {
+    const sel = q(".cut-beat-sel319"); if (!sel) return;
+    const beats = await loadCutBeats319();
+    sel.innerHTML = beats.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("");
+    const note = q(".cut-beat-note319"); if (note) note.hidden = beats.length > 0;
+    if (beats.length && !st.beat) { st.beat = beats[0].id; sel.value = st.beat; }
+    if (st.beat) sel.value = st.beat;
+    paint();
+  }
+  function fillFirstChips() {
+    const box = q(".cut-first-chips319"); if (!box) return;
+    const sugg = (typeof opts.firstSuggestions === "function" ? opts.firstSuggestions() : []) || [];
+    box.innerHTML = sugg.map((s) => `<button type="button" class="mini-btn cut-first-chip319">${esc(s)}</button>`).join("");
+    box.querySelectorAll(".cut-first-chip319").forEach((b) => b.addEventListener("click", () => {
+      st.firstTitle = b.textContent.trim();
+      const inp = q(".cut-first-in319"); if (inp) inp.value = st.firstTitle;
+      paint();
+    }));
+  }
+  root.querySelectorAll("[data-cut-style319]").forEach((b) => b.addEventListener("click", () => { st.template = b.dataset.cutStyle319; fillFirstChips(); paint(); }));
+  const origBtn = q(".cut-orig319");
+  if (origBtn) origBtn.addEventListener("click", () => { st.original = !st.original; if (!st.original) fillBeats(); paint(); });
+  const fullBtn = q(".cut-full319");
+  if (fullBtn) fullBtn.addEventListener("click", () => { st.full = !st.full; paint(); });
+  const beatSel = q(".cut-beat-sel319");
+  if (beatSel) beatSel.addEventListener("change", () => { st.beat = beatSel.value; paint(); });
+  const stakesIn = q(".cut-stakes-in319");
+  if (stakesIn) { stakesIn.value = st.stakes || ""; stakesIn.addEventListener("input", () => { st.stakes = stakesIn.value; if (typeof opts.onSync === "function") opts.onSync({ ...st }); }); }
+  const firstIn = q(".cut-first-in319");
+  if (firstIn) { firstIn.value = st.firstTitle || ""; firstIn.addEventListener("input", () => { st.firstTitle = firstIn.value; if (typeof opts.onSync === "function") opts.onSync({ ...st }); }); }
+  function setMoment(t, seek) {
+    const D = video && Number.isFinite(video.duration) ? video.duration : 0;
+    st.moment = Math.max(0, Math.min(D || 0, Number(t) || 0));
+    if (scrub) { if (D) scrub.max = String(D); scrub.value = String(st.moment); }
+    if (seek && video) { try { video.currentTime = st.moment; } catch {} }
+    paint();
+  }
+  if (scrub) scrub.addEventListener("input", () => setMoment(parseFloat(scrub.value), true));
+  const nb = q(".cut-nudge-b319"), nf = q(".cut-nudge-f319");
+  if (nb) nb.addEventListener("click", () => setMoment((st.moment || 0) - 0.5, true));
+  if (nf) nf.addEventListener("click", () => setMoment((st.moment || 0) + 0.5, true));
+  if (video) video.addEventListener("loadedmetadata", () => {
+    if (scrub && Number.isFinite(video.duration)) scrub.max = String(video.duration);
+    if (st.moment == null && Number.isFinite(video.duration)) setMoment(video.duration * 0.4, false);
+    else paint();
+  });
+  /* The preview simulation: the template's plan played back on
+     the surface's own <video> — title card and stakes line as
+     DOM overlays, the replay at half rate — so what the family
+     approves here is the edit the server renders. */
+  function stopPreview() {
+    previewToken++;
+    if (video) { try { video.pause(); } catch {} video.playbackRate = 1; }
+    if (overlay) { overlay.hidden = true; overlay.innerHTML = ""; overlay.className = "cut-overlay319"; }
+  }
+  function runPreview() {
+    if (!video || !Number.isFinite(video.duration) || !(video.duration > 0)) {
+      if (msg) { msg.hidden = false; msg.textContent = "Your clip is still loading — give it a second and try again."; }
+      return;
+    }
+    stopPreview();
+    const token = ++previewToken;
+    const plan = cutPlanClient319(st, video.duration);
+    const segs = [];
+    if (plan.titleSec) segs.push({ kind: "title", sec: plan.titleSec });
+    if (st.template === "runitback") {
+      segs.push({ kind: "play", from: 0, to: video.duration, rate: 1 });
+      segs.push({ kind: "play", from: plan.replayStart, to: plan.replayEnd, rate: 0.5 });
+    } else {
+      segs.push({ kind: "play", from: plan.winStart, to: plan.winEnd, rate: 1, stakes: st.template === "clutch" });
+    }
+    let i = 0;
+    const done = () => {
+      if (token !== previewToken) return;
+      stopPreview();
+      if (msg) { msg.hidden = false; msg.textContent = "That's your cut ✓ — the finished version adds the HighlightHype end card."; }
+    };
+    const next = () => {
+      if (token !== previewToken) return;
+      const seg = segs[i++];
+      if (!seg) return done();
+      if (seg.kind === "title") {
+        if (overlay) {
+          overlay.className = "cut-overlay319 cut-overlay-title319";
+          overlay.innerHTML = `<span>${esc((st.firstTitle || (typeof opts.firstTitleDefault === "function" ? opts.firstTitleDefault() : "MY FIRST MOMENT")).toUpperCase())}</span>`;
+          overlay.hidden = false;
+        }
+        setTimeout(next, seg.sec * 1000);
+        return;
+      }
+      if (overlay) {
+        if (seg.stakes) {
+          const txt = (st.stakes || (typeof opts.stakesSuggestion === "function" ? opts.stakesSuggestion() : "") || "").toUpperCase();
+          overlay.className = "cut-overlay319 cut-overlay-stakes319";
+          overlay.innerHTML = txt ? `<span>${esc(txt)}</span>` : "";
+          overlay.hidden = !txt;
+          setTimeout(() => { if (token === previewToken && overlay) overlay.hidden = true; }, CUT319_PARAMS.clutch.stakesSec * 1000);
+        } else { overlay.hidden = true; overlay.innerHTML = ""; }
+      }
+      video.playbackRate = seg.rate;
+      try { video.currentTime = seg.from; } catch {}
+      const pv = video.play(); if (pv && pv.catch) pv.catch(() => {});
+      const iv = setInterval(() => {
+        if (token !== previewToken) { clearInterval(iv); return; }
+        if (video.currentTime >= seg.to - 0.06 || video.ended) { clearInterval(iv); try { video.pause(); } catch {} next(); }
+      }, 90);
+    };
+    if (msg) msg.hidden = true;
+    next();
+  }
+  const pvBtn = q(".cut-preview-btn319");
+  if (pvBtn) pvBtn.addEventListener("click", runPreview);
+  const saveBtn = q(".cut-save-btn319");
+  if (saveBtn && typeof opts.onSave === "function") saveBtn.addEventListener("click", () => opts.onSave({ ...st }, saveBtn));
+  fillFirstChips();
+  if (!st.original) fillBeats();
+  paint();
+  return {
+    state: st,
+    setVideoSrc(url) { if (video) { stopPreview(); video.src = url || ""; if (!url) video.removeAttribute("src"); } },
+    reset() {
+      stopPreview();
+      Object.assign(st, { template: "clutch", beat: "", original: true, full: false, moment: null, stakes: "", firstTitle: "" });
+      if (stakesIn) stakesIn.value = "";
+      if (firstIn) firstIn.value = "";
+      if (scrub) scrub.value = "0";
+      paint();
+    },
+  };
+}
+/* The editor's markup — the upload block's controls, generated
+   (the form's copy is static HTML with the same classes). */
+function cutControlsHtml319() {
+  return `
+        <div class="seg quick-divseg cut-style319" role="group" aria-label="Cut style">
+          <button type="button" data-cut-style319="clutch" aria-pressed="true">🔥 Clutch</button>
+          <button type="button" data-cut-style319="runitback" aria-pressed="false">⏪ Run It Back</button>
+          <button type="button" data-cut-style319="myfirst" aria-pressed="false">🌟 My First</button>
+        </div>
+        <div class="cut-esc319">
+          <button type="button" class="mini-btn cut-chip319 cut-orig319" aria-pressed="true">🔊 Keep original sound</button>
+          <button type="button" class="mini-btn cut-chip319 cut-full319" aria-pressed="false">🎞️ Use full clip</button>
+        </div>
+        <div class="cut-beat-row319" hidden>
+          <label>HighlightHype beat <select class="cut-beat-sel319"></select></label>
+          <p class="small cut-beat-note319" hidden>HighlightHype beats are on the way — for now every cut uses your clip's own sound.</p>
+        </div>
+        <label class="cut-stakes-row319">Stakes line — shows over the opening
+          <input type="text" class="cut-stakes-in319" maxlength="42" placeholder="GAME ON THE LINE" autocomplete="off"></label>
+        <div class="cut-first-row319" hidden>
+          <label>Title card
+            <input type="text" class="cut-first-in319" maxlength="60" placeholder="MY FIRST HOME RUN" autocomplete="off"></label>
+          <div class="cut-first-chips319"></div>
+        </div>
+        <div class="cut-mark319">
+          <p class="small cut-mark-help319">Drag the slider to the big moment — the edit is built around it.</p>
+          <div class="cut-video-wrap319">
+            <video class="cut-video319" playsinline preload="metadata"></video>
+            <div class="cut-overlay319" hidden></div>
+          </div>
+          <input type="range" class="cut-scrub319" min="0" max="0" step="0.1" value="0" aria-label="The big moment">
+          <div class="cut-mark-row319">
+            <button type="button" class="mini-btn cut-nudge-b319">−0.5s</button>
+            <span class="cut-moment-label319">Big moment: —</span>
+            <button type="button" class="mini-btn cut-nudge-f319">+0.5s</button>
+            <button type="button" class="mini-btn cut-preview-btn319">▶ Preview the cut</button>
+          </div>
+          <p class="small cut-preview-msg319" hidden></p>
+        </div>
+        <p class="cut-save-row319"><button type="button" class="mini-btn cut-save-btn319">Save the cut</button></p>`;
+}
+const CUT319_SPORT_FIRST = { baseball: "HOME RUN", softball: "HOME RUN", soccer: "GOAL", basketball: "BASKET", football: "TOUCHDOWN", hockey: "GOAL", lacrosse: "GOAL", volleyball: "SPIKE", cheer: "ROUTINE", dance: "ROUTINE", gymnastics: "ROUTINE", martialarts: "MATCH", swimming: "RACE", tennis: "MATCH POINT", track: "RACE", golf: "SHOT", wrestling: "MATCH", fieldhockey: "GOAL" };
+function cutFirstSuggestions319(sport, playType) {
+  const core = String(playType || "").trim().toUpperCase() || CUT319_SPORT_FIRST[String(sport || "").toLowerCase()] || "BIG MOMENT";
+  return [...new Set([`MY FIRST ${core}`, "MY FIRST GAME", "MY FIRST TROPHY"])];
+}
+/* ---- the upload-form instance ---- */
+let cutUploadCtl319 = null;
+(function wireCutUpload319() {
+  if (typeof document === "undefined") return; // VM harnesses slice app.js without a DOM — the wiring is browser-only
+  const block = document.getElementById("cutBlock319");
+  const form = document.getElementById("uploadForm");
+  if (!block || !form) return;
+  const setField = (name, val) => { const el = form.elements[name]; if (el) el.value = val; };
+  cutUploadCtl319 = wireCutControls319(block, {
+    onSync(st) {
+      setField("cutTemplate", st.template);
+      setField("cutMoment", st.moment == null ? "" : String(Math.round(st.moment * 10) / 10));
+      setField("cutBeat", st.original ? "" : (st.beat || ""));
+      setField("cutStakes", st.stakes || "");
+      setField("cutFirstTitle", st.firstTitle || "");
+      setField("cutFullClip", st.full ? "1" : "0");
+    },
+    stakesSuggestion() {
+      const story = String(form.elements.story ? form.elements.story.value : "").split(/\n/)[0].trim();
+      return story || String(form.elements.title ? form.elements.title.value : "").trim();
+    },
+    firstTitleDefault() {
+      const pt = String(form.elements.playType ? form.elements.playType.value : "").trim();
+      return `MY FIRST ${pt ? pt.toUpperCase() : "MOMENT"}`;
+    },
+    firstSuggestions() {
+      return cutFirstSuggestions319(form.elements.sport ? form.elements.sport.value : "", form.elements.playType ? form.elements.playType.value : "");
+    },
+  });
+  /* The block rides the dropzone's has-file state: a video pick
+     shows it and loads the marker video; anything else (a
+     photo, a reset) hides it and resets the cut state. */
+  const dz = document.getElementById("dropzone"), input = document.getElementById("fileInput");
+  let cutObjUrl319 = "";
+  const refresh = () => {
+    const f = input && input.files && input.files[0];
+    const isVideo = !!f && String(f.type || "").startsWith("video/");
+    block.hidden = !isVideo;
+    if (cutObjUrl319) { URL.revokeObjectURL(cutObjUrl319); cutObjUrl319 = ""; }
+    if (isVideo && cutUploadCtl319) {
+      cutObjUrl319 = URL.createObjectURL(f);
+      cutUploadCtl319.setVideoSrc(cutObjUrl319);
+    } else if (cutUploadCtl319) {
+      cutUploadCtl319.setVideoSrc("");
+    }
+  };
+  if (dz) new MutationObserver(refresh).observe(dz, { attributes: true, attributeFilter: ["class"] });
+  if (input) input.addEventListener("change", refresh);
+  form.addEventListener("reset", () => { if (cutUploadCtl319) cutUploadCtl319.reset(); });
+})();
+/* ---- the My Plays door + the play-row cut block ---- */
+function cutRowHtml319(p) {
+  if (!p || !p.canCut) return "";
+  const c = p.cut || {};
+  const editor = `<div class="cut-editor319" id="cutEditor319-${p.id}" hidden></div>`;
+  if (c.status === "ready" && c.url) {
+    return `<div class="mine-cut319">
+      <video class="mine-cut-video319" src="${esc(c.url)}" controls playsinline preload="metadata"></video>
+      <div class="mine-cut-actions319">
+        <a class="mini-btn" href="${esc(c.url)}" download>⬇ Download the cut</a>
+        <button type="button" class="mini-btn" onclick="shareCut319('${esc(c.url)}', this)">🔗 Share</button>
+        <button type="button" class="mini-btn" onclick="openCutEditor319(${p.id}, this)">✂️ Re-make the template cut</button>
+      </div>${editor}</div>`;
+  }
+  if (c.status === "queued" || c.status === "rendering") {
+    return `<div class="mine-cut319" data-cut-pending319="${p.id}"><span class="status-chip chip-review">✂️ Template cut — making yours now…</span>${editor}</div>`;
+  }
+  if (c.status === "failed") {
+    return `<div class="mine-cut319"><span class="status-chip chip-off">✂️ The last cut didn't come out</span>
+      <div class="mine-cut-actions319"><button type="button" class="mini-btn" onclick="openCutEditor319(${p.id}, this)">✂️ Try the template cut again</button></div>${editor}</div>`;
+  }
+  return `<div class="mine-cut319"><div class="mine-cut-actions319">
+    <button type="button" class="mini-btn" onclick="openCutEditor319(${p.id}, this)">✂️ Make a template cut</button>
+  </div>${editor}</div>`;
+}
+/* While any of the family's cuts is rendering, My Plays
+   refreshes itself every few seconds so the finished cut
+   lands on the page without a manual reload. */
+let cutPoll319Timer = null, cutPoll319Ticks = 0;
+function armCutPoll319() {
+  if (cutPoll319Timer) return;
+  if (!document.querySelector("[data-cut-pending319]")) return;
+  cutPoll319Ticks = 0;
+  cutPoll319Timer = setInterval(() => {
+    cutPoll319Ticks++;
+    const still = document.querySelector("[data-cut-pending319]");
+    const findForm = document.getElementById("mineFind");
+    if (!still || cutPoll319Ticks > 40 || !findForm) { clearInterval(cutPoll319Timer); cutPoll319Timer = null; return; }
+    findForm.requestSubmit();
+  }, 6000);
+}
+const cutEditorCtls319 = new Map();
+window.openCutEditor319 = async (id, btn) => {
+  const box = document.getElementById(`cutEditor319-${id}`);
+  if (!box) return;
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false;
+  if (cutEditorCtls319.has(id)) return;
+  const play = (typeof MP_PLAYS289 !== "undefined" ? MP_PLAYS289.get(id) : null) || {};
+  const pub = (typeof ALL_PLAYS !== "undefined" ? ALL_PLAYS : []).find((x) => x.id === id) || {};
+  box.innerHTML = cutControlsHtml319();
+  const ctl = wireCutControls319(box, {
+    initial: {
+      template: (play.cut && play.cut.template) || "clutch",
+      beat: (play.cut && play.cut.beat) || "",
+      full: !!(play.cut && play.cut.full),
+      moment: play.cut && play.cut.moment != null ? play.cut.moment : null,
+      stakes: (play.cut && play.cut.stakes) || "",
+      firstTitle: (play.cut && play.cut.firstTitle) || "",
+    },
+    stakesSuggestion() { return String(pub.story_line || pub.title || ""); },
+    firstTitleDefault() { return `MY FIRST ${String(pub.play_type || "MOMENT").toUpperCase()}`; },
+    firstSuggestions() { return cutFirstSuggestions319(play.sport || pub.sport, pub.play_type); },
+    async onSave(st, saveBtn) {
+      const email = (document.getElementById("mineEmail")?.value || "").trim();
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving…"; }
+      try {
+        await api(`/api/highlights/${id}/cut`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, template: st.template, moment: st.moment, beat: st.original ? "" : st.beat, stakes: st.stakes, firstTitle: st.firstTitle, fullClip: st.full ? 1 : 0 }) });
+        box.innerHTML = `<p class="mine-find-msg">✂️ Cut requested — it'll appear right here when it's ready.</p>`;
+        cutEditorCtls319.delete(id);
+        const findForm = document.getElementById("mineFind");
+        if (findForm) setTimeout(() => findForm.requestSubmit(), 600);
+      } catch (e) {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Save the cut"; saveBtn.insertAdjacentHTML("afterend", `<p class="mine-find-msg">${esc(e.message)}</p>`); }
+      }
+    },
+  });
+  cutEditorCtls319.set(id, ctl);
+  let url = pub.stream_url || pub.media_url || "";
+  if (!url) {
+    try { const d = await api(`/api/highlights/${id}/link`); if (d && d.play) url = d.play.stream_url || d.play.media_url || ""; } catch {}
+  }
+  if (ctl && url) ctl.setVideoSrc(url);
+};
+/* Share the cut FILE (its URL) — the parent's share, from
+   their account; HighlightHype never posts it anywhere. */
+window.shareCut319 = async (url, btn) => {
+  const abs = new URL(url, location.origin).href;
+  if (navigator.share) { try { await navigator.share({ url: abs, title: "My HighlightHype cut" }); return; } catch { return; } }
+  try {
+    await navigator.clipboard.writeText(abs);
+    if (btn) { const old = btn.textContent; btn.textContent = "Link copied ✓"; setTimeout(() => { btn.textContent = old; }, 2200); }
+  } catch {
+    if (btn) btn.insertAdjacentHTML("afterend", `<p class="mine-find-msg">${esc(abs)}</p>`);
+  }
+};
+/* The finished cut on the play detail — player + the same
+   download / share actions. Renders only for a ready cut, so
+   every pre-319 play's detail is byte-identical. */
+function cutDetailHtml319(play) {
+  if (!play || play.cut_status !== "ready" || !play.cut_url) return "";
+  const first = typeof firstNameOf === "function" ? firstNameOf(play) : "";
+  return `<div class="cut-detail319">
+    <h4 class="cut-detail-head319">✂️ ${first ? `${esc(first)}'s ` : ""}template cut${play.cut_template ? ` · ${esc(cap(play.cut_template === "runitback" ? "Run It Back" : play.cut_template === "myfirst" ? "My First" : "Clutch"))}` : ""}</h4>
+    <video class="cut-detail-video319" src="${esc(play.cut_url)}" controls playsinline preload="metadata"></video>
+    <div class="mine-cut-actions319">
+      <a class="mini-btn" href="${esc(play.cut_url)}" download>⬇ Download the cut</a>
+      <button type="button" class="mini-btn" onclick="shareCut319('${esc(play.cut_url)}', this)">🔗 Share</button>
+    </div>
+  </div>`;
 }

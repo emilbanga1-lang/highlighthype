@@ -6298,3 +6298,39 @@ button.byline317{cursor:pointer;text-align:left}
 .byline-av317{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(240,180,0,.55);background:#26262c}
 .byline-name317{font-family:"Archivo",sans-serif;font-weight:700;white-space:nowrap}
 .card-av317{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
+
+/* ================= Round 319: Upload a Hype — template cuts =================
+   The upload block, the My Plays editor + cut block, and the
+   play detail's cut player. The style seg reuses .seg; the
+   escape chips are .mini-btns whose pressed state is the
+   white-on-dark inversion the seg uses. */
+.cut-block319 .cut-stakes-row319 input,
+.cut-block319 .cut-first-row319 input,
+.cut-editor319 .cut-stakes-row319 input,
+.cut-editor319 .cut-first-row319 input{width:100%}
+.cut-esc319{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cut-chip319[aria-pressed="true"]{background:#fff;color:#0a0a0a;border-color:#fff}
+.cut-beat-row319{margin:8px 0}
+.cut-beat-row319 select{margin-left:8px}
+.cut-first-chips319{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cut-mark319{margin-top:12px}
+.cut-mark-help319{margin:6px 0}
+.cut-video-wrap319{position:relative;background:#000;border-radius:12px;overflow:hidden;margin:8px 0}
+.cut-video-wrap319 video{width:100%;max-height:340px;display:block;object-fit:contain;background:#000}
+.cut-overlay319{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;pointer-events:none;padding-top:11%}
+.cut-overlay319 span{font-family:Anton,sans-serif;text-transform:uppercase;text-align:center;line-height:1.08}
+.cut-overlay-stakes319 span{background:rgba(0,0,0,.55);color:#fff;padding:10px 18px;font-size:clamp(20px,5.4vw,38px)}
+.cut-overlay-title319{background:#000;align-items:center;padding-top:0}
+.cut-overlay-title319 span{color:#fff;font-size:clamp(28px,7vw,52px);padding:0 18px}
+.cut-scrub319{width:100%;accent-color:var(--volt)}
+.cut-mark-row319{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cut-moment-label319{font-weight:700}
+.cut-save-row319{margin-top:10px}
+.mine-cut319{margin-top:10px}
+.mine-cut-video319{width:min(220px,62vw);aspect-ratio:9/16;background:#000;border-radius:12px;display:block}
+.mine-cut-actions319{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.mine-cut-actions319 a.mini-btn{text-decoration:none}
+.cut-editor319{margin-top:12px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.cut-detail319{margin-top:20px}
+.cut-detail-head319{font-family:Anton,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 10px}
+.cut-detail-video319{width:min(320px,92vw);aspect-ratio:9/16;background:#000;border-radius:14px;display:block}
