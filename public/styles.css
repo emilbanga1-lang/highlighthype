@@ -6564,11 +6564,28 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
 .hmp326-card{border:1px solid var(--line);border-radius:18px;background:#101013;padding:14px}
 .hmp326-kicker{font-family:"Anton",sans-serif;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 5px}
 .hmp326-line{font-size:15.5px;font-weight:800;line-height:1.4;color:#fff;margin:0 0 12px}
-.hmp326-fan{display:flex;gap:8px}
+.hmp326-fan{display:flex;gap:8px;align-items:flex-end}
 .hmp326-fig{flex:1;min-width:0;margin:0}
 .hmp326-figbtn{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:10px;overflow:hidden}
 .hmp326-figbtn img{width:100%;aspect-ratio:5/7;object-fit:cover;display:block}
-.hmp326-crown .hmp326-figbtn{outline:1px solid rgba(240,180,0,.55);outline-offset:-1px}
+/* Round 329 (2026-12-06, Emil): the Crown Edition stands
+   PROUD of the pack cards in the HOMEPAGE block only (the
+   studio's own Moment Pack section is untouched). Two
+   moves: (1) scale — the Crown figure flexes wider, so
+   its tile stands ~1.2× the pack cards' height, the row
+   bottom-aligned (align-items:flex-end above) so it rises
+   above them on a shared baseline, its label beneath it;
+   (2) separation — the slab photo's black backdrop melted
+   into the page's black, so the tile now sits the slab
+   INSIDE a framed glow panel: a warm gold radial gradient
+   (brightest behind the slab, fading to transparent at
+   the tile's edges) as the button's background, the image
+   contained within it, and a defined gold frame border.
+   The slab image itself is unchanged; the Round 326
+   outline on the image edge is superseded by the frame. */
+.hmp326-crown{flex:1.26}
+.hmp326-crown .hmp326-figbtn{background:radial-gradient(ellipse 95% 95% at 50% 42%,rgba(255,216,96,.95) 0%,rgba(240,180,0,.5) 52%,rgba(240,180,0,.12) 78%,rgba(240,180,0,0) 100%);border:1.5px solid rgba(240,180,0,.85);border-radius:12px;padding:4px}
+.hmp326-crown .hmp326-figbtn img{border-radius:7px}
 .hmp326-fig figcaption{font-size:10.5px;font-weight:700;color:var(--muted);text-align:center;margin-top:5px;line-height:1.2}
 .hmp326-btn{display:block;margin:14px auto 0;background:var(--gold);color:#171200;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
 
@@ -6591,6 +6608,23 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
 .life-prompt-kicker327{font-family:"Anton",sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0}
 .life-prompt-title327{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:19px;line-height:1.15;margin:0;color:#fff}
 .life-prompt-line327{font-size:13px;font-weight:600;color:var(--muted);line-height:1.4;margin:0}
+.life-prompt-hint329{font-size:12px;font-weight:600;color:var(--muted);line-height:1.35;margin:0;opacity:.85}
+/* Round 329 (item 14): Create a Post — the two-step visibility
+   groups + the kind cards. The step classes ride the form's
+   existing children (no wrappers), so the desktop grid keeps
+   its direct-child placement; a hidden step's elements simply
+   leave the flow. */
+#uploadForm.step2-329 .step1-329{display:none!important}
+#uploadForm:not(.step2-329) .step2-329{display:none!important}
+.kind-cards329{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kind-card329{position:relative;text-align:left;background:var(--card);border:2px solid var(--line2);border-radius:14px;padding:14px 14px 12px;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;width:100%}
+.kind-card329[aria-pressed="true"]{border-color:var(--volt);box-shadow:0 0 0 1px var(--volt)}
+.kind-card-check329{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--volt);color:var(--volt-ink);display:none;align-items:center;justify-content:center;font-size:12px;font-weight:800;line-height:1}
+.kind-card329[aria-pressed="true"] .kind-card-check329{display:flex}
+.kind-card-name329{font-family:"Anton",sans-serif;font-size:17px;letter-spacing:.02em}
+.kind-card-desc329{font-size:12.5px;color:var(--muted);line-height:1.35}
+.create-file-btns329{display:flex;gap:10px;flex-wrap:wrap}
+.create-continue329{margin-top:14px}
 .life-prompt-btn327{align-self:flex-start;margin-top:4px}
 .life-prompt-rail327{flex:0 0 calc((100% - 12px)/2.25);scroll-snap-align:start}
 .life-prompt-desk327{flex:0 0 300px}

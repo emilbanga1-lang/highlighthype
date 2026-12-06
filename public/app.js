@@ -1385,7 +1385,8 @@ function renderMonth() {
      (last month's winner gets a moment, and it stays plain
      whose votes count for the new month) moves to the
      small winner link under the homepage Hype of the
-     Month card (homeWinner326). The strip's ONLY render
+     Month card (homeWinner326 — →329: the Hall of Fame
+     invitation, homeFameLinkHtml329). The strip's ONLY render
      location was this view — there is no second copy to
      keep — so the element leaves the markup with its
      render here. LAST_MONTH itself stays: the play
@@ -1923,7 +1924,7 @@ function guardianPlaysHtml121(plays) {
     <div class="queue-item mine-play-row">
       <div class="mine-play-main"><b>${esc(p.title)}</b><br><span style="color:var(--muted)">${esc(p.athlete_label || "")}${p.athlete_tag ? ` · <span class="tagchip">${esc(p.athlete_tag)}</span>` : ""} · ${esc(cap(p.sport))}${p.team && !(typeof homeTeamDupAthlete232 === "function" && homeTeamDupAthlete232(p)) ? ` · ${esc(p.team)}` : ""}${when(p.created_at) ? ` · posted ${esc(when(p.created_at))}` : ""}</span><br>${chip(p)}${mpChip289}</div>
       ${actions ? `<div class="mine-play-actions">${actions}</div>` : ""}
-      ${mpOrderable289 ? `<p class="mp-explain320">Your Play. As a Card. Four designs in a sealed pack — plus the one-of-one Crown Edition.</p>` : ""}
+      ${mpOrderable289 ? `<p class="mp-explain320">Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.</p>` : ""}
       ${catSel317}
       ${typeof cutRowHtml319 === "function" ? cutRowHtml319(p) : ""}
     </div>`;
@@ -2372,7 +2373,7 @@ function watchHtml107(h, entry, markPeriod) {
       <button type="button" class="mini-btn" onclick="reportPlay(${h.id})">🚩 Report</button>
       ${ownerToken() && (entry || markPeriod) ? `<button type="button" class="mini-btn" onclick="markWinner(${h.id}, '${markPeriod || ""}')">Mark winner (owner)</button>` : ""}
     </div>
-    ${h.isSample ? "" : `<p class="mp-explain320">Your Play. As a Card. Four designs in a sealed pack — plus the one-of-one Crown Edition.</p>`}
+    ${h.isSample ? "" : `<p class="mp-explain320">Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.</p>`}
     <div class="card-msg" data-enter-msg${ENTER_MSGS.has(h.id) ? "" : " hidden"}>${ENTER_MSGS.get(h.id) || ""}</div>
     <div class="card-msg" data-report-msg${REPORT_MSGS.has(h.id) ? "" : " hidden"}>${REPORT_MSGS.get(h.id) || ""}</div>
   </article>`;
@@ -3610,6 +3611,9 @@ function openUploadOverlay() {
   } catch (_) { /* sandboxes without a full DOM skip the move */ }
   document.body.classList.add("upload-open", "upload-used");
   if (f) f.scrollTop = 0;
+  /* Round 329 (item 14): the form always opens on the Create
+     a Post first step. */
+  if (typeof window.showCreateStep329 === "function") window.showCreateStep329(1);
 }
 function closeUploadOverlay() {
   document.body.classList.remove("upload-open");
@@ -9492,6 +9496,12 @@ function setKindPick327(cat) {
     else { box.disabled = false; }
   }
   if (note) note.hidden = next === "plays";
+  /* Round 329 (item 14): the Create a Post first step's Upload
+     Photo button follows the kind — photos are Athlete Life
+     posts, so under Highlight the button stands disabled with
+     its note showing; under Athlete Life both buttons work. */
+  const upb329 = $("#uploadPhotoBtn329"); if (upb329) upb329.disabled = next === "plays";
+  const upn329 = $("#photoNote329"); if (upn329) upn329.hidden = next !== "plays";
   const pb = $("#lifePromptBlock327");
   if (pb) { pb.hidden = next !== "life"; if (next === "life" && typeof fillLifePromptBlock327 === "function") fillLifePromptBlock327(); }
   const cut = $("#cutBlock319");
@@ -9502,6 +9512,30 @@ function setKindPick327(cat) {
 }
 window.syncCategory317 = () => setKindPick327("plays");
 $$("[data-kind-pick327]").forEach((b) => b.addEventListener("click", () => setKindPick327(b.dataset.kindPick327)));
+/* Round 329 (item 14, Emil, 2026-12-06): Create a Post — the
+   upload form's first step (kind cards + prompt + the file
+   pick) and the details step (everything else) are two
+   visibility groups over the SAME form children (the step
+   classes ride the existing elements, so the desktop grid
+   placement and every field keep working untouched). The
+   step functions only toggle which group shows. The Upload
+   Photo / Upload Video buttons drive the same #fileInput
+   the dropzone drives, with the picker's accept narrowed to
+   the chosen media kind; validation, the HEIC refusal and
+   the derivatives all ride the standing change handler. */
+window.showCreateStep329 = (n) => {
+  const f = $("#uploadForm"); if (!f) return;
+  f.classList.toggle("step2-329", n === 2);
+  f.scrollTop = 0;
+};
+{
+  const cont329 = $("#createContinue329");
+  if (cont329) cont329.addEventListener("click", () => window.showCreateStep329(2));
+  const fi329 = $("#fileInput");
+  const pick329 = (accept) => { if (window.__hhUploadLock145 || !fi329) return; fi329.accept = accept; fi329.click(); };
+  const pv329 = $("#uploadVideoBtn329"); if (pv329) pv329.addEventListener("click", () => pick329("video/*"));
+  const pp329 = $("#uploadPhotoBtn329"); if (pp329) pp329.addEventListener("click", () => pick329("image/*"));
+}
 /* Round 327: the optional TAG pick — one tag per post, tap
    again to clear; browse metadata only (the hidden field
    posts `tag`; the server allowlists it). */
@@ -9715,6 +9749,7 @@ $("#uploadSuccessAnother")?.addEventListener("click", () => {
   const form = $("#uploadForm"), panel = $("#uploadSuccess");
   if (panel) panel.hidden = true;
   if (form) { form.classList.remove("upload-done"); form.scrollTop = 0; setUploadLock145(form, false); }
+  if (typeof window.showCreateStep329 === "function") window.showCreateStep329(1);
 });
 $("#uploadSuccessPlays")?.addEventListener("click", () => {
   const form = $("#uploadForm"), panel = $("#uploadSuccess");
@@ -15676,8 +15711,13 @@ function homeBattleCard230(slot, p, r) {
   /* Round 248: a just-for-fun rotation card (r.fun248) wires its
      Vote buttons to the LOCAL pick (homeFunPick248 — no network,
      no contest vote, Round 179 semantics); the daily card keeps
-     homeBattlePick230 exactly as before. */
-  const pickFn248 = r && r.fun248 ? "homeFunPick248" : "homeBattlePick230";
+     homeBattlePick230 exactly as before.
+     →329: a Round 329 substituted card (r.sub329 — the daily
+     with the HotM card's top play replaced, see
+     homeBattlePair329) wires to its own local pick
+     (homeSubPick329) for the same reason: its pairing is not
+     the official matchup, so no pick may post against it. */
+  const pickFn248 = r && r.fun248 ? "homeFunPick248" : r && r.sub329 ? "homeSubPick329" : "homeBattlePick230";
   const btn = picked
     ? `<button type="button" class="btn hb230-vote" disabled>${mine ? `${CROWN227} Your pick` : `Vote ${slot}`}</button>`
     : `<button type="button" class="btn hb230-vote" id="homePick${slot}230" onclick="${pickFn248}('${slot}')">Vote ${slot}</button>`;
@@ -15699,6 +15739,109 @@ function homeBattleCard230(slot, p, r) {
     ${btn}
   </article>`;
 }
+/* ---------------- Round 329 (2026-12-06, Emil): the
+   HOMEPAGE Today's Battle never duplicates the Hype of
+   the Month card's top play — "it's weird to show
+   Charlotte in the battle when that video is already
+   featured on the page for December Hype of the Month."
+   WHERE COMPOSITION LIVES: the daily pairing itself is
+   composed ONCE per ET day on the server
+   (ensureTodayDaily, persisted in daily_battles) and is
+   SHARED — the Battles view's daily card and both
+   homepage cards all render the same d100.daily payload.
+   The exclusion therefore applies HERE, at the homepage's
+   own composition point: renderHomeBattle230 (phone) and
+   hd302BattleHtml (desktop) pass the payload through
+   homeBattlePair329 and render the result; d100.daily,
+   the Battles view's pairing and the official pick flow
+   are untouched, and the Battles view can still show the
+   featured play in today's matchup.
+   THE RULE: the HotM card's top play is CONTEST.entries[0]
+   — the featured entry in featured mode (1 entry), the
+   current #1 in race mode (2+); at 0 entries there is no
+   top play and no exclusion. When a daily side IS that
+   play, that side is replaced by the next eligible play
+   under the server's own composition rules (the Round 317
+   wall: approved, non-sample, category 'plays'), preferring
+   a same-sport partner for the kept side, then the pool in
+   the server's id-ASC pool order. When no substitute
+   exists, the un-excluded daily renders as-is — a
+   duplicated battle beats no battle.
+   PICKS: a substituted pairing is NOT the official
+   matchup, so the clone wears the practice line (as every
+   non-official homepage pairing does, Round 248) and its
+   Vote buttons wire to a LOCAL pick (homeSubPick329, the
+   Round 248 fun semantics) — a pick never posts against a
+   play the visitor is not looking at, and never casts a
+   contest vote (Round 179). ---------------- */
+const homeSub329 = { key: "", aId: null, bId: null, pick: null };
+function homeBattleTop329() {
+  const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
+  return entries.length ? entries[0] : null;
+}
+function homeBattleSub329(kept, excludeId) {
+  const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
+  const pool = plays.filter((p) => p && !p.isSample && (p.category || "plays") === "plays" && Number(p.id) !== Number(kept.id) && Number(p.id) !== Number(excludeId))
+    .slice().sort((a, b) => Number(a.id) - Number(b.id));
+  if (!pool.length) return null;
+  return pool.find((p) => String(p.sport || "") === String(kept.sport || "")) || pool[0];
+}
+/* Round 329, item 12 (Emil, 2026-12-06, outside design
+   feedback): a battle should pit two DIFFERENT athletes.
+   After the featured-play exclusion above, if the pairing
+   still puts the same athlete on both sides, the B side is
+   re-substituted with the next eligible play from a
+   different athlete (same eligibility as homeBattleSub329,
+   plus athlete-distinctness via homeSameAthlete230, the
+   excluded/top play kept out). Same-athlete stands only
+   when no different-athlete alternative exists. This lives
+   at the homepage composition point, alongside the item-2
+   exclusion it extends; the Battles view keeps the
+   server's daily exactly as composed. */
+function homeBattleDiffSub329(kept, excludeIds) {
+  const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
+  const excl = new Set((excludeIds || []).map((x) => Number(x)));
+  const pool = plays.filter((p) => p && !p.isSample && (p.category || "plays") === "plays" && Number(p.id) !== Number(kept.id) && !excl.has(Number(p.id)) && !homeSameAthlete230(kept, p))
+    .slice().sort((a, b) => Number(a.id) - Number(b.id));
+  if (!pool.length) return null;
+  return pool.find((p) => String(p.sport || "") === String(kept.sport || "")) || pool[0];
+}
+function homeBattlePair329(r) {
+  if (!r || !r.available || !r.a || !r.b) return r;
+  const top = homeBattleTop329();
+  const topId = top ? Number(top.id) : null;
+  let pair = r;
+  let subbed = false;
+  const keyBits = [];
+  if (top) {
+    const aIn = Number(r.a.id) === topId, bIn = Number(r.b.id) === topId;
+    if (aIn !== bIn) { /* exactly one side is the top play */
+      const kept = aIn ? r.b : r.a;
+      const sub = homeBattleSub329(kept, topId);
+      if (sub) { pair = { ...r, a: aIn ? sub : r.a, b: bIn ? sub : r.b }; subbed = true; keyBits.push(`x${topId}:${aIn ? "A" : "B"}:${sub.id}`); }
+    }
+  }
+  if (pair.a && pair.b && homeSameAthlete230(pair.a, pair.b)) {
+    const excl = [Number(pair.a.id), Number(pair.b.id)];
+    if (topId) excl.push(topId);
+    const sub = homeBattleDiffSub329(pair.a, excl);
+    if (sub) { pair = { ...pair, b: sub }; subbed = true; keyBits.push(`d${sub.id}`); }
+  }
+  if (!subbed) return r; /* nothing to fix: the daily stands as composed */
+  const key = `${r.id || r.date || ""}:${keyBits.join(":")}`;
+  if (homeSub329.key !== key) { homeSub329.key = key; homeSub329.pick = null; }
+  homeSub329.aId = Number(pair.a.id);
+  homeSub329.bId = Number(pair.b.id);
+  return { ...pair, practice: true, sub329: true, yourPick: homeSub329.pick, split: null };
+}
+function homeSubPick329(slot) {
+  if (homeSub329.pick) return;
+  const id = slot === "B" ? homeSub329.bId : homeSub329.aId;
+  if (!id) return;
+  homeSub329.pick = id;
+  try { if (typeof trackEvent === "function") trackEvent("battle_pick", id); } catch { /* analytics never breaks a pick */ }
+  renderHomeBattle230();
+}
 function renderHomeBattle230() {
   const sec = document.getElementById("homeBattle230");
   const body = document.getElementById("homeBattleBody230");
@@ -15711,6 +15854,10 @@ function renderHomeBattle230() {
      is untouched — leaving fun mode re-renders it as-is). */
   if (typeof homeFun248 !== "undefined" && homeFun248.on && renderHomeFunBattle248(body)) { sec.hidden = false; return; }
   if (!avail) { sec.hidden = true; body.innerHTML = ""; return; }
+  /* Round 329: the homepage composition — the HotM card's
+     top play never also appears in this card (the daily
+     itself is untouched; see homeBattlePair329). */
+  r = homeBattlePair329(r);
   /* Round 255: until the visitor opens it, the section paints
      the compact VS teaser — the full matchup renders only
      once homeBattleOpen255 has run (a tap on the teaser). */
@@ -15801,7 +15948,7 @@ function homeBattleTeaser255(r) {
     <span class="hb255-label">Today's Battle</span>
     <span class="hb255-fun263">${tag320}</span>
     <span class="hb255-row">${side(r.a)}<span class="hb255-vs" aria-hidden="true">VS</span>${side(r.b)}</span>
-    <span class="hb255-cta">${r.yourPick ? "Your pick is in — tap to view" : "Tap to play"} <span aria-hidden="true">→</span></span>
+    <span class="hb255-cta">${r.yourPick ? "Your pick is in — tap to view" : "Pick the better play"} <span aria-hidden="true">→</span></span>
   </button>`;
 }
 function homeBattleFull255(r) {
@@ -16496,38 +16643,41 @@ window.homeLbVote324 = () => {
    the thin modes only, one small line gives last month's
    winner his own moment and makes plain whose votes
    count now: "🏆 November Winner · Watch Kameron's
-   Walk-Off →". ---------------- */
-/* The most recent crowned winner: the standing champion
-   (hd302Champion — the hero's own source) plus the month
-   name from that champion's LATEST monthly crown (crown
-   titles read "Hype of the Month · November 2026" — the
-   parse hd302Champion itself runs). The watch label is
-   the hero's derivation (a walk-off title names the
-   walk-off; anything else names the highlight), pre-
-   escaped here. Null when no monthly crown stands — the
-   link then omits entirely. */
-function homeWinner326() {
-  const champ = typeof hd302Champion === "function" ? hd302Champion() : null;
-  if (!champ) return null;
-  const MONTHS326 = { january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11 };
-  let monthName = "", best = -1;
-  for (const c of (Array.isArray(champ.crowns) ? champ.crowns : [])) {
-    if (!c || c.kind !== "monthly") continue;
-    const m = String(c.title || "").match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/i);
-    if (!m) continue;
-    const v = Number(m[2]) * 12 + MONTHS326[m[1].toLowerCase()];
-    if (v > best) { best = v; monthName = m[1]; }
-  }
-  if (!monthName) return null;
-  const label = /walk[- ]off/i.test(String(champ.title || ""))
-    ? `Watch ${esc(firstNameOf(champ))}’s Walk-Off`
-    : `Watch ${esc(firstNameOf(champ))}’s Highlight`;
-  return { play: champ, monthName, label };
+   Walk-Off →".
+   →329 (2026-12-06, Emil): that line no longer names the
+   winner — it reads "🏆 Check Out the Hall of Fame →"
+   and lands on the Hall of Fame (see homeFameLinkHtml329
+   below). ---------------- */
+/* Round 329 (2026-12-06, Emil): the line under the card
+   no longer names last month's winner — it invites the
+   visitor into the Hall of Fame itself: "🏆 Check Out
+   the Hall of Fame →". Same render condition as the
+   Round 326 winner link it replaces (the thin modes —
+   featured and empty — and only while a crowned champion
+   stands), same host elements, same .winner-link326
+   styling; the tap lands on the Leaderboard view with
+   its Hall of Fame tab active (homeFameDoor329 — the
+   card's own Vote door, homeLbVote324, with the month
+   subseg flipped to "fame"). The Round 326 dynamic
+   builder (homeWinner326 / homeWinnerLinkHtml326) is
+   removed; the champion data itself (hd302Champion)
+   still feeds the hero and this render condition. */
+function homeChampStands329() {
+  return typeof hd302Champion === "function" ? !!hd302Champion() : false;
 }
-function homeWinnerLinkHtml326(w, surface) {
-  const open = surface === "desk" ? `hd302OpenPlay(${w.play.id},'fame')` : `homeLbOpenPlay243(${w.play.id},'fame')`;
-  return `<button type="button" class="winner-link326" onclick="${open}">🏆 ${esc(w.monthName)} Winner · ${w.label} <span aria-hidden="true">→</span></button>`;
+function homeFameLinkHtml329() {
+  return `<button type="button" class="winner-link326" onclick="homeFameDoor329()">🏆 Check Out the Hall of Fame →</button>`;
 }
+/* The fame door: the Leaderboard view (the Month board)
+   on its Hall of Fame tab — homeLbVote324's established
+   contest-board navigation with the subseg flipped. */
+window.homeFameDoor329 = () => {
+  try { if (typeof closeMenu === "function") closeMenu(false); } catch (e) { /* no menu in this context */ }
+  try { if (typeof showHome === "function") showHome(); } catch (e) { /* already home */ }
+  try { if (typeof showPanel === "function") showPanel("plays"); } catch (e) { /* panel stands */ }
+  try { if (typeof setMonthSub === "function") setMonthSub("fame"); else if (typeof switchView === "function") switchView("month"); } catch (e) { /* the view stands */ }
+  try { if (typeof scrollBoardIntoView122 === "function") scrollBoardIntoView122(); } catch (e) { /* scrolling is a courtesy */ }
+};
 function homeMonthName326() {
   const pp = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
   return pp[0] && pp[1] && typeof MONTHS !== "undefined" ? MONTHS[pp[1] - 1] : "";
@@ -16631,18 +16781,20 @@ function renderHomeLb230() {
      render. Exactly one entry → the featured block (the
      race's Vote door button and the tail control stand
      down — the featured block carries its own Vote);
-     zero → the empty line. The winner link under the
-     card paints in both thin modes and hides in race
-     mode. Two or more entries fall through to the Round
-     324 structure below, unchanged. */
-  const winner326 = homeWinner326();
+     zero → the empty line. The link under the card paints
+     in both thin modes and hides in race mode.
+     →329: the link is the Hall of Fame invitation
+     (homeFameLinkHtml329); its render condition rides the
+     standing champion (homeChampStands329), which also
+     feeds the section-visibility checks below. */
+  const champ329 = homeChampStands329();
   const mode326 = entries.length === 1 ? "featured" : entries.length === 0 ? "empty" : "race";
   const voteBtn311 = document.getElementById("homeLbVote311");
   if (voteBtn311) voteBtn311.hidden = mode326 !== "race";
   const winEl326 = document.getElementById("homeLbWinner326");
   if (winEl326) {
-    const showWin326 = mode326 !== "race" && !!winner326;
-    winEl326.innerHTML = showWin326 ? homeWinnerLinkHtml326(winner326, "phone") : "";
+    const showWin326 = mode326 !== "race" && champ329;
+    winEl326.innerHTML = showWin326 ? homeFameLinkHtml329() : "";
     winEl326.hidden = !showWin326;
   }
   if (mode326 === "featured") {
@@ -16654,7 +16806,7 @@ function renderHomeLb230() {
   if (mode326 === "empty") {
     const mName326 = homeMonthName326();
     rows.innerHTML = `<p class="hlb230-empty">No entries yet for ${esc(mName326 || "this month")} — be the first.</p>`;
-    const has326 = homeLbFameRanked243().length > 0 || !!winner326;
+    const has326 = homeLbFameRanked243().length > 0 || champ329;
     homeLbSyncSection255(has326);
     return has326;
   }
@@ -16669,7 +16821,7 @@ function renderHomeLb230() {
     : `<p class="hlb230-empty">No plays yet — the Hall of Fame fills in as plays are posted and voted on.</p>`;
   rows.innerHTML = `<div class="hlb324-race">${raceHtml}</div><div class="hlb324-fame"><h4 class="hlb324-fame-head">Hall of Fame</h4>${fameHtml}</div>` + homeLbTailHtml324();
   if (typeof hydrateDurPills === "function") hydrateDurPills();
-  const has324 = entries.length > 0 || fameAll.length > 0 || !!winner326;
+  const has324 = entries.length > 0 || fameAll.length > 0 || champ329;
   homeLbSyncSection255(has324);
   return has324;
 }
@@ -16739,15 +16891,18 @@ function homeLbReanchor245(topBefore, collapsed) {
     if (collapsed && top != null && top < -1) window.scrollBy(0, top);
   } catch (e) { /* anchoring is a courtesy — the repaint already landed */ }
 }
-/* Round 324: the More Plays row's sport-mix ordering (see
-   renderHomeMore230) — play 71 first when present, then
-   the pool's first non-baseball play, then the pool in its
-   existing order. Pure on the pool it is handed. */
-function homeMoreOrder324(pool) {
+/* Round 329: the Highlights lead ordering (see
+   renderHomeMore230) — play 77 (Marco's 40-Yard Run)
+   first when present, then the pool's first non-baseball
+   play, then the pool in its existing order. Pure on the
+   pool it is handed. (Round 324's rule with the lead play
+   changed from 71 to 77 — Emil, 2026-12-06: Nicholas's
+   double returns to its natural standing-order place.) */
+function homeMoreOrder329(pool) {
   const rest = [...(pool || [])];
   const out = [];
-  const i71 = rest.findIndex((h) => Number(h.id) === 71);
-  if (i71 > -1) out.push(rest.splice(i71, 1)[0]);
+  const i77 = rest.findIndex((h) => Number(h.id) === 77);
+  if (i77 > -1) out.push(rest.splice(i77, 1)[0]);
   const iNb = rest.findIndex((h) => String((h && h.sport) || "").trim().toLowerCase() !== "baseball");
   if (iNb > -1) out.push(rest.splice(iNb, 1)[0]);
   return out.concat(rest);
@@ -16803,8 +16958,15 @@ function renderHomeMore230() {
      rest keep the pool's existing order. The row then
      takes its usual three. The DESKTOP Watch Highlights
      grid (hd302WatchPlays) is a different surface and is
-     NOT reordered. */
-  const tiles = homeMoreOrder324(pool324).slice(0, 3);
+     NOT reordered.
+     →329 (2026-12-06, Emil): the lead changes hands —
+     Marco's 40-Yard Run (play 77) leads now, on BOTH
+     widths (hd302WatchPlays applies the same rule to the
+     grid's candidate sequence); play 71 sits in its
+     natural standing-order position like any other play.
+     Slot two is unchanged: the pool's first non-baseball
+     play (Juliana's 51 on the fixture). */
+  const tiles = homeMoreOrder329(pool324).slice(0, 3);
   /* Round 252: the tiles ride the swipe rail (the host's markup
      carries .hm252-rail) and the rail ENDS with the "See all
      plays" card — appended only when there are tiles to swipe
@@ -17251,24 +17413,34 @@ function hd302TileHtml(h) {
    the all-time ranking — the hero's featured play never
    repeats in the grid (it owns the hero). This is the order
    Emil's mock shows: Charlotte (December's leader), then
-   Nicholas, Christian, Juliana by standing. */
+   Nicholas, Christian, Juliana by standing.
+   →329 (2026-12-06, Emil): the grid takes the Highlights
+   lead rule (homeMoreOrder329) over its FULL candidate
+   sequence — the same sequence the picks below were drawn
+   from, uncapped — so Marco's play 77 leads and Juliana's
+   51 follows on both widths; the rest keep this standing
+   order, and the grid still shows four. */
 function hd302WatchPlays(featured) {
-  const picks = [];
+  const seq = [];
   const seen = new Set();
-  const push = (h) => { if (h && !seen.has(h.id)) { seen.add(h.id); picks.push(h); } };
+  const push = (h) => { if (h && !seen.has(h.id)) { seen.add(h.id); seq.push(h); } };
   const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
   if (entries.length && (!featured || entries[0].id !== featured.id)) push(entries[0]);
-  for (const h of homeLbFameRanked243()) { if (picks.length >= 4) break; if (featured && h.id === featured.id) continue; push(h); }
-  if (picks.length < 4) {
-    const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
-    for (const h of plays) { if (picks.length >= 4) break; if (featured && h.id === featured.id) continue; push(h); }
-  }
-  return picks.slice(0, 4);
+  for (const h of homeLbFameRanked243()) { if (featured && h.id === featured.id) continue; push(h); }
+  const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
+  for (const h of plays) { if (featured && h.id === featured.id) continue; push(h); }
+  return homeMoreOrder329(seq).slice(0, 4);
 }
 function hd302BattleHtml() {
   let r = null;
   try { r = (typeof d100 !== "undefined" && d100) ? d100.daily : null; } catch (e) { /* battles block not initialized in this slice */ }
   if (!r || !r.available || !r.a || !r.b) return "";
+  /* Round 329: the same homepage composition as the phone
+     card — the HotM card's top play is substituted out of
+     THIS card only (see homeBattlePair329); the sides here
+     only navigate to the Battles view, where the official
+     daily stands as composed. */
+  r = homeBattlePair329(r);
   const side = (p, other) => `<button type="button" class="hd302-side" aria-label="Today's battle — ${esc(homeAthleteLabel230(p))} versus ${esc(homeAthleteLabel230(other))}" onclick="hd302GoBattles()">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hd302-side-play"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span><span class="hd302-side-name">${esc(homeAthleteLabel230(p))}</span></button>`;
   return `<h3 class="hd302-battle-title">Today's Battle</h3>
     <div class="hd302-battle-row">${side(r.a, r.b)}<span class="hd302-vs" aria-hidden="true">VS</span>${side(r.b, r.a)}</div>
@@ -17305,16 +17477,19 @@ function renderHomeDesk302() {
   try { heroSoundApply323(); } catch (e) { /* Round 323: a re-render keeps the session's sound state */ }
   const lbEl = document.getElementById("hd302Lb");
   if (lbEl) lbEl.innerHTML = hd302LbHtml();
-  /* Round 326: the winner link under the desk card — the
+  /* Round 326: the link under the desk card — the
      thin modes only, exactly as the phone card's (the
      element lives in the card's column, outside the card;
-     renderHomeLb230 owns the phone copy). */
+     renderHomeLb230 owns the phone copy).
+     →329: the link is the Hall of Fame invitation
+     (homeFameLinkHtml329), conditioned on the standing
+     champion exactly as the winner link was. */
   const winEl326d = document.getElementById("hd302Winner326");
   if (winEl326d) {
     const entries326d = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
-    const winner326d = entries326d.length < 2 ? homeWinner326() : null;
-    winEl326d.innerHTML = winner326d ? homeWinnerLinkHtml326(winner326d, "desk") : "";
-    winEl326d.hidden = !winner326d;
+    const showFame329d = entries326d.length < 2 && homeChampStands329();
+    winEl326d.innerHTML = showFame329d ? homeFameLinkHtml329() : "";
+    winEl326d.hidden = !showFame329d;
   }
   const tiles = hd302WatchPlays(lifeHero302 ? null : featured);
   const gridEl = document.getElementById("hd302WatchGrid");
@@ -18018,11 +18193,21 @@ function fillLifePromptBlock327() {
    the upload flow with Athlete Life preselected. */
 function lifePromptCardHtml327(cls) {
   const p = LIFE327.prompt || {};
+  /* Round 329, item 13 (Emil, 2026-12-06): the card surfaces
+     (the homepage rows' end-card + the browse page's mid-grid
+     card) carry a fixed media hint under the prompt's own
+     line — static copy, NOT part of the owner-editable
+     prompt text; the detail variant and any upload-flow
+     prompt block do not carry it. Item 7: the fallback
+     button label is the general CTA's current name, "Post"
+     (an owner-set prompt button label is data, untouched). */
+  const hint329 = /life-prompt-(rail|desk|grid)327/.test(cls || "") ? `<p class="life-prompt-hint329">Share a photo or short video.</p>` : "";
   return `<div class="life-prompt-card327 ${cls || ""}">
     <p class="life-prompt-kicker327">This week's prompt</p>
     <p class="life-prompt-title327">${esc(p.title || "")}</p>
     <p class="life-prompt-line327">${esc(p.line || "")}</p>
-    <button type="button" class="btn btn-lime life-prompt-btn327" onclick="goSubmitLife327()">${esc(p.button || "Post a Video")}</button>
+    ${hint329}
+    <button type="button" class="btn btn-lime life-prompt-btn327" onclick="goSubmitLife327()">${esc(p.button || "Post")}</button>
   </div>`;
 }
 /* A life tile: the More Plays tile's shape minus the vote
