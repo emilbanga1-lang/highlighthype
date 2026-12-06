@@ -107,7 +107,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=333") && index.includes("app.js?v=333"), "pins are v326");
+  ok(index.includes("styles.css?v=334") && index.includes("app.js?v=334"), "pins are v326");
   const fnBody328 = (name) => { const i = appJs.indexOf("function " + name); if (i < 0) return ""; const j = appJs.indexOf("\nfunction ", i + 10); return appJs.slice(i, j < 0 ? undefined : j); };
   ok(!appJs.includes("heroStakes323") && !fnBody328("hm311HeroHtml").includes("hero-stakes323") && !fnBody328("hd302HeroHtml").includes("hero-stakes323") && css.includes(".hero-stakes323{"), "(1) →328: the stakes line is gone from the PLAY hero — the builder is deleted (R326) and neither play-hero builder emits the chip; the class survives ONLY as the R327 life hero's title chip (its emitters are hm327LifeHeroHtml/hd327LifeHeroHtml, and the merge restored the rules for that chip alone)");
   ok(appJs.includes("heroWatchLabel326") && css.includes(".hero-watch326"), "(1) the on-video watch label is in");

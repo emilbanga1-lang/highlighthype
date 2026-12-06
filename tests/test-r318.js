@@ -149,7 +149,7 @@ async function main() {
   for (const s of ["R318_HERO_SPEC", "r318HeroCrop318", "r318spec", "R318_TITLES", "r318TitleMigration318", "R318_REPICKS", "r318RepickPosters318"])
     ok(serverSrc.includes(s), `server carries ${s}`);
   ok(appSrc.includes("nameOnly318") && appSrc.includes("nameOnly318: true"), "app.js carries the profile-scoped name-only athlete line");
-  ok(indexSrc.includes("styles.css?v=333") && indexSrc.includes("app.js?v=333"), "pins are v318");
+  ok(indexSrc.includes("styles.css?v=334") && indexSrc.includes("app.js?v=334"), "pins are v318");
 
   /* ---------- fixture truth ---------- */
   console.log("— fixture truth (pristine pinned nightly) —");
