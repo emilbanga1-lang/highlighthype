@@ -66,8 +66,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=331"'), "A: app.js pin is v330 (the R292-era pin, swept)");
-  assert(home.includes('href="styles.css?v=331"'), "A: styles pin is v330 (the R292-era pin, swept)");
+  assert(home.includes('src="app.js?v=332"'), "A: app.js pin is v330 (the R292-era pin, swept)");
+  assert(home.includes('href="styles.css?v=332"'), "A: styles pin is v330 (the R292-era pin, swept)");
   assert(!home.includes('id="hfMpBuildMode292"') && !home.includes('id="hfMpModeSegReview292"') && !home.includes("data-mp-mode292") && !home.includes("What are you ordering?"), "A: the Hoodie · Cards · Both selector is GONE from both surfaces (Round 330 item 1)");
   assert((home.match(/data-sel330=/g) || []).length === 6, "A: the three item toggles stand on both surfaces in its place (hoodie / pack / Crown × build + Review)");
   assert((home.match(/class="hf-mp-crown292"/g) || []).length === 1 && home.includes("Crown Edition 1/1 — sample, in its slab case"), "A: the R292 Crown showcase survives on the Review card, captioned as a sample");

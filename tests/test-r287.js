@@ -82,8 +82,8 @@ const nights = fs.readdirSync(backupRoot).filter((d) => /^\d{4}-\d{2}-\d{2}$/.te
 const BACKUP = path.join(backupRoot, nights[nights.length - 1]);
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=331"'), "A: app.js pin is v289 (swept by Round 289)");
-assert(home.includes('href="styles.css?v=331"'), "A: styles pin is v289 (swept by Round 289)");
+assert(home.includes('src="app.js?v=332"'), "A: app.js pin is v289 (swept by Round 289)");
+assert(home.includes('href="styles.css?v=332"'), "A: styles pin is v289 (swept by Round 289)");
 /* Round 330 repair: the Add button, the pack+Crown radio and
    the Hoodie · Cards · Both selector left the markup (items
    1–2) — the list now asserts the three toggle items instead. */
