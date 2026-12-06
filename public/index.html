@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=324" />
+<link rel="stylesheet" href="styles.css?v=328" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -589,7 +589,7 @@
          Post a Play pill — the upload entry rides in the bar at
          every width now (wired at the end of app.js to the same
          goSubmit the FAB uses). -->
-    <button type="button" class="post-play-btn" id="postPlayBtn">+ Post a Play</button>
+    <button type="button" class="post-play-btn" id="postPlayBtn">+ Post a Video</button>
     <!-- Round 265 (2026-11-29, Emil's C3 concept): the brand
          film now lives in the intro overlay (Round 267: it
          greets every visit); this
@@ -642,7 +642,7 @@
            studio is a focused page), so the menu carries the
            entry instead — wired to the same goSubmit as the
            pill and the floating button. -->
-      <button type="button" id="menuPost222">+ Post a Play</button>
+      <button type="button" id="menuPost222">+ Post a Video</button>
       <!-- Round 265: the phone-width home of the Brand film
            replay (the header bar carries it on wider screens). -->
       <button type="button" id="menuBrandFilm265">▶ Brand film</button>
@@ -656,7 +656,7 @@
      FAB (icon only — the label span is hidden ≤760px in styles.css)
      and tapping it opens the upload form as a full-screen overlay
      instead of scrolling the long page. Desktop keeps the pill. -->
-<button type="button" class="float-submit" id="floatSubmit" aria-label="Post a Play — go to the upload form"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span class="float-submit-label">Post a Play</span><span class="float-submit-short">Post a Play</span></button>
+<button type="button" class="float-submit" id="floatSubmit" aria-label="Post a Video — go to the upload form"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span class="float-submit-label">Post a Video</span><span class="float-submit-short">Post a Video</span></button>
 
 <!-- Round 161 (2026-11-14): the Add to Home Screen hint. Hidden
      by default; app.js (initA2HS161) shows it only when the app
@@ -755,7 +755,30 @@
   <div class="wrap">
     <div class="hd302-top">
       <div class="hd302-hero" id="hd302Hero"></div>
-      <div class="hd302-lb" id="hd302Lb"></div>
+      <div class="hd302-lbcol326">
+        <div class="hd302-lb" id="hd302Lb"></div>
+        <!-- Round 326 (2026-12-05, Emil): the winner link
+             under the desk card — renderHomeDesk302 paints
+             it in the card's thin modes only, the desktop
+             copy of the phone card's #homeLbWinner326. The
+             column wrapper exists so the link sits directly
+             under the card inside the top row's grid cell. -->
+        <div class="hd302-winner326" id="hd302Winner326" hidden></div>
+      </div>
+    </div>
+    <!-- Round 327: the desktop Athlete Life band — the same
+         decided order as the phone flow (Athlete Life first
+         among the rows): intro line + life tiles + the prompt
+         card, rendered by renderHomeLife327 only while at
+         least one approved Athlete Life video exists. -->
+    <div class="hd327-life" id="hd327Life" hidden>
+      <div class="hd302-watch-head">
+        <h2 class="hd302-watch-title">Athlete Life</h2>
+        <span class="hd302-rule" aria-hidden="true"></span>
+        <button type="button" class="hd302-watch-all" onclick="openLife327()">View all <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="hd327-life-line">Athletes are bigger than sports. Beach days, pizza with friends, what you're into lately — we want to see that side of you, too.</p>
+      <div class="hd327-life-row" id="hd327LifeRow"></div>
     </div>
     <div class="hd302-watch">
       <div class="hd302-watch-head">
@@ -779,6 +802,23 @@
           </div>
         </div>
       </div>
+    </div>
+    <!-- Round 326 (2026-12-05, Emil): the desktop copy of
+         the Moment Pack block — below the Hype Frame card's
+         row, the four designs plus the Crown (black-backdrop
+         slab) under the established explainer line, on the
+         standing Pack door. The phone copy is #homeMp326. -->
+    <div class="hd302-mp326" id="hd302Mp326">
+      <p class="hmp326-kicker">Moment Pack</p>
+      <p class="hmp326-line">Your Play. As a Card. Four designs in a sealed pack — plus the one-of-one Crown Edition.</p>
+      <div class="hmp326-fan">
+        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — The Original sample design"><img src="/mp-sample-original.jpg" alt="The Original — sample design" loading="lazy" decoding="async"></button><figcaption>The Original</figcaption></figure>
+        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Chrome Hype sample design"><img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design" loading="lazy" decoding="async"></button><figcaption>Chrome Hype</figcaption></figure>
+        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Aftershock sample design"><img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design" loading="lazy" decoding="async"></button><figcaption>Aftershock</figcaption></figure>
+        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Golden Hour sample design"><img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design" loading="lazy" decoding="async"></button><figcaption>Golden Hour</figcaption></figure>
+        <figure class="hmp326-fig hmp326-crown"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Crown Edition sample, 1 of 1"><img src="/mp-sample-crown-black.jpg" alt="Crown Edition 1/1 — sample, in its slab case" loading="lazy" decoding="async"></button><figcaption>Crown Edition</figcaption></figure>
+      </div>
+      <button type="button" class="hmp326-btn" onclick="mpStorePick289();mpLandAtCards320()">Get the Moment Pack</button>
     </div>
   </div>
 </section>
@@ -848,6 +888,35 @@
      Today's Battle and the footer (byte-for-byte its
      pre-263 markup); the other two Round 263 deletions
      stay deleted. -->
+<!-- Round 327 (2026-12-06): ATHLETE LIFE — the homepage's
+     FIRST row (Emil's decided order: Athlete Life →
+     Highlights → Hype of the Month). The section intro block
+     (the belief line + the two doors) and the row render ONLY
+     when at least one approved Athlete Life video exists;
+     until then the whole section stays hidden and Highlights
+     leads, exactly as before. The row is the standing rail
+     pattern: life tiles (poster + title, no votes — life posts
+     are celebrated, not voted on), the prompt card at the end
+     of the rail, and a View all end card onto the browse
+     page. Rendered by renderHomeLife327 (app.js). -->
+<section class="home-life327 view-home" id="homeLife327" hidden>
+  <div class="wrap">
+    <div class="life-intro327">
+      <h2 class="life-intro-title327">Athletes are bigger than sports.</h2>
+      <p class="life-intro-line327">Beach days, pizza with friends, what you're into lately. We want to see that side of you, too.</p>
+      <div class="life-doors327">
+        <button type="button" class="btn btn-lime" onclick="openLife327()">Watch Athlete Life</button>
+        <button type="button" class="btn btn-ghost" onclick="goSubmit()">Post a Video</button>
+      </div>
+    </div>
+    <div class="hm230-head">
+      <h2 class="hm230-title">Athlete Life</h2>
+      <a class="hm311-viewall" href="#life" onclick="openLife327(event)">View all <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="hm230-grid hm252-rail" id="homeLifeGrid327"></div>
+  </div>
+</section>
+
 <!-- Round 265 (2026-11-29, Emil's C3 concept): the SWIPE FEED
      is the homepage's top section now — one big contest play
      at a time, in leaderboard order, the leader first. It
@@ -922,7 +991,10 @@
 <section class="home-more230 view-home" id="homeMore230" hidden>
   <div class="wrap">
     <div class="hm230-head">
-      <h2 class="hm230-title">More Plays</h2>
+      <!-- Round 327: the row is titled HIGHLIGHTS now — it is
+           the second row of the decided homepage order
+           (Athlete Life → Highlights → Hype of the Month). -->
+      <h2 class="hm230-title">Highlights</h2>
       <a class="hm311-viewall" href="/?view=all" onclick="homeMoreAll252(event)">View all <span aria-hidden="true">→</span></a>
     </div>
     <div class="hm230-grid hm252-rail" id="homeMoreGrid230"></div>
@@ -974,6 +1046,15 @@
       <button type="button" class="hlb311-vote" id="homeLbVote311" onclick="homeLbVote324()">Vote for This Month's Winner</button>
       <p class="hlb311-enter">Have a play of your own? <button type="button" class="hlb311-enter-btn" onclick="goSubmit()">Post your play to enter →</button></p>
     </div>
+    <!-- Round 326 (2026-12-05, Emil): the winner link —
+         directly under the card, OUTSIDE it, painted by
+         renderHomeLb230 in the card's thin modes only
+         (featured / empty): "🏆 November Winner · Watch
+         Kameron's Walk-Off →", built from the most recent
+         crowned winner. In race mode (2+ entries) it hides
+         and the card's Hall of Fame block carries the
+         winner instead. -->
+    <div class="hlb326-winner" id="homeLbWinner326" hidden></div>
   </div>
 </section>
 
@@ -1013,6 +1094,40 @@
         <p class="hs324-line">Hype Frame hoodie — $110 · Made to order</p>
         <button type="button" class="hs324-btn" onclick="openHfStudio281()">Shop Hype Frame</button>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- Round 326 (2026-12-05, Emil): the Moment Pack cards
+     are BACK on the homepage — "can we get the Hype
+     Moments Cards back?" Directly below the Hype Frame
+     shop section: the four designs plus the Crown (the
+     black-backdrop slab, as the R318 pair carried it),
+     the studio section's established explainer line, and
+     the standing Pack door (mpStorePick289 — the studio
+     in browse mode, Cards mode set; the landing at the
+     studio's Moment Pack section is re-asserted by
+     mpLandAtCards320, the Round 320 door behavior). The
+     fan's figures ride the same door. It is a SECOND
+     merch block by Emil's direction — the Round 324
+     one-block note yields to it. Phone flow only: the
+     desktop homepage carries its own copy inside the
+     desk section (#hd302Mp326); this section stands
+     down at ≥1024px like the shop section does. It
+     starts hidden and renderHome230 lifts the flag. -->
+<section class="home-mp326 view-home" id="homeMp326" hidden>
+  <div class="wrap">
+    <div class="hmp326-card">
+      <p class="hmp326-kicker">Moment Pack</p>
+      <p class="hmp326-line">Your Play. As a Card. Four designs in a sealed pack — plus the one-of-one Crown Edition.</p>
+      <div class="hmp326-fan">
+        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — The Original sample design"><img src="/mp-sample-original.jpg" alt="The Original — sample design" loading="lazy" decoding="async"></button><figcaption>The Original</figcaption></figure>
+        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Chrome Hype sample design"><img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design" loading="lazy" decoding="async"></button><figcaption>Chrome Hype</figcaption></figure>
+        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Aftershock sample design"><img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design" loading="lazy" decoding="async"></button><figcaption>Aftershock</figcaption></figure>
+        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Golden Hour sample design"><img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design" loading="lazy" decoding="async"></button><figcaption>Golden Hour</figcaption></figure>
+        <figure class="hmp326-fig hmp326-crown"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Crown Edition sample, 1 of 1"><img src="/mp-sample-crown-black.jpg" alt="Crown Edition 1/1 — sample, in its slab case" loading="lazy" decoding="async"></button><figcaption>Crown Edition</figcaption></figure>
+      </div>
+      <button type="button" class="hmp326-btn" onclick="mpStorePick289();mpLandAtCards320()">Get the Moment Pack</button>
     </div>
   </div>
 </section>
@@ -1178,7 +1293,7 @@
            (#contestSlim123) still carries the live contest
            state, and its tap lands on the homepage leaderboard
            (app.js, Round 236). What stays in this view: the
-           last-winner strip, the empty state and the
+           last-winner strip (→326: removed — see the Round 9 note below), the empty state and the
            never-disappear line below. -->
       <!-- Round 232 (2026-11-27, Emil): the featured card and
            the leaderboard LEAVE the board's Month view — the
@@ -1192,13 +1307,16 @@
            writes to them are guarded no-ops now (the R134
            banner precedent); the contest data flow is
            untouched. What stays in this view: the banner
-           card above, the last-winner strip, the empty
+           card above, the last-winner strip (→326: removed), the empty
            state and the never-disappear line below. -->
       <!-- Round 9 (2026-11-05): last month's winner strip — filled by
            renderMonth from the previous period's contest ONLY when a
            winner was actually crowned; stays hidden (empty) until
-           then. No placeholder, no fake winner. -->
-      <div class="last-winner" id="lastWinner" hidden></div>
+           then. No placeholder, no fake winner.
+           →326 (2026-12-05, Emil): the strip is REMOVED — element
+           and render both. Its job moves to the winner link under
+           the homepage Hype of the Month card (app.js homeWinner326);
+           see the Round 326 note in renderMonth. -->
       <div class="empty" id="emptyState">No plays here yet — be the first to post one.</div>
       <!-- Round 9 (2026-11-05): Nicholas worried a play "deletes"
            when the month ends — it never does. This line shows
@@ -1584,16 +1702,43 @@
            on the athlete's profile only: no votes, no contest, no
            Battles. Picking one unchecks + disables the contest
            box below (wired in app.js); the server zeroes the
-           opt-in for non-Plays posts regardless. -->
+           opt-in for non-Plays posts regardless.
+           →327 (2026-12-06): the pick becomes the two KINDS —
+           Highlight / Athlete Life — on the same plumbing (the
+           hidden field still posts `category`: plays | life).
+           Skills & Firsts and Game Day survive as optional TAGS
+           in the picker below; eligibility follows the KIND,
+           never the tag. The Athlete Life pick also reveals this
+           week's prompt block and hides the template-cut block
+           (cuts are Highlight-only at launch). -->
       <div class="quick-field">
-        <span class="quick-label" id="catPickLabel317">Where does this post belong?</span>
+        <span class="quick-label" id="catPickLabel317">What are you posting?</span>
         <div class="seg quick-divseg cat-seg317" role="group" aria-labelledby="catPickLabel317">
-          <button type="button" data-cat-pick317="plays" aria-pressed="true">Plays</button>
-          <button type="button" data-cat-pick317="skills" aria-pressed="false">Skills &amp; Firsts</button>
-          <button type="button" data-cat-pick317="gameday" aria-pressed="false">Game Day</button>
+          <button type="button" data-kind-pick327="plays" aria-pressed="true">Highlight</button>
+          <button type="button" data-kind-pick327="life" aria-pressed="false">Athlete Life</button>
         </div>
         <input type="hidden" name="category" value="plays">
-        <p class="cat-note317" id="catNote317" hidden>Skills &amp; Firsts and Game Day posts live on the athlete's profile — they're celebrated there, not voted on or entered in Hype of the Month.</p>
+        <p class="cat-note317" id="catNote317" hidden>Athlete Life posts live on the Athlete Life page and the athlete's profile — they're celebrated there, not voted on or entered in Hype of the Month.</p>
+        <div class="life-prompt327" id="lifePromptBlock327" hidden>
+          <p class="life-prompt-kicker327">This week's prompt</p>
+          <p class="life-prompt-title327" id="lifePromptTitle327"></p>
+          <p class="life-prompt-line327" id="lifePromptLine327"></p>
+        </div>
+      </div>
+      <!-- Round 327: the optional browse TAG — one per post,
+           metadata only (it never changes what a post can do).
+           Tap again to clear. -->
+      <div class="quick-field">
+        <span class="quick-label" id="tagPickLabel327">Tag it (optional)</span>
+        <div class="tag-chips327" role="group" aria-labelledby="tagPickLabel327">
+          <button type="button" data-tag-pick327="skills" aria-pressed="false">Skills &amp; Firsts</button>
+          <button type="button" data-tag-pick327="gameday" aria-pressed="false">Game Day</button>
+          <button type="button" data-tag-pick327="daysoff" aria-pressed="false">Days Off</button>
+          <button type="button" data-tag-pick327="friends" aria-pressed="false">Friends</button>
+          <button type="button" data-tag-pick327="food" aria-pressed="false">Food</button>
+          <button type="button" data-tag-pick327="hobbies" aria-pressed="false">Hobbies</button>
+        </div>
+        <input type="hidden" name="tag" value="">
       </div>
       <label>What happened? (optional) <input type="text" name="title" placeholder="e.g. Walk-off home run — blank is fine, we title it from the athlete's name"></label>
 
@@ -1798,8 +1943,9 @@
         <h2 id="athleteName" style="font-family:Anton,sans-serif;text-transform:uppercase;margin:0;font-size:clamp(30px,5vw,46px)">Athlete</h2>
         <p id="athleteMeta" style="margin:4px 0 0;color:var(--muted);font-weight:600"></p>
         <!-- Round 317: the profile's guardian line — profiles are
-             parent-managed (Phase 1 has no Follow; that is Phase 2,
-             gated on the counsel look). Wording set by the profile
+             parent-managed (Phase 1 shipped with no follow
+             button; Round 327's Phase 2 keeps it parked, gated
+             on the counsel look). Wording set by the profile
              renderer ("his"/"her" from the athlete's division). -->
         <p id="athleteGuardian317" class="athlete-guardian317" style="margin:2px 0 0"></p>
         <!-- Round 172: share this athlete's page — data-athlete-id is (re)stamped by openAthlete on every render; shareAthlete (app.js) runs the share/clipboard chain. -->
@@ -1821,14 +1967,43 @@
          below (rendered client-side from the profile payload);
          Skills & Firsts and Game Day posts live ONLY here. -->
     <div class="profile-chips317" id="profileChips317" hidden>
-      <button type="button" class="pchip317 on" data-pchip317="all" onclick="setProfileChip317('all')">All</button>
-      <button type="button" class="pchip317" data-pchip317="plays" onclick="setProfileChip317('plays')">Plays</button>
-      <button type="button" class="pchip317" data-pchip317="skills" onclick="setProfileChip317('skills')">Skills &amp; Firsts</button>
-      <button type="button" class="pchip317" data-pchip317="gameday" onclick="setProfileChip317('gameday')">Game Day</button>
+      <!-- Round 327: the profile tabs are the two KINDS now —
+           All Videos / Athlete Life / Highlights (Skills &
+           Firsts and Game Day posts ride under Athlete Life,
+           their kind; their names survive as tags). -->
+      <button type="button" class="pchip317 on" data-pchip317="all" onclick="setProfileChip317('all')">All Videos</button>
+      <button type="button" class="pchip317" data-pchip317="life" onclick="setProfileChip317('life')">Athlete Life</button>
+      <button type="button" class="pchip317" data-pchip317="plays" onclick="setProfileChip317('plays')">Highlights</button>
     </div>
     <div class="board" id="athleteBoard"></div>
     <div class="empty" id="athleteEmpty">No approved public plays for this athlete yet.</div>
     <p class="board-note">This athlete's plays — across months and teams.</p>
+  </div>
+</section>
+
+<!-- ============ ATHLETE LIFE (Round 327) ============
+     The browse page for the Athlete Life kind: heading, tag
+     chips (All + the browse tags), a two-column grid of life
+     videos (poster + title) with the weekly prompt card
+     mid-grid, and a Post a Video door. A tile tap opens the
+     video on the standing play-detail sheet. Rendered by
+     renderLife327 (app.js) from GET /api/life327. -->
+<section class="panel" id="life" data-panel="life">
+  <div class="wrap">
+    <p class="hf-backrow246"><button type="button" class="mini-btn" onclick="goHome()">← Back home</button></p>
+    <h2 class="life-page-title327">Athlete Life</h2>
+    <p class="life-page-line327">Athletes are bigger than sports. Days off, friends, food, hobbies — the life around the game.</p>
+    <div class="profile-chips317 life-chips327" id="lifeChips327">
+      <button type="button" class="pchip317 on" data-lchip327="all" onclick="setLifeChip327('all')">All</button>
+      <button type="button" class="pchip317" data-lchip327="daysoff" onclick="setLifeChip327('daysoff')">Days Off</button>
+      <button type="button" class="pchip317" data-lchip327="friends" onclick="setLifeChip327('friends')">Friends</button>
+      <button type="button" class="pchip317" data-lchip327="food" onclick="setLifeChip327('food')">Food</button>
+      <button type="button" class="pchip317" data-lchip327="hobbies" onclick="setLifeChip327('hobbies')">Hobbies</button>
+      <button type="button" class="pchip317" data-lchip327="gameday" onclick="setLifeChip327('gameday')">Game Day</button>
+    </div>
+    <div class="life-grid327" id="lifeGrid327"></div>
+    <div class="empty" id="lifeEmpty327" hidden>No Athlete Life videos here yet — be the first to post one.</div>
+    <p class="life-post-door327"><button type="button" class="btn btn-lime" onclick="goSubmitLife327()">Post a Video</button></p>
   </div>
 </section>
 
@@ -2615,6 +2790,14 @@
       <h3 style="margin-top:22px">💛 Moment That Mattered</h3>
       <p style="color:var(--muted2);font-size:13px">One play, featured on the homepage between the hero and the board. The story text appears only when that family gave story consent.</p>
       <div id="momentSpotlight162"></div>
+      <!-- Round 327: the Athlete Life owner controls — the
+           weekly prompt editor (title / line / button) and the
+           life-hero picker, rendered client-side from
+           /api/owner/life-state327. Rotating the prompt or the
+           hero is a settings write; no code change. -->
+      <h3 style="margin-top:22px">🌿 Athlete Life</h3>
+      <p style="color:var(--muted2);font-size:13px">The weekly prompt families see in the upload flow, on the homepage row and under Athlete Life videos — and the one Athlete Life video that leads the homepage hero.</p>
+      <div id="ownerLife327"></div>
       <h3 style="margin-top:22px">Hype Frame requests</h3><div id="hfRequests"></div>
       <h3 style="margin-top:22px">Drop notifications</h3><div id="dropNotify"></div>
       <h3 style="margin-top:22px">Reports</h3><div id="reports"></div>
@@ -3532,6 +3715,6 @@
   </div>
 </div>
 
-<script src="app.js?v=324"></script>
+<script src="app.js?v=328"></script>
 </body>
 </html>
