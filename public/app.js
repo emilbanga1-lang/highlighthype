@@ -312,7 +312,11 @@ function mediaHtml(h, opts = {}) {
      rendition when the play has one (playSrc192 in the Round
      192 block, typeof-guarded the same way) — the master stays
      canonical for downloads and the Hype Frame studio, never
-     for in-page playback. And opts.rest192 (board cards pass
+     for in-page playback. Round 334: the source now resolves
+     through playSrc334 (the Round 334 block) — the phone
+     encode (stream_url_m) at phone widths, the Round 192
+     rendition above them — with playSrc192 as the guarded
+     fallback when the 334 block is absent from a slice. And opts.rest192 (board cards pass
      it) drops preload="auto" + autoplay for preload="metadata":
      at rest the card paints its poster and fetches only the
      clip's metadata, so a homepage of cards no longer pulls
@@ -324,7 +328,7 @@ function mediaHtml(h, opts = {}) {
   const vidAttrs192 = rest192 ? `controls playsinline muted loop preload="metadata"` : `controls playsinline muted loop preload="auto" autoplay`;
   if (h.media_kind === "file") {
     if ((h.mime || "").startsWith("image/")) return `<img src="${esc(h.poster_url || h.media_url)}" alt="">`;
-    const src192 = (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url;
+    const src192 = (typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url;
     return `<video src="${esc(src192)}"${poster123} ${vidAttrs192}></video>`;
   }
   if (h.media_kind === "link_embed") return `<iframe src="${esc(h.embed_url)}" allowfullscreen title="Embedded play"></iframe>`;
@@ -1536,7 +1540,7 @@ function fameThumbHtml(h, opts) {
      render: no src, preload="none", no autoplay — the only
      new bytes are poster images, the board's own thumbnails. */
   if ((h.media_kind === "file" || h.media_kind === "link_video") && opts && opts.gate233 && !opts.rest133) {
-    const src233 = esc((typeof playSrc192 === "function") ? playSrc192(h) : h.media_url);
+    const src233 = esc((typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url);
     const poster233raw = (typeof posterUrlFor134 === "function") ? posterUrlFor134(h) : "";
     /* Round 315: a board tile's poster rides its 640
        variant — both the painted attribute and the gate's
@@ -1551,7 +1555,7 @@ function fameThumbHtml(h, opts) {
        poster attribute as the reload-path backstop. */
     return `${(typeof tileBase316 === "function") ? tileBase316(poster233raw, (typeof shortTitle === "function") ? shortTitle(h.title) : h.title) : ""}<video data-src233="${src233}"${poster233 ? ` data-poster233="${esc(poster233)}" poster="${esc(poster233)}"` : ""} muted loop playsinline preload="none" class="tile-vid233 tile-vid316" onplaying="tileVidOn316(this)"></video>`;
   }
-  if (h.media_kind === "file" || h.media_kind === "link_video") return `${(typeof tileBase316 === "function") ? tileBase316((typeof posterUrlFor134 === "function") ? posterUrlFor134(h) : "", (typeof shortTitle === "function") ? shortTitle(h.title) : h.title) : ""}<video class="tile-vid316" onplaying="tileVidOn316(this)" src="${esc((typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${(typeof posterAttr315 === "function") ? posterAttr315(h) : ((typeof posterAttr123 === "function") ? posterAttr123(h) : "")} muted loop playsinline${opts && opts.rest133 ? "" : " autoplay"} preload="metadata"></video>`;
+  if (h.media_kind === "file" || h.media_kind === "link_video") return `${(typeof tileBase316 === "function") ? tileBase316((typeof posterUrlFor134 === "function") ? posterUrlFor134(h) : "", (typeof shortTitle === "function") ? shortTitle(h.title) : h.title) : ""}<video class="tile-vid316" onplaying="tileVidOn316(this)" src="${esc((typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${(typeof posterAttr315 === "function") ? posterAttr315(h) : ((typeof posterAttr123 === "function") ? posterAttr123(h) : "")} muted loop playsinline${opts && opts.rest133 ? "" : " autoplay"} preload="metadata"></video>`;
   return `<span style="display:grid;place-items:center;height:100%;color:#fff;font-weight:800">${esc(cap(h.sport))}</span>`;
 }
 /* Round 134 (2026-11-13): the poster URL for a play, as a raw
@@ -11512,7 +11516,7 @@ function btlMiniHTML(slot) {
      Crowns stay on the board, athlete pages and detail cards. */
   const letter = slot === "L" ? "A" : "B";
   return `<article class="btl-mini${showStreak ? " has-streak" : ""}" id="btlMini${slot}" data-slot="${slot}">
-    <span class="btl-video-slot111" data-btl-media111 data-url="${esc(p.media_url)}" data-sport="${esc(cap(p.sport))}" data-title="${esc(p.title)}" role="img" aria-label="${esc(p.title)} — clip loading"></span>
+    <span class="btl-video-slot111" data-btl-media111 data-url="${esc((typeof playSrc334 === "function") ? playSrc334(p) : (p.media_url || ""))}" data-sport="${esc(cap(p.sport))}" data-title="${esc(p.title)}" role="img" aria-label="${esc(p.title)} — clip loading"></span>
     <span class="btl-letter" aria-hidden="true">${letter}</span>
     ${showStreak ? `<span class="btl-streak">${CROWN227} Won ${btl.streak} in a row</span>` : ""}
     <span class="btl-stamp">${CROWN227} WINNER</span>
@@ -11584,7 +11588,14 @@ function btlWatch(slot, keepPaused) {
      sits in a media error state (a failed fetch leaves error set and
      a same-src tap would otherwise change nothing), force a fresh
      load — a tap must always be able to recover the player. */
-  if (player.getAttribute("src") !== p.media_url || player.error) { player.src = p.media_url; player.load(); }
+  /* Round 334: the big player loads the play's PLAYBACK
+     source (playSrc334 — the stream rendition, the phone
+     encode at phone widths), not the master; the Round 192
+     "pooled master" exemption for Battles ends here. The
+     selection note (btlSelNote118) stamps the same URL, so
+     the recovery reloads compare like with like. */
+  const src334 = (typeof playSrc334 === "function") ? playSrc334(p) : (p.media_url || "");
+  if (player.getAttribute("src") !== src334 || player.error) { player.src = src334; player.load(); }
   /* Round 119: a black-intro clip (offset map) starts at its
      offset, not on black — the seek lands as soon as metadata
      allows, BEFORE first playback, so the resting frame (this
@@ -11940,7 +11951,7 @@ function d100MiniHTML(prefix, slot, p, opts) {
      still, at card size (see posterVar315). */
   const poster226 = opts && opts.poster226 ? ` data-poster226="${esc((typeof posterVar315 === "function") ? posterVar315(p.poster_url || "", 640) : (p.poster_url || ""))}"` : "";
   return `<article class="btl-mini" id="${prefix}Mini${slot}" data-slot="${slot}">
-    <span class="btl-video-slot111" data-btl-media111 data-url="${esc(p.media_url)}" data-sport="${esc(cap(p.sport))}" data-title="${esc(p.title)}"${poster226} role="img" aria-label="${esc(p.title)} — clip loading"></span>
+    <span class="btl-video-slot111" data-btl-media111 data-url="${esc((typeof playSrc334 === "function") ? playSrc334(p) : (p.media_url || ""))}" data-sport="${esc(cap(p.sport))}" data-title="${esc(p.title)}"${poster226} role="img" aria-label="${esc(p.title)} — clip loading"></span>
     <span class="btl-letter" aria-hidden="true">${slot}</span>
     <span class="btl-stamp">${CROWN227} WINNER</span>
     <span class="btl-yourpick">${CROWN227} Your pick</span>
@@ -11962,7 +11973,11 @@ function d100Watch(prefix, slot, play) {
   /* Round 154: same per-side adaptive stage as the Quick
      player (Daily Battle + Battle Run share this watch). */
   if (typeof markBtlStage154 === "function") markBtlStage154(player, play);
-  if (player.getAttribute("src") !== play.media_url || player.error) { player.src = play.media_url; player.load(); }
+  /* Round 334: same stream-first source as the Quick player
+     (see btlWatch) — the Daily / Battle Run big players load
+     the playback rendition, and the selection note matches. */
+  const src334 = (typeof playSrc334 === "function") ? playSrc334(play) : (play.media_url || "");
+  if (player.getAttribute("src") !== src334 || player.error) { player.src = src334; player.load(); }
   /* Round 119: same black-intro offset seek as btlWatch. */
   if (typeof btlSeekOffset119 === "function") btlSeekOffset119(player);
   const label = document.getElementById(prefix + "NowLabel");
@@ -13090,7 +13105,9 @@ function btlInstallMedia111(matchup, opts = {}) {
          pins the play's own poster image as the video's still,
          applied after the wiring so the banked-frame poster
          never covers it at install time. Playback itself is
-         the pooled master, unchanged (Round 192). */
+         the pooled master, unchanged (Round 192). [Round 334:
+         superseded — the pool now carries the play's playback
+         source (playSrc334); see the Round 334 block.] */
       if (opts.poster226) { const sp226 = slot.dataset.poster226 || ""; if (sp226) { try { v.poster = sp226; } catch { /* the poster is a bonus */ } } }
       if (typeof btlMarkVertical113 === "function") btlMarkVertical113(v);
     };
@@ -13106,9 +13123,14 @@ function btlWarmCandidates111() {
   const out = [];
   const seen = new Set();
   const push = (p) => {
-    if (!p || !p.media_url || seen.has(p.media_url)) return;
+    /* Round 334: candidates key on the PLAYBACK url
+       (playSrc334) — the pool's elements carry it now, so
+       the dedupe, the attempted set and the pool lookup
+       must all speak it. */
+    const u = p ? ((typeof playSrc334 === "function") ? playSrc334(p) : (p.media_url || "")) : "";
+    if (!p || !u || seen.has(u)) return;
     if (p.media_kind && p.media_kind !== "file" && p.media_kind !== "link_video") return;
-    seen.add(p.media_url);
+    seen.add(u);
     out.push(p);
   };
   try {
@@ -13134,10 +13156,11 @@ function btlWarmStep111(retries) {
     btlWarmTimer111 = setTimeout(() => { btlWarmTimer111 = null; btlWarmStep111(retries + 1); }, 1000);
     return;
   }
-  const next = btlWarmCandidates111().find((p) => !btlWarmAttempted111.has(p.media_url) && !(btlMediaByUrl111.get(p.media_url) && btlMediaByUrl111.get(p.media_url).size));
+  const next = btlWarmCandidates111().find((p) => { const u = (typeof playSrc334 === "function") ? playSrc334(p) : (p.media_url || ""); return u && !btlWarmAttempted111.has(u) && !(btlMediaByUrl111.get(u) && btlMediaByUrl111.get(u).size); });
   if (!next) return;
-  btlWarmAttempted111.add(next.media_url);
-  const v = btlObtainMedia111({ url: next.media_url, sport: cap(next.sport), title: next.title });
+  const nextUrl334 = (typeof playSrc334 === "function") ? playSrc334(next) : (next.media_url || "");
+  btlWarmAttempted111.add(nextUrl334);
+  const v = btlObtainMedia111({ url: nextUrl334, sport: cap(next.sport), title: next.title });
   try { btlWarmBox111().appendChild(v); } catch { /* warming is best-effort */ }
   btlWireMedia111(v);
   btlWarmTimer111 = setTimeout(() => { btlWarmTimer111 = null; btlWarmStep111(0); }, 1100);
@@ -13414,7 +13437,12 @@ function btlPosterFor118(url, sport, title) {
 function btlSelNote118(player, play) {
   if (!player || !play) return;
   try {
-    player.dataset.btlSelUrl118 = play.media_url || "";
+    /* Round 334: the noted selection URL is the PLAYBACK
+       source (playSrc334) — the URL the big player actually
+       carries — so btlPlayBig118's reload, the error
+       listener's same-URL check and the tap gate all compare
+       the element's src against the file it should hold. */
+    player.dataset.btlSelUrl118 = (typeof playSrc334 === "function") ? playSrc334(play) : (play.media_url || "");
     player.dataset.btlSelSport118 = play.sport || "";
     player.dataset.btlSelTitle118 = play.title || "";
     /* Round 119: stamp the clip's start offset (the black-intro
@@ -13430,7 +13458,13 @@ function btlBigPoster118(player, play) {
   // marked so the banking upgrade below never replaces it. The
   // banked frame / branded placeholder remains the fallback.
   const serverPoster = play.poster_url || "";
-  const poster = serverPoster || btlPosterFor118(play.media_url || "", play.sport || "", play.title || "");
+  /* Round 334: the banked-frame fallback looks under the
+     PLAYBACK url first (the pool banks a frame under the
+     src its element carries — the rendition now), then the
+     master, so a frame banked by either generation of mini
+     still lands; the branded placeholder remains the floor. */
+  const banked334 = (typeof btlPosters104 !== "undefined" && play) ? (btlPosters104[(typeof playSrc334 === "function") ? playSrc334(play) : ""] || btlPosters104[play.media_url || ""]) : "";
+  const poster = serverPoster || banked334 || btlPosterFor118(play.media_url || "", play.sport || "", play.title || "");
   if (!poster) return;
   try { player.dataset.posterServer124 = serverPoster ? "1" : ""; } catch (e) { /* best-effort */ }
   try { player.poster = poster; } catch (e) { /* the poster is a bonus */ }
@@ -13649,7 +13683,7 @@ function btlOffsetForUrl119(url) {
   try {
     const lists = [ALL_PLAYS, (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || []];
     for (const list of lists) {
-      for (const p of list) { if (p && p.media_url === url) { const o = btlOffsetFor119(p); if (o) return o; } }
+      for (const p of list) { if (p && (p.media_url === url || p.stream_url === url || p.stream_url_m === url)) { const o = btlOffsetFor119(p); if (o) return o; } }
     }
   } catch (e) { /* the lookup is best-effort */ }
   return 0;
@@ -14265,7 +14299,11 @@ function feedWarm193(index) {
       try {
         if (Math.abs(i - index) <= 2) {
           if (fill.preload !== "auto") fill.preload = "auto";
-          if (i !== index && typeof fill.load === "function") fill.load();
+          /* Round 334: load() only when the fill holds
+             nothing worth keeping — a re-warm must not
+             reset a fill that is already fetching, seeked
+             or buffered (see feedWarmNeedsLoad334). */
+          if (i !== index && typeof fill.load === "function" && ((typeof feedWarmNeedsLoad334 === "function") ? feedWarmNeedsLoad334(fill) : true)) fill.load();
         } else {
           if (fill.preload !== "metadata") fill.preload = "metadata";
           try { fill.pause(); } catch (e) {}
@@ -14279,7 +14317,18 @@ function feedWarm193(index) {
     try {
       if (Math.abs(i - index) <= 2) {
         if (v.preload !== "auto") v.preload = "auto";
-        if (i !== index && typeof v.load === "function") v.load();
+        /* Round 334: load() only when the video holds
+           nothing worth keeping. The pre-334 warm called
+           load() on every in-window neighbour at EVERY
+           settle — and load() restarts resource selection:
+           harmless for a fresh or metadata-only neighbour
+           (which still gets its load() — the forced fetch
+           is the warm's whole point), destructive for one
+           whose poster seek already landed or that already
+           buffered real data (the reset the Round 316 hold
+           has to cover). feedWarmNeedsLoad334 draws that
+           line. */
+        if (i !== index && typeof v.load === "function" && ((typeof feedWarmNeedsLoad334 === "function") ? feedWarmNeedsLoad334(v) : true)) v.load();
       } else if (v.preload !== "metadata") v.preload = "metadata";
     } catch (e) { /* preload is a hint — a video that refuses it never breaks the feed */ }
   });
@@ -14582,7 +14631,7 @@ function feedMediaHtml189(h, kind) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
   if (kind === "photo") return `<img class="feed189-fit" src="${esc(h.media_url)}" alt="">`;
   if (kind === "embed") return `<iframe class="feed189-fit" src="${esc(h.embed_url || "")}" allowfullscreen title="Embedded play"></iframe>`;
-  if (kind === "video") return `<video class="feed189-fit" src="${esc((typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${poster ? ` poster="${esc(poster)}"` : ""} playsinline muted loop preload="metadata"></video>`;
+  if (kind === "video") return `<video class="feed189-fit" src="${esc((typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${poster ? ` poster="${esc(poster)}"` : ""} playsinline muted loop preload="metadata"></video>`;
   return `<a class="feed189-watchlink" href="${esc(h.media_url)}" target="_blank" rel="noopener">▶ Watch on ${esc(h.host_label || "link")} ↗</a>`;
 }
 function feedHypeRail189(h) {
@@ -15245,6 +15294,10 @@ function tileBase316(posterRaw, title) {
        and fetches headers, not data.
    Battles' pooled player keeps the master by design (Round
    192) and carries no data-tile-id, so it never warms here.
+   [Round 334: the Battles pool carries the playback source
+   now (playSrc334) — the warmer below follows the player
+   source, so a warmed battle clip is the rendition's bytes,
+   never the master's.]
    Everything is guarded: a slice without the helpers, a
    browser without Pointer Events, a play without a video —
    each degrades to exactly the pre-217 tap. */
@@ -15252,7 +15305,8 @@ const tapWarm217 = { pool: new Map() };
 const TAP_WARM_MAX217 = 6;
 const TAP_WARM_BOARD_N217 = 3;
 /* The playback source a tap should warm for a play — the
-   same source its player will load (playSrc192), or "" for
+   same source its player will load (playSrc334 since Round
+   334; playSrc192 before it), or "" for
    anything that is not an in-page video play (photo plays,
    embeds, watch-links warm nothing). PURE on purpose. */
 function tapWarmSrc217(h) {
@@ -15261,7 +15315,7 @@ function tapWarmSrc217(h) {
     const hasVideo = typeof playHasVideo === "function" ? playHasVideo(h) : (h.media_kind === "file" || h.media_kind === "link_video");
     if (!hasVideo) return "";
     if (h.media_kind === "file" && (h.mime || "").startsWith("image/")) return "";
-    return (typeof playSrc192 === "function") ? playSrc192(h) : (h.media_url || "");
+    return (typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : (h.media_url || "");
   } catch (e) { return ""; }
 }
 /* Start (or upgrade) the fetch of one source in the pool.
@@ -18867,3 +18921,116 @@ function homeLbLanding232(tab) {
   } catch (e) { /* scrolling is a courtesy — the tab is already painted */ }
 }
 
+
+/* ---------------- Round 334 (2026-12-06): stream-first
+   playback everywhere + a feed warm that holds its buffer.
+   Emil, after the R332 poster fix landed: the play view
+   still delayed in its first seconds, and swiping the feed
+   delayed too. Measured live: the detail view's player was
+   the last big surface still pulling heavy bytes on a phone
+   (the master / the desktop rendition), the feed played the
+   desktop rendition at phone widths, and Battles — by a
+   Round 192 design note — played the pooled MASTER outright
+   (5.6 MB for play 81, against a ~750 KB phone encode).
+   Two changes, both in this block's helpers; the call sites
+   are annotated where they changed:
+   (1) playSrc334 is THE playback source for a play, used by
+   every user-facing player: the Watch feed, the play detail
+   view, board/profile cards and tiles (mediaHtml +
+   fameThumbHtml), the tap warmer (tapWarmSrc217 — its own
+   contract is "the same source its player will load"), and
+   Battles (the mini pool's data-url, the warm candidates,
+   and the three big players + their selection note). The
+   selection: an uploaded-file video takes the PHONE encode
+   (stream_url_m) at phone widths (≤1023px, the Round 315
+   hero breakpoint), else the Round 192 streaming rendition
+   (stream_url); a play missing a derivative falls back one
+   step at a time, and anything that is not an uploaded-file
+   video (link videos, embeds, photo plays) resolves to
+   media_url exactly as playSrc192 left it. A surface plays
+   its derivative start to finish — no mid-play swapping.
+   PRODUCTION surfaces deliberately stay on the master: the
+   Hype Frame studio's frame capture, Save clip / share-file
+   (fetchClipFile), the owner review preview, and the hero
+   (heroSrc315 owns its own chain). The poster machinery is
+   untouched: banked frames still key on the element's own
+   src within Battles, posterAttr123 still stamps the master
+   on its data hook, and btlOffsetForUrl119 now accepts any
+   of a play's three URLs so the one offset-mapped clip
+   (play 50) freezes at its offset whichever file a surface
+   carries.
+   (2) The feed's pre-buffer, made to HOLD: Round 193's
+   feedWarm193 already kept the settled slide's ±2
+   neighborhood at preload="auto" — but it also called
+   load() on every in-window neighbour at every settle, and
+   load() restarts resource selection: the buffer the last
+   warm bought was discarded, the video reset to frame 0
+   (the reset Round 316's poster hold exists to cover), and
+   the next swipe paid a fresh fetch anyway. feedWarm193
+   now calls load() only through feedWarmNeedsLoad334:
+   a fresh or metadata-only neighbour still earns the
+   forced fetch, but a neighbour whose poster seek has
+   landed, that is already loading, or that already
+   buffered real data is never reset — so a warmed
+   neighbour KEEPS what the last warm bought while the
+   current play runs, and the window still stands slides
+   down to preload="metadata" as it moves. The poster-start
+   seek (Rounds 223/332) is untouched: the seek wiring, its
+   one-shot discipline and the hold's resting-frame rule
+   are exactly as they stood.
+   Appended at the end per the sandbox-slice rule; every
+   older call site reaches these helpers through a typeof
+   guard and falls back to playSrc192 (then the master), so
+   a slice without this block behaves exactly as R333 did. */
+/* The Round 315 hero breakpoint, restated for this block:
+   phone widths are ≤1023px. Guarded — a context with no
+   window reads as desktop, the pre-334 default. */
+function vpMobile334() {
+  try { return typeof window !== "undefined" && typeof window.innerWidth === "number" && window.innerWidth <= 1023; } catch (e) { return false; }
+}
+/* THE playback source for a play (see the block header).
+   PURE on purpose: the suites drive it with synthetic plays
+   at both widths. */
+function playSrc334(h) {
+  if (!h) return "";
+  if (h.media_kind === "file" && !(h.mime || "").startsWith("image/")) {
+    if (vpMobile334() && h.stream_url_m) return h.stream_url_m;
+    if (h.stream_url) return h.stream_url;
+  }
+  return h.media_url || "";
+}
+/* Whether a feed video still needs an explicit load() to
+   start fetching. The pre-334 warm called load() on every
+   in-window neighbour at EVERY settle — and load() restarts
+   resource selection, which is only harmful when the video
+   already holds something worth keeping:
+     - a fetch already in flight (networkState LOADING), or
+     - a landed poster seek (currentTime past the head —
+       the same 0.25s test feedSeekPoster223 itself uses;
+       a reset spends Round 223's one-shot seek and leaves
+       the slide presenting frame 0, the Round 316 harm), or
+     - real buffered data beyond the head chunk (a range
+       starting past 0, or ending past ~1s in).
+   A fresh or metadata-only neighbour holds none of those,
+   so it still earns the load() — preload="auto" alone is
+   only a hint, and an engine may fetch nothing more for a
+   paused off-screen slide until load() or play() forces
+   the issue (the first rig run of this round measured
+   exactly that: neighbours sitting at readyState 0 with
+   empty buffers, and swipe-to-playing ~14x slower than
+   the pre-334 warm). Guarded to the pre-334 behavior
+   (load) whenever a state can't be read. */
+function feedWarmNeedsLoad334(v) {
+  try {
+    if (!v) return false;
+    if (typeof v.networkState === "number" && v.networkState === 2) return false;
+    if (typeof v.currentTime === "number" && v.currentTime > 0.25) return false;
+    const b = v.buffered;
+    if (b && typeof b.length === "number") {
+      for (let i = 0; i < b.length; i++) {
+        try { if (b.start(i) > 0 || b.end(i) > 1) return false; } catch (e) { /* an unreadable range proves nothing */ }
+      }
+    }
+    return true;
+  } catch (e) { return true; }
+}
