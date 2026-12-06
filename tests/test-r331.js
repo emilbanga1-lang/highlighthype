@@ -262,7 +262,7 @@ async function main() {
     assert(terms.status === 200 && termsText.includes("Reply STOP") && termsText.includes("Message and data rates may apply"), "terms page carries the SMS paragraph (STOP + rates)");
     assert(priv.raw.includes("https://www.tiktok.com/@highlighthype_offi") && terms.raw.includes("https://www.tiktok.com/@highlighthype_offi"), "the corrected TikTok URL survives on both legal pages");
     const home = await j("/");
-    assert(home.raw.includes("app.js?v=332") && home.raw.includes("styles.css?v=332"), "served pins are v331");
+    assert(home.raw.includes("app.js?v=333") && home.raw.includes("styles.css?v=333"), "served pins are v331");
     const idx = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
     assert(idx.includes('id="smsOptInRow331"') && idx.includes("Text me about my child's posts (approvals, proofs, contest news)"), "upload form carries the spec's opt-in sentence, in a row shown only with a mobile");
     assert(idx.includes('id="hfGuardianPhone"') && idx.includes('id="hfSmsOptInRow331"'), "studio form carries the mobile + opt-in pair");

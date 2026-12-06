@@ -41,7 +41,21 @@
    builder (homeWinner326/homeWinnerLinkHtml326). This
    suite's link text + tap asserts follow; the render
    conditions (thin modes + a standing champion) are
-   unchanged. */
+   unchanged.
+   →333 REPAIRS (2026-12-06, annotate-only): Round 333
+   rebuilt the card around the entry-card component
+   (homeHotmHtml333 / hd333HotmHtml): the featured block
+   is .hlb333-feat / .hd333-feat with the count as its
+   own element (the meta line no longer carries it), the
+   still is the watch door (no Watch Play button), the
+   2-entry mode is the PAIR (two cards, no in-card Hall
+   of Fame block, the card's Vote door stands down in
+   every mode), and the under-card line is the WINNER
+   line again — the R326 line verbatim — rendering in
+   EVERY mode and opening the winning play in the feed
+   (the R329 fame-tab landing is retired with the fame
+   door). This suite's selectors, mode asserts and tap
+   assert follow. */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -55,7 +69,7 @@ const NIGHTLY_B = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-0
 const OWNER = "r326-owner-token";
 const PURPOSE = "Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.";
 const EXPLAINER = "Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.";
-const WINNER_LINK = "🏆 Check Out the Hall of Fame →"; /* →329: the line under the card invites into the Hall of Fame (was "🏆 November Winner · Watch Kameron’s Walk-Off →" in R326) */
+const WINNER_LINK = "🏆 November Winner · Watch Kameron’s Walk-Off →"; /* →329: the line was the Hall of Fame invitation; →333: the winner line again, verbatim the R326 original */
 let pass = 0, fail = 0;
 const ok = (cond, label) => { if (cond) { pass++; console.log("  PASS", label); } else { fail++; console.log("  FAIL", label); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -93,12 +107,12 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=332") && index.includes("app.js?v=332"), "pins are v326");
+  ok(index.includes("styles.css?v=333") && index.includes("app.js?v=333"), "pins are v326");
   const fnBody328 = (name) => { const i = appJs.indexOf("function " + name); if (i < 0) return ""; const j = appJs.indexOf("\nfunction ", i + 10); return appJs.slice(i, j < 0 ? undefined : j); };
   ok(!appJs.includes("heroStakes323") && !fnBody328("hm311HeroHtml").includes("hero-stakes323") && !fnBody328("hd302HeroHtml").includes("hero-stakes323") && css.includes(".hero-stakes323{"), "(1) →328: the stakes line is gone from the PLAY hero — the builder is deleted (R326) and neither play-hero builder emits the chip; the class survives ONLY as the R327 life hero's title chip (its emitters are hm327LifeHeroHtml/hd327LifeHeroHtml, and the merge restored the rules for that chip alone)");
   ok(appJs.includes("heroWatchLabel326") && css.includes(".hero-watch326"), "(1) the on-video watch label is in");
   ok(!appJs.includes("hm314-link") && !css.includes(".hm314-link{"), "(1) the gold link under the phone frame is gone (markup + rule)");
-  ok(appJs.includes("homeFeatHtml326") && appJs.includes("hd302FeatHtml326") && appJs.includes("homeFameLinkHtml329") && appJs.includes("homeFameDoor329"), "(2) app.js carries the featured builders and the under-card link (→329: the Hall of Fame invitation + its door; the R326 dynamic winner builder is removed)");
+  ok(appJs.includes("function homeHotmHtml333") && appJs.includes("function hd333HotmHtml") && appJs.includes("function homeWinnerLineHtml333") && appJs.includes("homeWinnerOpen333") && !appJs.includes("function homeFeatHtml326") && !appJs.includes("function homeFameLinkHtml329"), "(2) app.js carries the R333 mode builders + the winner line and its door (→333: the R326 featured builders and the R329 fame invitation are replaced)");
   ok(index.includes('id="homeLbWinner326"') && index.includes("hd302-lbcol326") && index.includes('id="hd302Winner326"'), "(2) both winner-link hosts are in the markup (the desk one in the card's new column)");
   ok(!index.includes('id="lastWinner"') && !appJs.includes("lastWinner") && !css.includes(".last-winner"), "(4) the Round 9 winner strip is gone — element, render and rules");
   ok(index.includes('id="homeMp326"') && index.includes('id="hd302Mp326"'), "(3) both Moment Pack blocks are in the markup");
@@ -136,7 +150,7 @@ try {
     const page = await ctxP.newPage();
     page.on("pageerror", (e) => console.log("  [pageerror:phone]", String(e).slice(0, 200)));
     await page.goto(A.base + "/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#homeLbRows230 .hlb326-feat"), null, { timeout: 30000 });
+    await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#homeLbRows230 .hlb333-feat"), null, { timeout: 30000 });
     await sleep(1200);
 
     /* ---------- (2) featured mode, native on the fixture ---------- */
@@ -144,9 +158,9 @@ try {
     const card = await page.evaluate(() => {
       const cardEl = document.querySelector("#homeLb230 .hlb311-card");
       const rowsHost = document.querySelector("#homeLbRows230");
-      const feat = rowsHost.querySelector(".hlb326-feat");
+      const feat = rowsHost.querySelector(".hlb333-feat");
       const p79 = ALL_PLAYS.find((p) => p.id === 79);
-      const img = feat ? feat.querySelector(".hlb326-feat-media img") : null;
+      const img = feat ? feat.querySelector(".hlb333-media img") : null;
       const ir = img ? img.getBoundingClientRect() : null;
       return {
         purpose: cardEl.querySelector(".vote-purpose320") ? cardEl.querySelector(".vote-purpose320").textContent.trim() : null,
@@ -155,13 +169,13 @@ try {
         raceGone: !rowsHost.querySelector(".hlb324-race"),
         fameGone: !rowsHost.querySelector(".hlb324-fame"),
         fameRows: rowsHost.querySelectorAll(".fame-row").length,
-        rankNumerals: [...rowsHost.querySelectorAll(".fame-rank")].length,
-        title: feat ? feat.querySelector(".hlb326-feat-title").textContent.trim() : null,
+        rankNumerals: [...rowsHost.querySelectorAll(".hlb333-badge")].length,
+        title: feat ? feat.querySelector(".hlb333-title").textContent.trim() : null,
         title79: p79 ? p79.title : null,
-        meta: feat ? feat.querySelector(".hlb326-feat-meta").textContent.trim() : null,
+        meta: feat ? feat.querySelector(".hlb333-feat-meta").textContent.trim() : null,
         imgW: ir ? Math.round(ir.width) : 0, imgH: ir ? Math.round(ir.height) : 0,
-        watchLabel: feat ? feat.querySelector(".hlb326-watch").textContent.trim() : null,
-        voteLabel: feat ? feat.querySelector(".hlb326-vote").textContent.trim() : null,
+        watchLabel: feat ? feat.querySelector(".hlb333-media").getAttribute("aria-label") : null,
+        voteLabel: feat ? feat.querySelector(".hlb333-vote").textContent.trim() : null,
         voteBtnHidden: document.querySelector("#homeLbVote311").hidden,
         enterPresent: !!cardEl.querySelector(".hlb311-enter"),
         winnerHidden: document.querySelector("#homeLbWinner326").hidden,
@@ -171,26 +185,26 @@ try {
     ok(card.purpose === PURPOSE, "(2) the purpose line stays, verbatim");
     ok(card.month === "December", "(2) the month line names the current month");
     ok(card.featPresent && card.raceGone && card.fameGone && card.fameRows === 0, "(2) FEATURED: the featured block stands where the race + Hall of Fame stood — neither renders");
-    ok(card.rankNumerals === 0, "(2) FEATURED: no rank numeral anywhere in the card");
-    ok(card.title === card.title79, `(2) FEATURED: the title is the play's own ("${card.title}")`);
-    ok(card.meta === "December’s first entry · 1 vote", `(2) FEATURED: the meta line names the month, the first entry and the live count ("${card.meta}")`);
+    ok(card.rankNumerals === 0, "(2) FEATURED: no rank badge anywhere in the card (→333: badges are the 2+ modes' furniture)");
+    ok(card.title === card.title79.replace(/^Charlotte's /, ""), `(2) FEATURED: the title is the play's own, name-stripped per the R320 rule ("${card.title}"; →333: the card shows name and title on separate lines)`);
+    ok(card.meta === "December’s first entry", `(2) FEATURED: the meta line names the month and the first entry ("${card.meta}"; →333: the count is its own element now)`);
     ok(card.imgW >= 280 && card.imgH >= 120, `(2) FEATURED: the poster is clearly bigger than a race row's 64px thumb (${card.imgW}x${card.imgH})`);
-    ok(card.watchLabel === "Watch Play" && card.voteLabel === "Vote", "(2) FEATURED: the two actions are Watch Play and Vote");
+    ok(card.watchLabel !== null && card.watchLabel.startsWith("Watch Charlotte") && card.voteLabel === "Vote", "(2) FEATURED: the actions are the still itself (the watch door) and Vote (→333: no separate Watch Play button)");
     ok(card.voteBtnHidden === true, "(2) FEATURED: the race's Vote-for-This-Month's-Winner door stands down");
     ok(card.enterPresent === true, "(2) FEATURED: the tail keeps the Post-your-play line");
     ok(card.winnerHidden === true && card.winnerText === "", "(2) fixture honesty: pre-crowning, no winner stands — the winner link omits");
 
     /* the featured Vote rides the real vote path */
-    await page.locator("#homeLbRows230 .hlb326-vote").click();
-    await page.waitForFunction(() => { const m = document.querySelector("#homeLbRows230 .hlb326-feat-meta"); return m && m.textContent.includes("2 votes"); }, null, { timeout: 60000 });
-    const afterVote = await page.evaluate(() => ({ meta: document.querySelector("#homeLbRows230 .hlb326-feat-meta").textContent.trim(), vote: document.querySelector("#homeLbRows230 .hlb326-vote").textContent.trim(), pressed: document.querySelector("#homeLbRows230 .hlb326-vote").getAttribute("aria-pressed") }));
-    ok(afterVote.meta === "December’s first entry · 2 votes" && afterVote.vote === "Voted" && afterVote.pressed === "true", `(2) the featured Vote casts through toggleVote — the count moves and the button reads Voted ("${afterVote.meta}")`);
+    await page.locator("#homeLbRows230 .hlb333-vote").click();
+    await page.waitForFunction(() => { const c = document.querySelector("#homeLbRows230 .hlb333-count"); return c && c.textContent.includes("2 votes"); }, null, { timeout: 60000 });
+    const afterVote = await page.evaluate(() => ({ count: document.querySelector("#homeLbRows230 .hlb333-count").textContent.trim(), vote: document.querySelector("#homeLbRows230 .hlb333-vote").textContent.trim(), pressed: document.querySelector("#homeLbRows230 .hlb333-vote").getAttribute("aria-pressed") }));
+    ok(afterVote.count === "2 votes" && afterVote.vote === "Voted" && afterVote.pressed === "true", `(2) the featured Vote casts through toggleVote — the count moves and the button reads Voted ("${afterVote.count}"; →333: the count is its own element)`);
 
-    /* the featured Watch Play door opens the play (the feed) */
-    await page.locator("#homeLbRows230 .hlb326-watch").click();
+    /* the featured still is the watch door (→333) */
+    await page.locator("#homeLbRows230 .hlb333-media").click();
     await sleep(1200);
     const feedOpen = await page.evaluate(() => (typeof feed189 !== "undefined" && feed189 && feed189.open) === true);
-    ok(feedOpen === true, "(2) Watch Play opens the play in the feed (the card rows' own door)");
+    ok(feedOpen === true, "(2) tapping the still opens the play in the feed (the card rows' own door)");
     await page.evaluate(() => { if (typeof window.closeFeed189 === "function") window.closeFeed189(); });
     await sleep(600);
 
@@ -212,25 +226,25 @@ try {
       /* zero entries */
       CONTEST.entries = [];
       renderHomeLb230();
-      out.empty = { text: rowsHost.textContent.replace(/\s+/g, " ").trim(), feat: !!rowsHost.querySelector(".hlb326-feat"), race: !!rowsHost.querySelector(".hlb324-race"), voteHidden: document.querySelector("#homeLbVote311").hidden, winHidden: document.querySelector("#homeLbWinner326").hidden, winText: document.querySelector("#homeLbWinner326").textContent.replace(/\s+/g, " ").trim() };
-      /* two entries → the Round 324 race shape */
+      out.empty = { text: rowsHost.textContent.replace(/\s+/g, " ").trim(), feat: !!rowsHost.querySelector(".hlb333-feat"), race: !!rowsHost.querySelector(".hlb324-race"), voteHidden: document.querySelector("#homeLbVote311").hidden, winHidden: document.querySelector("#homeLbWinner326").hidden, winText: document.querySelector("#homeLbWinner326").textContent.replace(/\s+/g, " ").trim() };
+      /* two entries → the Round 333 pair (was the Round 324 race shape) */
       const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 5, hasVoted: false };
       CONTEST.entries = [savedEntries[0], e71];
       renderHomeLb230();
-      out.race = { race: !!rowsHost.querySelector(".hlb324-race"), fame: !!rowsHost.querySelector(".hlb324-fame"), rows: rowsHost.querySelectorAll(".hlb324-race .fame-row").length, voteHidden: document.querySelector("#homeLbVote311").hidden, winHidden: document.querySelector("#homeLbWinner326").hidden, feat: !!rowsHost.querySelector(".hlb326-feat") };
+      out.race = { pair: !!rowsHost.querySelector(".hlb333-pair"), fame: !!rowsHost.querySelector(".hlb324-fame"), rows: rowsHost.querySelectorAll(".hlb333-pair .hlb333-card").length, voteHidden: document.querySelector("#homeLbVote311").hidden, winHidden: document.querySelector("#homeLbWinner326").hidden, feat: !!rowsHost.querySelector(".hlb333-feat") };
       /* restore the native state */
       CONTEST.entries = savedEntries;
       p75p.crowns = savedCrowns;
       renderHomeLb230();
-      out.restored = { feat: !!rowsHost.querySelector(".hlb326-feat"), winHidden: document.querySelector("#homeLbWinner326").hidden };
+      out.restored = { feat: !!rowsHost.querySelector(".hlb333-feat"), winHidden: document.querySelector("#homeLbWinner326").hidden };
       return out;
     });
-    ok(drives.winFeat.hidden === false && drives.winFeat.text === WINNER_LINK, `(2) with a winner standing, the link renders under the featured card ("${drives.winFeat.text}"; →329: the Hall of Fame invitation)`);
+    ok(drives.winFeat.hidden === false && drives.winFeat.text === WINNER_LINK, `(2) with a winner standing, the line renders under the featured card ("${drives.winFeat.text}"; →333: the winner line again)`);
     ok(drives.winBelow === true, "(2) the winner link sits directly BELOW the card, outside it");
     ok(drives.empty.text.includes("No entries yet for December — be the first.") && !drives.empty.feat && !drives.empty.race, `(2) EMPTY: the be-the-first line stands, no featured block, no race ("${drives.empty.text}")`);
     ok(drives.empty.voteHidden === true && drives.empty.winHidden === false && drives.empty.winText === WINNER_LINK, "(2) EMPTY: the Vote door stands down and the winner link still renders");
-    ok(drives.race.race === true && drives.race.fame === true && drives.race.rows === 2 && drives.race.feat === false, "(2) RACE (2+): the Round 324 shape returns — race rows over the Hall of Fame block");
-    ok(drives.race.voteHidden === false && drives.race.winHidden === true, "(2) RACE (2+): the Vote door returns and the winner link hides (the fame block carries the winner)");
+    ok(drives.race.pair === true && drives.race.fame === false && drives.race.rows === 2 && drives.race.feat === false, "(2) PAIR (2): →333 the two-up entry cards stand — no in-card Hall of Fame block, no featured block");
+    ok(drives.race.voteHidden === true && drives.race.winHidden === false, "(2) PAIR (2): →333 the Vote door stands down in every mode (each card carries its own Vote) and the winner line renders in every mode");
     ok(drives.restored.feat === true && drives.restored.winHidden === true, "(2) the drives restore the native featured state");
 
     /* desktop card drives (the builder's HTML under the same states) */
@@ -238,8 +252,7 @@ try {
       const out = {};
       const savedEntries = CONTEST.entries;
       const savedCrowns = (ALL_PLAYS.find((p) => p.id === 75) || {}).crowns;
-      const n = savedEntries[0].voteCount;
-      out.expectedMeta = "December’s first entry · " + n + (n === 1 ? " vote" : " votes");
+      out.expectedMeta = "December’s first entry"; /* →333: the count is its own element; the meta no longer carries it */
       out.feat = hd302LbHtml();
       CONTEST.entries = [];
       out.empty = hd302LbHtml();
@@ -250,9 +263,9 @@ try {
       (ALL_PLAYS.find((p) => p.id === 75) || {}).crowns = savedCrowns;
       return out;
     });
-    ok(deskDrives.feat.includes("hd326-feat") && deskDrives.feat.includes(deskDrives.expectedMeta) && !deskDrives.feat.includes("hd324-fame") && !deskDrives.feat.includes("hd302-vote324"), "(2) desktop FEATURED: featured block, no fame block, no race Vote button");
+    ok(deskDrives.feat.includes("hd333-feat") && deskDrives.feat.includes(deskDrives.expectedMeta) && !deskDrives.feat.includes("hd324-fame") && !deskDrives.feat.includes("hd302-vote324"), "(2) desktop FEATURED: featured block, no fame block, no race Vote button (→333 classes)");
     ok(deskDrives.empty.includes("No entries yet for December — be the first."), "(2) desktop EMPTY: the be-the-first line");
-    ok(deskDrives.race.includes("hd324-race") && deskDrives.race.includes("hd324-fame") && deskDrives.race.includes("hd302-vote324"), "(2) desktop RACE (2+): the Round 324 shape, unchanged");
+    ok(deskDrives.race.includes("hd333-pair") && deskDrives.race.includes("View All 2 December Entries →") && !deskDrives.race.includes("hd324-fame") && !deskDrives.race.includes("hd302-vote324"), "(2) desktop PAIR (2): →333 the two-up cards + the View All link; no fame block, no card Vote door");
 
     /* ---------- (1)+(6) the hero label and the sound button ---------- */
     console.log("— (1)(6) hero label + sound button —");
@@ -405,21 +418,20 @@ try {
     const dp = await ctxD.newPage();
     dp.on("pageerror", (e) => console.log("  [pageerror:desk]", String(e).slice(0, 200)));
     await dp.goto(A.base + "/", { waitUntil: "domcontentloaded" });
-    await dp.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#hd302Lb .hd326-feat"), null, { timeout: 30000 });
+    await dp.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#hd302Lb .hd333-feat"), null, { timeout: 30000 });
     await sleep(1200);
     console.log("— desktop —");
     const desk = await dp.evaluate((p75arg) => {
       const lb = document.querySelector("#hd302Lb");
-      const feat = lb.querySelector(".hd326-feat");
-      const img = feat ? feat.querySelector(".hd326-feat-media img") : null;
+      const feat = lb.querySelector(".hd333-feat");
+      const img = feat ? feat.querySelector(".hd333-media img") : null;
       const ir = img ? img.getBoundingClientRect() : null;
       const slide = hd302HeroHtml(p75arg);
       const mp = document.querySelector("#hd302Mp326");
-      const n0 = CONTEST.entries[0].voteCount;
       return {
         feat: !!feat, race: !!lb.querySelector(".hd324-race"), fame: !!lb.querySelector(".hd324-fame"),
-        meta: feat ? feat.querySelector(".hd326-feat-meta").textContent.trim() : null,
-        expectedMeta: "December’s first entry · " + n0 + (n0 === 1 ? " vote" : " votes"),
+        meta: feat ? feat.querySelector(".hd333-feat-meta").textContent.trim() : null,
+        expectedMeta: "December’s first entry", /* →333: the count is its own element */
         imgH: ir ? Math.round(ir.height) : 0,
         purpose: !!lb.querySelector(".vote-purpose320"),
         winHidden: document.querySelector("#hd302Winner326").hidden,
@@ -459,33 +471,35 @@ try {
     const bp = await ctxB.newPage();
     bp.on("pageerror", (e) => console.log("  [pageerror:bootB]", String(e).slice(0, 200)));
     await bp.goto(B.base + "/", { waitUntil: "domcontentloaded" });
-    await bp.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#homeLbRows230 .hlb326-feat"), null, { timeout: 30000 });
+    await bp.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#homeLbRows230 .hlb333-feat"), null, { timeout: 30000 });
     await sleep(1200);
     console.log("— boot B: the crowned winner —");
     const bb = await bp.evaluate(() => {
       const w = document.querySelector("#homeLbWinner326");
       const cardR = document.querySelector("#homeLb230 .hlb311-card").getBoundingClientRect();
       const wR = w.getBoundingClientRect();
-      const meta = document.querySelector("#homeLbRows230 .hlb326-feat-meta");
+      const meta = document.querySelector("#homeLbRows230 .hlb333-feat-meta");
       const lab = document.querySelector("#homeHero309 .hero-watch326");
       const hero75 = typeof hd302Featured === "function" && hd302Featured() && hd302Featured().id === 75;
       return {
         hidden: w.hidden, text: w.textContent.replace(/\s+/g, " ").trim(), below: wR.top >= cardR.bottom - 1,
-        meta: meta ? meta.textContent.trim() : null, expectedMeta: "December’s first entry · " + CONTEST.entries[0].voteCount + (CONTEST.entries[0].voteCount === 1 ? " vote" : " votes"),
+        meta: meta ? meta.textContent.trim() : null, expectedMeta: "December’s first entry", /* →333: the count is its own element */
         label: lab ? lab.textContent.trim() : null, hero75,
       };
     });
-    ok(bb.hidden === false && bb.text === WINNER_LINK, `(2) boot B: the link renders with the exact line ("${bb.text}"; →329: the Hall of Fame invitation)`);
-    ok(bb.below === true, "(2) boot B: the link sits directly below the featured card");
-    ok(bb.meta === bb.expectedMeta, `(2) boot B: December is still featured, its count live from the contest state ("${bb.meta}")`);
+    ok(bb.hidden === false && bb.text === WINNER_LINK, `(2) boot B: the line renders with the exact text ("${bb.text}"; →333: the winner line, the R326 original)`);
+    ok(bb.below === true, "(2) boot B: the line sits directly below the featured card");
+    ok(bb.meta === bb.expectedMeta, `(2) boot B: December is still featured ("${bb.meta}"; →333: the count is its own element, asserted in test-r333)`);
     ok(bb.hero75 === true && bb.label === "Watch Kameron’s Walk-Off", `(1) boot B: the live hero features play 75 and its label is the exact line ("${bb.label}")`);
-    /* →329: tapping the link lands on the Leaderboard
-       view's Hall of Fame tab (R326 opened the winning
-       play in the feed) */
+    /* →333: tapping the line opens the winning play in
+       the feed again (the R326 behavior; R329's fame-tab
+       landing retired with the fame door) */
     await bp.locator("#homeLbWinner326 .winner-link326").click();
     await sleep(1200);
-    const opened = await bp.evaluate(() => ({ view: typeof currentView !== "undefined" ? currentView : null, sub: typeof monthSub !== "undefined" ? monthSub : null, monthHidden: document.querySelector("#viewMonth").hidden }));
-    ok(opened.view === "month" && opened.sub === "fame" && opened.monthHidden === false, `(2) →329: the link lands on the Leaderboard view with its Hall of Fame tab active (view ${opened.view}, sub ${opened.sub})`);
+    const opened = await bp.evaluate(() => (typeof feed189 !== "undefined" && feed189 && feed189.open) === true);
+    ok(opened === true, "(2) →333: the line opens the winning play in the feed");
+    await bp.evaluate(() => { if (typeof window.closeFeed189 === "function") window.closeFeed189(); });
+    await sleep(600);
     /* the Month view carries no winner strip anymore */
     await bp.evaluate(() => { switchView("month"); });
     await sleep(600);

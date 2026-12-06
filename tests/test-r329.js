@@ -54,7 +54,17 @@
    uses the 2026-12-03 nightly, where the Dec 2 crowning
    stands (the fame link's render condition). Rig mirrors
    test-r326's env. Run from the hosting tree root:
-   node test-r329.js */
+   node test-r329.js
+   →333 REPAIRS (2026-12-06, annotate-only): Round 333
+   supersedes item (3) — the line under the card is the
+   WINNER line again ("🏆 November Winner · Watch
+   Kameron’s Walk-Off →", homeWinnerLineHtml333),
+   rendering in EVERY mode (the pair included) and
+   opening the winning play in the feed; the fame
+   link/door are removed — and item (11): the teaser
+   reads "Watch & Pick a Winner". The featured waits
+   follow the R333 classes (.hlb333-feat / .hd333-feat).
+   This suite's asserts follow. */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -67,7 +77,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const NIGHTLY_A = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-02");
 const NIGHTLY_B = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-03");
 const OWNER = "r329-owner-token";
-const FAME_LINK = "🏆 Check Out the Hall of Fame →";
+const WINNER_LINE333 = "🏆 November Winner · Watch Kameron’s Walk-Off →"; /* →333: the line under the card is the winner line again (was FAME_LINK, the Hall of Fame invitation, in R329) */
 let pass = 0, fail = 0;
 const ok = (cond, label) => { if (cond) { pass++; console.log("  PASS", label); } else { fail++; console.log("  FAIL", label); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -105,11 +115,11 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=332") && index.includes("app.js?v=332"), "pins are v330");
+  ok(index.includes("styles.css?v=333") && index.includes("app.js?v=333"), "pins are v330");
   ok(appJs.includes("function homeMoreOrder329") && !appJs.includes("function homeMoreOrder324"), "(1) the lead rule is homeMoreOrder329 (the R324 function is replaced, not forked)");
   ok(appJs.includes("homeMoreOrder329(pool324).slice(0, 3)") && appJs.includes("homeMoreOrder329(seq).slice(0, 4)"), "(1) both surfaces apply the rule — the phone row over its pool, the desktop grid over its candidate sequence");
   ok(appJs.includes("function homeBattlePair329") && appJs.includes("function homeBattleSub329") && appJs.includes("function homeSubPick329"), "(2) app.js carries the homepage battle composition + its local pick");
-  ok(appJs.includes("function homeFameLinkHtml329") && appJs.includes("homeFameDoor329") && !appJs.includes("function homeWinner326") && !appJs.includes("function homeWinnerLinkHtml326"), "(3) the fame link + door are in; the R326 dynamic winner builder is removed (historical comments may still name it — no function survives)");
+  ok(appJs.includes("function homeWinnerLineHtml333") && appJs.includes("homeWinnerOpen333") && !appJs.includes("function homeFameLinkHtml329") && !appJs.includes("function homeFameDoor329") && !appJs.includes("function homeWinner326") && !appJs.includes("function homeWinnerLinkHtml326"), "(3) →333: the winner line + its door are in; the R329 fame link/door and the R326 dynamic winner builder are both removed (historical comments may still name them — no function survives)");
   ok(css.includes(".hmp326-crown{flex:1.26}") && css.includes("radial-gradient") && css.includes(".hmp326-fan{display:flex;gap:8px;align-items:flex-end}"), "(4) styles carry the Crown scale, the glow panel and the baseline-aligned row");
   ok(!index.includes("Post a Video") && !index.includes("Post a Moment") && index.includes('id="postPlayBtn">+ Post</button>') && index.includes('id="menuPost222">+ Post</button>'), "(7) the header family reads + Post; neither 'Post a Video' nor 'Post a Moment' survives in the markup (item 7 supersedes item 5)");
   ok(!appJs.includes("Post a Video") && !appJs.includes("Post a Moment"), "(7) no retired CTA wording survives in app.js either (the prompt-card fallback is 'Post'; prompt-specific labels are data, untouched)");
@@ -119,7 +129,7 @@ try {
   const EXPLAINER329 = "Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.";
   ok((index.split(EXPLAINER329).length - 1) === 2 && (appJs.split(EXPLAINER329).length - 1) === 2 && !index.includes("Four designs in a sealed pack — plus the one-of-one Crown Edition.") && !appJs.includes("Your Play. As a Card. Four designs in a sealed pack — plus"), "(9) the new Moment Pack explainer rides both homepage blocks + both studio explainer spots; the R320 line is gone (the hero slide's shorter subline is a different string and stands)");
   ok(index.includes(">All Posts</button>") && !index.includes(">All Videos</button>"), "(10) the profile kind tab reads All Posts");
-  ok(appJs.includes("Pick the better play") && !appJs.includes('"Tap to play"'), "(11) the battle teaser link reads 'Pick the better play'; 'Tap to play' is gone");
+  ok(appJs.includes("Watch & Pick a Winner") && !appJs.includes("Pick the better play") && !appJs.includes('"Tap to play"'), "(11) →333: the battle teaser link reads 'Watch & Pick a Winner'; 'Pick the better play' and 'Tap to play' are gone");
   ok(appJs.includes("function homeBattleDiffSub329"), "(12) app.js carries the different-athlete substitution");
   ok(appJs.includes("Share a photo or short video.") && css.includes(".life-prompt-hint329"), "(13) the prompt card's static media hint + its style are in");
   ok(index.includes("https://www.tiktok.com/@highlighthype_offi") && !index.includes("tiktok.com/@HighlightHype_Official") && !appJs.includes("tiktok.com/@HighlightHype_Official"), "(6) the served files carry the real TikTok URL and no trace of the dead handle's URL");
@@ -138,7 +148,7 @@ try {
   try {
     ok(await waitUp(A), "boot A (2026-12-02 fixture) comes up");
     /* the served bytes carry no retired CTA either */
-    const servedApp = await get(A.base, "/app.js?v=332");
+    const servedApp = await get(A.base, "/app.js?v=333");
     const servedHome = await get(A.base, "/");
     ok(!servedApp.body.includes("Post a Video") && !servedHome.body.includes("Post a Video"), "(5) the SERVED page + script carry no 'Post a Video' anywhere");
     const dailyApi = JSON.parse((await get(A.base, "/api/daily-battle")).body);
@@ -201,10 +211,10 @@ try {
     ok(bview.daily.a === 50 && bview.daily.b === 79 && bview.dom79 === true, `(2) the Battles view's daily card still shows play 79 (its pairing is the server's, unchanged; poster-79 in the card: ${bview.dom79})`);
     await page.evaluate(() => { switchView("all"); });
 
-    /* ---------- (3) fame link: omitted without a champion ---------- */
-    console.log("— (3) fame link, no-champion state —");
-    const noChamp = await page.evaluate(() => ({ hidden: document.querySelector("#homeLbWinner326").hidden, text: document.querySelector("#homeLbWinner326").textContent.trim(), feat: !!document.querySelector("#homeLbRows230 .hlb326-feat") }));
-    ok(noChamp.feat === true && noChamp.hidden === true && noChamp.text === "", "(3) featured mode with NO crowned champion: the fame link omits entirely");
+    /* ---------- (3) winner line: omitted without a champion ---------- */
+    console.log("— (3) winner line, no-champion state —");
+    const noChamp = await page.evaluate(() => ({ hidden: document.querySelector("#homeLbWinner326").hidden, text: document.querySelector("#homeLbWinner326").textContent.trim(), feat: !!document.querySelector("#homeLbRows230 .hlb333-feat") }));
+    ok(noChamp.feat === true && noChamp.hidden === true && noChamp.text === "", "(3) featured mode with NO crowned champion: the winner line omits entirely (→333: the line is the winner line)");
 
     /* ---------- (4) Crown tile geometry @390 ---------- */
     console.log("— (4) Crown tile —");
@@ -273,7 +283,7 @@ try {
     await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && typeof d100 !== "undefined" && d100.daily && d100.daily.available && !!document.querySelector("#homeBattleBody230 .hb255-teaser"), null, { timeout: 30000 });
     await sleep(600);
     const ctaTxt = await page.evaluate(() => (document.querySelector("#homeBattleBody230 .hb255-cta") || {}).textContent || "");
-    ok(ctaTxt.includes("Pick the better play"), `(11) the homepage teaser link reads "Pick the better play" (got "${ctaTxt.trim()}")`);
+    ok(ctaTxt.includes("Watch & Pick a Winner"), `(11) →333: the homepage teaser link reads "Watch & Pick a Winner" (got "${ctaTxt.trim()}")`);
     const drive = await page.evaluate(() => {
       const byId = (id) => ALL_PLAYS.find((p) => p.id === id);
       const saved = d100.daily;
@@ -409,7 +419,7 @@ try {
     ok(JSON.stringify(desk.gridIds) === JSON.stringify([77, 51, 75, 71]), `(1) the desktop Watch grid is [77, 51, 75, 71] — Marco, Juliana, then the standing order with 71 in place (got ${JSON.stringify(desk.gridIds)})`);
     ok(JSON.stringify(desk.posters) === JSON.stringify([50, 51]), `(2) the desktop homepage battle card shows posters 50/51 — the featured play is substituted out there too (got ${JSON.stringify(desk.posters)})`);
     ok(desk.crownRatio >= 1.12 && desk.crownRatio <= 1.32, `(4) desktop: the Crown tile stands ~1.2× in the desk block too (ratio ${desk.crownRatio.toFixed(3)})`);
-    ok(desk.winHidden === true && desk.header === "+ Post", "(3)(7) desktop: no champion → the fame link omits; the header reads + Post");
+    ok(desk.winHidden === true && desk.header === "+ Post", "(3)(7) desktop: no champion → the winner line omits; the header reads + Post");
     await ctxD.close();
   } finally { await stop(A); }
 
@@ -422,7 +432,7 @@ try {
       const bp = await ctxB.newPage();
       bp.on("pageerror", (e) => console.log("  [pageerror:bootB]", String(e).slice(0, 200)));
       await bp.goto(B.base + "/", { waitUntil: "domcontentloaded" });
-      await bp.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#homeLbRows230 .hlb326-feat"), null, { timeout: 30000 });
+      await bp.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#homeLbRows230 .hlb333-feat"), null, { timeout: 30000 });
       await bp.waitForFunction(() => { const t = document.querySelector("#homeMoreGrid230 .hm230-tile .hm230-media"); return t && /homeOpenPlay232\(77\)/.test(t.getAttribute("onclick") || ""); }, null, { timeout: 30000 });
       await sleep(1000);
       console.log("— boot B: champion standing —");
@@ -433,7 +443,7 @@ try {
       });
       ok(bb.champ === 75, `boot B state: play 75 stands as champion (got ${bb.champ})`);
       ok(JSON.stringify(bb.tiles) === JSON.stringify([77, 51, 71]), `(1) boot B row is [77, 51, 71] — Marco, Juliana, then Nicholas in standing order (got ${JSON.stringify(bb.tiles)})`);
-      ok(bb.winHidden === false && bb.winText === FAME_LINK, `(3) FEATURED + champion: the line under the card is the Hall of Fame invitation ("${bb.winText}")`);
+      ok(bb.winHidden === false && bb.winText === WINNER_LINE333, `(3) FEATURED + champion: the line under the card is the winner line ("${bb.winText}"; →333)`);
       /* empty mode keeps the link; race mode hides it */
       const modes = await bp.evaluate(() => {
         const out = {};
@@ -451,20 +461,21 @@ try {
         out.restored = { hidden: w.hidden, text: w.textContent.replace(/\s+/g, " ").trim() };
         return out;
       });
-      ok(modes.empty.hidden === false && modes.empty.text === FAME_LINK, "(3) EMPTY + champion: the invitation still renders under the empty card");
-      ok(modes.race.hidden === true, "(3) RACE (2+): no link — the card's own Hall of Fame block carries it, exactly as in R326");
-      ok(modes.restored.hidden === false && modes.restored.text === FAME_LINK, "(3) the drives restore the featured state with the invitation");
-      /* the tap lands on the Leaderboard's Hall of Fame tab */
+      ok(modes.empty.hidden === false && modes.empty.text === WINNER_LINE333, "(3) EMPTY + champion: the winner line still renders under the empty card");
+      ok(modes.race.hidden === false, "(3) PAIR (2): →333 the winner line renders in EVERY mode — the card no longer carries a Hall of Fame block");
+      ok(modes.restored.hidden === false && modes.restored.text === WINNER_LINE333, "(3) the drives restore the featured state with the winner line");
+      /* →333: the tap opens the winning play in the feed
+         (R329's fame-tab landing retired with the fame door) */
       await bp.locator("#homeLbWinner326 .winner-link326").click();
       await sleep(1200);
-      const landed = await bp.evaluate(() => ({ view: typeof currentView !== "undefined" ? currentView : null, sub: typeof monthSub !== "undefined" ? monthSub : null, title: document.querySelector("#boardTitle") ? document.querySelector("#boardTitle").textContent.replace(/\s+/g, " ").trim() : "" }));
-      ok(landed.view === "month" && landed.sub === "fame", `(3) the tap lands on the Leaderboard view with the Hall of Fame tab active (view ${landed.view}, sub ${landed.sub}, title "${landed.title}")`);
+      const landedFeed = await bp.evaluate(() => (typeof feed189 !== "undefined" && feed189 && feed189.open) === true);
+      ok(landedFeed === true, "(3) →333: the tap opens the winning play (the feed)");
       await ctxB.close();
       /* desktop boot B: the desk link + grid lead */
       const ctxBD = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const bpd = await ctxBD.newPage();
       await bpd.goto(B.base + "/", { waitUntil: "domcontentloaded" });
-      await bpd.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#hd302Lb .hd326-feat"), null, { timeout: 30000 });
+      await bpd.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#hd302Lb .hd333-feat"), null, { timeout: 30000 });
       await sleep(800);
       const bd = await bpd.evaluate(() => {
         const w = document.querySelector("#hd302Winner326");
@@ -472,7 +483,7 @@ try {
         const expect = hd302WatchPlays(hd302Featured()).map((h) => h.id);
         return { hidden: w.hidden, text: w.textContent.replace(/\s+/g, " ").trim(), gridIds, expect };
       });
-      ok(bd.hidden === false && bd.text === FAME_LINK, `(3) desktop FEATURED + champion: the desk link is the same invitation ("${bd.text}")`);
+      ok(bd.hidden === false && bd.text === WINNER_LINE333, `(3) desktop FEATURED + champion: the desk line is the same winner line ("${bd.text}"; →333)`);
       ok(bd.gridIds[0] === 77 && JSON.stringify(bd.gridIds) === JSON.stringify(bd.expect), `(1) desktop boot B: the grid leads with Marco and matches the rule over its live sequence (got ${JSON.stringify(bd.gridIds)})`);
       await ctxBD.close();
     } finally { await stop(B); }
