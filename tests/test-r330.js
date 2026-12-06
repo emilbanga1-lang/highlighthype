@@ -80,7 +80,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=331") && index.includes("app.js?v=331"), "pins are v330");
+  ok(index.includes("styles.css?v=332") && index.includes("app.js?v=332"), "pins are v330");
   ok(!index.includes("data-mp-mode292") && !index.includes("Hoodie, cards, or both"), "(1) the Hoodie · Cards · Both selector is out of the markup on both surfaces");
   ok(appJs.includes("function hfSelToggle330") && appJs.includes("function hfSelWrite330") && appJs.includes("function hfHoodieIn330") && appJs.includes("function hfSelMode330"), "(2) app.js carries the Round 330 selection model (toggle / writer / readers)");
   ok(index.includes('id="hfSelHoodie330"') && index.includes('id="hfSelHoodieReview330"'), "(2) both surfaces carry the Hype Frame Hoodie toggle item");

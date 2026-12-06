@@ -84,7 +84,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=331") && index.includes("app.js?v=331"), "pins are v320");
+  ok(index.includes("styles.css?v=332") && index.includes("app.js?v=332"), "pins are v320");
   ok(server.includes("r320RemoveSamples320"), "server carries the sample-removal migration");
   ok(server.includes("pinnedDefault320"), "server carries the most-voted default pin");
   for (const s of ["mpLandAtCards320", "stripNamePrefix320", "shortPlayLabel320", "sameAthlete320", "🏆 Enter in Hype of the Month", PURPOSE, EXPLAINER])
