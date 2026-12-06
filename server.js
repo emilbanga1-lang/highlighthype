@@ -218,23 +218,44 @@ function notifyPending(title, sport, id, review) {
 // SMTP above behaves when SMTP_USER/SMTP_PASS are unset. No credentials
 // live in the code, and nothing is ever texted to the athlete — guardian
 // numbers only, and only where the guardian checked the opt-in box.
+// ---- Round 331 (2026-12-06): the SMS config grows its canonical
+// names. HH_SMS_* is the R331 set (the one the Render dashboard
+// gets); the TWILIO_* names above remain as a fallback so the
+// setup Emil was originally told to make keeps working. A
+// messaging service, when configured, replaces the From number
+// (Twilio's A2P route). HH_SMS_API_BASE exists for tests and
+// Twilio sandboxes — production never sets it. Config resolution
+// lives in ONE place so sendText, the owner-alert status and the
+// tests can never disagree about whether texting is on.
+function smsConfig331() {
+  const sid = process.env.HH_SMS_ACCOUNT_SID || process.env.TWILIO_ACCOUNT_SID || "";
+  const auth = process.env.HH_SMS_AUTH_TOKEN || process.env.TWILIO_AUTH_TOKEN || "";
+  const from = process.env.HH_SMS_FROM || process.env.TWILIO_FROM || "";
+  const svc = process.env.HH_SMS_MESSAGING_SERVICE_SID || "";
+  const base = String(process.env.HH_SMS_API_BASE || "https://api.twilio.com").replace(/\/+$/, "");
+  return { sid, auth, from, svc, base, configured: !!(sid && auth && (from || svc)) };
+}
 function sendText(to, body) {
-  const sid = process.env.TWILIO_ACCOUNT_SID, auth = process.env.TWILIO_AUTH_TOKEN, from = process.env.TWILIO_FROM;
-  if (!sid || !auth || !from) { const masked = to ? "***" + String(to).replace(/\D/g, "").slice(-2) : "(no number)"; console.log(`[sms] TWILIO_* env vars not set — text NOT sent (guardian number ${masked}; message body withheld from logs)`); return Promise.resolve(false); }
+  const cfg = smsConfig331();
+  if (!cfg.configured) { const masked = to ? "***" + String(to).replace(/\D/g, "").slice(-2) : "(no number)"; console.log(`[sms] SMS not configured (HH_SMS_*/TWILIO_* unset) — text NOT sent (guardian number ${masked}; message body withheld from logs)`); return Promise.resolve(false); }
   if (!to) return Promise.resolve(false);
-  const creds = Buffer.from(`${sid}:${auth}`).toString("base64");
-  return fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+  const creds = Buffer.from(`${cfg.sid}:${cfg.auth}`).toString("base64");
+  const params = { To: to, Body: String(body) };
+  if (cfg.svc) params.MessagingServiceSid = cfg.svc; else params.From = cfg.from;
+  return fetch(`${cfg.base}/2010-04-01/Accounts/${cfg.sid}/Messages.json`, {
     method: "POST",
     headers: { authorization: `Basic ${creds}`, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ From: from, To: to, Body: String(body) }).toString(),
+    body: new URLSearchParams(params).toString(),
   }).then(async (r) => {
     if (!r.ok) { console.error("sendText failed:", r.status); return false; }
     return true;
   }).catch((e) => { console.error("sendText failed:", e.message); return false; });
 }
 // Text a guardian ONLY when they left a mobile AND checked the opt-in.
+// Round 331: the opt-in lives in text_consent (the original column)
+// and its R331 mirror sms_opt_in — either one set means consent.
 function notifyGuardianText(row, body) {
-  if (!row || !row.guardian_phone || !row.text_consent) return;
+  if (!row || !row.guardian_phone || !(row.text_consent || row.sms_opt_in)) return;
   sendText(row.guardian_phone, body).catch(() => {});
 }
 
@@ -268,7 +289,9 @@ function ownerAlertPhones156() {
   return out;
 }
 function twilioConfigured156() {
-  return !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM);
+  // Round 331: one config resolver for every SMS path (see
+  // smsConfig331) — HH_SMS_* or the legacy TWILIO_* names.
+  return smsConfig331().configured;
 }
 function ownerTextAlertStatus156() {
   const phones = ownerAlertPhones156();
@@ -1085,11 +1108,21 @@ function storyLine317(row) {
 function guardianOwnsAthlete317(req, athleteKey, email) {
   if (ownerAuthorized(req)) return true;
   const given = email ? sha(normIdentity(email)) : "";
-  if (!given) return false;
-  const a = db.prepare("SELECT email_hash FROM athletes WHERE athlete_key=?").get(athleteKey);
-  if (a && a.email_hash && a.email_hash === given) return true;
-  const p = db.prepare("SELECT 1 FROM highlights WHERE athlete_id=? AND notify_email_hash=? AND notify_email_hash<>'' LIMIT 1").get(athleteKey, given);
-  return !!p;
+  if (given) {
+    const a = db.prepare("SELECT email_hash FROM athletes WHERE athlete_key=?").get(athleteKey);
+    if (a && a.email_hash && a.email_hash === given) return true;
+    const p = db.prepare("SELECT 1 FROM highlights WHERE athlete_id=? AND notify_email_hash=? AND notify_email_hash<>'' LIMIT 1").get(athleteKey, given);
+    if (p) return true;
+  }
+  /* Round 331: the same proof with the guardian's mobile — the
+     credential value, normalized as a US number, equals the
+     stored guardian number on any of the athlete's plays. */
+  const ph = normalizeUsPhone331(email || "");
+  if (ph) {
+    const p = db.prepare("SELECT 1 FROM highlights WHERE athlete_id=? AND guardian_phone=? AND guardian_phone<>'' LIMIT 1").get(athleteKey, ph);
+    if (p) return true;
+  }
+  return false;
 }
 /* Round 165 (2026-11-14): the Hype Reel cache record — when a
    play's branded reel was generated and WHAT it was built
@@ -1144,6 +1177,52 @@ const prizeEligibleFor = (row) => !!row && (!!row.notify_email || !!row.guardian
 // it has enough digits to be a real number (drops obvious typos/garbage).
 const cleanPhone = (s) => { const v = String(s || "").trim(); return v.replace(/\D/g, "").length >= 10 ? v.slice(0, 32) : ""; };
 const parseConsent = (v) => ["on", "yes", "true", "1"].includes(String(v ?? "").trim().toLowerCase()) ? 1 : 0;
+// ---- Round 331 (2026-12-06): US mobile validation + E.164 ----
+// The platform runs on a parent/guardian's mobile as well as
+// their email (Emil, 2026-12-06). A US number is stored ONLY in
+// E.164 (+1 + 10 digits): 10 digits, or 11 with a leading 1, in
+// NANP shape (area code and exchange both start 2-9). Anything
+// else — international, too short, junk — returns "" and the
+// capture posture is unchanged from cleanPhone's: an unusable
+// number is dropped, never stored, and the upload/order itself
+// never fails over it. PARENTS'/GUARDIANS' numbers only — the
+// forms say so, and nothing anywhere collects an athlete's.
+const normalizeUsPhone331 = (s) => {
+  let d = String(s || "").replace(/\D/g, "");
+  if (d.length === 11 && d.startsWith("1")) d = d.slice(1);
+  if (d.length !== 10) return "";
+  if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(d)) return "";
+  return "+1" + d;
+};
+// The My Plays credential rule, phone half: the value a family
+// typed (it rides the same `email` field every guardian action
+// already carries) authorizes when, normalized as a US mobile,
+// it equals the play's stored guardian number.
+const guardianPhoneCred331 = (row, cred) => {
+  if (!row || !row.guardian_phone) return false;
+  const ph = normalizeUsPhone331(cred || "");
+  return !!ph && ph === row.guardian_phone;
+};
+// Round 331 schema: the opt-in mirror + its timestamp on plays
+// (text_consent stays the original flag; sms_opt_in is written
+// in lockstep at capture and backfilled from it here, with the
+// upload-time guardian_consent_at standing in for the consent
+// moment on legacy rows), and the contact pair on orders.
+try { db.exec("ALTER TABLE highlights ADD COLUMN sms_opt_in INTEGER DEFAULT 0"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN sms_opt_in_at TEXT DEFAULT ''"); } catch {}
+try { db.exec("UPDATE highlights SET sms_opt_in=1 WHERE text_consent=1 AND COALESCE(sms_opt_in,0)=0"); } catch {}
+try { db.exec("UPDATE highlights SET sms_opt_in_at=guardian_consent_at WHERE text_consent=1 AND COALESCE(sms_opt_in_at,'')='' AND COALESCE(guardian_consent_at,'')<>'"); } catch {}
+// (The orders-side pair lives with the hype_frame_orders ALTERs
+// below — that table is created after this block.)
+// Legacy guardian numbers were stored as typed; normalize the
+// ones that parse as US numbers to E.164 in place so the lookup
+// and the texter see one format. Unparseable rows are left as
+// they are (they were never textable and stay owner-visible).
+try {
+  const legacyPhones331 = db.prepare("SELECT id, guardian_phone FROM highlights WHERE guardian_phone<>'' AND guardian_phone NOT LIKE '+1%'").all();
+  const updPhone331 = db.prepare("UPDATE highlights SET guardian_phone=? WHERE id=?");
+  for (const r of legacyPhones331) { const n = normalizeUsPhone331(r.guardian_phone); if (n) updPhone331.run(n, r.id); }
+} catch {}
 // ---- Athlete identity (same-name differentiation) ----
 // Two different youths can post under the same name. A play's athlete is
 // NEVER identified by the name string alone: each athlete gets a stable
@@ -1348,6 +1427,14 @@ try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_token TEXT DEFAULT
 try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_note TEXT DEFAULT ''"); } catch {}
 try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_sent_at TEXT DEFAULT ''"); } catch {}
 try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN proof_decision_at TEXT DEFAULT ''"); } catch {}
+// Round 331: the order-side guardian contact pair — the parent's
+// mobile (E.164, same normalizer as upload) + the text opt-in
+// and its timestamp, so the proof-ready moment can text as well
+// as email. Email stays the order's required contact in R331;
+// the mobile rides alongside it.
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN guardian_phone TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN sms_opt_in INTEGER DEFAULT 0"); } catch {}
+try { db.exec("ALTER TABLE hype_frame_orders ADD COLUMN sms_opt_in_at TEXT DEFAULT ''"); } catch {}
 // Round 287 (2026-12-01): the Moment Pack add-on — an order can
 // carry the play's four-card Moment Pack (moment_pack) and the
 // Crown Edition 1/1 add-on (crown_1of1). A cards-only order (no
@@ -2114,7 +2201,7 @@ function notifyHypeFrameRequest(order, play, opts = {}) {
   const paid200 = !!opts.paid;
   smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to,
     subject: paid200 ? `HighlightHype: Hype Frame order PAID — ${play.title}` : `HighlightHype: new Hype Frame request — ${play.title}`,
-    body: `${paid200 ? `PAYMENT CONFIRMED on Shopify — this Hype Frame order is PAID and cleared for production.\nShopify order: ${order.shopify_order_id || "—"} · Site order #${order.id}` : "A family just submitted a Hype Frame order request on highlighthype.com."}\n\nPlay: ${play.title} (Play ID: ${play.id})\n${order.cards_only ? "CARDS ONLY — no hoodie in this order; the garment lines below do not apply.\n" : ""}${order.moment_pack ? "Moment Pack: YES — 4 cards of this play ($49.99)\n" : ""}${order.crown_1of1 ? `Crown Edition 1/1: YES ($${order.moment_pack ? "50" : "64.99"}) — this order holds the play's one Crown claim\n` : ""}Print name: ${order.custom_name || "—"}${order.jersey ? ` · #${order.jersey}` : ""}\nBack text: ${hfBackTextToEmbroider197(order) || "NO BACK TEXT"}${order.back_text === "custom" ? " (custom words — review before production)" : ""}\nDesign (Round 218 format): name mode ${order.name_mode || order.back_text || "name"} · label "${order.design_label || ""}" — the name rides IN the print artwork now, not as separate embroidery\nHYPE FRAME branding: ${order.branding ? "yes" : "no"}\nApparel: ${order.apparel} · ${order.colorway} · Size: ${order.size || "YM"} · Print side: ${order.side === "front" ? "Front" : "Back"} · Image: ${order.cards_only ? "n/a — cards-only order; the pack is produced from the play itself" : (order.design_status ? "Studio v3 configurator — the print image on file is the style-sample preview the family configured (their words on the sample), NOT the production design" : (order.image_style === "avatar" ? (order.avatar_generated ? "AI avatar — generated in the studio (OpenAI); the print image on file IS the finished avatar, no illustration step needed. The design sits on a black background — production knocks the black out for the DTF print (transparent), the same as the shop's transparent test files" : "Avatar — illustrate the frame before printing") : "Real photo"))}\n${order.design_status ? `Design approval (Studio v3): ${order.design_status} — build the custom design in Owner view (Generate proof, or Attach a design made with the house maker), then Send proof; the family approves by email before anything prints.\n` : ""}${(() => { try { const p = JSON.parse(order.placement || ""); return p ? `Placement: ${p.cx}% / ${p.cy}% · ${p.size}% size\n` : ""; } catch { return ""; } })()}Parent/guardian: ${order.guardian_name ? order.guardian_name + " — " : ""}${order.guardian_email}\nStatus: ${paid200 ? "PAID — payment confirmed via Shopify; cleared for production." : "pending-guardian — nothing is printed until you confirm with the parent/guardian."}\n${order.cards_only ? "" : (order.print_image ? "Print image: on file — use Download print image on the request in Owner view." : "Print image: NOT on file for this request — the order was saved without one.")}\n\nSee the request in Owner view: https://highlighthype.com/#owner\n` })
+    body: `${paid200 ? `PAYMENT CONFIRMED on Shopify — this Hype Frame order is PAID and cleared for production.\nShopify order: ${order.shopify_order_id || "—"} · Site order #${order.id}` : "A family just submitted a Hype Frame order request on highlighthype.com."}\n\nPlay: ${play.title} (Play ID: ${play.id})\n${order.cards_only ? "CARDS ONLY — no hoodie in this order; the garment lines below do not apply.\n" : ""}${order.moment_pack ? "Moment Pack: YES — 4 cards of this play ($49.99)\n" : ""}${order.crown_1of1 ? `Crown Edition 1/1: YES ($${order.moment_pack ? "50" : "64.99"}) — this order holds the play's one Crown claim\n` : ""}Print name: ${order.custom_name || "—"}${order.jersey ? ` · #${order.jersey}` : ""}\nBack text: ${hfBackTextToEmbroider197(order) || "NO BACK TEXT"}${order.back_text === "custom" ? " (custom words — review before production)" : ""}\nDesign (Round 218 format): name mode ${order.name_mode || order.back_text || "name"} · label "${order.design_label || ""}" — the name rides IN the print artwork now, not as separate embroidery\nHYPE FRAME branding: ${order.branding ? "yes" : "no"}\nApparel: ${order.apparel} · ${order.colorway} · Size: ${order.size || "YM"} · Print side: ${order.side === "front" ? "Front" : "Back"} · Image: ${order.cards_only ? "n/a — cards-only order; the pack is produced from the play itself" : (order.design_status ? "Studio v3 configurator — the print image on file is the style-sample preview the family configured (their words on the sample), NOT the production design" : (order.image_style === "avatar" ? (order.avatar_generated ? "AI avatar — generated in the studio (OpenAI); the print image on file IS the finished avatar, no illustration step needed. The design sits on a black background — production knocks the black out for the DTF print (transparent), the same as the shop's transparent test files" : "Avatar — illustrate the frame before printing") : "Real photo"))}\n${order.design_status ? `Design approval (Studio v3): ${order.design_status} — build the custom design in Owner view (Generate proof, or Attach a design made with the house maker), then Send proof; the family approves by email before anything prints.\n` : ""}${(() => { try { const p = JSON.parse(order.placement || ""); return p ? `Placement: ${p.cx}% / ${p.cy}% · ${p.size}% size\n` : ""; } catch { return ""; } })()}Parent/guardian: ${order.guardian_name ? order.guardian_name + " — " : ""}${order.guardian_email}${order.guardian_phone ? `\nParent/guardian mobile: ${order.guardian_phone}${order.sms_opt_in ? " (text opt-in YES — the proof-ready text goes to this number too)" : " (no text opt-in — email only)"}` : ""}\nStatus: ${paid200 ? "PAID — payment confirmed via Shopify; cleared for production." : "pending-guardian — nothing is printed until you confirm with the parent/guardian."}\n${order.cards_only ? "" : (order.print_image ? "Print image: on file — use Download print image on the request in Owner view." : "Print image: NOT on file for this request — the order was saved without one.")}\n\nSee the request in Owner view: https://highlighthype.com/#owner\n` })
     .catch((e) => console.error("notifyHypeFrameRequest failed:", e.message));
 }
 /* ================= Round 250 (2026-11-28, Emil): the order
@@ -3110,7 +3197,7 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     // Boolean only — true when a guardian mobile is on file WITH text
     // consent (i.e. reachable by text). The number itself never leaves
     // the server except on owner-authorized endpoints.
-    hasGuardianText: !!row.guardian_phone && !!row.text_consent,
+    hasGuardianText: !!row.guardian_phone && (!!row.text_consent || !!row.sms_opt_in),
     hasGuardianPhone: !!row.guardian_phone,
     // Sample/demo play flag (Round 7) — a plain boolean, safe to be
     // public: the client renders the SAMPLE badge from it, and the
@@ -8594,6 +8681,12 @@ const server = http.createServer(async (req, res) => {
       if (lookupRateLimited(req)) return sendJson(res, 429, { ok: false, message: "Too many lookups from this connection right now — please try again in a little while." });
       const tagQ = String(u.searchParams.get("tag") || "").trim();
       const emailQ = String(u.searchParams.get("email") || "").trim();
+      /* Round 331: the mobile path — the guardian's number,
+         normalized to E.164, is a lookup key exactly like the
+         email. An unparseable number is simply no match (the
+         same empty answer as an unknown email, so the endpoint
+         cannot probe whether a number is on file). */
+      const phoneQ = normalizeUsPhone331(u.searchParams.get("phone") || "");
       let found = [];
       if (tagQ) {
         // Tags are stored uppercase ("HH-####"); accept any case the
@@ -8603,6 +8696,9 @@ const server = http.createServer(async (req, res) => {
       } else if (emailQ) {
         const emailHash = sha(normIdentity(emailQ));
         found = db.prepare("SELECT * FROM athletes WHERE email_hash=? AND email_hash<>'' ORDER BY created_at LIMIT 25").all(emailHash);
+      } else if (phoneQ) {
+        const keys331 = db.prepare("SELECT DISTINCT athlete_id FROM highlights WHERE guardian_phone=? AND guardian_phone<>'' LIMIT 25").all(phoneQ).map((r) => r.athlete_id).filter(Boolean);
+        found = keys331.map((k) => db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(k)).filter(Boolean);
       }
       const athletes = [];
       for (const a of found) {
@@ -8612,10 +8708,16 @@ const server = http.createServer(async (req, res) => {
         athletes.push({ athlete_id: a.athlete_key, tag: a.tag, name: a.display_name, team, playCount });
       }
       // Round 121: the guardian's own plays (email lookups only).
+      // Round 331: mobile lookups resolve to the SAME family view
+      // — the rows are matched by the stored E.164 number instead
+      // of the email hash; the payload mapping below is shared
+      // verbatim, so the two paths can never drift apart.
       let plays = [];
-      if (emailQ && !tagQ) {
+      if ((emailQ || phoneQ) && !tagQ) {
         const period = currentPeriod();
-        const rows = db.prepare("SELECT * FROM highlights WHERE notify_email_hash=? AND notify_email_hash<>'' ORDER BY id DESC LIMIT 50").all(sha(normIdentity(emailQ)));
+        const rows = emailQ
+          ? db.prepare("SELECT * FROM highlights WHERE notify_email_hash=? AND notify_email_hash<>'' ORDER BY id DESC LIMIT 50").all(sha(normIdentity(emailQ)))
+          : db.prepare("SELECT * FROM highlights WHERE guardian_phone=? AND guardian_phone<>'' ORDER BY id DESC LIMIT 50").all(phoneQ);
         plays = rows.map((r) => ({
           id: r.id,
           title: r.title,
@@ -8811,7 +8913,7 @@ const server = http.createServer(async (req, res) => {
       const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
       if (!row) return sendJson(res, 404, { ok: false, message: "Play not found." });
       const email = String(body.email || "");
-      const ownsPlay = ownerAuthorized(req) || (email && row.notify_email_hash && sha(normIdentity(email)) === row.notify_email_hash);
+      const ownsPlay = ownerAuthorized(req) || (email && row.notify_email_hash && sha(normIdentity(email)) === row.notify_email_hash) || guardianPhoneCred331(row, email);
       if (!ownsPlay) return sendJson(res, 403, { ok: false, message: "Only the posting parent or guardian can change this post's category." });
       const next = validCategory317(body.category);
       const prev = categoryOf317(row);
@@ -8857,7 +8959,11 @@ const server = http.createServer(async (req, res) => {
       const cutRow319 = db.prepare("SELECT * FROM highlights WHERE id=?").get(Number(cutMatch319[1]));
       if (!cutRow319) return sendJson(res, 404, { ok: false, message: "Play not found." });
       const givenCutHash319 = cutBody319.email ? sha(normIdentity(cutBody319.email)) : "";
-      if (!givenCutHash319 || !cutRow319.notify_email_hash || givenCutHash319 !== cutRow319.notify_email_hash)
+      /* Round 331: the reel rule's phone half — a guardian who
+         posted with a mobile proves it with the number instead
+         of an email hash. */
+      const cutEmailOk319 = !!givenCutHash319 && !!cutRow319.notify_email_hash && givenCutHash319 === cutRow319.notify_email_hash;
+      if (!cutEmailOk319 && !guardianPhoneCred331(cutRow319, cutBody319.email))
         return sendJson(res, 403, { ok: false, message: "That email doesn't match the one used to post this play — try the one you posted with." });
       if (cutRow319.status !== "approved")
         return sendJson(res, 400, { ok: false, message: "Only a play that's live on the board can be made into a cut." });
@@ -8897,7 +9003,11 @@ const server = http.createServer(async (req, res) => {
       const row165 = db.prepare("SELECT * FROM highlights WHERE id=?").get(Number(reelMatch165[1]));
       if (!row165) return sendJson(res, 404, { ok: false, message: "Play not found." });
       const givenHash165 = reelBody165.email ? sha(normIdentity(reelBody165.email)) : "";
-      if (!givenHash165 || !row165.notify_email_hash || givenHash165 !== row165.notify_email_hash)
+      /* Round 331: the mobile credential proves the same
+         guardianship (guardianPhoneCred331) — a phone-posted
+         play can be reeled by its family too. */
+      const reelEmailOk165 = !!givenHash165 && !!row165.notify_email_hash && givenHash165 === row165.notify_email_hash;
+      if (!reelEmailOk165 && !guardianPhoneCred331(row165, reelBody165.email))
         return sendJson(res, 403, { ok: false, message: "That email doesn't match the one used to post this play — try the one you posted with." });
       if (row165.status !== "approved")
         return sendJson(res, 400, { ok: false, message: "Only a play that's live on the board can be made into a reel." });
@@ -9252,8 +9362,15 @@ const server = http.createServer(async (req, res) => {
       }
       const review = preReview({ title, sport, playType: fields.playType || "", playerName: fields.playerName || "", story: fields.story || "", mediaKind: media_kind, mime, fileSize: file ? file.data.length : 0 });
       const athlete = resolveAthlete({ playerName: fields.playerName || "", team: String(fields.team || "").trim(), division, jersey: String(fields.jersey || "").trim(), notifyEmail: String(fields.notifyEmail || "").trim(), athleteChoice: String(fields.athleteChoice || ""), athleteKey: String(fields.athleteKey || "") });
-      const guardianPhone = cleanPhone(fields.guardianPhone || "");
+      /* Round 331: the guardian mobile is validated as a US
+         number and stored E.164 (normalizeUsPhone331) — an
+         unusable number is dropped exactly as cleanPhone
+         dropped it, and the opt-in only records alongside a
+         usable number, with its timestamp. */
+      const guardianPhone = normalizeUsPhone331(fields.guardianPhone || "");
       const textConsent = parseConsent(fields.textConsent);
+      const smsOptIn331 = guardianPhone ? textConsent : 0;
+      const smsOptInAt331 = smsOptIn331 ? new Date().toISOString() : "";
       // Hype Stories (Round 63, 2026-11-08): a SEPARATE, optional
       // permission — the guardian agrees the play may be featured
       // as a story episode on the site and social channels. Board
@@ -9337,8 +9454,8 @@ const server = http.createServer(async (req, res) => {
       const trusted155 = aiGateBlocksLane155(aiJson) ? null : trustedGuardianFor155(guardianHash155);
       const insertStatus155 = trusted155 ? "approved" : "pending";
       const fastLanedAt155 = trusted155 ? new Date().toISOString().replace("T", " ").slice(0, 19) : null;
-      const info = db.prepare(`INSERT INTO highlights(title,sport,division,play_type,player_name,story,media_kind,media_url,mime,embed_url,host_label,status,review,team,notify_email,notify_email_hash,athlete_id,athlete_tag,athlete_group,jersey,guardian_phone,text_consent,guardian_consent_at,story_consent,story_consent_at,ai_json,contest_optin,media_hash,fast_laned_at,moment_kind,category,tag,cut_status,cut_template,cut_moment,cut_beat,cut_stakes,cut_first_title,cut_full,cut_requested_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(title, sport, division, fields.playType || "", fields.playerName || "", fields.story || "", media_kind, media_url, mime, embed_url, host_label, insertStatus155, JSON.stringify(review), String(fields.team || "").trim(), notifyEmail155, guardianHash155, athlete.athlete_id, athlete.athlete_tag, athlete.athlete_group, String(fields.jersey || "").trim(), guardianPhone, textConsent, new Date().toISOString(), storyConsent, storyConsent ? new Date().toISOString() : "", aiJson, contestOptin317, mediaHash145, fastLanedAt155, momentKind162v, category317v, tag327v,
+      const info = db.prepare(`INSERT INTO highlights(title,sport,division,play_type,player_name,story,media_kind,media_url,mime,embed_url,host_label,status,review,team,notify_email,notify_email_hash,athlete_id,athlete_tag,athlete_group,jersey,guardian_phone,text_consent,sms_opt_in,sms_opt_in_at,guardian_consent_at,story_consent,story_consent_at,ai_json,contest_optin,media_hash,fast_laned_at,moment_kind,category,tag,cut_status,cut_template,cut_moment,cut_beat,cut_stakes,cut_first_title,cut_full,cut_requested_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(title, sport, division, fields.playType || "", fields.playerName || "", fields.story || "", media_kind, media_url, mime, embed_url, host_label, insertStatus155, JSON.stringify(review), String(fields.team || "").trim(), notifyEmail155, guardianHash155, athlete.athlete_id, athlete.athlete_tag, athlete.athlete_group, String(fields.jersey || "").trim(), guardianPhone, textConsent, smsOptIn331, smsOptInAt331, new Date().toISOString(), storyConsent, storyConsent ? new Date().toISOString() : "", aiJson, contestOptin317, mediaHash145, fastLanedAt155, momentKind162v, category317v, tag327v,
         cutReq319 ? "queued" : "", cutReq319 ? cutReq319.template : "", cutReq319 ? cutReq319.moment : null, cutReq319 ? cutReq319.beat : "", cutReq319 ? cutReq319.stakes : "", cutReq319 ? cutReq319.firstTitle : "", cutReq319 ? cutReq319.full : 0, cutReq319 ? new Date().toISOString().replace("T", " ").slice(0, 19) : "");
       const newPlayId = Number(info.lastInsertRowid);
       // Round 124: the media pipeline runs BEFORE the response —
@@ -9439,7 +9556,9 @@ const server = http.createServer(async (req, res) => {
       const email = String(body.email || "").trim();
       const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
       if (!row) return sendJson(res, 404, { ok: false, message: "Play not found." });
-      if (!email || !row.notify_email_hash || sha(normIdentity(email)) !== row.notify_email_hash)
+      /* Round 331: the appeal proof is the posting contact —
+         the email hash match, or the guardian's mobile. */
+      if (!((email && row.notify_email_hash && sha(normIdentity(email)) === row.notify_email_hash) || guardianPhoneCred331(row, email)))
         return sendJson(res, 403, { ok: false, message: "That email doesn't match the one this play was posted with." });
       if (!(row.status === "hidden" && row.reject_reason)) return sendJson(res, 400, { ok: false, message: "This play isn't waiting on an appeal — it was never declined, or it's already back in review." });
       if (Number(row.appeal_count || 0) >= 1) return sendJson(res, 409, { ok: false, message: "This play already had its second look — that decision is final." });
@@ -9567,6 +9686,14 @@ const server = http.createServer(async (req, res) => {
       const guardianEmail = String(body.guardianEmail || "").trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail))
         return sendJson(res, 400, { ok: false, message: "A parent/guardian email is required so we can confirm the order before printing." });
+      /* Round 331: the order's mobile pair rides alongside the
+         email (the studio form carries the same mobile + opt-in
+         fields as upload) — validated and stored E.164 with the
+         shared normalizer; an unusable number is dropped, never
+         fatal, and the opt-in records only with a usable number. */
+      const guardianPhone331 = normalizeUsPhone331(body.guardianPhone || "");
+      const orderSmsOptIn331 = guardianPhone331 ? parseConsent(body.smsOptIn) : 0;
+      const orderSmsOptInAt331 = orderSmsOptIn331 ? new Date().toISOString() : "";
       // Round 287 (2026-12-01): the Moment Pack add-on flags.
       // The card offers three explicit options — the pack, pack
       // + Crown, or the Crown on its own — so crown1of1 WITHOUT
@@ -9721,6 +9848,10 @@ const server = http.createServer(async (req, res) => {
         size: ["YXS", "YS", "YM", "YL", "YXL", "S", "M", "L", "XL"].includes(String(body.size || "").trim().toUpperCase()) ? String(body.size).trim().toUpperCase() : "YM",
         guardian_name: String(body.guardianName || "").trim().slice(0, 80),
         guardian_email: guardianEmail,
+        // Round 331: the mobile pair (parsed above).
+        guardian_phone: guardianPhone331,
+        sms_opt_in: orderSmsOptIn331,
+        sms_opt_in_at: orderSmsOptInAt331,
         placement,
         quantity: quantity256,
         design_style: designStyle256,
@@ -9764,8 +9895,8 @@ const server = http.createServer(async (req, res) => {
       try {
         db.exec("BEGIN IMMEDIATE");
         try {
-          info = db.prepare(`INSERT INTO hype_frame_orders(highlight_id,athlete_id,print_image,custom_name,jersey,branding,apparel,side,image_style,avatar_generated,colorway,size,guardian_name,guardian_email,placement,back_text,back_text_custom,name_mode,design_label,quantity,design_style,lettering_color,design_status,moment_pack,crown_1of1,cards_only)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(order.highlight_id, order.athlete_id, order.print_image, order.custom_name, order.jersey, order.branding, order.apparel, order.side, order.image_style, order.avatar_generated, order.colorway, order.size, order.guardian_name, order.guardian_email, order.placement, order.back_text, order.back_text_custom, order.name_mode, order.design_label, order.quantity, order.design_style, order.lettering_color, order.design_status, order.moment_pack, order.crown_1of1, order.cards_only);
+          info = db.prepare(`INSERT INTO hype_frame_orders(highlight_id,athlete_id,print_image,custom_name,jersey,branding,apparel,side,image_style,avatar_generated,colorway,size,guardian_name,guardian_email,guardian_phone,sms_opt_in,sms_opt_in_at,placement,back_text,back_text_custom,name_mode,design_label,quantity,design_style,lettering_color,design_status,moment_pack,crown_1of1,cards_only)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(order.highlight_id, order.athlete_id, order.print_image, order.custom_name, order.jersey, order.branding, order.apparel, order.side, order.image_style, order.avatar_generated, order.colorway, order.size, order.guardian_name, order.guardian_email, order.guardian_phone, order.sms_opt_in, order.sms_opt_in_at, order.placement, order.back_text, order.back_text_custom, order.name_mode, order.design_label, order.quantity, order.design_style, order.lettering_color, order.design_status, order.moment_pack, order.crown_1of1, order.cards_only);
           if (crown287) db.prepare("INSERT INTO crown_claims(highlight_id,order_id,claimed_at) VALUES(?,?,?)").run(play.id, Number(info.lastInsertRowid), new Date().toISOString());
           db.exec("COMMIT");
         } catch (txErr287) { try { db.exec("ROLLBACK"); } catch {} throw txErr287; }
@@ -9969,10 +10100,13 @@ const server = http.createServer(async (req, res) => {
       // only be entered by the owner — the public control for it is
       // not rendered at all.
       if (!ownerAuthorized(req)) {
-        if (!row.notify_email)
+        if (!row.notify_email && !row.guardian_phone)
           return sendJson(res, 403, { ok: false, message: "This play can't be entered online — no guardian email is on file for it. The owner can enter it for you." });
         const given = normIdentity(body.email || "");
-        if (!given || given !== normIdentity(row.notify_email))
+        const emailOk121 = !!row.notify_email && !!given && given === normIdentity(row.notify_email);
+        /* Round 331: the mobile the play was posted with proves
+           the same guardianship (guardianPhoneCred331). */
+        if (!emailOk121 && !guardianPhoneCred331(row, body.email))
           return sendJson(res, 403, { ok: false, message: "That email doesn't match the one used to post this play — try the one you posted with." });
       }
       const dup = db.prepare("SELECT 1 FROM contest_entries WHERE highlight_id=? AND period=?").get(id, period);
@@ -10005,10 +10139,12 @@ const server = http.createServer(async (req, res) => {
       const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
       if (!row) return sendJson(res, 404, { ok: false, message: "Play not found." });
       if (!ownerAuthorized(req)) {
-        if (!row.notify_email)
+        if (!row.notify_email && !row.guardian_phone)
           return sendJson(res, 403, { ok: false, message: "This play can't be withdrawn online — no guardian email is on file for it. The owner can withdraw it for you." });
         const given = normIdentity(body.email || "");
-        if (!given || given !== normIdentity(row.notify_email))
+        const emailOk130 = !!row.notify_email && !!given && given === normIdentity(row.notify_email);
+        /* Round 331: the posting mobile proves it too. */
+        if (!emailOk130 && !guardianPhoneCred331(row, body.email))
           return sendJson(res, 403, { ok: false, message: "That email doesn't match the one used to post this play — try the one you posted with." });
       }
       const info = db.prepare("DELETE FROM contest_entries WHERE highlight_id=? AND period=?").run(id, period);
@@ -10172,7 +10308,7 @@ const server = http.createServer(async (req, res) => {
         // text_consent flag says whether texting is permitted at all.
         // The Upload Assist result (`ai`) rides the same owner-only
         // channel — it is a label for the queue, never public.
-        return { ...publicHighlight(r), review, ai, celebration_spotlight: !!r.celebration_spotlight, guardian_email: r.notify_email || "", guardian_phone: r.guardian_phone || "", text_consent: !!r.text_consent, guardian_consent_at: r.guardian_consent_at || "", story_text: r.story || "", story_consent: !!r.story_consent,
+        return { ...publicHighlight(r), review, ai, celebration_spotlight: !!r.celebration_spotlight, guardian_email: r.notify_email || "", guardian_phone: r.guardian_phone || "", text_consent: !!r.text_consent, sms_opt_in: !!r.sms_opt_in, sms_opt_in_at: r.sms_opt_in_at || "", guardian_consent_at: r.guardian_consent_at || "", story_text: r.story || "", story_consent: !!r.story_consent,
           // Round 145: the current period's contest entry, owner-only,
           // so the live-delete confirmation can say the play is
           // entered (and in which month) before the owner deletes it.
@@ -10472,6 +10608,14 @@ const server = http.createServer(async (req, res) => {
       db.prepare("UPDATE hype_frame_orders SET proof_token=?, design_status='proof_sent', proof_sent_at=?, proof_decision_at='', proof_note='' WHERE id=?").run(token, now, o.id);
       const fresh = { ...o, proof_token: token, design_status: "proof_sent", proof_sent_at: now };
       hfSendProofEmail258(fresh, play);
+      /* Round 331: moment (b) — the proof-ready TEXT rides the
+         same send when the order carries a mobile + opt-in. It
+         carries the same approval-page link the email does, and
+         it can never block or fail the send (sendText resolves
+         false and logs; the email above is the record). */
+      if (o.guardian_phone && o.sms_opt_in) {
+        sendText(o.guardian_phone, `HighlightHype: your Hype Frame proof is ready — see it and approve it here: https://highlighthype.com/hf-approve/${token} Nothing is printed until you approve it. Reply STOP to end.`).catch(() => {});
+      }
       return sendJson(res, 200, { ok: true, id: o.id, designStatus: "proof_sent" });
     }
     // ---- Round 258: the family's approval page. The token is
