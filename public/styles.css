@@ -6726,3 +6726,71 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
 #uploadForm .life-prompt-title327{text-transform:none;font-size:24px;margin-top:6px}
 .create-media-btn330{flex-direction:column;gap:8px;min-height:118px;padding:16px 10px;font-size:16px}
 .create-continue329{border-radius:20px;padding:18px 28px;font-size:19px}
+
+/* ================= Round 333 (2026-12-06): HotM entry cards, winner line, Hype Frame subline =================
+   The Hype of the Month homepage card rebuilt to the
+   adopted mock: one entry-card component (16:9 still,
+   rank badge on the still, name + title under it with
+   room to wrap, a Vote button with the count as its own
+   element) in four modes — featured (1, full width),
+   pair (2, side by side), swipe (3+, nearly two visible
+   with the next peeking, position line + progress bar)
+   — on the phone card (.hlb333-*) and mirrored on the
+   desktop card (.hd333-*). The winner line under the
+   card keeps the .winner-link326 styling. */
+/* --- phone card --- */
+.hlb333-feat{margin-top:12px}
+.hlb333-feat-meta{color:var(--muted);font-size:13.5px;font-weight:700;margin:10px 0 0}
+.hlb333-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.hlb333-row{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hlb333-row::-webkit-scrollbar{display:none}
+.hlb333-row .hlb333-card{flex:0 0 calc((100% - 46px)/2);scroll-snap-align:start}
+.hlb333-card{display:flex;flex-direction:column;min-width:0}
+.hlb333-media{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer}
+.hlb333-media img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.hlb333-media .fame-thumb-fallback134{display:grid;place-items:center;width:100%;aspect-ratio:16/9}
+.hlb333-badge{position:absolute;top:8px;left:8px;background:rgba(8,8,10,.85);color:var(--gold);font-size:14px;font-weight:900;font-style:italic;line-height:1;padding:4px 8px;border-radius:6px;border:1px solid rgba(240,180,0,.55)}
+.hlb333-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(10,10,10,.55);border:1.5px solid rgba(255,255,255,.85);display:grid;place-items:center}
+.hlb333-name{font-size:16.5px;font-weight:800;line-height:1.2;color:#fff;margin:10px 0 0}
+.hlb333-feat .hlb333-name{font-size:19px}
+.hlb333-title{font-size:13.5px;font-weight:600;line-height:1.35;color:var(--muted);margin:3px 0 0}
+.hlb333-voterow{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px}
+.hlb333-vote{background:var(--gold);color:#171200;border:0;border-radius:999px;padding:9px 22px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.hlb333-vote.voted{background:rgba(240,180,0,.16);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(240,180,0,.55)}
+.hlb333-vote.is-static{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);cursor:default;display:inline-flex;align-items:center}
+.hlb333-count{font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.hlb333-allrow{display:flex;justify-content:flex-end;margin-top:12px}
+.hlb333-viewall{background:none;border:0;color:var(--gold);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.hlb333-swipefoot{display:flex;align-items:center;gap:12px;margin-top:10px}
+.hlb333-pos{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.hlb333-bar{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.hlb333-fill{display:block;height:100%;width:38%;background:var(--gold);border-radius:99px;transition:width .15s ease}
+/* --- desktop card (mirrors) --- */
+.hd333-feat{margin-top:2px}
+.hd333-feat-meta{color:var(--muted);font-size:13px;font-weight:700;margin:8px 0 0}
+.hd333-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.hd333-row{display:flex;gap:10px;margin-top:2px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hd333-row::-webkit-scrollbar{display:none}
+.hd333-row .hd333-card{flex:0 0 calc((100% - 46px)/2);scroll-snap-align:start}
+.hd333-card{display:flex;flex-direction:column;min-width:0}
+.hd333-media{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;text-align:left}
+.hd333-media img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.hd333-media .home-poster-fallback232{display:grid;place-items:center;width:100%;aspect-ratio:16/9}
+.hd333-badge{position:absolute;top:8px;left:8px;background:rgba(8,8,10,.85);color:var(--gold);font-size:14px;font-weight:900;font-style:italic;line-height:1;padding:4px 8px;border-radius:6px;border:1px solid rgba(240,180,0,.55)}
+.hd333-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(10,10,10,.55);border:1.5px solid rgba(255,255,255,.85);display:grid;place-items:center}
+.hd333-name{font-size:15.5px;font-weight:800;line-height:1.2;color:#fff;margin:9px 0 0}
+.hd333-feat .hd333-name{font-size:17px}
+.hd333-title{font-size:13px;font-weight:600;line-height:1.35;color:var(--muted);margin:3px 0 0}
+.hd333-voterow{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:11px}
+.hd333-vote{background:var(--gold);color:#171200;border:0;border-radius:999px;padding:8px 20px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+.hd333-vote.voted{background:rgba(240,180,0,.16);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(240,180,0,.55)}
+.hd333-vote.is-static{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);cursor:default;display:inline-flex;align-items:center}
+.hd333-count{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.hd333-allrow{display:flex;justify-content:flex-end;margin-top:12px}
+.hd333-viewall{background:none;border:0;color:var(--gold);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.hd333-swipefoot{display:flex;align-items:center;gap:12px;margin-top:10px}
+.hd333-pos{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.hd333-bar{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.hd333-fill{display:block;height:100%;width:38%;background:var(--gold);border-radius:99px;transition:width .15s ease}
+/* --- Hype Frame homepage subline (item 13) --- */
+.hs324-sub333{font-size:14.5px;font-weight:700;color:#fff;margin:0 0 4px}

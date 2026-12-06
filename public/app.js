@@ -16139,7 +16139,7 @@ function homeBattleTeaser255(r) {
     <span class="hb255-label">Today's Battle</span>
     <span class="hb255-fun263">${tag320}</span>
     <span class="hb255-row">${side(r.a)}<span class="hb255-vs" aria-hidden="true">VS</span>${side(r.b)}</span>
-    <span class="hb255-cta">${r.yourPick ? "Your pick is in — tap to view" : "Pick the better play"} <span aria-hidden="true">→</span></span>
+    <span class="hb255-cta">${r.yourPick ? "Your pick is in — tap to view" : "Watch & Pick a Winner"} <span aria-hidden="true">→</span></span>
   </button>`;
 }
 function homeBattleFull255(r) {
@@ -16852,71 +16852,175 @@ window.homeLbVote324 = () => {
    subseg flipped to "fame"). The Round 326 dynamic
    builder (homeWinner326 / homeWinnerLinkHtml326) is
    removed; the champion data itself (hd302Champion)
-   still feeds the hero and this render condition. */
+   still feeds the hero and this render condition.
+   →333 (2026-12-06, Emil): the fame invitation is
+   itself replaced — the line is the winner line again
+   (homeWinnerLineHtml333 below), rendering in every
+   mode; the fame door is removed. */
 function homeChampStands329() {
   return typeof hd302Champion === "function" ? !!hd302Champion() : false;
 }
-function homeFameLinkHtml329() {
-  return `<button type="button" class="winner-link326" onclick="homeFameDoor329()">🏆 Check Out the Hall of Fame →</button>`;
+/* ---------------- Round 333 (2026-12-06, Emil): the
+   winner line. The line under the card names last
+   month's winner again — "🏆 November Winner · Watch
+   Kameron's Walk-Off →" — reversing the Round 329 swap
+   to the Hall of Fame invitation (homeFameLinkHtml329 /
+   homeFameDoor329 are removed). Everything is derived
+   from the winner record: the champion is hd302Champion
+   (the play carrying the most recent monthly crown), the
+   month is parsed out of that crown's own title, and the
+   short label rides the hero's established derivation
+   (hm311HeroHtml's linkLabel rule — a walk-off title
+   shortens to "{Name}’s Walk-Off", anything else to
+   "{Name}’s Highlight") so this line and the hero label
+   never disagree. The tap opens the winning play itself
+   (homeOpenPlay232, the hero label's door). The line
+   renders in EVERY card mode now — the Round 333 card no
+   longer carries a Hall of Fame block, so nothing else
+   presents the winner — and it is absent entirely while
+   no crowned winner stands. The Hall of Fame view is
+   untouched and keeps its other routes (the Leaderboard
+   view's Hall of Fame tab). ---------------- */
+function homeWinnerInfo333() {
+  const champ = typeof hd302Champion === "function" ? hd302Champion() : null;
+  if (!champ) return null;
+  const MONTHS333 = { january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11 };
+  let best = -1, month = "";
+  for (const c of (Array.isArray(champ.crowns) ? champ.crowns : [])) {
+    if (!c || c.kind !== "monthly") continue;
+    const m = String(c.title || "").match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/i);
+    if (m) { const v = Number(m[2]) * 12 + MONTHS333[m[1].toLowerCase()]; if (v > best) { best = v; month = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(); } }
+  }
+  return month ? { play: champ, month } : null;
 }
-/* The fame door: the Leaderboard view (the Month board)
-   on its Hall of Fame tab — homeLbVote324's established
-   contest-board navigation with the subseg flipped. */
-window.homeFameDoor329 = () => {
-  try { if (typeof closeMenu === "function") closeMenu(false); } catch (e) { /* no menu in this context */ }
-  try { if (typeof showHome === "function") showHome(); } catch (e) { /* already home */ }
-  try { if (typeof showPanel === "function") showPanel("plays"); } catch (e) { /* panel stands */ }
-  try { if (typeof setMonthSub === "function") setMonthSub("fame"); else if (typeof switchView === "function") switchView("month"); } catch (e) { /* the view stands */ }
-  try { if (typeof scrollBoardIntoView122 === "function") scrollBoardIntoView122(); } catch (e) { /* scrolling is a courtesy */ }
+function homeWinnerLabel333(h) {
+  const name = typeof firstNameOf === "function" ? firstNameOf(h) : "";
+  return /walk[- ]off/i.test(String((h && h.title) || "")) ? `${name}’s Walk-Off` : `${name}’s Highlight`;
+}
+function homeWinnerLineHtml333() {
+  const info = homeWinnerInfo333();
+  if (!info) return "";
+  return `<button type="button" class="winner-link326" onclick="homeWinnerOpen333(${info.play.id})">🏆 ${esc(info.month)} Winner · Watch ${esc(homeWinnerLabel333(info.play))} →</button>`;
+}
+window.homeWinnerOpen333 = (id) => {
+  if (typeof homeOpenPlay232 === "function") homeOpenPlay232(id);
 };
 function homeMonthName326() {
   const pp = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
   return pp[0] && pp[1] && typeof MONTHS !== "undefined" ? MONTHS[pp[1] - 1] : "";
 }
-/* The featured block (phone card): the month's lone entry
-   with a poster clearly larger than a race row's 64px
-   thumb, its full title, the "first entry" meta line with
-   the LIVE this-month count, and the two actions — Watch
-   Play (the card rows' own feed door) and Vote (the very
-   toggleVote control the rows' pills ride, same one-vote
-   rule; a sample, which a contest entry never is, would
-   get the pill's static span instead). NO rank numeral,
-   NO Hall of Fame block — that is the mode's whole point. */
-function homeFeatHtml326(h) {
+/* ---------------- Round 333 (2026-12-06, Emil): the
+   HotM entry card — ONE component for every mode, built
+   to the outside reviewer's mock Emil adopted: a wide
+   16:9 still with a play affordance, the rank badge on
+   the still (2+ modes), the athlete's name and the
+   play's title UNDER the still with room to wrap (the
+   race rows' clipped titles are the defect this fixes),
+   and a Vote row — the toggleVote control with the
+   count as its own element, visible even at zero. The
+   still itself is the watch door (homeLbOpenPlay243,
+   the featured block's media door). The Round 326
+   featured builders (homeFeatHtml326 / hd302FeatHtml326)
+   are replaced by these; the desktop card mirrors with
+   its own hd333 builders below. ---------------- */
+function homeHotmVote333(h) {
+  const n = Number(h.voteCount) || 0;
+  const count = `<span class="hlb333-count">${n} vote${n === 1 ? "" : "s"}</span>`;
+  if (h.isSample) return `<span class="hlb333-vote is-static">Vote</span>${count}`;
+  return `<button type="button" class="hlb333-vote${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"}</button>${count}`;
+}
+function homeHotmCard333(h, rank) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
   const media = poster
-    ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async"><span class="hlb326-feat-play" aria-hidden="true"><svg width="15" height="17" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
+    ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async"><span class="hlb333-play" aria-hidden="true"><svg width="13" height="15" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
     : `<span class="fame-thumb-fallback134">${esc(cap(h.sport))}</span>`;
-  const n = Number(h.voteCount) || 0;
-  const voteBtn = h.isSample
-    ? `<span class="hlb326-vote is-static">Vote · ${n} vote${n === 1 ? "" : "s"}</span>`
-    : `<button type="button" class="hlb326-vote${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"}</button>`;
-  return `<div class="hlb326-feat">
-    <button type="button" class="hlb326-feat-media" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${media}</button>
-    <h4 class="hlb326-feat-title">${esc(h.title)}</h4>
-    <p class="hlb326-feat-meta">${esc(homeMonthName326())}’s first entry · ${n} vote${n === 1 ? "" : "s"}</p>
-    <div class="hlb326-feat-actions">
-      <button type="button" class="hlb326-watch" onclick="homeLbOpenPlay243(${h.id},'month')">Watch Play</button>
-      ${voteBtn}
-    </div>
-  </div>`;
+  const badge = rank ? `<span class="hlb333-badge" aria-hidden="true">#${rank}</span>` : "";
+  const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
+  return `<article class="hlb333-card">
+    <button type="button" class="hlb333-media" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${media}${badge}</button>
+    <h4 class="hlb333-name">${esc(firstNameOf(h))}</h4>
+    <p class="hlb333-title">${title}</p>
+    <div class="hlb333-voterow">${homeHotmVote333(h)}</div>
+  </article>`;
 }
-/* The featured block (desktop card): the same content in
-   the desk card's idiom — the thumb button and vote pill
-   are the desk rows' own controls, enlarged by CSS. */
-function hd302FeatHtml326(h) {
-  const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
-  const thumb = poster ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async">` : `<span class="home-poster-fallback232">${esc(cap(h.sport || "Hype"))}</span>`;
+/* The modes, phone: 1 entry features full-width (no
+   badge, the "first entry" line under the card); 2 sit
+   side by side; 3+ become the swipe row — nearly two
+   cards visible, the next peeking — with the position
+   line ("1–2 of 5" + progress bar) and the View All
+   link on the mock's footer line. The View All link
+   rides homeLbVote324, the established standings door. */
+function homeHotmHtml333(entries) {
+  if (entries.length === 1) {
+    return `<div class="hlb333-feat">${homeHotmCard333(entries[0], 0)}<p class="hlb333-feat-meta">${esc(homeMonthName326())}’s first entry</p></div>`;
+  }
+  const cards = entries.map((h, i) => homeHotmCard333(h, i + 1)).join("");
+  const allLabel = `View All ${entries.length} ${esc(homeMonthName326())} Entries →`;
+  if (entries.length === 2) {
+    return `<div class="hlb333-pair">${cards}</div><div class="hlb333-allrow"><button type="button" class="hlb333-viewall" onclick="homeLbVote324()">${allLabel}</button></div>`;
+  }
+  return `<div class="hlb333-row" onscroll="homeHotmScroll333(this)">${cards}</div><div class="hlb333-swipefoot"><span class="hlb333-pos">1–2 of ${entries.length}</span><span class="hlb333-bar"><span class="hlb333-fill"></span></span><button type="button" class="hlb333-viewall" onclick="homeLbVote324()">${allLabel}</button></div>`;
+}
+/* The swipe row's position line: the first visible card
+   is the one the scroll offset has carried past the
+   row's start (the cards snap to the start edge), the
+   window shows two, and the bar fills with the visible
+   window's share of the row. A courtesy — any failure
+   leaves the rendered "1–2 of N" standing. */
+window.homeHotmScroll333 = (el) => {
+  try {
+    const host = el.parentElement;
+    if (!host) return;
+    const pos = host.querySelector(".hlb333-pos, .hd333-pos");
+    const fill = host.querySelector(".hlb333-fill, .hd333-fill");
+    const card = el.querySelector(".hlb333-card, .hd333-card");
+    if (!pos || !card) return;
+    const total = el.querySelectorAll(".hlb333-card, .hd333-card").length;
+    const step = card.getBoundingClientRect().width + 10;
+    let first = Math.round(el.scrollLeft / step) + 1;
+    first = Math.max(1, Math.min(total, first));
+    const last = Math.min(total, first + 1);
+    pos.textContent = `${first}–${last} of ${total}`;
+    if (fill) {
+      const frac = el.scrollWidth > el.clientWidth ? (el.scrollLeft + el.clientWidth) / el.scrollWidth : 1;
+      fill.style.width = Math.round(frac * 100) + "%";
+    }
+  } catch (e) { /* the indicator is a courtesy */ }
+};
+/* The desktop card's mirrors (the hd302 idiom): same
+   component, the desk card's own open door
+   (hd302OpenPlay) and vote pill split into button +
+   count, per the redesign. */
+function hd333VoteHtml(h) {
   const n = Number(h.voteCount) || 0;
-  return `<div class="hd326-feat">
-    <button type="button" class="hd326-feat-media" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="hd302OpenPlay(${h.id},'month')">${thumb}<span class="hd326-feat-play" aria-hidden="true"><svg width="15" height="17" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></button>
-    <h4 class="hd326-feat-title">${esc(h.title)}</h4>
-    <p class="hd326-feat-meta">${esc(homeMonthName326())}’s first entry · ${n} vote${n === 1 ? "" : "s"}</p>
-    <div class="hd326-feat-actions">
-      <button type="button" class="hd326-watch" onclick="hd302OpenPlay(${h.id},'month')">Watch Play</button>
-      ${hd302VotePill(h)}
-    </div>
-  </div>`;
+  const count = `<span class="hd333-count">${n} vote${n === 1 ? "" : "s"}</span>`;
+  if (h.isSample) return `<span class="hd333-vote is-static">Vote</span>${count}`;
+  return `<button type="button" class="hd333-vote${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"}</button>${count}`;
+}
+function hd333CardHtml(h, rank) {
+  const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
+  const media = poster
+    ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async"><span class="hd333-play" aria-hidden="true"><svg width="13" height="15" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
+    : `<span class="home-poster-fallback232">${esc(cap(h.sport || "Hype"))}</span>`;
+  const badge = rank ? `<span class="hd333-badge" aria-hidden="true">#${rank}</span>` : "";
+  const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
+  return `<article class="hd333-card">
+    <button type="button" class="hd333-media" onclick="hd302OpenPlay(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${media}${badge}</button>
+    <h4 class="hd333-name">${esc(firstNameOf(h))}</h4>
+    <p class="hd333-title">${title}</p>
+    <div class="hd333-voterow">${hd333VoteHtml(h)}</div>
+  </article>`;
+}
+function hd333HotmHtml(entries) {
+  if (entries.length === 1) {
+    return `<div class="hd333-feat">${hd333CardHtml(entries[0], 0)}<p class="hd333-feat-meta">${esc(homeMonthName326())}’s first entry</p></div>`;
+  }
+  const cards = entries.map((h, i) => hd333CardHtml(h, i + 1)).join("");
+  const allLabel = `View All ${entries.length} ${esc(homeMonthName326())} Entries →`;
+  if (entries.length === 2) {
+    return `<div class="hd333-pair">${cards}</div><div class="hd333-allrow"><button type="button" class="hd333-viewall" onclick="homeLbVote324()">${allLabel}</button></div>`;
+  }
+  return `<div class="hd333-row" onscroll="homeHotmScroll333(this)">${cards}</div><div class="hd333-swipefoot"><span class="hd333-pos">1–2 of ${entries.length}</span><span class="hd333-bar"><span class="hd333-fill"></span></span><button type="button" class="hd333-viewall" onclick="homeLbVote324()">${allLabel}</button></div>`;
 }
 function renderHomeLb230() {
   const rows = document.getElementById("homeLbRows230");
@@ -16937,7 +17041,11 @@ function renderHomeLb230() {
      card (see the Round 324 note on the render below) —
      the line always names the current month, because the
      race is always what the card presents first; the Hall
-     of Fame block below carries its own heading. */
+     of Fame block below carries its own heading.
+     →333 (2026-12-06): this structure is RETIRED — the
+     card renders the Round 333 modes only (contest
+     entries, no in-card Hall of Fame block); see the
+     →333 note at the mode branch below. */
   const month311 = document.getElementById("homeLbMonth311");
   if (month311) {
     const pp311 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
@@ -16977,44 +17085,41 @@ function renderHomeLb230() {
      →329: the link is the Hall of Fame invitation
      (homeFameLinkHtml329); its render condition rides the
      standing champion (homeChampStands329), which also
-     feeds the section-visibility checks below. */
-  const champ329 = homeChampStands329();
-  const mode326 = entries.length === 1 ? "featured" : entries.length === 0 ? "empty" : "race";
+     feeds the section-visibility checks below.
+     →333 (2026-12-06, Emil): the whole presentation is
+     rebuilt (homeHotmHtml333) — the modes are empty /
+     featured / pair / swipe; the in-card Hall of Fame
+     block and the tail control are GONE from this card
+     (the Hall of Fame keeps its Leaderboard-view tab);
+     the card's Vote door button (#homeLbVote311) stands
+     down in every mode because each entry card carries
+     its own Vote, and its door (homeLbVote324) survives
+     as the View All link's target; the line under the
+     card is the winner line (homeWinnerLineHtml333),
+     rendering in EVERY mode while a champion stands. */
+  const champ333 = homeChampStands329();
+  const mode333 = entries.length === 1 ? "featured" : entries.length === 0 ? "empty" : entries.length === 2 ? "pair" : "swipe";
   const voteBtn311 = document.getElementById("homeLbVote311");
-  if (voteBtn311) voteBtn311.hidden = mode326 !== "race";
+  if (voteBtn311) voteBtn311.hidden = true;
   const winEl326 = document.getElementById("homeLbWinner326");
   if (winEl326) {
-    const showWin326 = mode326 !== "race" && champ329;
-    winEl326.innerHTML = showWin326 ? homeFameLinkHtml329() : "";
-    winEl326.hidden = !showWin326;
+    winEl326.innerHTML = champ333 ? homeWinnerLineHtml333() : "";
+    winEl326.hidden = !champ333;
   }
-  if (mode326 === "featured") {
-    rows.innerHTML = homeFeatHtml326(entries[0]);
-    if (typeof hydrateDurPills === "function") hydrateDurPills();
-    homeLbSyncSection255(true);
-    return true;
+  if (mode333 === "empty") {
+    const mName333 = homeMonthName326();
+    rows.innerHTML = `<p class="hlb230-empty">No entries yet for ${esc(mName333 || "this month")} — be the first.</p>`;
+    homeLbSyncSection255(champ333);
+    return champ333;
   }
-  if (mode326 === "empty") {
-    const mName326 = homeMonthName326();
-    rows.innerHTML = `<p class="hlb230-empty">No entries yet for ${esc(mName326 || "this month")} — be the first.</p>`;
-    const has326 = homeLbFameRanked243().length > 0 || champ329;
-    homeLbSyncSection255(has326);
-    return has326;
-  }
-  const raceShown = lbFull240 ? entries : entries.slice(0, 3);
-  const raceHtml = entries.length
-    ? raceShown.map((h, i) => fameRowHtml134(h, i, { home232: true, lbTab324: "month" })).join("")
-    : `<p class="hlb230-empty">No entries yet this month — post a play, and once it's approved and entered it competes here.</p>`;
-  const fameAll = homeLbFameRanked243();
-  const fameShown = lbFull240 ? fameAll : fameAll.slice(0, 3);
-  const fameHtml = fameAll.length
-    ? fameShown.map((h, i) => fameRowHtml134(h, i, { home232: true, fame297: true, lbTab324: "fame" })).join("")
-    : `<p class="hlb230-empty">No plays yet — the Hall of Fame fills in as plays are posted and voted on.</p>`;
-  rows.innerHTML = `<div class="hlb324-race">${raceHtml}</div><div class="hlb324-fame"><h4 class="hlb324-fame-head">Hall of Fame</h4>${fameHtml}</div>` + homeLbTailHtml324();
+  rows.innerHTML = homeHotmHtml333(entries);
   if (typeof hydrateDurPills === "function") hydrateDurPills();
-  const has324 = entries.length > 0 || fameAll.length > 0 || champ329;
-  homeLbSyncSection255(has324);
-  return has324;
+  if (mode333 === "swipe") {
+    const row333 = rows.querySelector(".hlb333-row");
+    if (row333) homeHotmScroll333(row333);
+  }
+  homeLbSyncSection255(true);
+  return true;
 }
 /* ---------------- Round 245 (2026-11-27): the homepage
    leaderboard's own controls act IN PLACE. Emil, on the live
@@ -17568,26 +17673,25 @@ function hd302LbHtml() {
      line, and the race structure below stands unchanged
      at two or more. The winner link under this card is
      renderHomeDesk302's paint (it lives outside the card
-     markup, under the card's column). */
+     markup, under the card's column).
+     →333: the race structure is replaced wholesale by
+     the Round 333 modes (see the →333 note at the mode
+     branch below). */
   const head326 = `<div class="hd302-lb-head">${CROWN227}<h3 class="hd302-lb-title">Hype of the Month</h3></div>
     <p class="vote-purpose320">Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.</p>`;
-  if (entries.length === 1) return head326 + hd302FeatHtml326(entries[0]);
+  /* →333 (2026-12-06, Emil): the desk card takes the
+     Round 333 presentation (hd333HotmHtml) — featured /
+     pair / swipe modes of the same entry-card component;
+     the race rows, the in-card Hall of Fame block, the
+     tail control and the card's own Vote door button are
+     retired here exactly as on the phone card (each
+     entry card carries its own Vote; the standings door
+     survives as the View All link's target). */
   if (entries.length === 0) {
-    const mName326 = homeMonthName326();
-    return head326 + `<p class="hd302-lb-empty">No entries yet for ${esc(mName326 || "this month")} — be the first.</p>`;
+    const mName333 = homeMonthName326();
+    return head326 + `<p class="hd302-lb-empty">No entries yet for ${esc(mName333 || "this month")} — be the first.</p>`;
   }
-  const raceShown = hd302.full ? entries : entries.slice(0, 3);
-  const raceRows = entries.length ? raceShown.map((h, i) => hd302RowHtml(h, i, "month")).join("") : `<p class="hd302-lb-empty">No entries yet this month — post a play, and once it's approved and entered it competes here.</p>`;
-  const fameAll = homeLbFameRanked243();
-  const fameShown = hd302.full ? fameAll : fameAll.slice(0, 3);
-  const fameRows = fameAll.length ? fameShown.map((h, i) => hd302RowHtml(h, i, "fame")).join("") : `<p class="hd302-lb-empty">No plays yet — the Hall of Fame fills in as plays are posted and voted on.</p>`;
-  const tail = (entries.length > 3 || fameAll.length > 3) ? (hd302.full ? `<button type="button" class="hd302-more" onclick="hd302SetFull(false)">Show less</button>` : `<button type="button" class="hd302-more" onclick="hd302SetFull(true)">View full leaderboard <span aria-hidden="true">→</span></button>`) : "";
-  return head326 + `
-    <div class="hd302-rows hd324-race">${raceRows}</div>
-    <button type="button" class="hd302-vote324" onclick="homeLbVote324()">Vote for This Month's Winner</button>
-    <h4 class="hd302-fame-head324">Hall of Fame</h4>
-    <div class="hd302-rows hd324-fame">${fameRows}</div>
-    ${tail}`;
+  return head326 + hd333HotmHtml(entries);
 }
 function hd302TileHtml(h) {
   const pill = h.isSample
@@ -17674,13 +17778,15 @@ function renderHomeDesk302() {
      renderHomeLb230 owns the phone copy).
      →329: the link is the Hall of Fame invitation
      (homeFameLinkHtml329), conditioned on the standing
-     champion exactly as the winner link was. */
+     champion exactly as the winner link was.
+     →333: the paint is the winner line
+     (homeWinnerLineHtml333) in EVERY mode while a
+     champion stands, exactly as the phone card's. */
   const winEl326d = document.getElementById("hd302Winner326");
   if (winEl326d) {
-    const entries326d = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
-    const showFame329d = entries326d.length < 2 && homeChampStands329();
-    winEl326d.innerHTML = showFame329d ? homeFameLinkHtml329() : "";
-    winEl326d.hidden = !showFame329d;
+    const showWin333d = homeChampStands329();
+    winEl326d.innerHTML = showWin333d ? homeWinnerLineHtml333() : "";
+    winEl326d.hidden = !showWin333d;
   }
   const tiles = hd302WatchPlays(lifeHero302 ? null : featured);
   const gridEl = document.getElementById("hd302WatchGrid");

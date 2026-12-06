@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=332" />
+<link rel="stylesheet" href="styles.css?v=333" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -762,7 +762,10 @@
              it in the card's thin modes only, the desktop
              copy of the phone card's #homeLbWinner326. The
              column wrapper exists so the link sits directly
-             under the card inside the top row's grid cell. -->
+             under the card inside the top row's grid cell.
+             →333: the paint is the winner line
+             (homeWinnerLineHtml333) in EVERY mode, exactly
+             as the phone card's. -->
         <div class="hd302-winner326" id="hd302Winner326" hidden></div>
       </div>
     </div>
@@ -800,7 +803,7 @@
           <div class="hd302-hf-side">
             <p class="hd302-hf-text">Turn your play into custom cards or a hoodie.</p>
             <p class="hd302-hf-price324">Hype Frame hoodie — $110 · Made to order</p>
-            <button type="button" class="hd302-hf-btn" onclick="openHfStudio281()">Shop Hype Frame <span aria-hidden="true">→</span></button>
+            <button type="button" class="hd302-hf-btn" onclick="openHfStudio281()">Create Your Hype Frame <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </div>
@@ -1061,7 +1064,14 @@
          Kameron's Walk-Off →", built from the most recent
          crowned winner. In race mode (2+ entries) it hides
          and the card's Hall of Fame block carries the
-         winner instead. -->
+         winner instead.
+         →329: the line became the Hall of Fame invitation.
+         →333 (2026-12-06, Emil): the line is the WINNER
+         line again — "🏆 {Month} Winner · Watch {Name}’s
+         {ShortTitle} →" — and it now renders in EVERY mode
+         (the card no longer carries a Hall of Fame block);
+         it opens the winning play itself
+         (homeWinnerLineHtml333 / homeWinnerOpen333). -->
     <div class="hlb326-winner" id="homeLbWinner326" hidden></div>
   </div>
 </section>
@@ -1085,7 +1095,7 @@
      same spot — directly below the monthly race: one real
      play (Kameron's walk-off) shown as the product (the
      studio's hoodie sample), the established price line,
-     and a "Shop Hype Frame" button on the standing studio
+     and a "Create Your Hype Frame" button on the standing studio
      door (openHfStudio281). The homepage now carries
      exactly ONE merch block in the phone flow. On desktop
      the desk homepage's own Hype Frame card (hd302-hf)
@@ -1098,9 +1108,10 @@
       <img class="hs324-img" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie — his walk-off, illustrated on the back" loading="lazy" decoding="async">
       <div class="hs324-body">
         <p class="hs324-kicker">Hype Frame</p>
-        <h2 class="hs324-title">His walk-off. <span class="gold">His hoodie.</span></h2>
+        <h2 class="hs324-title">His Walk-Off. <span class="gold">His Hoodie.</span></h2>
+        <p class="hs324-sub333">Turn your play into a custom hoodie</p>
         <p class="hs324-line">Hype Frame hoodie — $110 · Made to order</p>
-        <button type="button" class="hs324-btn" onclick="openHfStudio281()">Shop Hype Frame</button>
+        <button type="button" class="hs324-btn" onclick="openHfStudio281()">Create Your Hype Frame</button>
       </div>
     </div>
   </div>
@@ -3772,6 +3783,6 @@
   </div>
 </div>
 
-<script src="app.js?v=332"></script>
+<script src="app.js?v=333"></script>
 </body>
 </html>
