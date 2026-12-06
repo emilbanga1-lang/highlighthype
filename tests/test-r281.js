@@ -43,7 +43,7 @@ const appJs = read("public/app.js");
 const COLORS = ["white", "black", "blue", "red", "green", "gold", "purple", "pink"];
 
 /* ================= A. statics ================= */
-assert(home.includes('src="app.js?v=329"') && home.includes('href="styles.css?v=329"'), "A: asset pins — app.js v286 (Round 281); styles keeps v252");
+assert(home.includes('src="app.js?v=330"') && home.includes('href="styles.css?v=330"'), "A: asset pins — app.js v286 (Round 281); styles keeps v252");
 // (1) entries point at the studio opener.
 assert((home.match(/onclick="openHfStudio281\(\);return false"/g) || []).length === 2, "A: both homepage CTAs (hero + Hype Frame card) carry the studio opener inline");
 assert(home.includes('class="hft201-cta" onclick="openHfStudio281()"'), "A: the 'Build your hoodie →' CTA opens the studio directly");
@@ -67,17 +67,23 @@ assert(appJs.includes("browse281: false, attach281: false, keep281: null"), "A: 
 assert(appJs.includes("hfState.browse281 = false; // Round 281: a play-seeded entry is never a browse session"), "A: initHfStudio resets the browse flag on every play-seeded entry");
 assert(appJs.includes('if (play.isSample) { if (typeof openHfStudio281 === "function") openHfStudio281();'), "A: a sample seed lands in the browse studio, not the choice card");
 // Gate placement: inside the Review handler, after the size gate, before the screen switch.
+// Round 330 repair: the browse-play-choice step left the gate
+// (item 6) — the order is now size → empty-selection hold →
+// Review screen, and no hfGatePlay281 call stands in the block.
 {
   const h = appJs.slice(appJs.indexOf('const reviewBtn215 = $("#hfReviewBtn215")'), appJs.indexOf('const back215 = $("#hfReviewBack215")'));
-  const sizeGate = h.indexOf("if (!hfState.size)");
-  const browseGate = h.indexOf("if (hfState.browse281) { hfGatePlay281(); return; }");
+  const sizeGate = h.indexOf("if (!hfState.size");
+  const noneGate = h.indexOf('hfSelMode330() === "none"');
   const show = h.indexOf('hfShowScreen215("review")');
-  assert(sizeGate > 0 && browseGate > sizeGate && show > browseGate, "A: the Review gate order is size → browse-play-choice → Review screen");
+  assert(sizeGate > 0 && noneGate > sizeGate && show > noneGate && !h.includes("hfGatePlay281()"), "A: the Review gate order is size → empty-selection hold → Review screen (Round 330: no play-choice step)");
 }
 // Send backstop.
+// Round 330 repair: the browse refusal left the send — a
+// browse session sends against its seed; the backstop that
+// stands here now is the empty-selection hold.
 {
-  const s = appJs.slice(appJs.indexOf("async function hfSubmitOrder206()"), appJs.indexOf("async function hfSubmitOrder206()") + 500);
-  assert(s.includes("if (hfState.browse281)"), "A: the send itself refuses a browse session and routes to the play choice");
+  const s = appJs.slice(appJs.indexOf("async function hfSubmitOrder206()"), appJs.indexOf("async function hfSubmitOrder206()") + 900);
+  assert(!s.includes("if (hfState.browse281)") && s.includes('hfSelMode330() === "none"'), "A: the send no longer refuses a browse session — its backstop is the empty-selection hold (Round 330)");
 }
 // Picker: attach branch + reset hygiene.
 assert(appJs.includes("const attach281 = typeof hfState !== \"undefined\" && hfState.attach281; closeHfChoice(); if (attach281) { hfAttachPlay281(id); return; } openHypeFrame(id);"), "A: a picker tap in attach context attaches; otherwise it opens fresh");
@@ -164,7 +170,7 @@ try {
   assert(up, "C: the server boots");
   if (up) {
     const html = await (await fetch(`http://127.0.0.1:${PORT}/`)).text();
-    assert(html.includes('src="app.js?v=329"'), "C: the served homepage pins app.js v286");
+    assert(html.includes('src="app.js?v=330"'), "C: the served homepage pins app.js v286");
     assert(!html.includes('onclick="openHfChoice()"'), "C: the served homepage has no choice-card entry left");
     const js = await (await fetch(`http://127.0.0.1:${PORT}/app.js?v=329`)).text();
     assert(js.includes("window.openHfStudio281") && js.includes("window.hfGatePlay281") && js.includes("window.hfAttachPlay281"), "C: the served app.js carries the browse flow");

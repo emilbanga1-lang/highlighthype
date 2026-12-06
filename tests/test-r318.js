@@ -149,7 +149,7 @@ async function main() {
   for (const s of ["R318_HERO_SPEC", "r318HeroCrop318", "r318spec", "R318_TITLES", "r318TitleMigration318", "R318_REPICKS", "r318RepickPosters318"])
     ok(serverSrc.includes(s), `server carries ${s}`);
   ok(appSrc.includes("nameOnly318") && appSrc.includes("nameOnly318: true"), "app.js carries the profile-scoped name-only athlete line");
-  ok(indexSrc.includes("styles.css?v=329") && indexSrc.includes("app.js?v=329"), "pins are v318");
+  ok(indexSrc.includes("styles.css?v=330") && indexSrc.includes("app.js?v=330"), "pins are v318");
 
   /* ---------- fixture truth ---------- */
   console.log("— fixture truth (pristine pinned nightly) —");
@@ -460,7 +460,7 @@ async function main() {
       const cf = document.querySelector("#hfConfirm256");
       const label = cf && cf.closest ? cf.closest("label") : null;
       return { disabled: !!btn && btn.disabled, checked: !!cf && cf.checked, labelHidden: !!label && label.style.display === "none",
-               mode: typeof hfMpMode292 === "function" ? hfMpMode292() : "?", opt: hfState.mpOption287, thanks: !!document.querySelector("#hfThanks250") && document.querySelector("#hfThanks250").offsetParent !== null };
+               mode: typeof hfSelMode330 === "function" ? hfSelMode330() : "?", opt: hfState.mpOption287, thanks: !!document.querySelector("#hfThanks250") && document.querySelector("#hfThanks250").offsetParent !== null };
     });
     const toReview318 = async (playId) => {
       await p7.evaluate((id) => openMpStudio316(id), playId);
@@ -477,9 +477,11 @@ async function main() {
     await p7.locator("#hfOrderForm button[type=submit]").click();
     await p7.waitForFunction(() => { const t = document.querySelector("#hfThanks250"); return !!t && t.offsetParent !== null; }, null, { timeout: 30000 });
     ok(true, "cards-only Pack: the order submits to the Thank You state");
-    // (b) Cards-only, Crown only (play 78).
+    // (b) Cards-only, Crown only (play 78). Round 330 repair:
+    // the Crown is a toggle now — the pack toggles out beside it.
     await toReview318(78);
     await p7.locator("#hfMpOptCrown287").click();
+    await p7.locator("#hfMpOptPack287").click();
     await p7.waitForTimeout(500);
     ss318 = await sendState318();
     ok(ss318.mode === "cards" && ss318.opt === "crown" && ss318.labelHidden && !ss318.checked && !ss318.disabled, `cards-only Crown-only: option Crown, button ENABLED, no checkbox (mode ${ss318.mode}, opt ${ss318.opt})`);
@@ -492,8 +494,11 @@ async function main() {
     ordDb318.close();
     ok(ord318 && ord318.c >= 2, `both cards-only orders landed server-side (${ord318 && ord318.c} cards-only rows for the test guardian)`);
     // (c) Hoodie mode: the checkbox still gates the button.
+    // Round 330 repair: hoodie-only is the hoodie toggle in +
+    // the pack toggle out (the selector is gone).
     await toReview318(71);
-    await p7.locator('#hfMpModeSegReview292 [data-mp-mode292="hoodie"]').click();
+    await p7.locator("#hfSelHoodieReview330").click();
+    await p7.locator("#hfMpOptPack287").click();
     await p7.waitForTimeout(500);
     ss318 = await sendState318();
     ok(ss318.mode === "hoodie" && !ss318.labelHidden && !ss318.checked && ss318.disabled, "Hoodie mode: the send button stays DISABLED until the spelling confirmation is ticked");
@@ -502,10 +507,9 @@ async function main() {
     ss318 = await sendState318();
     ok(ss318.checked && !ss318.disabled, "Hoodie mode: ticking the confirmation enables the send button");
     // (d) Both mode: same gate. (Re-enter through the door:
-    // in Hoodie mode the Review mode segment stands down, so
-    // the switch to Both starts from a fresh Cards arrival.)
+    // the fresh Cards arrival plus the hoodie toggle is Both.)
     await toReview318(71);
-    await p7.locator('#hfMpModeSegReview292 [data-mp-mode292="both"]').click();
+    await p7.locator("#hfSelHoodieReview330").click();
     await p7.waitForTimeout(500);
     ss318 = await sendState318();
     ok(ss318.mode === "both" && !ss318.checked && ss318.disabled, "Both mode: the send button is DISABLED with the confirmation unticked");

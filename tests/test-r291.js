@@ -89,15 +89,19 @@ try {
 
   /* ---------- A. static: pins + shipped markup / code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=329"'), "A: app.js pin is v291");
-  assert(home.includes('href="styles.css?v=329"'), "A: styles pin is v291");
+  assert(home.includes('src="app.js?v=330"'), "A: app.js pin is v291");
+  assert(home.includes('href="styles.css?v=330"'), "A: styles pin is v291");
   assert(home.includes('id="hfMpBuild291"') && home.includes('id="hfMpBuildOptions291"'), "A: the build-page Moment Pack section shipped");
-  assert(home.includes("Moment Pack — cards of this play") && home.includes('data-mp-opt291="pack"') && home.includes('data-mp-opt291="packcrown"') && home.includes('data-mp-opt291="crown"'), "A: the section's heading + three options shipped");
+  /* Round 330 repair: the section is "Your order" now and the
+     pack+Crown radio is two toggles (items 1–2). */
+  assert(home.includes("Your order") && home.includes('data-mp-opt291="pack"') && !home.includes('data-mp-opt291="packcrown"') && home.includes('data-mp-opt291="crown"') && home.includes('data-sel330="hoodie"'), "A: the section's heading + toggle options shipped");
   assert(home.includes('id="hfMpBuildAdded291"') && home.includes('id="hfMpBuildClaimed291"') && home.includes("The Crown for this play has already been claimed."), "A: the section's ADDED chip + claimed note shipped");
   assert(home.indexOf('data-hf-step256="size"') > -1 && home.indexOf('id="hfMpBuild291"') > home.indexOf('data-hf-step256="size"') && home.indexOf('id="hfMpBuild291"') < home.indexOf('hf-pane-foot260'), "A: the section stands after Step 5 (Size) and before the pane's foot (price / Review button) — →293: the foot's class list gained hf-stickybar293, so the search drops the closing quote");
   assert((home.match(/class="hf-sec260" data-hf-step256=/g) || []).length === 5, "A: the five numbered step sections are untouched (the Moment Pack block is not a numbered step)");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
-  assert((appSrc.match(/\$\$\("#hfMpBuildOptions291 \[data-mp-opt291\]"\)/g) || []).length >= 2, "A: hfMpSync287 paints the build options and wireHf291 wires them (one state, two surfaces)");
+  /* Round 330 repair: one painter + one wiring for every
+     [data-sel330] toggle (hfSelToggle330 / hfMpSync287). */
+  assert(appSrc.includes('$$("[data-sel330]")') && appSrc.includes("function hfSelToggle330") && appSrc.includes("function hfSelWrite330"), "A: the Round 330 selection model paints + wires both surfaces (one state, two surfaces)");
   assert(appSrc.includes("mpAdded: hfState.mpAdded287, mpOption: hfState.mpOption287, mpCardsOnly: hfState.mpCardsOnly287"), "A: the Round 281 gate snapshot carries the Moment Pack pick");
   assert(appSrc.includes("if (keep.mpAdded) { hfState.mpAdded287 = true; hfState.mpOption287 = keep.mpOption || \"pack\";"), "A: the attach restores the Moment Pack pick after the re-seed");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
@@ -136,15 +140,15 @@ try {
       product: V("#hfProduct215"), review: V("#hfReview215"),
       buildFanImgs: document.querySelectorAll("#hfMpBuild291 .hf-mp-grid293 img").length,
       buildFanVisible: V("#hfMpBuild291 .hf-mp-grid293 img"),
-      buildSlab: !!document.querySelector('#hfMpBuildOptCrown291 img[src="/mp-sample-crown.jpg"]'),
+      buildBare: !!document.querySelector('#hfMpBuildOptCrown291 img[src="/mp-sample-crown-bare330.jpg"]'),
       buildSampleLabel: T("#hfMpBuild291 .hf-mp-sample287"),
-      buildPrices: ["#hfMpBuildOptPack291", "#hfMpBuildOptPackCrown291", "#hfMpBuildOptCrown291"].map((s) => T(s)),
-      buildSel: { pack: sel("#hfMpBuildOptPack291"), packcrown: sel("#hfMpBuildOptPackCrown291"), crown: sel("#hfMpBuildOptCrown291") },
-      buildDis: { pack: dis("#hfMpBuildOptPack291"), packcrown: dis("#hfMpBuildOptPackCrown291"), crown: dis("#hfMpBuildOptCrown291") },
+      buildPrices: ["#hfMpBuildOptPack291", "#hfMpBuildOptCrown291"].map((s) => T(s)),
+      buildSel: { hoodie: sel("#hfSelHoodie330"), pack: sel("#hfMpBuildOptPack291"), crown: sel("#hfMpBuildOptCrown291") },
+      buildDis: { pack: dis("#hfMpBuildOptPack291"), crown: dis("#hfMpBuildOptCrown291") },
       buildChip: V("#hfMpBuildAdded291"), buildClaimed: V("#hfMpBuildClaimed291"),
       totals: V("#hfTotals287"), grand: T("#hfTotalGrand287"), ship: T("#hfTotalShip287"),
       packRow: V("#hfTotalPackRow287"), crownRow: V("#hfTotalCrownRow287"), crownPrice: T("#hfTotalCrown287"),
-      revSel: { pack: sel("#hfMpOptPack287"), packcrown: sel("#hfMpOptPackCrown287"), crown: sel("#hfMpOptCrown287") },
+      revSel: { hoodie: sel("#hfSelHoodieReview330"), pack: sel("#hfMpOptPack287"), crown: sel("#hfMpOptCrown287") },
       revClaimed: V("#hfMpClaimed287"),
       browse: typeof hfState !== "undefined" && !!hfState.browse281,
       mpOption: typeof hfState !== "undefined" ? hfState.mpOption287 : "",
@@ -164,56 +168,53 @@ try {
     await page.locator("#hfReviewBack215").click();
     await page.waitForFunction(() => { const p = document.querySelector("#hfProduct215"); return !!p && p.offsetParent !== null; }, null, { timeout: 20000 });
   };
-  const pickAtGate291 = async (id) => {
-    await page.waitForFunction(() => { const m = document.querySelector("#hfChoiceModal"); return !!m && !m.hidden && getComputedStyle(m).display !== "none"; }, null, { timeout: 20000 });
-    await page.locator('button[onclick="hfChoicePosted()"]').click();
-    await page.waitForFunction(() => { const p = document.querySelector("#hfPickerPanel"); return !!p && !p.hidden; }, null, { timeout: 20000 });
-    await page.locator(`.hf-picker-row[onclick="hfPickerPick202(${id})"]`).click();
-    await page.waitForFunction(() => { const r = document.querySelector("#hfReview215"); return !!r && r.offsetParent !== null; }, null, { timeout: 20000 });
-  };
+  /* Round 330 repair: the R281 gate helper is retired — the
+     gate left the order path (item 6), so no scenario picks a
+     play at Review anymore. */
 
   /* C1. entered from play 71 — the section's content + default state. */
   await openStudio291(71);
   const c1 = await snap291();
   assert(c1.product && c1.buildFanImgs === 4 && c1.buildFanVisible, "C1: the build page shows the four Kameron sample designs, visible (→293: in the pack option's 2×2 grid)");
-  assert(c1.buildSlab && c1.buildSampleLabel === "Sample designs", "C1: the Crown slab rides the Crown option and the samples are labeled “Sample designs”");
-  assert(c1.buildPrices[0].includes("$49.99") && c1.buildPrices[1].includes("$99.99") && c1.buildPrices[2].includes("$64.99"), "C1: the three options carry their prices ($49.99 / $99.99 / $64.99)");
-  assert(c1.buildPrices[1].includes("Only one authenticated Crown will ever be issued for this play.") && c1.buildPrices[2].includes("Only one authenticated Crown will ever be issued for this play."), "C1: the authenticated-Crown line stands on both Crown options");
-  assert(!c1.buildSel.pack && !c1.buildSel.packcrown && !c1.buildSel.crown && !c1.mpAdded && !c1.buildChip, "C1: the default is nothing selected — no option lit, no ADDED chip");
-  assert(!c1.buildDis.pack && !c1.buildDis.packcrown && !c1.buildDis.crown && !c1.buildClaimed, "C1: an unclaimed play leaves every option live and the claimed note hidden");
+  assert(c1.buildBare && c1.buildSampleLabel === "Sample designs", "C1: the Crown stands on its bare-card art (Round 330 item 5) and the samples are labeled “Sample designs”");
+  assert(c1.buildPrices[0].includes("$49.99") && c1.buildPrices[1].includes("$50.00"), "C1: the pack carries $49.99 and the Crown reads its $50 with-pack price while the pack is in (Round 330 dynamic label)");
+  assert(c1.buildPrices[1].includes("Only one authenticated Crown will ever be issued for this play."), "C1: the authenticated-Crown line stands on the Crown toggle");
+  assert(c1.buildSel.hoodie && c1.buildSel.pack && c1.buildSel.crown && c1.mpAdded && c1.buildChip, "C1: the Round 330 default — hoodie + pack + Crown all selected on entry, ADDED chip showing");
+  assert(!c1.buildDis.pack && !c1.buildDis.crown && !c1.buildClaimed, "C1: an unclaimed play leaves every option live and the claimed note hidden");
 
-  /* C2. browse mode — no play pick asked; the pick rides the gate into Review. */
+  /* C2. browse mode — the build pick rides straight into
+     Review (Round 330: no gate, no play pick — the session
+     orders against its seed). */
   await page.evaluate(() => window.openHfStudio281());
   await page.waitForFunction(() => hfState.browse281 === true && hfState.frozen && !!hfState.printDataUrl, null, { timeout: 40000 });
   const c2a = await snap291();
   assert(c2a.browse && c2a.buildFanVisible, "C2: browse mode (no play attached) — the build section stands with the samples visible (→293: the grid)");
-  await page.locator("#hfMpBuildOptPackCrown291").click();
+  await page.locator("#hfMpBuildOptCrown291 .hf-mp-opt-main287").click();
+  await page.locator("#hfMpBuildOptCrown291 .hf-mp-opt-main287").click();
   const c2b = await snap291();
-  assert(c2b.buildSel.packcrown && c2b.mpAdded && c2b.mpOption === "packcrown" && c2b.buildChip, "C2: tapping pack + Crown on the build page selects it in the shared state — no play was picked");
+  assert(c2b.buildSel.pack && c2b.buildSel.crown && c2b.mpAdded && c2b.mpOption === "packcrown" && c2b.buildChip, "C2: the build-page toggles hold pack + Crown in the shared state — no play was picked");
   await page.locator('#hfSizes [data-hf-size="YM"]').click();
-  await page.locator("#hfReviewBtn215").click();
-  await pickAtGate291(71);
+  await toReview291();
   const c2c = await snap291();
-  assert(c2c.review && !c2c.browse && c2c.revSel.packcrown && c2c.grand === "$209.99", "C2: after the gate pick the Review carries the build pick in — pack + Crown, total $209.99");
+  assert(c2c.review && c2c.browse && c2c.revSel.pack && c2c.revSel.crown && c2c.grand === "$209.99", "C2: Review opens directly (no choice modal) carrying the build pick in — pack + Crown, total $209.99");
   assert(c2c.packRow && c2c.crownRow && c2c.crownPrice === "$50.00" && c2c.ship === "Free", "C2: the totals show pack + Crown ($50 with-pack) and Free shipping");
 
   /* C3. entered from a play — the pack alone, then un-picked on the build page. */
   await openStudio291(71);
-  await page.locator("#hfMpBuildOptPack291 .hf-mp-opt-head293").click(); /* →293: the head row — the button center is the grid now */
+  await page.locator("#hfMpBuildOptCrown291 .hf-mp-opt-main287").click(); /* Round 330: the Crown toggles out (its center is the zoomable art) — the pack alone remains */
   await page.locator('#hfSizes [data-hf-size="YM"]').click();
   await toReview291();
   const c3a = await snap291();
-  assert(c3a.grand === "$159.99" && c3a.packRow && !c3a.crownRow && c3a.revSel.pack, "C3: a build-page pack pick totals $159.99 on Review, pack line only");
+  assert(c3a.grand === "$159.99" && c3a.packRow && !c3a.crownRow && c3a.revSel.pack, "C3: the pack alone totals $159.99 on Review, pack line only");
   await toBuild291();
   await page.locator("#hfMpBuildOptPack291 .hf-mp-opt-head293").click(); /* →293: the head row — the button center is the grid now */
   const c3b = await snap291();
-  assert(!c3b.mpAdded && !c3b.buildSel.pack && !c3b.buildChip, "C3: tapping the picked option again on the build page leaves the pack out");
+  assert(!c3b.mpAdded && !c3b.buildSel.pack && !c3b.buildChip, "C3: tapping the pack off on the build page leaves the cards out");
   await toReview291();
   const c3c = await snap291();
-  assert(!c3c.totals && c3c.grand === "$110.00" && !c3c.packRow && !c3c.crownRow, "C3: Review is back to the hoodie alone — totals block hidden, $110.00, no card lines (real visibility)");
+  assert(c3c.totals && c3c.grand === "$110.00" && !c3c.packRow && !c3c.crownRow, "C3: Review is back to the hoodie alone — $110.00, no card lines (real visibility; the totals block stands open in the Round 330 card)");
 
   /* C4. a Review-side change shows on the build page (one shared state). */
-  await page.locator("#hfMpAdd287").click();
   await page.locator("#hfMpOptCrown287").click();
   const c4a = await snap291();
   assert(c4a.revSel.crown && c4a.grand === "$174.99", "C4: the Review-side Crown-only pick totals $174.99 (the $64.99 standalone)");
@@ -224,27 +225,26 @@ try {
   /* C5. the claimed play — Crown stood down on the build page, the pack still picks. */
   await openStudio291(claimedId);
   const c5a = await snap291();
-  assert(c5a.buildDis.packcrown && c5a.buildDis.crown && !c5a.buildDis.pack, "C5: for a claimed play both Crown options are disabled on the build page; the pack is not");
+  assert(c5a.buildDis.crown && !c5a.buildDis.pack, "C5: for a claimed play the Crown toggle is disabled on the build page; the pack is not");
   assert(c5a.buildClaimed, "C5: the claimed note shows on the build page");
-  await page.locator("#hfMpBuildOptPack291 .hf-mp-opt-head293").click(); /* →293: the head row — the button center is the grid now */
+  /* Round 330: the pack already stands picked for the claimed
+     play (the default bundle's Crown resolved to it) — no
+     click needed; the size + Review walk stands as it was. */
   await page.locator('#hfSizes [data-hf-size="YM"]').click();
   await toReview291();
   const c5b = await snap291();
   assert(c5b.grand === "$159.99" && c5b.packRow && !c5b.crownRow && c5b.revClaimed, "C5: the pack still orders for a claimed play — Review totals $159.99 with the claimed note, no Crown line");
 
-  /* C6. browse + Crown pre-pick + the gate attaches the CLAIMED play. */
-  await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
-  await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
-  await page.waitForFunction((cid) => typeof ALL_PLAYS !== "undefined" && ALL_PLAYS.some((p) => p.id === cid) && typeof openHfStudio281 === "function", claimedId, { timeout: 20000 });
-  await page.evaluate(() => window.openHfStudio281());
-  await page.waitForFunction(() => hfState.browse281 === true && hfState.frozen && !!hfState.printDataUrl, null, { timeout: 40000 });
-  await page.locator("#hfMpBuildOptPackCrown291").click();
-  await page.locator('#hfSizes [data-hf-size="YM"]').click();
-  await page.locator("#hfReviewBtn215").click();
-  await pickAtGate291(claimedId);
+  /* C6. the claimed play entered fresh — the Round 330 default
+     bundle's Crown resolves to the pack alone at entry (the
+     R291-era gate attach is retired with the gate). */
+  await openStudio291(claimedId);
   const c6 = await snap291();
-  assert(c6.review && c6.grand === "$159.99" && c6.packRow && !c6.crownRow, "C6: the claimed attach resolves the Crown pre-pick to the pack alone — $159.99, no Crown line, no stale Crown in totals");
-  assert(c6.revSel.pack && !c6.revSel.packcrown && c6.revClaimed && c6.mpOption === "pack", "C6: the Review card shows the pack selected with the claimed note; the state itself resolved to the pack");
+  assert(c6.mpOption === "pack" && c6.buildSel.pack && !c6.buildSel.crown && c6.buildDis.crown && c6.buildClaimed, "C6: entering the claimed play resolves the default Crown pick to the pack alone — state, toggles and note agree");
+  await page.locator('#hfSizes [data-hf-size="YM"]').click();
+  await toReview291();
+  const c6b = await snap291();
+  assert(c6b.review && c6b.grand === "$159.99" && c6b.packRow && !c6b.crownRow && c6b.revClaimed && c6b.mpOption === "pack", "C6: Review totals the pack alone at $159.99 with the claimed note — no stale Crown in totals");
 
   console.log(`test-r291: ${ok} ok, ${failed} failed`);
 } catch (e) {
