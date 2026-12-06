@@ -2989,10 +2989,56 @@ $$("[data-panel-btn]").forEach((b) => b.addEventListener("click", () => { showHo
    up, so the landing can never be the video it came from.
    The R246 origin capture is gone with the behavior — no
    code reads an origin anymore. */
+/* Round 330 (2026-12-06, Emil): the studio's Back button is
+   origin-aware. openHypeFrame records where the entry came
+   from BEFORE the panel switch: a play whose detail is open
+   (the Frame / Pack tap inside the detail), else the panel
+   standing active. The homepage doors (openHfStudio281) stamp
+   "home" after entry. A re-entry while the studio is already
+   the active panel (a mid-session play change) keeps the
+   first origin. The feed is never an origin — it closes on
+   the way out, exactly as Round 253 left it; the board stays
+   the fallback when no origin is recorded. */
+function hfCaptureOrigin330() {
+  const activePanel = document.querySelector(".panel[data-panel].active");
+  const activeName = activePanel ? activePanel.dataset.panel : "";
+  if (activeName === "hypeframe" && hfState.origin330) return;
+  const detail = $("#playDetail");
+  if (detail && !detail.hidden && typeof detailPlayId !== "undefined" && detailPlayId != null) { hfState.origin330 = { kind: "play", id: detailPlayId }; return; }
+  if (activeName && activeName !== "hypeframe") hfState.origin330 = { kind: "panel", name: activeName };
+}
 function hfBack246() {
   closeMenu(false);
   if (location.hash.startsWith("#hype-frame")) history.replaceState(history.state, "", "#top");
   if (typeof feed189 !== "undefined" && feed189 && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();
+  /* Round 330: land where the entry came from (see
+     hfCaptureOrigin330) — the play's detail reopens for a
+     play entry, the homepage top for a homepage-door entry,
+     the standing panel otherwise; the board is the fallback
+     (Round 253's landing, kept verbatim below). */
+  const o330 = hfState.origin330;
+  hfState.origin330 = null;
+  if (o330 && o330.kind === "play" && o330.id) {
+    showHome();
+    showPanel("plays");
+    if (typeof window.openPlayDetail === "function") window.openPlayDetail(o330.id);
+    return;
+  }
+  if (o330 && o330.kind === "home") {
+    showHome();
+    showPanel("plays");
+    if (typeof switchView === "function") switchView("all");
+    window.scrollTo(0, 0);
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => window.scrollTo(0, 0));
+    return;
+  }
+  if (o330 && o330.kind === "panel" && o330.name && o330.name !== "plays" && o330.name !== "hypeframe") {
+    showHome();
+    showPanel(o330.name);
+    const p330 = document.getElementById(o330.name);
+    if (p330 && typeof p330.scrollIntoView === "function") p330.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
   showHome();
   showPanel("plays");
   if (typeof switchView === "function") switchView("all");
@@ -4304,7 +4350,7 @@ const HF_PLACEMENT_DEFAULT = { cx: 50, cy: 42, size: 78 };
 // maker, null = not asked yet), and frameCanvas206 — the frozen
 // frame's canvas snapshot (the photo the avatar reverts to; a
 // canvas clone, so reverting never re-seeks the video).
-const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, browse281: false, attach281: false, keep281: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false, mpAdded287: false, mpOption287: "pack", mpCardsOnly287: false, mpCrownGone287: false, mpOpen287: false };
+const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, browse281: false, attach281: false, keep281: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false, mpAdded287: false, mpOption287: "pack", mpCardsOnly287: false, mpCrownGone287: false, mpOpen287: false, selHoodie330: true, origin330: null };
 // Round 256 (Studio v2 Phase 1) state, on the line above:
 // style256 (Step 1: ombre / brush / vintage / varsity; Brush is
 // the fully-wired treatment, the others ride its artwork until
@@ -4393,9 +4439,12 @@ window.openHypeFrame = (id) => {
      The server refuses sample-sourced orders too (defense in
      depth). Samples everywhere else are untouched. */
   if (play.isSample) { if (typeof openHfStudio281 === "function") openHfStudio281(); else if (typeof openHfChoice === "function") openHfChoice(); return; }
-  /* Round 253: no origin is recorded on entry — the studio's
-     Back button goes to the board from every entry point
-     (hfBack246; Round 246's return-to-origin is superseded). */
+  /* Round 330: the entry's origin is recorded for the
+     origin-aware Back (hfCaptureOrigin330 / hfBack246) —
+     Round 253's no-origin rule is superseded for the studio's
+     own Back button; the browser-history behavior below is
+     unchanged. */
+  hfCaptureOrigin330();
   showHome(); closeMenu(false); showPanel("hypeframe");
   /* Round 139: the studio gets its own history entry, pushed
      with its #hype-frame- hash as the URL (the play detail's
@@ -4490,13 +4539,18 @@ function hfScrollStudioTop248() {
    one hoodie, the Review confirmation unticked. */
 function initHfStudio(play) {
   hfState.play = play;
-  // Round 287: the Moment Pack card starts empty for every new
-  // studio session (no option in, hoodie fulfillment).
-  hfState.mpAdded287 = false;
-  hfState.mpOpen287 = false;
-  hfState.mpOption287 = "pack";
+  // Round 330 (Dyanna's default): a fresh studio entry starts
+  // with the full order in — the hoodie AND the pack + Crown
+  // combo ($209.99). Entry resets the selection every time, so
+  // a returning session never inherits a half-finished pick;
+  // in-session edits are never stomped (nothing re-runs this
+  // init mid-session).
+  hfState.mpAdded287 = true;
+  hfState.mpOpen287 = true;
+  hfState.mpOption287 = "packcrown";
   hfState.mpCardsOnly287 = false;
   hfState.mpCrownGone287 = false;
+  hfState.selHoodie330 = true;
   hfState.browse281 = false; // Round 281: a play-seeded entry is never a browse session
   hfState.attach281 = false;
   hfState.keep281 = null;
@@ -7702,7 +7756,11 @@ function hfReviewSync206() {
 const HF_MP_PRICE287 = 49.99, HF_CROWN_PRICE287 = 50, HF_CROWN_STANDALONE287 = 64.99;
 function hfMpActive287() {
   const p = hfState.play;
-  return !!(p && !p.isSample && !hfState.browse281);
+  /* Round 330: a browse session orders against its seed play
+     (the R281 pick-a-play gate is off the order path now — see
+     the Review wiring in wireHf222), so browse no longer
+     excludes the card; a sample still does. */
+  return !!(p && !p.isSample);
 }
 function hfMpPack287() { return hfState.mpOption287 !== "crown"; }
 function hfMpCrownSel287() { return hfState.mpOption287 !== "pack"; }
@@ -7721,11 +7779,58 @@ function hfMpCrownPrice287() { return hfMpPack287() ? HF_CROWN_PRICE287 : HF_CRO
    fulfillment radios asked for after the pick. */
 function hfMpMode292() { return !hfState.mpAdded287 ? "hoodie" : (hfState.mpCardsOnly287 ? "cards" : "both"); }
 function hfMpCardsTotal292() { return (hfMpPack287() ? HF_MP_PRICE287 : 0) + (hfMpCrownSel287() ? hfMpCrownPrice287() : 0); }
-function hfMpSetMode292(mode) {
-  if (mode === "cards") { if (!hfState.mpAdded287) hfState.mpOption287 = "pack"; hfState.mpAdded287 = true; hfState.mpCardsOnly287 = true; }
-  else if (mode === "both") { if (!hfState.mpAdded287) hfState.mpOption287 = "pack"; hfState.mpAdded287 = true; hfState.mpCardsOnly287 = false; }
-  else { hfState.mpAdded287 = false; hfState.mpOption287 = "pack"; hfState.mpCardsOnly287 = false; }
+/* Round 330 (2026-12-06, Emil + Dyanna): the selection model.
+   The Hoodie · Cards · Both selector is gone; the three items
+   are toggles now. The legacy state stays as the storage the
+   whole order path already reads — mpAdded287 / mpOption287
+   (pack | crown | packcrown) for the cards, mpCardsOnly287
+   derived — and ONE new bit, selHoodie330, says whether the
+   hoodie is in the order. hfSelWrite330 is the single writer:
+   it re-derives mpCardsOnly287 (no hoodie + cards in = a
+   cards-only order, the R287/R318 meaning) and repaints.
+   hfSelSet330 sets an explicit combination; hfSelToggle330
+   flips one item. A claimed Crown can never be toggled in —
+   the sync stands the Crown toggles down on a claimed play. */
+function hfHoodieIn330() { return hfState.selHoodie330 !== false; }
+function hfPackIn330() { return !!(hfState.mpAdded287 && hfState.mpOption287 !== "crown"); }
+function hfCrownIn330() { return !!(hfState.mpAdded287 && hfState.mpOption287 !== "pack"); }
+function hfSelMode330() {
+  const h = hfHoodieIn330(), c = !!hfState.mpAdded287;
+  return !h && !c ? "none" : !h ? "cards" : c ? "both" : "hoodie";
+}
+function hfSelWrite330() {
+  hfState.mpCardsOnly287 = !!(!hfHoodieIn330() && hfState.mpAdded287);
   hfMpSync287();
+}
+function hfSelSet330(sel) {
+  if (sel && typeof sel.hoodie === "boolean") hfState.selHoodie330 = sel.hoodie;
+  let pack = hfPackIn330(), crown = hfCrownIn330();
+  if (sel && typeof sel.pack === "boolean") pack = sel.pack;
+  if (sel && typeof sel.crown === "boolean") crown = sel.crown;
+  hfState.mpAdded287 = !!(pack || crown);
+  hfState.mpOption287 = pack && crown ? "packcrown" : pack ? "pack" : crown ? "crown" : "pack";
+  hfSelWrite330();
+}
+function hfSelToggle330(item) {
+  if (item === "hoodie") { hfState.selHoodie330 = !hfHoodieIn330(); hfSelWrite330(); return; }
+  if (item === "pack") { hfSelSet330({ pack: !hfPackIn330() }); return; }
+  if (item === "crown") {
+    const claimed = !!((hfState.play && hfState.play.crownClaimed) || hfState.mpCrownGone287);
+    if (!claimed) hfSelSet330({ crown: !hfCrownIn330() });
+  }
+}
+/* Round 330: hfMpSetMode292 survives as a thin compat shim over
+   the selection writer for any remaining programmatic caller
+   (the R316 doors were re-pointed at hfSelSet330 directly; the
+   selector buttons it used to serve are out of the markup).
+   Legacy semantics preserved: hoodie clears the cards pick,
+   cards/both keep a standing pick or default to the pack. */
+function hfMpSetMode292(mode) {
+  const keepPack = hfState.mpAdded287 ? hfPackIn330() : true;
+  const keepCrown = hfState.mpAdded287 ? hfCrownIn330() : false;
+  if (mode === "cards") hfSelSet330({ hoodie: false, pack: keepPack, crown: keepCrown });
+  else if (mode === "both") hfSelSet330({ hoodie: true, pack: keepPack, crown: keepCrown });
+  else hfSelSet330({ hoodie: true, pack: false, crown: false });
 }
 function hfMpValidate287() {
   // The cards-only send's whole gate: a real play and the
@@ -7739,16 +7844,24 @@ function hfMpSync287() {
   const card = $("#hfMpCard287");
   if (!card) return;
   /* Round 320: the studio header's hoodie price line rides
-     the mode — shown whenever a hoodie is in the flow
-     (hoodie / both modes), hidden in Cards mode so a
-     cards-only session is never quoted a hoodie price at
-     the door. The MP section carries the card prices. */
+     the mode — shown whenever a hoodie is in the flow,
+     hidden in Cards mode so a cards-only session is never
+     quoted a hoodie price at the door. Round 330: the mode
+     is the hoodie toggle itself. */
   const priceLine320 = $("#hfPriceLine320");
-  if (priceLine320) priceLine320.hidden = hfMpMode292() === "cards";
+  if (priceLine320) priceLine320.hidden = !hfHoodieIn330();
   const active = hfMpActive287();
   const added = !!(active && hfState.mpAdded287);
-  const open = !!(active && (hfState.mpOpen287 || hfState.mpAdded287));
-  const cardsOnly = !!(added && hfState.mpCardsOnly287);
+  /* Round 330: the card body stands open whenever a play is
+     attached — the Add / Remove expand is retired with the
+     selector, and the items themselves are the toggles. */
+  const open = !!active;
+  /* Round 330: "cards only" for this card's display is now a
+     pure function of the hoodie toggle — no hoodie in the
+     order. (The stored mpCardsOnly287 keeps its narrower
+     meaning — no hoodie AND cards in — for the order row
+     and the send path; hfSelWrite330 derives it.) */
+  const cardsOnly = !hfHoodieIn330();
   const crownClaimed = !!((hfState.play && hfState.play.crownClaimed) || hfState.mpCrownGone287);
   // A claimed Crown pulls the selection back to the pack alone.
   if (crownClaimed && hfMpCrownSel287()) hfState.mpOption287 = "pack";
@@ -7759,14 +7872,21 @@ function hfMpSync287() {
   // only once an option is actually picked, not when the card
   // is merely expanded.
   const chip = $("#hfMpAddedChip288"); if (chip) chip.hidden = !added;
-  $$("#hfMpOptions287 [data-mp-opt287]").forEach((b) => {
-    const opt = b.dataset.mpOpt287;
-    const sel = added && opt === hfState.mpOption287;
+  /* Round 330: ONE painter for every item toggle on both
+     surfaces (build section + Review card) — the hoodie, the
+     pack, the Crown — reading the raw selection state. A
+     claimed Crown stands its toggles down (the claimed
+     resolution above has already pulled a Crown pick back to
+     the pack). The Crown's price label follows the pack:
+     $50 with it in, $64.99 on its own. */
+  $$("[data-sel330]").forEach((b) => {
+    const item = b.dataset.sel330;
+    const sel = item === "hoodie" ? hfHoodieIn330() : item === "pack" ? hfPackIn330() : hfCrownIn330();
     b.classList.toggle("sel", sel);
     b.setAttribute("aria-checked", sel ? "true" : "false");
-    if (crownClaimed && opt !== "pack") b.setAttribute("disabled", "");
-    else b.removeAttribute("disabled");
+    if (item === "crown") { if (crownClaimed) b.setAttribute("disabled", ""); else b.removeAttribute("disabled"); }
   });
+  $$(".hf-crown-price330").forEach((el) => { el.textContent = hfPackIn330() ? "$50.00" : "$64.99"; });
   const claimedNote = $("#hfMpClaimed287"); if (claimedNote) claimedNote.hidden = !crownClaimed;
   const shipNote = $("#hfMpShipNote287");
   if (shipNote) shipNote.textContent = cardsOnly ? "Ships on its own — no hoodie in this order." : "Ships in the same box as the hoodie.";
@@ -7822,14 +7942,8 @@ function hfMpSync287() {
   // the claimed resolution above has already run, so a Crown
   // pick that met a claimed play arrives here as the pack.
   const bChip291 = $("#hfMpBuildAdded291"); if (bChip291) bChip291.hidden = !hfState.mpAdded287;
-  $$("#hfMpBuildOptions291 [data-mp-opt291]").forEach((b) => {
-    const opt = b.dataset.mpOpt291;
-    const sel = !!hfState.mpAdded287 && opt === hfState.mpOption287;
-    b.classList.toggle("sel", sel);
-    b.setAttribute("aria-checked", sel ? "true" : "false");
-    if (crownClaimed && opt !== "pack") b.setAttribute("disabled", "");
-    else b.removeAttribute("disabled");
-  });
+  /* Round 330: the build toggles paint with the unified
+     [data-sel330] painter above — one selection, two surfaces. */
   const bClaimed291 = $("#hfMpBuildClaimed291"); if (bClaimed291) bClaimed291.hidden = !crownClaimed;
   // Round 292: the mode surfaces paint from the same raw
   // state in the same sync — both Hoodie · Cards · Both
@@ -7851,32 +7965,36 @@ function hfMpSync287() {
   // ($110.00 / the option's price / the combined total),
   // and the Review button reads "Review order" in every
   // mode, superseding the mode-split labels above.
-  const mode292 = hfMpMode292();
-  $$("[data-mp-mode292]").forEach((b) => {
-    const sel = b.dataset.mpMode292 === mode292;
-    b.classList.toggle("sel", sel);
-    b.setAttribute("aria-checked", sel ? "true" : "false");
-  });
+  /* Round 330: the selector painting is retired with the
+     selector. The sticky Subtotal, the ship sentence and the
+     helper note now read the SELECTION (hfSelMode330): the
+     subtotal is the hoodie alone, the cards alone, the two
+     together, or $0.00 when nothing is in. The size step
+     stands down whenever the hoodie is out (the size — and
+     the spelling confirmation with it — belongs to the
+     hoodie alone), and the nothing-selected prompt shows
+     only on the empty selection. */
+  const mode330 = hfSelMode330();
   const subtotal293 = $("#hfPriceTop222");
-  if (subtotal293) subtotal293.textContent = "$" + (mode292 === "hoodie" ? 110 : mode292 === "cards" ? hfMpCardsTotal292() : 110 + hfMpCardsTotal292()).toFixed(2);
+  if (subtotal293) subtotal293.textContent = "$" + (mode330 === "hoodie" ? 110 : mode330 === "cards" ? hfMpCardsTotal292() : mode330 === "both" ? 110 + hfMpCardsTotal292() : 0).toFixed(2);
   const reviewBtn292 = $("#hfReviewBtn215");
   if (reviewBtn292) reviewBtn292.textContent = "Review order ›";
   const bShip292 = $("#hfMpBuildShip292");
-  if (bShip292) bShip292.textContent = mode292 === "cards" ? "Ships on its own — no hoodie in this order." : "Ships in the same box as the hoodie.";
+  if (bShip292) bShip292.textContent = (mode330 === "cards" || mode330 === "none") ? "Ships on its own — no hoodie in this order." : "Ships in the same box as the hoodie.";
   const bNote292 = $("#hfMpBuildNote292");
-  if (bNote292) bNote292.textContent = mode292 === "cards" ? "Cards only — one option is always in; tap another to switch it." : "Optional — tap an option to add it to this hoodie order; tap it again to leave it out.";
+  if (bNote292) bNote292.textContent = mode330 === "none" ? "Nothing is in this order yet — tap an item above to add it." : mode330 === "cards" ? "Cards only — tap an item to add it; tap it again to leave it out." : mode330 === "both" ? "Tap an item to leave it out; tap it again to add it back." : "Tap an item to add it to your order; tap it again to leave it out.";
+  const sizeSec330 = document.querySelector('[data-hf-step256="size"]');
+  if (sizeSec330) sizeSec330.style.display = hfHoodieIn330() ? "" : "none";
+  const none330 = $("#hfSelNone330");
+  if (none330) none330.hidden = mode330 !== "none";
 }
 (function wireHf287() {
   const add = $("#hfMpAdd287");
   if (add) add.addEventListener("click", () => { hfState.mpOpen287 = true; hfMpSync287(); });
   const rem = $("#hfMpRemove287");
   if (rem) rem.addEventListener("click", () => { hfState.mpAdded287 = false; hfState.mpOpen287 = false; hfState.mpOption287 = "pack"; hfState.mpCardsOnly287 = false; hfMpSync287(); });
-  $$("#hfMpOptions287 [data-mp-opt287]").forEach((b) => b.addEventListener("click", () => {
-    if (b.hasAttribute("disabled")) return;
-    hfState.mpOption287 = b.dataset.mpOpt287 || "pack";
-    hfState.mpAdded287 = true;
-    hfMpSync287();
-  }));
+  /* Round 330: the Review card's option radios are retired —
+     its items are toggles now, wired once in wireHf330 below. */
 })();
 /* Round 292: the Hoodie · Cards · Both selectors — one
    control on the build page, one mirrored on the Review
@@ -7903,23 +8021,18 @@ function hfMpSync287() {
    mode on BOTH surfaces — a build tap made while Cards is
    the standing mode switches the option inside cards-only
    instead of clearing it to with-hoodie (see wireHf291). */
-(function wireHf291() {
-  $$("#hfMpBuildOptions291 [data-mp-opt291]").forEach((b) => b.addEventListener("click", () => {
+/* Round 330 (2026-12-06): the item toggles — every
+   [data-sel330] button on both studio surfaces (the build
+   section and the Review card) writes through the one
+   selection writer (hfSelToggle330); hfMpSync287 repaints
+   both surfaces from the one state. This replaces the Round
+   291 build-option wiring and the Round 287 Review-option
+   wiring (radio picks) wholesale. The Round 292 selector
+   wiring above finds no elements now and stands dormant. */
+(function wireHf330() {
+  $$("[data-sel330]").forEach((b) => b.addEventListener("click", () => {
     if (b.hasAttribute("disabled")) return;
-    const opt = b.dataset.mpOpt291 || "pack";
-    // Round 292: in Cards mode a tap SWITCHES the option —
-    // one option is always in, so the picked option cannot
-    // be tapped back out here (leaving the cards out is the
-    // selector's Hoodie position). Every other mode keeps
-    // the Round 291 tap / tap-again-to-leave-it-out rule.
-    if (hfMpMode292() === "cards") {
-      hfState.mpOption287 = opt; hfState.mpAdded287 = true;
-    } else if (hfState.mpAdded287 && hfState.mpOption287 === opt) {
-      hfState.mpAdded287 = false; hfState.mpOption287 = "pack"; hfState.mpCardsOnly287 = false;
-    } else {
-      hfState.mpOption287 = opt; hfState.mpAdded287 = true; hfState.mpCardsOnly287 = false;
-    }
-    hfMpSync287();
+    hfSelToggle330(b.dataset.sel330 || "");
   }));
 })();
 /* Round 293 (2026-12-02, Emil's mock): tap-to-enlarge on
@@ -7967,9 +8080,13 @@ function hfMpZoomClose293() {
   });
 })();
 async function hfSubmitOrder206() {
-  // Round 281 backstop: a browse session never sends against
-  // its seed play — route to the play choice instead.
-  if (hfState.browse281) { if (typeof hfGatePlay281 === "function") hfGatePlay281(); return; }
+  // Round 330: the Round 281 browse backstop is retired with
+  // the gate itself (a browse session orders against its seed
+  // play now). In its place: an empty selection never sends —
+  // the Review screen's toggles can empty the order after
+  // Review was reached, and the send holds with the same
+  // pick-something prompt as the Review button's.
+  if (typeof hfSelMode330 === "function" && hfSelMode330() === "none") { const m0 = $("#hfMsg"); if (m0) m0.textContent = "Pick at least one item first — the hoodie, the Moment Pack, or the Crown Edition."; return; }
   // Round 287: the Moment Pack state rides this send. A
   // cards-only order skips the hoodie-only gates below (the
   // spelling confirmation, hfValidateOrder206's design/size
@@ -8403,20 +8520,20 @@ function openMpStudio316(id) {
       || (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(pid316));
     if (held316 || typeof fetchLinkPlay249 !== "function") {
       openHypeFrame(pid316);
-      if (typeof hfMpSetMode292 === "function") hfMpSetMode292("cards");
+      if (typeof hfSelSet330 === "function") hfSelSet330({ hoodie: false, pack: true, crown: false }); /* Round 330: the pack door lands on the pack alone (its R316/R329 outcome), now expressed in the selection model */
       if (typeof mpLandAtCards320 === "function") mpLandAtCards320();
     } else {
       fetchLinkPlay249(pid316).then((play316) => {
         if (play316) openHypeFrame(pid316);
         else if (typeof openHfStudio281 === "function") openHfStudio281();
-        if (typeof hfMpSetMode292 === "function") hfMpSetMode292("cards");
+        if (typeof hfSelSet330 === "function") hfSelSet330({ hoodie: false, pack: true, crown: false }); /* Round 330: the pack door lands on the pack alone (its R316/R329 outcome), now expressed in the selection model */
         if (typeof mpLandAtCards320 === "function") mpLandAtCards320();
       });
     }
     return;
   }
   if (typeof openHfStudio281 === "function") openHfStudio281();
-  if (typeof hfMpSetMode292 === "function") hfMpSetMode292("cards");
+  if (typeof hfSelSet330 === "function") hfSelSet330({ hoodie: false, pack: true, crown: false }); /* Round 330: the pack door lands on the pack alone (its R316/R329 outcome), now expressed in the selection model */
 }
 /* The Store section's pack door (and the hero carousel's
    "Get the Moment Pack" button): Round 289 sent families to
@@ -8484,17 +8601,32 @@ window.mpStorePick289 = () => { openMpStudio316(); };
     // Round 292: the gate stands down in Cards mode — size is
     // a hoodie concept, and a cards-only order has no hoodie
     // to size (its Review is reached with no size picked).
-    if (!hfState.size && hfMpMode292() !== "cards") {
+    // Round 330: the gate now follows the hoodie toggle — it
+    // applies exactly when the hoodie is in the order.
+    if (!hfState.size && hfHoodieIn330()) {
       const m = $("#hfSizeMsg222");
       if (m) { m.textContent = "Pick a size first — tap one above, then Review."; m.hidden = false; }
       const sz = $("#hfSizes");
       if (sz) sz.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    // Round 281: a browse session (entered from the homepage
-    // with no play chosen) picks its play HERE, at order time —
-    // the design is snapshotted and restored onto the pick.
-    if (hfState.browse281) { hfGatePlay281(); return; }
+    // Round 330 (DEFECT, Emil's walk-through): the Round 281
+    // pick-a-play gate fired HERE on every browse session —
+    // the "Make a Hype Frame" choice box popping up on Review
+    // Order. It is off the review path entirely now: a browse
+    // session is seeded on a real play (hfMpActive287 no
+    // longer excludes it) and reviews and orders against that
+    // play like any attached session. What stands in its
+    // place is the empty-selection hold: with nothing picked
+    // there is nothing to review, so the tap surfaces the
+    // pick-something prompt in the order section instead.
+    if (hfSelMode330() === "none") {
+      const np = $("#hfSelNone330");
+      if (np) { np.hidden = false; np.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      const sec = $("#hfMpBuild291");
+      if (sec && !np) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     hfShowScreen215("review");
   });
   const back215 = $("#hfReviewBack215");
@@ -8715,7 +8847,11 @@ function hfConfirmSync256() {
   if (!cf || typeof cf.checked !== "boolean") return;
   const btn = $("#hfOrderForm button[type=submit]");
   if (!btn) return;
-  const cardsOnly318 = !!(typeof hfMpActive287 === "function" && hfMpActive287() && hfState.mpAdded287 && hfState.mpCardsOnly287);
+  /* Round 330: the exemption follows the hoodie toggle — the
+     confirmation is a hoodie check, so it stands down whenever
+     no hoodie is in the order (cards in or not), not only in
+     the stored cards-only state. */
+  const cardsOnly318 = !!((typeof hfMpActive287 === "function" && hfMpActive287() && hfState.mpAdded287 && hfState.mpCardsOnly287) || (typeof hfHoodieIn330 === "function" && typeof hfMpActive287 === "function" && hfMpActive287() && !hfHoodieIn330()));
   btn.disabled = cardsOnly318 ? false : !cf.checked;
   if (cf.checked) { const m = $("#hfConfirmMsg256"); if (m) m.hidden = true; }
 }
@@ -11189,12 +11325,24 @@ window.hfPickerPick202 = (id) => { const attach281 = typeof hfState !== "undefin
    from the old card. A history restore of the studio hash
    re-enters as a plain play-75 session — play 75 is a real,
    orderable board play (the picker itself offers any board
-   play), so that path stays valid. */
+   play), so that path stays valid.
+   →330 (2026-12-06, DEFECT): the order-time gate is RETIRED
+   from the order path — Emil's walk-through hit the "Make a
+   Hype Frame" choice box on Review Order and the spec removes
+   it there entirely. A browse session now reviews and orders
+   against its seed play (play 75, a real orderable play —
+   hfMpActive287 no longer excludes browse), and neither the
+   Review tap nor the send routes through hfGatePlay281
+   anymore. The gate machinery itself (hfGatePlay281 /
+   hfAttachPlay281 / the choice card) stays for its remaining
+   non-order entries (the studio's Change play), dormant on
+   this path. */
 window.openHfStudio281 = () => {
   const seed = (ALL_PLAYS || []).find((p) => p.id === 75) || ((CONTEST && CONTEST.entries) || []).find((p) => p.id === 75) || (typeof hfPickerEligible202 === "function" ? hfPickerEligible202()[0] : null);
   if (!seed) { if (typeof openHfChoice === "function") openHfChoice(); return; }
   openHypeFrame(seed.id);
   hfState.browse281 = true; // set after entry — initHfStudio resets it false
+  hfState.origin330 = { kind: "home" }; // Round 330: a homepage-door entry — Back returns to the homepage (set after entry, like browse281)
 };
 window.hfGatePlay281 = () => {
   const seedPlay = hfState.play;
@@ -11203,7 +11351,7 @@ window.hfGatePlay281 = () => {
     custom: ($("#hfBackCustom197") ? $("#hfBackCustom197").value : ""),
     colorway: hfState.colorway, size: hfState.size, side: hfState.side,
     captionHide: hfState.captionHide256, qty: hfState.qty256,
-    mpAdded: hfState.mpAdded287, mpOption: hfState.mpOption287, mpCardsOnly: hfState.mpCardsOnly287,
+    mpAdded: hfState.mpAdded287, mpOption: hfState.mpOption287, mpCardsOnly: hfState.mpCardsOnly287, selHoodie: hfState.selHoodie330,
     name: ($("#hfName") ? $("#hfName").value : ""), jersey: ($("#hfJersey") ? $("#hfJersey").value : ""),
     label: ($("#hfLabel218") ? $("#hfLabel218").value : ""),
     seedName: seedPlay ? (seedPlay.athlete_label || seedPlay.player_name || "") : "",
@@ -11239,6 +11387,7 @@ window.hfAttachPlay281 = (id) => {
     // pick that meets a claimed play lands as the pack alone
     // with the claimed note, never a stale Crown in totals.
     if (keep.mpAdded) { hfState.mpAdded287 = true; hfState.mpOption287 = keep.mpOption || "pack"; hfState.mpCardsOnly287 = !!keep.mpCardsOnly; }
+    hfState.selHoodie330 = keep.selHoodie !== false; // Round 330: the hoodie toggle rides the same snapshot
     const nameEl = $("#hfName"); if (nameEl && keep.name !== keep.seedName) nameEl.value = keep.name;
     const jerseyEl = $("#hfJersey"); if (jerseyEl && keep.jersey !== keep.seedJersey) jerseyEl.value = keep.jersey;
     const labelEl = $("#hfLabel218"); if (labelEl && keep.label !== keep.seedLabel) labelEl.value = keep.label;

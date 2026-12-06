@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=329" />
+<link rel="stylesheet" href="styles.css?v=330" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1597,26 +1597,48 @@
       <div class="quick-field step1-329">
         <span class="quick-label" id="catPickLabel317">What are you sharing?</span>
         <div class="kind-cards329" role="group" aria-labelledby="catPickLabel317">
-          <button type="button" class="kind-card329" data-kind-pick327="plays" aria-pressed="true"><span class="kind-card-check329" aria-hidden="true">✓</span><span class="kind-card-name329">Highlight</span><span class="kind-card-desc329">A play, a skill, or a first</span></button>
-          <button type="button" class="kind-card329" data-kind-pick327="life" aria-pressed="false"><span class="kind-card-check329" aria-hidden="true">✓</span><span class="kind-card-name329">Athlete Life</span><span class="kind-card-desc329">Game-day rituals, hobbies, and days off</span></button>
+          <!-- Round 330 (item 9, Emil's full-size mock): the kind
+               cards carry a thumbnail on the left (cropped from
+               Emil's mock itself — the baseball swing for
+               Highlight, its play badge riding the corner as
+               drawn; the bagel photo for Athlete Life), the name
+               + description in the middle, and the radio on the
+               right — an empty circle, or the green filled check
+               when picked. -->
+          <button type="button" class="kind-card329" data-kind-pick327="plays" aria-pressed="true"><img class="kind-card-thumb330" src="/post-kind-highlight.jpg" alt=""><span class="kind-card-text330"><span class="kind-card-name329">Highlight</span><span class="kind-card-desc329">A play, a skill, or a first</span></span><span class="kind-card-check329" aria-hidden="true">✓</span></button>
+          <button type="button" class="kind-card329" data-kind-pick327="life" aria-pressed="false"><img class="kind-card-thumb330" src="/post-kind-life.jpg" alt=""><span class="kind-card-text330"><span class="kind-card-name329">Athlete Life</span><span class="kind-card-desc329">Game-day rituals, hobbies, and days off</span></span><span class="kind-card-check329" aria-hidden="true">✓</span></button>
         </div>
         <input type="hidden" name="category" value="plays">
         <p class="cat-note317" id="catNote317" hidden>Athlete Life posts live on the Athlete Life page and the athlete's profile — they're celebrated there, not voted on or entered in Hype of the Month.</p>
         <div class="life-prompt327" id="lifePromptBlock327" hidden>
-          <p class="life-prompt-kicker327">This week's prompt</p>
+          <p class="life-prompt-kicker327"><svg class="life-prompt-cal330" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></svg>This week's prompt</p>
           <p class="life-prompt-title327" id="lifePromptTitle327"></p>
           <p class="life-prompt-line327" id="lifePromptLine327"></p>
         </div>
       </div>
       <div class="quick-field step1-329">
         <span class="quick-label" id="addMediaLabel329">Add a photo or video</span>
+        <!-- Round 330 (item 9, Emil's phone review of the live
+             R329 step): the two pickers are EQUAL now — large
+             dark cards, same size, an icon + label each. The
+             R329 pairing (btn-lime / btn-ghost) rendered Video
+             as a tiny chip beside a large Photo pill: btn-lime
+             carries no size of its own where btn-ghost does.
+             The ids and the R329 wiring are unchanged. -->
         <div class="create-file-btns329" role="group" aria-labelledby="addMediaLabel329">
-          <button type="button" class="btn btn-lime" id="uploadVideoBtn329">Upload Video</button>
-          <button type="button" class="btn btn-ghost" id="uploadPhotoBtn329" disabled>Upload Photo</button>
+          <button type="button" class="create-media-btn330" id="uploadPhotoBtn329" disabled><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg><span>Upload Photo</span></button>
+          <button type="button" class="create-media-btn330" id="uploadVideoBtn329"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Upload Video</span></button>
         </div>
         <p class="small" id="photoNote329">Photos are Athlete Life posts — Highlights are video-only.</p>
       </div>
-      <div class="dropzone step1-329" id="dropzone" role="button" tabindex="0" aria-label="Add your video or photo — tap to pick a clip from your camera roll, or drop a file here">
+      <!-- Round 330 (item 9): the dropzone leaves step 1 — the
+           two Upload buttons above are step 1's only pickers.
+           The zone itself (the picked file's preview, its
+           "✓ Your clip is in" line, tap-to-change and drag &
+           drop) now renders at the TOP of step 2, where the
+           family reviews what they picked. Every id and
+           handler is unchanged; only its step group moved. -->
+      <div class="dropzone step2-329" id="dropzone" role="button" tabindex="0" aria-label="Add your video or photo — tap to pick a clip from your camera roll, or drop a file here">
         <svg class="dz-icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
         <p class="dz-big">Tap to pick a clip from your camera roll</p>
         <p class="dz-sub">…or drag &amp; drop a video or photo here</p>
@@ -1631,8 +1653,10 @@
       <!-- Round 222 (2026-11-26): the fence shooting tip — one
            line under the dropzone. A phone lens rested against
            the chain-link makes the fence nearly vanish in
-           future clips, no clean-up needed. -->
-      <p class="small dz-fence-tip222 step1-329">📸 Filming through a fence? Rest your phone's lens right against the chain-link — the fence nearly disappears from the shot.</p>
+           future clips, no clean-up needed.
+           →330 (item 9): the tip rides with the dropzone into
+           step 2 — step 1 stays to the pick itself. -->
+      <p class="small dz-fence-tip222 step2-329">📸 Filming through a fence? Rest your phone's lens right against the chain-link — the fence nearly disappears from the shot.</p>
       <button type="button" class="btn btn-lime create-continue329 step1-329" id="createContinue329">Continue</button>
 
       <!-- Round 319 (2026-12-04): the template-cut block — steps
@@ -2393,30 +2417,33 @@
              stays on the Review card), and the pane foot
              below becomes a sticky Subtotal bar. -->
         <section class="hf-sec260 hf-mp-sec291" id="hfMpBuild291">
-          <h4 class="hf-sec-head260"><span class="hf-mp-badge291" aria-hidden="true">🎴</span><span class="hf-sec-name260">Moment Pack — cards of this play</span><span class="hf-mp-added287" id="hfMpBuildAdded291" hidden>ADDED ✓</span></h4>
+          <h4 class="hf-sec-head260"><span class="hf-mp-badge291" aria-hidden="true">🎴</span><span class="hf-sec-name260">Your order</span><span class="hf-mp-added287" id="hfMpBuildAdded291" hidden>ADDED ✓</span></h4>
           <div class="hf-sec-body260">
             <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. <span id="hfMpBuildShip292">Ships in the same box as the hoodie.</span></p>
             <p class="hf-mp-sample287">Sample designs</p>
-            <!-- Round 292 (Emil): the Hoodie · Cards · Both
-                 selector — directly above the options, one
-                 shared mode state with the Review card's
-                 selector (hfMpSetMode292 / hfMpSync287). -->
-            <div class="hf-mp-mode-wrap292">
-              <span class="hf-mp-mode-label292">What are you ordering?</span>
-              <div class="hf-mp-mode292" id="hfMpBuildMode292" role="radiogroup" aria-label="Hoodie, cards, or both">
-                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="hoodie" role="radio" aria-checked="true">Hoodie</button>
-                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="cards" role="radio" aria-checked="false">Cards</button>
-                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="both" role="radio" aria-checked="false">Both</button>
-              </div>
-            </div>
-            <div class="hf-mp-options287" id="hfMpBuildOptions291" role="radiogroup" aria-label="Moment Pack options">
+            <!-- Round 330 (2026-12-06, Emil + Dyanna): the
+                 Hoodie · Cards · Both selector is GONE — Dyanna
+                 found it confusing. In its place the three items
+                 themselves are the toggles: the hoodie, the
+                 pack, the Crown — tap one to add it, tap again
+                 to leave it out (hfSelToggle330 / hfSelWrite330
+                 in app.js; one selection state, painted on both
+                 studio surfaces by hfMpSync287). A fresh entry
+                 starts with the hoodie + the pack + the Crown
+                 in ($209.99, Dyanna's default). -->
+            <div class="hf-mp-options287" id="hfMpBuildOptions291" role="group" aria-label="Your order — tap an item to add or remove it">
+              <button type="button" class="hf-mp-opt287 hf-mp-opt-hoodie330" id="hfSelHoodie330" data-sel330="hoodie" role="checkbox" aria-checked="true">
+                <img class="hf-mp-hoodie-thumb330" src="/hf-hoodie-kameron272.jpg" alt="Hype Frame hoodie — sample">
+                <span class="hf-mp-opt-main287"><b>Hype Frame Hoodie</b><span>This play's design on a hoodie — made to order.</span></span>
+                <span class="hf-mp-opt-price287">$110.00</span>
+              </button>
               <!-- Round 293 (Emil's mock): the pack option
                    carries the 2×2 grid of the four sample
                    designs — each card big enough to tell
                    apart, and tap-to-enlarge (wireHf293; a
                    card tap is looking, never picking — it
                    stops before the option's own click). -->
-              <button type="button" class="hf-mp-opt287 hf-mp-opt-pack293" id="hfMpBuildOptPack291" data-mp-opt291="pack" role="radio" aria-checked="false">
+              <button type="button" class="hf-mp-opt287 hf-mp-opt-pack293" id="hfMpBuildOptPack291" data-mp-opt291="pack" data-sel330="pack" role="checkbox" aria-checked="true">
                 <span class="hf-mp-opt-head293">
                   <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
                   <span class="hf-mp-opt-price287">$49.99</span>
@@ -2429,26 +2456,24 @@
                 </span>
                 <span class="hf-mp-zoomhint293">Tap a card to enlarge</span>
               </button>
-              <!-- Round 293 (Emil's mock): the Crown stands
-                   in its own row — the slab large at the
-                   left (tap it to enlarge, like the grid
-                   cards), the gold 1 OF 1 badge beside the
-                   heading.
-                   →294 (Emil): the slab is sized with the
-                   grid's own formula, so it renders exactly
-                   as wide as one of the four grid cards. -->
-              <button type="button" class="hf-mp-opt287" id="hfMpBuildOptCrown291" data-mp-opt291="crown" role="radio" aria-checked="false">
-                <img class="hf-mp-slab293" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case" data-mp-zoom293="crown">
-                <span class="hf-mp-opt-main287"><b>Crown Edition <span class="hf-mp-badge293">👑 1 OF 1</span></b><span>One authenticated card for this play. Only one authenticated Crown will ever be issued for this play.</span></span>
-                <span class="hf-mp-opt-price287">$64.99</span>
-              </button>
-              <button type="button" class="hf-mp-opt287" id="hfMpBuildOptPackCrown291" data-mp-opt291="packcrown" role="radio" aria-checked="false">
-                <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>All 5 cards — the pack, plus the Crown in its slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
-                <span class="hf-mp-opt-price287">$99.99</span>
+              <!-- Round 330 (Emil): the Crown stands OUT of its
+                   clear slab in the studio — the bare gold card,
+                   centered on its own row against a dark ground
+                   with the soft gold glow + frame (the R329
+                   homepage treatment, styles .hf-mp-crown-
+                   frame330). Tap the card to enlarge (wireHf293;
+                   the zoom still shows the delivered slab shot —
+                   the Crown the family receives does arrive in
+                   its slab). -->
+              <button type="button" class="hf-mp-opt287 hf-mp-opt-crown330" id="hfMpBuildOptCrown291" data-mp-opt291="crown" data-sel330="crown" role="checkbox" aria-checked="true">
+                <span class="hf-mp-crown-frame330"><img class="hf-mp-bare330" src="/mp-sample-crown-bare330.jpg" alt="Crown Edition 1/1 — sample design" data-mp-zoom293="crown"></span>
+                <span class="hf-mp-opt-main287 hf-mp-crown-main330"><b>Crown Edition <span class="hf-mp-badge293">👑 1 OF 1</span></b><span>One authenticated card for this play. Only one authenticated Crown will ever be issued for this play. Delivered in its slab case.</span></span>
+                <span class="hf-mp-opt-price287 hf-crown-price330">$50.00</span>
               </button>
             </div>
+            <p class="hf-sel-none330" id="hfSelNone330" role="alert" hidden>Pick at least one item to review your order — the hoodie, the Moment Pack, or the Crown Edition.</p>
             <p class="hf-mp-claimed287" id="hfMpBuildClaimed291" hidden>The Crown for this play has already been claimed.</p>
-            <p class="hf-mp-note291" id="hfMpBuildNote292">Optional — tap an option to add it to this hoodie order; tap it again to leave it out.</p>
+            <p class="hf-mp-note291" id="hfMpBuildNote292">Tap an item to add it to your order; tap it again to leave it out.</p>
           </div>
         </section>
         <!-- Round 260: the pane's foot — the price line and
@@ -2558,9 +2583,13 @@
         <p class="hf-nohoodie287" id="hfNoHoodie287" hidden>Hoodie — not included in this order</p>
         <div class="hf-mp-card287" id="hfMpCard287">
           <p class="hf-mp-off287" id="hfMpOff287" hidden>🎴 <b>Moment Pack</b> — Pick your play first — every pack is made from one play.</p>
-          <button type="button" class="hf-mp-add287" id="hfMpAdd287">Add the Moment Pack · $49.99</button>
+          <!-- Round 330 (2026-12-06): the Add / Remove expand
+               machinery is retired with the selector — the card
+               body stands open whenever a play is attached, and
+               the three items below are toggles, the same
+               selection state as the build section's. -->
           <div class="hf-mp-body287" id="hfMpBody287" hidden>
-            <div class="hf-mp-head287"><span class="hf-mp-title287">🎴 Moment Pack — this play</span><span class="hf-mp-added287" id="hfMpAddedChip288" hidden>ADDED ✓</span><button type="button" class="hf-mp-remove287" id="hfMpRemove287">Remove</button></div>
+            <div class="hf-mp-head287"><span class="hf-mp-title287">🎴 Your order — this play</span><span class="hf-mp-added287" id="hfMpAddedChip288" hidden>ADDED ✓</span></div>
             <div class="hf-mp-fan287">
               <img src="/mp-sample-original.jpg" alt="The Original — sample design">
               <img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design">
@@ -2576,44 +2605,29 @@
             </figure>
             <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. <span id="hfMpShipNote287">Ships in the same box as the hoodie.</span></p>
             <p class="hf-mp-sample287">Sample designs</p>
-            <!-- The three card options, prices side by side —
-                 the pack, the Crown on its own, or the two
-                 together (Emil's Dec 1 pricing, applied
-                 uniformly; →292: Emil's display order — pack ·
-                 Crown only · pack + Crown). The Crown options
-                 stand down once the play's one Crown is
-                 claimed. -->
-            <div class="hf-mp-options287" id="hfMpOptions287" role="radiogroup" aria-label="Moment Pack options">
-              <button type="button" class="hf-mp-opt287" id="hfMpOptPack287" data-mp-opt287="pack" role="radio" aria-checked="true">
+            <!-- Round 330: the same three toggles as the build
+                 section — hoodie · pack · Crown — one shared
+                 selection state (hfSelToggle330 /
+                 hfSelWrite330), painted by hfMpSync287. The
+                 Crown's price follows the pack: $50 with it,
+                 $64.99 on its own (painted live). -->
+            <div class="hf-mp-options287" id="hfMpOptions287" role="group" aria-label="Your order — tap an item to add or remove it">
+              <button type="button" class="hf-mp-opt287 hf-mp-opt-hoodie330" id="hfSelHoodieReview330" data-sel330="hoodie" role="checkbox" aria-checked="true">
+                <img class="hf-mp-hoodie-thumb330" src="/hf-hoodie-kameron272.jpg" alt="Hype Frame hoodie — sample">
+                <span class="hf-mp-opt-main287"><b>Hype Frame Hoodie</b><span>This play's design on a hoodie — made to order.</span></span>
+                <span class="hf-mp-opt-price287">$110.00</span>
+              </button>
+              <button type="button" class="hf-mp-opt287" id="hfMpOptPack287" data-mp-opt287="pack" data-sel330="pack" role="checkbox" aria-checked="true">
                 <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
                 <span class="hf-mp-opt-price287">$49.99</span>
               </button>
-              <button type="button" class="hf-mp-opt287" id="hfMpOptCrown287" data-mp-opt287="crown" role="radio" aria-checked="false">
+              <button type="button" class="hf-mp-opt287" id="hfMpOptCrown287" data-mp-opt287="crown" data-sel330="crown" role="checkbox" aria-checked="true">
                 <img class="hf-mp-slab287" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
-                <span class="hf-mp-opt-main287"><b>Crown Edition 1/1 only</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
-                <span class="hf-mp-opt-price287">$64.99</span>
-              </button>
-              <button type="button" class="hf-mp-opt287" id="hfMpOptPackCrown287" data-mp-opt287="packcrown" role="radio" aria-checked="false">
-                <span class="hf-mp-opt-main287"><b>Moment Pack + Crown Edition 1/1</b><span>The pack, plus the Crown — gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
-                <span class="hf-mp-opt-price287">$99.99</span>
+                <span class="hf-mp-opt-main287"><b>Crown Edition 1/1</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
+                <span class="hf-mp-opt-price287 hf-crown-price330">$50.00</span>
               </button>
             </div>
             <p class="hf-mp-claimed287" id="hfMpClaimed287" hidden>The Crown for this play has already been claimed.</p>
-            <!-- Round 292 (Emil): the Hoodie · Cards · Both
-                 selector REPLACES the Round 287 fulfillment
-                 radios — one shared mode state with the build
-                 page's selector (hfMpSetMode292 /
-                 hfMpSync287): Hoodie = no cards, Cards =
-                 cards-only, Both = the cards ride with the
-                 hoodie. -->
-            <div class="hf-mp-mode-wrap292">
-              <span class="hf-mp-mode-label292">What are you ordering?</span>
-              <div class="hf-mp-mode292" id="hfMpModeSegReview292" role="radiogroup" aria-label="Hoodie, cards, or both">
-                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="hoodie" role="radio" aria-checked="true">Hoodie</button>
-                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="cards" role="radio" aria-checked="false">Cards</button>
-                <button type="button" class="hf-mp-mode-btn292" data-mp-mode292="both" role="radio" aria-checked="false">Both</button>
-              </div>
-            </div>
           </div>
         </div>
         <!-- Round 287: the totals — painted by hfMpSync287 on
@@ -3744,6 +3758,6 @@
   </div>
 </div>
 
-<script src="app.js?v=329"></script>
+<script src="app.js?v=330"></script>
 </body>
 </html>

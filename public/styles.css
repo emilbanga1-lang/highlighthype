@@ -3225,6 +3225,16 @@ body.hf-studio-open205 .float-submit{display:none}
    carried .view-home and stay. */
 body.hf-studio-open205 .view-home{display:none}
 body.hf-studio-open205 #deck.view-home{display:block}
+/* Round 330 (2026-12-06, DEFECT): the Round 324/326 homepage
+   merch sections are re-asserted display:block at PHONE width
+   by bare ID rules (#homeShop324 / #homeMp326 in the ≤1023px
+   block below) — specificity (1,0,0) outranks the Round 214
+   sweep above (0,2,1), so on a phone the shop card and the
+   Moment Pack block stayed painted above the open studio
+   (Emil's walk-through: "entering the studio must be a clean
+   view"). Re-assert the hide at ID strength for the sections
+   that carry those phone overrides. */
+body.hf-studio-open205 #homeShop324,body.hf-studio-open205 #homeMp326,body.hf-studio-open205 #homePair311{display:none}
 .hf-instant205{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
 .hf-instant205[hidden]{display:none}
 .hf-selected205{margin:8px 0 0;font-size:13.5px;font-weight:800;color:var(--volt)}
@@ -6613,18 +6623,22 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
    groups + the kind cards. The step classes ride the form's
    existing children (no wrappers), so the desktop grid keeps
    its direct-child placement; a hidden step's elements simply
-   leave the flow. */
+   leave the flow.
+   →330 (item 9, Emil's phone review): the kind cards STACK
+   full-width (the 2-up grid rendered cramped), the media
+   buttons become an equal pair of dark cards, and Continue
+   goes full-width — the layout the adopted mock showed. */
 #uploadForm.step2-329 .step1-329{display:none!important}
 #uploadForm:not(.step2-329) .step2-329{display:none!important}
-.kind-cards329{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kind-card329{position:relative;text-align:left;background:var(--card);border:2px solid var(--line2);border-radius:14px;padding:14px 14px 12px;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;width:100%}
+.kind-cards329{display:grid;grid-template-columns:1fr;gap:10px}
+.kind-card329{position:relative;text-align:left;background:var(--card);border:2px solid var(--line2);border-radius:14px;padding:18px;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;width:100%}
 .kind-card329[aria-pressed="true"]{border-color:var(--volt);box-shadow:0 0 0 1px var(--volt)}
 .kind-card-check329{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--volt);color:var(--volt-ink);display:none;align-items:center;justify-content:center;font-size:12px;font-weight:800;line-height:1}
 .kind-card329[aria-pressed="true"] .kind-card-check329{display:flex}
 .kind-card-name329{font-family:"Anton",sans-serif;font-size:17px;letter-spacing:.02em}
 .kind-card-desc329{font-size:12.5px;color:var(--muted);line-height:1.35}
-.create-file-btns329{display:flex;gap:10px;flex-wrap:wrap}
-.create-continue329{margin-top:14px}
+.create-file-btns329{display:flex;gap:10px}
+.create-continue329{margin-top:14px;width:100%;padding:15px 28px;font-size:16.5px}
 .life-prompt-btn327{align-self:flex-start;margin-top:4px}
 .life-prompt-rail327{flex:0 0 calc((100% - 12px)/2.25);scroll-snap-align:start}
 .life-prompt-desk327{flex:0 0 300px}
@@ -6661,3 +6675,54 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
   .home-life327{padding-top:30px;padding-bottom:6px}
   .life-intro-title327{font-size:30px}
 }
+
+/* Round 330 (2026-12-06, Emil + Dyanna): the studio's order
+   items as toggles. The hoodie toggle carries the studio's own
+   hoodie photo as a thumbnail; the build section's Crown stands
+   out of its slab — the bare gold card centered on its own row
+   against a dark ground, framed by the soft gold glow treatment
+   from the R329 homepage pop (radial gold wash + 1.5px gold
+   frame). The nothing-selected prompt reads as a plain inline
+   alert under the items. */
+.hf-mp-hoodie-thumb330{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none;display:block}
+.hf-mp-opt-crown330{flex-direction:column;align-items:center;gap:10px;text-align:center}
+.hf-mp-crown-frame330{display:block;margin:0 auto;background:radial-gradient(ellipse 95% 95% at 50% 42%,rgba(255,216,96,.95) 0%,rgba(240,180,0,.5) 52%,rgba(240,180,0,.12) 78%,rgba(240,180,0,0) 100%);border:1.5px solid rgba(240,180,0,.85);border-radius:12px;padding:6px;width:min(58%,230px)}
+.hf-mp-bare330{display:block;width:100%;border-radius:7px}
+.hf-mp-crown-main330{align-items:center;text-align:center}
+.hf-mp-opt-crown330 .hf-mp-opt-price287{margin-left:0}
+.hf-sel-none330{margin:12px 0 0;font-size:13.5px;font-weight:800;color:#f0c94f}
+.hf-sel-none330[hidden]{display:none}
+
+/* Round 330 (item 9): Create a Post step 1 — the media pickers
+   as an EQUAL pair of large dark cards (icon + label), the
+   photo card grayed while disabled under Highlight. */
+.create-media-btn330{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:9px;min-height:64px;padding:14px 10px;background:var(--card);border:2px solid var(--line2);border-radius:14px;color:inherit;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer}
+.create-media-btn330 svg{flex:none}
+.create-media-btn330:disabled{opacity:.45;cursor:default}
+
+/* Round 330 (item 9, Emil's full-size mock — build step 1 1:1
+   to it): the Create a Post title goes large italic display
+   over a thin rule (step 1 only — step 2 keeps the standing
+   form title); "What are you sharing?" is GOLD italic display,
+   not the form's green caps; the kind cards run thumbnail-left
+   with the radio standing at the right (an empty circle until
+   picked, then the green filled check); the prompt block is
+   the mock's gold-tinted card with the calendar kicker and the
+   title large, white and mixed-case; "Add a photo or video"
+   is a plain white label; the media cards stand tall with the
+   icon over the label (Photo first, as drawn); Continue is
+   the mock's wide green bar. */
+#uploadForm:not(.step2-329) h3#post{font-size:34px;font-style:italic;text-transform:none;letter-spacing:0;border-bottom:1px solid var(--line2);padding-bottom:14px;margin-bottom:16px}
+#uploadForm #catPickLabel317{font-family:"Anton",sans-serif;font-style:italic;text-transform:none;letter-spacing:.01em;font-size:27px;color:var(--gold)}
+#uploadForm #addMediaLabel329{font-family:"Archivo",sans-serif;font-weight:800;text-transform:none;letter-spacing:0;font-size:19px;color:#fff}
+.kind-card329{flex-direction:row;align-items:center;gap:14px;padding:12px 14px}
+.kind-card-thumb330{width:118px;height:88px;object-fit:cover;border-radius:10px;flex:none;display:block}
+.kind-card-text330{display:flex;flex-direction:column;gap:3px;min-width:0}
+.kind-card-name329{font-size:21px}
+.kind-card-check329{position:static;margin-left:auto;flex:none;width:30px;height:30px;border:2px solid rgba(255,255,255,.45);background:transparent;color:transparent;font-size:15px;display:flex}
+.kind-card329[aria-pressed="true"] .kind-card-check329{background:var(--volt);border-color:var(--volt);color:var(--volt-ink)}
+#uploadForm .life-prompt327{background:rgba(240,180,0,.10)}
+#uploadForm .life-prompt-kicker327{display:flex;align-items:center;gap:8px;font-size:13px}
+#uploadForm .life-prompt-title327{text-transform:none;font-size:24px;margin-top:6px}
+.create-media-btn330{flex-direction:column;gap:8px;min-height:118px;padding:16px 10px;font-size:16px}
+.create-continue329{border-radius:20px;padding:18px 28px;font-size:19px}
