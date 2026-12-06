@@ -63,7 +63,7 @@ const css = read("public/styles.css");
 const serverJs = read("server.js");
 
 // ---------- A. statics: pins, hero, section order, stories ----------
-assert(home.includes('src="app.js?v=323"') && home.includes('href="styles.css?v=323"'), "A: asset pins — app.js v226 / styles v219 (Round 230) — →231: app.js now v227 (Round 231); styles keeps v219 (unchanged this round) — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=324"') && home.includes('href="styles.css?v=324"'), "A: asset pins — app.js v226 / styles v219 (Round 230) — →231: app.js now v227 (Round 231); styles keeps v219 (unchanged this round) — →232: app.js now v228 (Round 232); styles now v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the hero block
      this suite asserted (film, Watch Highlights button,
@@ -80,7 +80,7 @@ assert(home.includes('src="app.js?v=323"') && home.includes('href="styles.css?v=
   assert(!appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("homeSyncHeroAnchor230") && !appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("heroBattleLink230") && !appJs.replace(/\/\*[\s\S]*?\*\//g, "").includes("Vote in Today's Battle"), "A: →261 (removed-by-spec, Emil 2026-11-28): app.js carries NO hero battle anchor machinery in its CODE — the creator function and both call sites are removed (historical round comments may still name it) (was: app.js creates the hero battle anchor when a battle is available)");
 }
 {
-  const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homeMore230"', 'id="homeLb230"', 'id="homePair311"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', 'class="trust view-home"', "<footer"];
+  const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homeMore230"', 'id="homeLb230"', 'id="homeShop324"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', 'class="trust view-home"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
   assert(idx.every((i) => i > -1), "A: every B2 section marker is present on the page — →265: the hero/Featured markers are replaced by the intro + Swipe Feed — →275: the trust marker joins the chain again — →311: the merch pair marker joins it");
   assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: home-flow order is intro → Swipe Feed → More Highlights → Leaderboard → merch pair → board → Hype Frame → Today's Battle → trust → footer — →311 (Emil 2026-12-04): More Highlights moves above the Leaderboard and the merch pair joins between the Leaderboard and the board (was: Leaderboard → More Highlights → board) — →255: Emil's reorder (was hero → battle → featured → more in R230) — →263 (Emil 2026-11-29): the battle moved below the Hype Frame card (was: battle → board → Hype Frame → final CTA → trust → footer) — →265 (Emil 2026-11-29): the hero + Featured leave; the intro + feed lead — →275 RESTORED-BY-ASK (Emil 2026-11-29): the trust strip returns between Today's Battle and the footer");
@@ -91,8 +91,8 @@ assert(home.includes('src="app.js?v=323"') && home.includes('href="styles.css?v=
   }
   const battle = home.slice(home.indexOf('id="homeBattle230"'), home.indexOf('id="shop"'));
   assert(battle.includes('id="homeBattleBody230"') && !battle.includes("Which play wins?"), "A: the battle section carries the render host — →255: the eyebrow + question ride the OPENED render (homeBattleHead255), not the static markup; the section's first paint is the VS teaser");
-  const lbSec = home.slice(home.indexOf('id="homeLb230"'), home.indexOf('id="homePair311"'));
-  assert(lbSec.includes("Hype of the Month") && lbSec.includes('id="homeLbRows230"') && lbSec.includes('id="homeLbTabMonth230"') && lbSec.includes('id="homeLbTabFame230"'), "A: the leaderboard has its OWN section (→255) carrying the heading, its two tabs and the rows host — →311: the heading is the card's 'Hype of the Month' and the section now runs to the merch pair");
+  const lbSec = home.slice(home.indexOf('id="homeLb230"'), home.indexOf('id="homeShop324"'));
+  assert(lbSec.includes("Hype of the Month") && lbSec.includes('id="homeLbRows230"') && lbSec.includes("vote-purpose320") && !lbSec.includes('id="homeLbTabMonth230"') && !lbSec.includes('id="homeLbTabFame230"'), "A: the leaderboard has its OWN section (→255) carrying the heading and the rows host — →311: the heading is the card's 'Hype of the Month' and the section runs to the merch block — →324: the card's two tabs are RETIRED; the vote-purpose line stands in their place above the rows host, and the section now runs to the compact shop section");
   const more = home.slice(home.indexOf('id="homeMore230"'), home.indexOf('id="homeLb230"'));
   assert(more.includes("More Plays") && more.includes('id="homeMoreGrid230"') && !more.includes('id="homeLbRows230"'), "A: the More section carries the tiles grid only — →255: the leaderboard no longer lives inside it — →311: it reads 'More Plays' and now stands ABOVE the leaderboard section");
   const homeFlow = home.slice(home.indexOf('id="homeIntro265"'), home.indexOf('id="plays"'));
@@ -131,7 +131,8 @@ function mkEl(id) {
 }
 const REG = new Map();
 const ctasEl = mkEl(""); ctasEl.className = "hero-ctas";
-for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230", "homeFeed265", "homeFeedTrack265", "homeFeedDots265", "homeFeedHint265", "homePrizeBanner261"])
+/* →324: homeLbTabMonth230 / homeLbTabFame230 leave the stub registry — the homepage card's tabs are retired (the Leaderboard view keeps its own sub-tabs). */
+for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeFeed265", "homeFeedTrack265", "homeFeedDots265", "homeFeedHint265", "homePrizeBanner261"])
   REG.set(id, mkEl(id));
 REG.get("homeBattle230").hidden = true; REG.get("homeFeat230").hidden = true; REG.get("homeMore230").hidden = true; REG.get("homeFeed265").hidden = true;
 const documentStub = {
@@ -262,12 +263,16 @@ try {
   const sample = play(500, "Demo Kid", "athS", { voteCount: 999, isSample: true });
   sb.ALL_PLAYS = [P75, P71, P50, P51, P77, P76, P66, P78, sample,
     play(201, "Extra One", "athE1", { voteCount: 9 }), play(202, "Extra Two", "athE2", { voteCount: 8 }), play(203, "Extra Three", "athE3", { voteCount: 7 }), play(204, "Extra Four", "athE4", { voteCount: 6 })];
-  $id("homeLbTabFame230").listeners.click();
-  const fame = $id("homeLbRows230").innerHTML;
-  assert(!fame.includes('data-tile-id="500"'), "C: the Hall of Fame tab excludes samples (renderFame's rule)");
-  assert((fame.match(/data-tile-id=/g) || []).length === 10, "C: the Hall of Fame tab caps at the top 10, like renderFame — →240: the tab inherits the section's expanded state from the landing above (a cold tab click renders the top 3 + link; test-r240 D drives both states)");
+  /* →324: there is no fame tab to click — the fame block
+     renders in the same card under the race, inheriting the
+     section's expanded state from the landing above. */
+  vm.runInContext("renderHomeLb230()", sb);
+  const fameHost = $id("homeLbRows230").innerHTML;
+  const fame = fameHost.slice(fameHost.indexOf("hlb324-fame"));
+  assert(!fame.includes('data-tile-id="500"'), "C: the Hall of Fame block excludes samples (renderFame's rule)");
+  assert((fame.match(/data-tile-id=/g) || []).length === 10, "C: the Hall of Fame block caps at the top 10, like renderFame — →240: the block inherits the section's expanded state from the landing above (a cold render shows the top 3 + link; test-r240 D drives both states)");
   assert(fame.indexOf('data-tile-id="75"') > -1 && fame.indexOf('data-tile-id="75"') < fame.indexOf('data-tile-id="201"'), "C: the Fame ranking sorts by all-time votes (14-vote leader ahead of the 9-vote play)");
-  assert($id("homeLbTabFame230").attrs["aria-pressed"] === "true" && $id("homeLbTabMonth230").attrs["aria-pressed"] === "false", "C: the tabs track the active list");
+  assert(fame.includes("hlb324-fame-head") && fame.includes("Hall of Fame"), "C: →324 — the block carries its own Hall of Fame heading (the tabs' aria-pressed tracking is retired with the tabs)");
 
   // C9: Skip rides the Battles view's own another-battle path.
   vm.runInContext("homeBattleSkip230()", sb);

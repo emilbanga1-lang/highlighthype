@@ -101,7 +101,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('href="styles.css?v=323"') && home.includes('src="app.js?v=323"'), "A: asset pins — app.js v228 / styles v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('href="styles.css?v=324"') && home.includes('src="app.js?v=324"'), "A: asset pins — app.js v228 / styles v220 (Round 232) — →233: app.js now v229 (Round 233); styles now v221 (Round 233) — →234: app.js now v230 (Round 234); styles keeps v221 (unchanged this round) — →235: app.js now v231 (Round 235); styles now v222 (Round 235) — →236: app.js now v232 (Round 236); styles now v223 (Round 236) — →237: app.js now v233 (Round 237); styles now v224 (Round 237) — →238: app.js now v234 (Round 238); styles now v225 (Round 238) — →239: app.js now v235 (Round 239); styles keeps v225 (unchanged this round) — →240: app.js now v236 (Round 240); styles now v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 
 // ---- B. statics ----
 // B1 (item 5): the board's Month view shed + what stays.
@@ -135,7 +135,7 @@ assert(featRender.includes("homeLbOpenPlay243(${h.id})") && featRender.includes(
 const tileFn = appJs.slice(appJs.indexOf("function homeMoreTile230"), appJs.indexOf("function homeLbMoreHtml240"));
 assert(tileFn.includes("homeOpenPlay232(${h.id})") && !tileFn.includes("openPlayDetail"), "B3: More Highlights tiles tap into the feed — →243: the slice now ends at homeLbMoreHtml240 (the Round 243 block sits between the tile and renderHomeLb230 and legitimately names openPlayDetail as the leaderboard opener's fallback; the tile's own code is unchanged)");
 const lbRender = appJs.slice(appJs.indexOf("function renderHomeLb230"), appJs.indexOf("function renderHomeMore230"));
-assert((lbRender.match(/\{ home232: true \}/g) || []).length === 2, "B3: BOTH homepage leaderboard tabs render their rows with opts.home232");
+assert((lbRender.match(/\{ home232: true,/g) || []).length === 2, "B3: BOTH homepage card lists (the race and the fame block) render their rows with opts.home232 — →324: the two tab renders became the race + fame lists, each still passing home232");
 const rowFn = appJs.slice(appJs.indexOf("function fameRowHtml134"), appJs.indexOf("function renderFame"));
 assert(rowFn.includes("opts.home232") && rowFn.includes("homeLbOpenPlay243(${h.id})"), "B3: fameRowHtml134 routes opts.home232 rows to the feed opener (board rows keep feed189 / goToPlayCard) — →243: the homepage rows call homeLbOpenPlay243, which supplies the leaderboard's OWN ordered ids explicitly; homeOpenPlay232's feedHeroIds223 DOM read could not see the leaderboard's list (the R243 defect)");
 // B4 (items 3+5): crown hardening + the one-line eyebrow.
@@ -166,7 +166,8 @@ function mkEl(id) {
 }
 const REG = new Map();
 const ctasEl = mkEl(""); ctasEl.className = "hero-ctas";
-for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230", "homeFeed265", "homeFeedTrack265", "homeFeedDots265", "homeFeedHint265", "homePrizeBanner261"])
+/* →324: homeLbTabMonth230 / homeLbTabFame230 leave the id lists — the homepage card's tabs are retired (the Leaderboard view keeps its own sub-tabs). */
+for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeFeed265", "homeFeedTrack265", "homeFeedDots265", "homeFeedHint265", "homePrizeBanner261"])
   REG.set(id, mkEl(id));
 const documentStub = {
   getElementById: (id) => REG.get(id) || null,
@@ -261,10 +262,10 @@ run("renderHomeMore230()");
 const grid = $id("homeMoreGrid230").innerHTML;
 assert(grid.includes("homeOpenPlay232(50)") && grid.includes("homeOpenPlay232(77)") && !grid.includes("openPlayDetail("), "C5: More Highlights tiles tap into the feed");
 const lbMonth = $id("homeLbRows230").innerHTML;
-assert(lbMonth.includes("homeLbOpenPlay243(75)") && !lbMonth.includes("goToPlayCard(75)") && !lbMonth.includes("openPlay189(75"), "C5: This Month rows route to the feed opener (not goToPlayCard, not the board-host openPlay189) — →243: the opener is homeLbOpenPlay243 (explicit leaderboard ids), not homeOpenPlay232");
+assert(lbMonth.includes("homeLbOpenPlay243(75,") && !lbMonth.includes("goToPlayCard(75)") && !lbMonth.includes("openPlay189(75"), "C5: race rows route to the feed opener (not goToPlayCard, not the board-host openPlay189) — →243: the opener is homeLbOpenPlay243 (explicit leaderboard ids), not homeOpenPlay232 — →324: the call carries its list (homeLbOpenPlay243(75,'month'))");
 run('homeLbTab230 = "fame"; renderHomeLb230()');
 const lbFame = $id("homeLbRows230").innerHTML;
-assert(lbFame.includes("homeLbOpenPlay243(75)") && !lbFame.includes("goToPlayCard(75)"), "C5: Hall of Fame rows route to the feed opener too — →243: homeLbOpenPlay243, as on the Month tab");
+assert(lbFame.includes("homeLbOpenPlay243(75,") && !lbFame.includes("goToPlayCard(75)"), "C5: Hall of Fame rows route to the feed opener too — →243: homeLbOpenPlay243, as on the race — →324: both lists render in the one card; the fame block's rows carry homeLbOpenPlay243(75,'fame')");
 // C6 (item 4): the opener itself — feed first, right start, detail fallback.
 run("homeOpenPlay232(71)");
 assert(feedCalls.length === 1 && JSON.stringify(feedCalls[0][0]) === JSON.stringify([75, 71, 50, 77, 78, 51]) && feedCalls[0][1] === 71 && feedCalls[0][2] === null && detailCalls.length === 0, "C6: homeOpenPlay232 opens the feed in board order STARTING at the tapped play, battle = null");
@@ -276,7 +277,7 @@ assert(feedCalls.length === 1 && JSON.stringify(detailCalls) === JSON.stringify(
 // C7 (item 5): the homepage leaderboard landing.
 REG.get("homeMore230").hidden = false;
 run('homeLbLanding232("fame")');
-assert(run("homeLbTab230") === "fame" && $id("homeLbRows230").innerHTML.includes("homeLbOpenPlay243(75)"), "C7: homeLbLanding232('fame') paints the Hall of Fame tab — →243: its rows carry the homeLbOpenPlay243 tap");
+assert(run("homeLbTab230") === "fame" && $id("homeLbRows230").innerHTML.includes("homeLbOpenPlay243(75,"), "C7: homeLbLanding232('fame') still records the landing — →243: its rows carry the homeLbOpenPlay243 tap — →324: the card no longer switches lists; the landing is a record the fame block's rows already satisfy (they render with the 'fame' list tag)");
 await wait(150);
 assert(REG.get("homeMore230").scrolls >= 1, "C7: the landing scrolls the More Highlights section into view");
 
