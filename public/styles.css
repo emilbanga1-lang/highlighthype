@@ -6057,14 +6057,20 @@ body.page-battles304 #deck.view-home{display:block}
    hides both under desk-home302 as before, and the
    feed's ≥1024 forms are untouched). The merch pair is
    mobile-only at every width.
+   →324 (2026-12-05): the merch pair is replaced by the
+   compact Hype Frame section (#homeShop324) in the same
+   slot — same mobile-only gating, same hidden start.
    ================================================================ */
 #homePair311{display:none}
+#homeShop324{display:none}
 .hm311-badge{display:none}
 @media (max-width:1023px){
   #homeFeed265{display:none}
   #merchTeaser125{display:none}
   #homePair311{display:block}
   #homePair311[hidden]{display:none}
+  #homeShop324{display:block}
+  #homeShop324[hidden]{display:none}
 
   /* The permanent hero: the wide crop frame (the R310
      banner crop, deepened — the media box is 125% of the
@@ -6412,6 +6418,12 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
    the stakes line and the caption leave free. 44px tall,
    speaker icon + "Sound" label (the feed rail's icon+label
    language), dark glass backing so it reads over any frame.
+   →324: the toggle is a compact 44px ICON-ONLY circle now
+   (the labeled pill overlapped the stakes line on Emil's
+   phone), and the phone stakes line's max-width widens to
+   match — it runs to 64px from the frame's right edge, so
+   caption and icon can never overlap (the caption may
+   still wrap to two lines; accepted).
    The stakes line is the hero play's own line (the server's
    hero_stakes), bottom-left on the phone frame and stacked
    above the caption at the desktop slide's bottom-right,
@@ -6421,10 +6433,41 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
    superseding Round 314's no-overlay rule for itself only;
    the copy and gold link below the phone frame are
    untouched. */
-.hero-snd323{position:absolute;right:10px;bottom:10px;z-index:6;display:inline-flex;align-items:center;gap:6px;min-width:44px;height:44px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:rgba(10,10,12,.55);color:#fff;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.02em;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.hero-snd323{position:absolute;right:10px;bottom:10px;z-index:6;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.38);background:rgba(10,10,12,.55);color:#fff;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.02em;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .hero-snd323:hover{background:rgba(10,10,12,.8)}
 .hero-snd323.on{border-color:#f5c518;color:#f5c518}
-.hero-snd323 .hero-snd-ic{width:20px;height:20px;flex:none}
-.hero-stakes323{position:absolute;left:10px;bottom:10px;z-index:5;margin:0;max-width:calc(100% - 118px);padding:6px 9px;border-radius:8px;background:rgba(10,10,12,.48);color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;line-height:1.35;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.65);pointer-events:none}
+.hero-snd323 .hero-snd-ic{width:22px;height:22px;flex:none}
+.hero-stakes323{position:absolute;left:10px;bottom:10px;z-index:5;margin:0;max-width:calc(100% - 64px);padding:6px 9px;border-radius:8px;background:rgba(10,10,12,.48);color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;line-height:1.35;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.65);pointer-events:none}
 #hd302Hero .hero-snd323{top:58px;right:14px;bottom:auto}
 #hd302Hero .hero-stakes323{left:auto;right:16px;bottom:42px;max-width:38%;text-align:right}
+
+/* ================= Round 324 (2026-12-05): homepage race preview + compact Hype Frame =================
+   Emil's confirmed mapping, four items. (1) The hero sound
+   toggle is icon-only (its rules live in the Round 323 block
+   above). (2) The homepage Hype of the Month card — phone
+   and desktop — is a live race preview: the Hall of Fame
+   block under the race carries its own heading (below), and
+   the card's Vote button is the month's-winner door. (3) The
+   More Plays sport mix is app.js only. (4) The compact Hype
+   Frame section (#homeShop324) replaces the merch pair in
+   the same slot, phone-only like the pair (its display
+   gating rides the Round 311 block); the desktop desk-home
+   card (hd302-hf) stays the desktop merch block and gains
+   the established price line. */
+.hlb324-fame{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.hlb324-fame-head{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:19px;color:var(--gold);margin:0 0 4px}
+.hd302-fame-head324{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:17px;color:var(--gold);margin:14px 0 2px}
+.hd302-vote324{display:block;margin:14px auto 2px;background:var(--gold);color:#171200;border:0;border-radius:999px;padding:11px 26px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
+.hd302-vote324:hover{filter:brightness(1.07)}
+.hd302-namecell{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.hd302-rowtitle324{color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hd302-hf-price324{font-size:13.5px;font-weight:700;color:var(--muted);margin:0 0 14px}
+#homeShop324{padding:28px 0 6px}
+.hs324-card{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:18px;background:#101013;padding:14px}
+.hs324-img{width:104px;height:128px;object-fit:cover;object-position:50% 50%;border-radius:12px;flex:none;display:block}
+.hs324-body{min-width:0}
+.hs324-kicker{font-family:"Anton",sans-serif;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 5px}
+.hs324-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:21px;line-height:1.12;margin:0 0 6px;color:#fff}
+.hs324-title .gold{color:var(--gold)}
+.hs324-line{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 11px}
+.hs324-btn{background:var(--gold);color:#171200;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}

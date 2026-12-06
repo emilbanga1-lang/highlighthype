@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=323" />
+<link rel="stylesheet" href="styles.css?v=324" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -774,7 +774,8 @@
           <img class="hd302-hf-card" src="/mp-sample-crown.jpg" alt="Kameron Crown Edition card — 1 of 1" loading="lazy" decoding="async">
           <div class="hd302-hf-side">
             <p class="hd302-hf-text">Turn your play into custom cards or a hoodie.</p>
-            <button type="button" class="hd302-hf-btn" onclick="openHfStudio281()">Explore Hype Frame <span aria-hidden="true">→</span></button>
+            <p class="hd302-hf-price324">Hype Frame hoodie — $110 · Made to order</p>
+            <button type="button" class="hd302-hf-btn" onclick="openHfStudio281()">Shop Hype Frame <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </div>
@@ -948,22 +949,29 @@
          the rows host and every door keep their Round 230
          ids and behavior; the Vote button rides the Watch
          board's own door (homeMoreAll252), where every
-         play carries its vote button. -->
+         play carries its vote button.
+         →324 (2026-12-05, Emil's confirmed mapping): the
+         card is a LIVE RACE PREVIEW. The This Month | Hall
+         of Fame tabs are GONE from the card — the rows host
+         now renders the current month's race first and the
+         Hall of Fame below it, both always present
+         (renderHomeLb230's Round 324 structure), so the
+         month line under the title always names the month.
+         The vote-purpose line moves up, directly under the
+         head, and the Vote button is "Vote for This
+         Month's Winner" on the Leaderboard view's own door
+         (homeLbVote324). The standalone Leaderboard view
+         keeps its tabs — this card is not that surface. -->
     <div class="hlb311-card">
       <div class="hlb230-head hlb311-head">
         <div class="hlb311-titles">
           <h3 class="hlb230-title hlb311-title"><span class="hlb311-trophy" aria-hidden="true">🏆</span> Hype of the Month</h3>
           <p class="hlb311-month" id="homeLbMonth311"></p>
         </div>
-        <div class="hlb230-tabs" role="group" aria-label="Leaderboard — this month or the Hall of Fame">
-          <button type="button" id="homeLbTabMonth230" aria-pressed="true">This Month</button>
-          <span aria-hidden="true">·</span>
-          <button type="button" id="homeLbTabFame230" aria-pressed="false">Hall of Fame</button>
-        </div>
       </div>
-      <div id="homeLbRows230"></div>
       <p class="vote-purpose320">Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.</p>
-      <button type="button" class="hlb311-vote" id="homeLbVote311" onclick="homeMoreAll252(event)">Vote for Your Favorite</button>
+      <div id="homeLbRows230"></div>
+      <button type="button" class="hlb311-vote" id="homeLbVote311" onclick="homeLbVote324()">Vote for This Month's Winner</button>
       <p class="hlb311-enter">Have a play of your own? <button type="button" class="hlb311-enter-btn" onclick="goSubmit()">Post your play to enter →</button></p>
     </div>
   </div>
@@ -982,30 +990,28 @@
      stands the Round 125 merch teaser down there — the
      pair is its replacement in the phone flow. It starts
      hidden like every home section; renderHome230 lifts
-     the flag in its pass. -->
-<section class="home-pair311 view-home" id="homePair311" hidden>
+     the flag in its pass.
+     →324 (2026-12-05, Emil's confirmed mapping): the pair
+     is REPLACED by ONE compact Hype Frame section in the
+     same spot — directly below the monthly race: one real
+     play (Kameron's walk-off) shown as the product (the
+     studio's hoodie sample), the established price line,
+     and a "Shop Hype Frame" button on the standing studio
+     door (openHfStudio281). The homepage now carries
+     exactly ONE merch block in the phone flow. On desktop
+     the desk homepage's own Hype Frame card (hd302-hf)
+     is the merch block — it wears the same button label
+     from this round — and this section stands down there
+     like the pair did. -->
+<section class="home-shop324 view-home" id="homeShop324" hidden>
   <div class="wrap">
-    <h2 class="hp311-headline">His walk-off. His hoodie. <span class="gold">His 1-of-1.</span></h2>
-    <div class="hp311-grid">
-      <div class="hp311-col">
-        <p class="hp311-kicker318">Hoodie</p>
-        <div class="hp311-card">
-          <img class="hp311-hoodie" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie — his walk-off, illustrated on the back" loading="lazy" decoding="async">
-          <button type="button" class="hp311-btn" onclick="openHfStudio281()">Explore Hype Frame</button>
-        </div>
-      </div>
-      <div class="hp311-col">
-        <p class="hp311-kicker318">1 of 1</p>
-        <div class="hp311-card hp311-packcard">
-          <div class="hp311-pack" aria-hidden="true">
-            <img class="pk-l1" src="/mp-sample-original.jpg" alt="" loading="lazy" decoding="async">
-            <img class="pk-l2" src="/mp-sample-chrome.jpg" alt="" loading="lazy" decoding="async">
-            <img class="pk-r1" src="/mp-sample-aftershock.jpg" alt="" loading="lazy" decoding="async">
-            <img class="pk-r2" src="/mp-sample-golden.jpg" alt="" loading="lazy" decoding="async">
-            <img class="pk-crown" src="/mp-sample-crown-black.jpg" alt="" loading="lazy" decoding="async">
-          </div>
-          <button type="button" class="hp311-btn" onclick="mpStorePick289()">Get the Moment Pack</button>
-        </div>
+    <div class="hs324-card">
+      <img class="hs324-img" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie — his walk-off, illustrated on the back" loading="lazy" decoding="async">
+      <div class="hs324-body">
+        <p class="hs324-kicker">Hype Frame</p>
+        <h2 class="hs324-title">His walk-off. <span class="gold">His hoodie.</span></h2>
+        <p class="hs324-line">Hype Frame hoodie — $110 · Made to order</p>
+        <button type="button" class="hs324-btn" onclick="openHfStudio281()">Shop Hype Frame</button>
       </div>
     </div>
   </div>
@@ -3526,6 +3532,6 @@
   </div>
 </div>
 
-<script src="app.js?v=323"></script>
+<script src="app.js?v=324"></script>
 </body>
 </html>

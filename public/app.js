@@ -286,13 +286,16 @@ function applyDefaultView() {
      explicit landings (homeLbLanding232 — ?view=fame, the
      feed's doors) run after this and still win. Guarded like
      every cross-round state write in this file: a slice
-     without the R230 tab state keeps the month default. */
-  try {
-    const entries296 = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
-    const plays296 = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
-    const champion296 = plays296.some((h) => h && !h.isSample && Array.isArray(h.crowns) && h.crowns.some((c) => c && c.kind === "monthly"));
-    if (entries296.length < 3 && champion296) homeLbTab230 = "fame";
-  } catch (e) { /* the R230 leaderboard state is not initialized in this context — the This Month default stands */ }
+     without the R230 tab state keeps the month default.
+     →324 (2026-12-05, Emil's confirmed mapping): the flip
+     is RETIRED. The homepage card no longer has tabs to
+     flip — it always presents the current month's race
+     first, however thin, with the Hall of Fame below it
+     (renderHomeLb230's Round 324 structure), so a thin
+     month can no longer read as a dead site OR hide the
+     race. homeLbTab230 itself stays: explicit landings
+     still record their tab, and homeLbIds243's default
+     list still reads it. Nothing here sets it anymore. */
   if (bootHashTarget) return;
   switchView((CONTEST.entries || []).length ? "month" : "all");
 }
@@ -1749,7 +1752,7 @@ function fameRowHtml134(h, i, opts = {}) {
      OWN ordered ids explicitly (see the Round 243 block);
      homeOpenPlay232's feedHeroIds223 DOM read could not see
      the leaderboard's list at all. */
-  const tap134 = opts && opts.home232 ? `homeLbOpenPlay243(${h.id})` : opts && opts.feed189 ? `openPlay189(${h.id}, this)` : `goToPlayCard(${h.id})`;
+  const tap134 = opts && opts.home232 ? `homeLbOpenPlay243(${h.id}${opts.lbTab324 ? `,'${opts.lbTab324}'` : ""})` : opts && opts.feed189 ? `openPlay189(${h.id}, this)` : `goToPlayCard(${h.id})`;
   /* Round 220: the votes pill — a real toggleVote button for
      real plays (see the block above), the R219 display span
      for samples. */
@@ -16323,12 +16326,10 @@ function homeLbLess243() {
 /* The tail control under the rows: expanded with more than
    3 entries → "Show less"; short with rows still hidden →
    "View full leaderboard"; otherwise nothing (a board of
-   ≤3, or an empty one, shows neither — as in Round 240). */
-function homeLbTailHtml243(total, shown) {
-  let expanded = false; try { expanded = !!homeLbFull240; } catch (e) { /* the R240 state is not initialized in this slice — the short tail stands */ }
-  if (expanded) return total > 3 ? homeLbLessHtml243() : "";
-  return homeLbMoreHtml240(total > shown);
-}
+   ≤3, or an empty one, shows neither — as in Round 240).
+   →324: homeLbTailHtml243 is RETIRED with the tabbed card —
+   the card renders two lists now, and homeLbTailHtml324
+   (above renderHomeLb230) decides the tail across both. */
 /* The Hall of Fame ranking, computed exactly as renderFame
    and the pre-243 renderHomeLb230 compute it (samples never
    take a Fame slot) — ONE computation now feeds both the
@@ -16353,11 +16354,16 @@ function homeLbIds243(tab) {
    detail remains the fallback when the feed cannot open
    (kill switch, a stale row whose play left the list) —
    openPlay189's contract, with an explicit list. */
-window.homeLbOpenPlay243 = (id) => {
+window.homeLbOpenPlay243 = (id, tab324) => {
   const nid = Number(id);
   try {
     if (typeof feedEnabled189 === "function" && feedEnabled189() && typeof window.openFeed189 === "function") {
-      const ids = homeLbIds243();
+      /* Round 324: the homepage card renders BOTH lists at
+         once now (the race and, below it, the Hall of Fame),
+         so a row names its own list (opts.lbTab324 on the
+         row builder) instead of riding the retired tab
+         state; callers without a tab keep the R243 default. */
+      const ids = homeLbIds243(tab324 || undefined);
       if (ids && ids.indexOf(nid) > -1 && window.openFeed189(ids, nid, null)) return;
     }
   } catch (e) { /* the detail below is the fallback, exactly as in openPlay189 */ }
@@ -16372,56 +16378,99 @@ function homeLbSyncSection255(has) {
   const sec = document.getElementById("homeLb230");
   if (sec) sec.hidden = !has;
 }
+/* The tail control under the card's lists (Round 324):
+   expanded → "Show less"; short with rows still hidden in
+   EITHER list → "View full leaderboard"; otherwise nothing.
+   The expand/collapse themselves are the R240/R243 controls
+   (homeLbMore240 / homeLbLess243) unchanged — they flip
+   homeLbFull240 and repaint through this renderer. */
+function homeLbTailHtml324() {
+  let expanded = false; try { expanded = !!homeLbFull240; } catch (e) { /* the R240 state is not initialized in this slice — the short tail stands */ }
+  if (expanded) {
+    const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
+    return (entries.length > 3 || homeLbFameRanked243().length > 3) ? homeLbLessHtml243() : "";
+  }
+  const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
+  return homeLbMoreHtml240(entries.length > 3 || homeLbFameRanked243().length > 3);
+}
+/* Round 324: the homepage card's Vote button door —
+   "Vote for This Month's Winner" lands on the Leaderboard
+   view (the Month board) with its This Month tab active:
+   the established contest-board navigation (the month
+   subseg's own wiring — setMonthSub("month") + the board
+   scroll), behind the same home/panel reset every other
+   homepage door performs. */
+window.homeLbVote324 = () => {
+  try { if (typeof closeMenu === "function") closeMenu(false); } catch (e) { /* no menu in this context */ }
+  try { if (typeof showHome === "function") showHome(); } catch (e) { /* already home */ }
+  try { if (typeof showPanel === "function") showPanel("plays"); } catch (e) { /* the panel stands */ }
+  try { if (typeof setMonthSub === "function") setMonthSub("month"); else if (typeof switchView === "function") switchView("month"); } catch (e) { /* the view stands */ }
+  try { if (typeof scrollBoardIntoView122 === "function") scrollBoardIntoView122(); } catch (e) { /* scrolling is a courtesy */ }
+};
 function renderHomeLb230() {
   const rows = document.getElementById("homeLbRows230");
   if (!rows) return false;
-  /* Round 240: short (top 3 + the View-full link) until a
-     full-board landing expands the section — homeLbLanding232
-     and homeLbMore240 set homeLbFull240. Read defensively like
-     every cross-round state read in this file. */
+  /* Round 240: short (top 3 of each list + the View-full
+     link) until a full-board landing expands the section —
+     homeLbLanding232 and homeLbMore240 set homeLbFull240.
+     Read defensively like every cross-round state read in
+     this file. */
   let lbFull240 = false; try { lbFull240 = !!homeLbFull240; } catch (e) { /* the R240 state is not initialized in this slice — the short render stands */ }
-  const mBtn = document.getElementById("homeLbTabMonth230"), fBtn = document.getElementById("homeLbTabFame230");
-  if (mBtn) mBtn.setAttribute("aria-pressed", String(homeLbTab230 !== "fame"));
-  if (fBtn) fBtn.setAttribute("aria-pressed", String(homeLbTab230 === "fame"));
   /* Round 311 (2026-12-04, Emil's mobile mock): the card
      carries the contest month under its title — the line
      the Round 261 prize banner used to own, taken from
      the live contest period exactly as the banner took
-     it, so it rolls forward on its own each month. */
+     it, so it rolls forward on its own each month.
+     →320: on the Hall of Fame tab the line named the Hall
+     of Fame instead. →324: the tab is RETIRED on this
+     card (see the Round 324 note on the render below) —
+     the line always names the current month, because the
+     race is always what the card presents first; the Hall
+     of Fame block below carries its own heading. */
   const month311 = document.getElementById("homeLbMonth311");
   if (month311) {
-    /* Round 320: on the Hall of Fame tab the line names the
-       Hall of Fame — the current month's name over the
-       all-time list read as a mislabel in the youth audit.
-       The This Month tab keeps the month exactly as before. */
-    if (homeLbTab230 === "fame") {
-      month311.textContent = "Hall of Fame";
-    } else {
-      const pp311 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
-      month311.textContent = pp311[0] && pp311[1] && typeof MONTHS !== "undefined" ? MONTHS[pp311[1] - 1] : "";
-    }
+    const pp311 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
+    month311.textContent = pp311[0] && pp311[1] && typeof MONTHS !== "undefined" ? MONTHS[pp311[1] - 1] : "";
   }
-  if (homeLbTab230 === "fame") {
-    /* The Hall of Fame ranking, computed exactly as renderFame
-       computes it (samples never take a Fame slot) — rendered
-       here, into the home section's own rows. */
-    const rankedAll = homeLbFameRanked243();
-    const ranked = lbFull240 ? rankedAll : rankedAll.slice(0, 3);
-    rows.innerHTML = ranked.length ? ranked.map((h, i) => fameRowHtml134(h, i, { home232: true, fame297: true })).join("") + homeLbTailHtml243(rankedAll.length, ranked.length) : `<p class="hlb230-empty">No plays yet — the Hall of Fame fills in as plays are posted and voted on.</p>`;
-    homeLbSyncSection255(rankedAll.length > 0);
-    return rankedAll.length > 0;
-  }
+  /* ---------------- Round 324 (2026-12-05, Emil's
+     confirmed mapping): the homepage card is a LIVE RACE
+     PREVIEW now, not a tabbed board. Structure, top to
+     bottom: the header + month (static markup), the
+     vote-purpose line (static markup, directly under the
+     header), then THIS render: (1) the current month's
+     race — the top 3 of CONTEST.entries, the same rows
+     the card always rendered (fameRowHtml134, home232),
+     each naming its own list for the feed tap
+     (lbTab324 "month"); (2) BELOW the race, a Hall of
+     Fame block — its own "Hall of Fame" heading and the
+     same fame rows (fame297 crown chips included) over
+     the same ranking homeLbFameRanked243 computes,
+     lbTab324 "fame"; (3) the tail control. A thin month
+     shows the entries that exist — one, or the clean
+     empty state at zero — and NEVER hands the card to
+     the Hall of Fame (the Round 296 homepage flip and
+     the Round 320 header swap are both retired by this
+     structure). The standalone Leaderboard (the Month
+     view: renderMonth / renderFame, its This Month |
+     Hall of Fame text tabs) is a different surface and
+     is untouched. The tabs' old buttons left the markup
+     with this round; homeLbTab230 survives only as the
+     landings' record and homeLbIds243's default. */
   const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
-  /* Round 232: homepage rows route their media tap to the
-     swipe feed (opts.home232), on BOTH tabs — the R230 month
-     rows rode feed189, whose host check only recognizes the
-     board's own lists, so homepage taps fell back to the
-     static detail; the fame rows rode goToPlayCard outright. */
-  const shown240 = lbFull240 ? entries : entries.slice(0, 3);
-  rows.innerHTML = entries.length ? shown240.map((h, i) => fameRowHtml134(h, i, { home232: true })).join("") + homeLbTailHtml243(entries.length, shown240.length) : `<p class="hlb230-empty">No entries yet this month — post a play, and once it's approved and entered it competes here.</p>`;
+  const raceShown = lbFull240 ? entries : entries.slice(0, 3);
+  const raceHtml = entries.length
+    ? raceShown.map((h, i) => fameRowHtml134(h, i, { home232: true, lbTab324: "month" })).join("")
+    : `<p class="hlb230-empty">No entries yet this month — post a play, and once it's approved and entered it competes here.</p>`;
+  const fameAll = homeLbFameRanked243();
+  const fameShown = lbFull240 ? fameAll : fameAll.slice(0, 3);
+  const fameHtml = fameAll.length
+    ? fameShown.map((h, i) => fameRowHtml134(h, i, { home232: true, fame297: true, lbTab324: "fame" })).join("")
+    : `<p class="hlb230-empty">No plays yet — the Hall of Fame fills in as plays are posted and voted on.</p>`;
+  rows.innerHTML = `<div class="hlb324-race">${raceHtml}</div><div class="hlb324-fame"><h4 class="hlb324-fame-head">Hall of Fame</h4>${fameHtml}</div>` + homeLbTailHtml324();
   if (typeof hydrateDurPills === "function") hydrateDurPills();
-  homeLbSyncSection255(entries.length > 0);
-  return entries.length > 0;
+  const has324 = entries.length > 0 || fameAll.length > 0;
+  homeLbSyncSection255(has324);
+  return has324;
 }
 /* ---------------- Round 245 (2026-11-27): the homepage
    leaderboard's own controls act IN PLACE. Emil, on the live
@@ -16489,6 +16538,19 @@ function homeLbReanchor245(topBefore, collapsed) {
     if (collapsed && top != null && top < -1) window.scrollBy(0, top);
   } catch (e) { /* anchoring is a courtesy — the repaint already landed */ }
 }
+/* Round 324: the More Plays row's sport-mix ordering (see
+   renderHomeMore230) — play 71 first when present, then
+   the pool's first non-baseball play, then the pool in its
+   existing order. Pure on the pool it is handed. */
+function homeMoreOrder324(pool) {
+  const rest = [...(pool || [])];
+  const out = [];
+  const i71 = rest.findIndex((h) => Number(h.id) === 71);
+  if (i71 > -1) out.push(rest.splice(i71, 1)[0]);
+  const iNb = rest.findIndex((h) => String((h && h.sport) || "").trim().toLowerCase() !== "baseball");
+  if (iNb > -1) out.push(rest.splice(iNb, 1)[0]);
+  return out.concat(rest);
+}
 function renderHomeMore230() {
   const sec = document.getElementById("homeMore230");
   const grid = document.getElementById("homeMoreGrid230");
@@ -16523,7 +16585,20 @@ function renderHomeMore230() {
      exclusion — a no-op, exactly as before.) */
   let heroFeat312 = null;
   try { heroFeat312 = typeof hd302Featured === "function" ? hd302Featured() : null; } catch (e) { /* hero block not initialized in this slice */ }
-  const tiles = plays.filter((h) => !(heroFeat312 && Number(h.id) === Number(heroFeat312.id)) && !excluded.some((x) => homeSameAthlete230(x, h))).slice(0, 3);
+  const pool324 = plays.filter((h) => !(heroFeat312 && Number(h.id) === Number(heroFeat312.id)) && !excluded.some((x) => homeSameAthlete230(x, h)));
+  /* Round 324 (2026-12-05, Emil): the row MIXES SPORTS.
+     The hero and the row's first two tiles were all
+     baseball, so the homepage read as a baseball site.
+     The order is a rule over the SAME exclusion-filtered
+     pool, not a hardcode: (1) Nicholas's double (play 71)
+     leads when it survives the exclusions; (2) the
+     highest-ranked NON-BASEBALL play in the pool follows
+     (on the fixture, Juliana's softball play 51); (3) the
+     rest keep the pool's existing order. The row then
+     takes its usual three. The DESKTOP Watch Highlights
+     grid (hd302WatchPlays) is a different surface and is
+     NOT reordered. */
+  const tiles = homeMoreOrder324(pool324).slice(0, 3);
   /* Round 252: the tiles ride the swipe rail (the host's markup
      carries .hm252-rail) and the rail ENDS with the "See all
      plays" card — appended only when there are tiles to swipe
@@ -16558,8 +16633,12 @@ function renderHome230() {
        way — it starts hidden in the markup and this pass
        lifts the flag; styles.css displays it only below
        1024px, where it takes the merch teaser's place in
-       the flow (the teaser itself stands down there). */
-    const pair311 = document.getElementById("homePair311");
+       the flow (the teaser itself stands down there).
+       →324: the pair is REPLACED by the compact Hype
+       Frame section (#homeShop324) directly under the
+       Hype of the Month card — same hidden-start, same
+       pass, same phone-only display. */
+    const pair311 = document.getElementById("homeShop324");
     if (pair311) pair311.hidden = false;
     renderHomeFeed265();
     renderHomeMore230();
@@ -16626,11 +16705,20 @@ const hd302 = { tab: null, full: false };
    it; until then it mirrors the homepage leaderboard's tab
    (homeLbTab230), so the Round 296 default (Hall of Fame
    while the month is thin and a champion exists) and every
-   fame/month landing paint the same tab on both surfaces. */
+   fame/month landing paint the same tab on both surfaces.
+   →324: the desk card's tabs are RETIRED with the phone
+   card's (the race-preview structure below renders both
+   lists); this survives only as homeLbIds243's fallback
+   for hd302OpenPlay calls that pass no list of their own,
+   and landings still record through hd302SetTab. */
 function hd302Tab() {
   if (hd302.tab) return hd302.tab;
   return (typeof homeLbTab230 !== "undefined" && homeLbTab230 === "fame") ? "fame" : "month";
 }
+/* →324: hd302SetTab no longer switches anything visible
+   (the card renders both lists); it remains the landings'
+   record + repaint, and hd302SetFull drives the expanded
+   lists exactly as before. */
 function hd302SetTab(tab) { hd302.tab = tab === "fame" ? "fame" : "month"; hd302.full = false; renderHomeDesk302(); }
 function hd302SetFull(full) { hd302.full = !!full; renderHomeDesk302(); }
 /* The hero's featured play: the standing monthly champion —
@@ -16846,13 +16934,16 @@ function hd306Start() {
   hd306Arm(hd306.DUR[0]);
 }
 /* The desk rows' play tap: the Round 243 contract (the
-   leaderboard supplies its OWN ordered ids) on the desk
-   card's tab — swiping moves through the desk standings. */
-window.hd302OpenPlay = (id) => {
+   leaderboard supplies its OWN ordered ids) — swiping
+   moves through the desk standings. →324: the card
+   renders both lists at once, so the row passes its own
+   list ("month" / "fame"); a call without one falls back
+   to the mirrored tab state, as before. */
+window.hd302OpenPlay = (id, tab324) => {
   const nid = Number(id);
   try {
     if (typeof feedEnabled189 === "function" && feedEnabled189() && typeof window.openFeed189 === "function") {
-      const ids = homeLbIds243(hd302Tab());
+      const ids = homeLbIds243(tab324 || hd302Tab());
       if (ids && ids.indexOf(nid) > -1 && window.openFeed189(ids, nid, null)) return;
     }
   } catch (e) { /* the detail below is the fallback, exactly as in homeLbOpenPlay243 */ }
@@ -16863,29 +16954,49 @@ function hd302VotePill(h) {
   if (h.isSample) return `<span class="hd302-votepill is-static">Vote · ${label}</span>`;
   return `<button type="button" class="hd302-votepill${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"} · ${label}</button>`;
 }
-function hd302RowHtml(h, i) {
+function hd302RowHtml(h, i, tab324) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
   const thumb = poster ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async">` : `<span class="home-poster-fallback232">${esc(cap(h.sport || "Hype"))}</span>`;
+  /* Round 324: the row names the play as well as the
+     athlete (the race-preview structure: rank, name,
+     title, count) — the title rides the R320 leaderboard
+     rule (the athlete's own name prefix stripped, first
+     sentence) so it never repeats the name beside it. */
+  const title324 = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
+  const t324 = tab324 === "fame" ? ",'fame'" : ",'month'";
   return `<div class="hd302-row">
     <span class="hd302-rank">#${i + 1}</span>
-    <button type="button" class="hd302-thumb" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="hd302OpenPlay(${h.id})">${thumb}</button>
-    <button type="button" class="hd302-name" onclick="hd302OpenPlay(${h.id})">${esc(firstNameOf(h))}</button>
+    <button type="button" class="hd302-thumb" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="hd302OpenPlay(${h.id}${t324})">${thumb}</button>
+    <span class="hd302-namecell"><button type="button" class="hd302-name" onclick="hd302OpenPlay(${h.id}${t324})">${esc(firstNameOf(h))}</button><span class="hd302-rowtitle324">${title324}</span></span>
     ${hd302VotePill(h)}
   </div>`;
 }
 function hd302LbHtml() {
-  const tab = hd302Tab();
-  const all = tab === "fame" ? homeLbFameRanked243() : ((typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || []);
-  const shown = hd302.full ? all : all.slice(0, 3);
-  const rows = all.length ? shown.map((h, i) => hd302RowHtml(h, i)).join("") : `<p class="hd302-lb-empty">${tab === "fame" ? "No plays yet — the Hall of Fame fills in as plays are posted and voted on." : "No entries yet this month — post a play, and once it's approved and entered it competes here."}</p>`;
-  const tail = all.length > 3 ? (hd302.full ? `<button type="button" class="hd302-more" onclick="hd302SetFull(false)">Show less</button>` : `<button type="button" class="hd302-more" onclick="hd302SetFull(true)">View full leaderboard <span aria-hidden="true">→</span></button>`) : "";
+  /* Round 324: the desk card takes the phone card's
+     race-preview structure (Emil's confirmed mapping —
+     the homepage card, both widths): header, the
+     vote-purpose line, the current month's top three,
+     the "Vote for This Month's Winner" button (the same
+     homeLbVote324 door), then the Hall of Fame block
+     below the race under its own heading. The card's
+     tabs are retired; hd302.full (landings, the tail
+     control) expands BOTH lists, exactly as the phone
+     card's homeLbFull240 does. A thin month shows the
+     entries that exist — the Round 296 flip never
+     reaches this card anymore. */
+  const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
+  const raceShown = hd302.full ? entries : entries.slice(0, 3);
+  const raceRows = entries.length ? raceShown.map((h, i) => hd302RowHtml(h, i, "month")).join("") : `<p class="hd302-lb-empty">No entries yet this month — post a play, and once it's approved and entered it competes here.</p>`;
+  const fameAll = homeLbFameRanked243();
+  const fameShown = hd302.full ? fameAll : fameAll.slice(0, 3);
+  const fameRows = fameAll.length ? fameShown.map((h, i) => hd302RowHtml(h, i, "fame")).join("") : `<p class="hd302-lb-empty">No plays yet — the Hall of Fame fills in as plays are posted and voted on.</p>`;
+  const tail = (entries.length > 3 || fameAll.length > 3) ? (hd302.full ? `<button type="button" class="hd302-more" onclick="hd302SetFull(false)">Show less</button>` : `<button type="button" class="hd302-more" onclick="hd302SetFull(true)">View full leaderboard <span aria-hidden="true">→</span></button>`) : "";
   return `<div class="hd302-lb-head">${CROWN227}<h3 class="hd302-lb-title">Hype of the Month</h3></div>
-    <div class="hd302-lb-tabs" role="group" aria-label="Leaderboard — this month or the Hall of Fame">
-      <button type="button" class="hd302-lb-tab${tab !== "fame" ? " on" : ""}" aria-pressed="${tab !== "fame"}" onclick="hd302SetTab('month')">This Month</button>
-      <button type="button" class="hd302-lb-tab${tab === "fame" ? " on" : ""}" aria-pressed="${tab === "fame"}" onclick="hd302SetTab('fame')">Hall of Fame</button>
-    </div>
     <p class="vote-purpose320">Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.</p>
-    <div class="hd302-rows">${rows}</div>
+    <div class="hd302-rows hd324-race">${raceRows}</div>
+    <button type="button" class="hd302-vote324" onclick="homeLbVote324()">Vote for This Month's Winner</button>
+    <h4 class="hd302-fame-head324">Hall of Fame</h4>
+    <div class="hd302-rows hd324-fame">${fameRows}</div>
     ${tail}`;
 }
 function hd302TileHtml(h) {
@@ -17071,7 +17182,10 @@ function hm311Start() {
    corner on the phone hero and under the carousel's pause
    button on the desktop hero (top-right stack), ≥44px tall,
    speaker icon + "Sound" label (the feed rail's icon+label
-   language). State is one page-session flag — no storage:
+   language). →324: the visible label is RETIRED — the
+   button is a compact icon-only circle now (Emil: the pill
+   sat on the stakes line); the aria-label still names it
+   per state. State is one page-session flag — no storage:
    the feed's hhFeedSound preference is a different surface
    and stays untouched, board tiles stay forced-muted, and
    the Battles gating is not involved. Applying the flag
@@ -17111,7 +17225,14 @@ window.heroSoundToggle323 = (e) => {
   try { if (typeof hd306Paint === "function") hd306Paint(); } catch (err) {}
 };
 function heroSndBtn323() {
-  return `<button type="button" class="hero-snd323" onclick="heroSoundToggle323(event)" onkeydown="event.stopPropagation()" aria-pressed="false" aria-label="Play the hero with sound"><svg class="hero-snd-ic hero-snd-ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.2 9.2l5.3 5.3M21.5 9.2l-5.3 5.3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><svg class="hero-snd-ic hero-snd-ic-on" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.4 8.7a4.6 4.6 0 010 6.6M18.9 6.2a8.2 8.2 0 010 11.6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="hero-snd-lab">Sound</span></button>`;
+  /* Round 324: icon only — Emil, on the live R323 build:
+     the pill's "Sound" label made the control wide enough
+     to sit on the stakes line. The visible label is gone;
+     the accessible name rides the aria-label (heroSound-
+     Apply323 sets it per state), the button is a compact
+     44px circle (styles.css Round 324), and the two glyphs
+     still swap with the state. */
+  return `<button type="button" class="hero-snd323" onclick="heroSoundToggle323(event)" onkeydown="event.stopPropagation()" aria-pressed="false" aria-label="Play the hero with sound"><svg class="hero-snd-ic hero-snd-ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.2 9.2l5.3 5.3M21.5 9.2l-5.3 5.3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><svg class="hero-snd-ic hero-snd-ic-on" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.4 8.7a4.6 4.6 0 010 6.6M18.9 6.2a8.2 8.2 0 010 11.6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`;
 }
 function heroStakes323(h) {
   const s = h && typeof h.hero_stakes === "string" ? h.hero_stakes.trim() : "";
