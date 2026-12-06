@@ -23,13 +23,13 @@ try {
 
   const terms = await get("/terms");
   assert(terms.status === 200, "/terms loads");
-  for (const marker of ["Terms of Use", "Hype of the Month", "7 days", "never for sale", "Last updated: November 2026", "hello@highlighthype.com", "still images taken from it", "never sell a child's imagery"])
+  for (const marker of ["Terms of Use", "Hype of the Month", "7 days", "never for sale", "Last updated: December 2026", "hello@highlighthype.com", "still images taken from it", "never sell a child's imagery"])
     assert(terms.text.includes(marker), `/terms contains: ${marker}`);
   assert(!terms.text.includes("guardian_phone") && !terms.text.includes("text_consent"), "/terms contains no private field internals");
 
   const privacy = await get("/privacy");
   assert(privacy.status === 200, "/privacy loads");
-  for (const marker of ["Privacy Policy", "never sell", "under 13", "Last updated: November 2026", "hello@highlighthype.com", "automated assistant"])
+  for (const marker of ["Privacy Policy", "never sell", "under 13", "Last updated: December 2026", "hello@highlighthype.com", "automated assistant"])
     assert(privacy.text.includes(marker), `/privacy contains: ${marker}`);
   assert(!privacy.text.includes("guardian_phone") && !privacy.text.includes("text_consent"), "/privacy contains no private field internals");
 

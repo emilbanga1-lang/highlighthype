@@ -43,7 +43,7 @@ try {
   let q0 = await j("/api/owner/queue"); assert(q0.status === 403 && !q0.raw.includes(PHONE_A), "owner queue requires token and leaks no phone anonymously");
   let q = await j("/api/owner/queue", { headers: { "x-owner-token": tok } });
   const qA = q.body.queue.find((x) => x.id === idA);
-  assert(qA && qA.guardian_phone === PHONE_A, "A: owner queue shows guardian phone (owner only)");
+  assert(qA && qA.guardian_phone === "+15165550142", "A: owner queue shows guardian phone (owner only) — Round 331: stored E.164 (input was 516-555-0142)");
   assert(qA && qA.text_consent === true, "A: owner queue shows text_consent = true");
   assert(qA && qA.guardian_email === "", "A: guardian email empty as expected");
 
@@ -80,7 +80,7 @@ try {
   await post("/api/contest/enter", { highlightId: idB }, tok);
   q = await j("/api/owner/queue", { headers: { "x-owner-token": tok } });
   const qB = q.body.queue.find((x) => x.id === idB);
-  assert(qB.guardian_phone === PHONE_B && qB.text_consent === false, "B: owner sees phone with text_consent = false (not textable)");
+  assert(qB.guardian_phone === "+15165559999" && qB.text_consent === false, "B: owner sees phone with text_consent = false (not textable) — Round 331: stored E.164 (input was 516-555-9999)");
   contest = await j("/api/contest");
   assert(contest.body.entries.find((x) => x.id === idB)?.prizeEligible === true, "B: prizeEligible TRUE since Round 9 — a guardian phone on file is enough, consent or not");
   pub = await j("/api/highlights");
@@ -120,7 +120,7 @@ try {
   let winA = await post("/api/contest/winner", { highlightId: idA }, tok);
   assert(winA.body.ok && winA.body.warning === "", "winner A: no contact warning (consented phone reaches guardian)");
   await wait(400);
-  assert(serverLog.includes("[sms] TWILIO_* env vars not set"), "winner A: SMS path is INERT without Twilio env — log line proves no text was sent");
+  assert(serverLog.includes("[sms] SMS not configured (HH_SMS_*/TWILIO_* unset)"), "winner A: SMS path is INERT without SMS env — log line proves no text was sent (Round 331 log wording)");
   let winC = await post("/api/contest/winner", { highlightId: idC }, tok);
   assert(winC.body.ok && /cannot be contacted/.test(winC.body.warning || ""), "winner C: warning fires when no guardian contact exists");
 

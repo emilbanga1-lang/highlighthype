@@ -177,7 +177,7 @@ try {
   for (const s of ["wireCutControls319", "cutControlsHtml319", "cutRowHtml319", "cutDetailHtml319", "openCutEditor319", "shareCut319", "Make a template cut", "armCutPoll319"])
     ok(appJs.includes(s), `app.js carries ${s}`);
   ok(index.includes('id="cutBlock319"') && index.includes('name="cutTemplate"') && index.includes('name="cutMoment"'), "the upload form carries the cut block + hidden fields");
-  ok(index.includes("styles.css?v=330") && index.includes("app.js?v=330"), "pins are v319");
+  ok(index.includes("styles.css?v=331") && index.includes("app.js?v=331"), "pins are v319");
   ok(css.includes(".cut-block319") && css.includes(".mine-cut319") && css.includes(".cut-detail319"), "styles carry the 319 cut classes");
 
   /* ---------- (1) beats registry ---------- */
