@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=330" />
+<link rel="stylesheet" href="styles.css?v=331" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1801,7 +1801,11 @@
         <p class="small">Email or mobile — either one is enough. We only use it to contact the winner's parent or guardian — ask a parent first. You can still post with neither; your play just can't win — be featured and claim the free swag — until we have one. Private — never shown on the site. We also use it to tell you when the play is approved; texts go out only if the box below is checked.</p>
         <label>Parent/guardian email <input type="email" name="notifyEmail" placeholder="parent/guardian email"></label>
         <label>Parent/guardian mobile <input type="tel" name="guardianPhone" placeholder="e.g. 516-555-0123" autocomplete="tel"></label>
-        <label class="checkline"><input type="checkbox" name="textConsent"> Text me about this play — approval updates and, if it wins Hype of the Month, the claim message. Message/data rates may apply. We never text the athlete.</label>
+        <!-- Round 331: the text opt-in appears only once a mobile
+             is entered (wiring in app.js: wireSmsOptIn331), and
+             its wording is the R331 spec's — what the texts are,
+             rates, and STOP. -->
+        <label class="checkline" id="smsOptInRow331" hidden><input type="checkbox" name="textConsent"> Text me about my child's posts (approvals, proofs, contest news). Message &amp; data rates may apply. Reply STOP to end.</label>
         <!-- Guardian attestation (Round 21, 2026-11-06): REQUIRED —
              the submit handler blocks an unticked post and the server
              rejects it too (400). The guardian CONTACT above stays
@@ -1883,7 +1887,7 @@
           <li>Once approved, it joins the public board at the same link — and if you left the contest box checked, it's in Hype of the Month.</li>
         </ol>
         <p class="us-tagline" id="uploadSuccessTagline">Your athlete tag: <span class="us-tag" id="uploadSuccessTag"></span> — save it!</p>
-        <p class="us-note">Check your play's status anytime in <b>My Plays</b> with the email you posted with.</p>
+        <p class="us-note">Check your play's status anytime in <b>My Plays</b> with the email or mobile you posted with.</p>
         <p class="us-btns"><button type="button" class="btn btn-lime" id="uploadSuccessPlays">See my plays →</button> <button type="button" class="mini-btn" id="uploadSuccessAnother">Post another play</button></p>
       </div>
 
@@ -1955,10 +1959,13 @@
          with that email, in-review ones included, each with its
          status. The old "future build / not faked here" roadmap
          text is gone. -->
-    <p class="mine-note"><b>Find your plays:</b> enter the guardian email from the upload and you'll see <b>every play posted with it — including ones still in review</b> — each with its status. Or use the athlete's HH tag to open their public collection (approved plays only). No account, no password. (You can also tap the player's name on any play card.)</p>
+    <p class="mine-note"><b>Find your plays:</b> enter the guardian email — or the guardian mobile — from the upload and you'll see <b>every play posted with it — including ones still in review</b> — each with its status. Or use the athlete's HH tag to open their public collection (approved plays only). No account, no password. (You can also tap the player's name on any play card.)</p>
 
     <form id="mineFind" class="mine-find">
-      <label>Guardian email <input type="email" id="mineEmail" placeholder="The email from the upload" autocomplete="email"></label>
+      <!-- Round 331: the credential is the email OR the mobile
+           from the upload — one field, the server resolves
+           whichever was typed (an "@" means email). -->
+      <label>Guardian email or mobile <input type="text" id="mineEmail" placeholder="The email or mobile from the upload" autocomplete="email"></label>
       <label>Athlete tag <input type="text" id="mineTag" placeholder="HH-1234" autocomplete="off"></label>
       <button type="submit" class="btn btn-lime mine-find-btn">Find my plays</button>
     </form>
@@ -2661,6 +2668,13 @@
                        summary email carry them after the send. -->
                   <label>Parent/guardian email * <input type="email" id="hfGuardianEmail" required placeholder="parent/guardian email" autocomplete="email"></label>
                   <p class="small">Private — never shown on the site.</p>
+                  <!-- Round 331: the order carries the same mobile +
+                       opt-in pair as an upload — the proof-ready
+                       moment texts it when both are present. The
+                       opt-in row appears once a mobile is entered
+                       (wiring in app.js: wireHfSms331). -->
+                  <label>Parent/guardian mobile (optional) <input type="tel" id="hfGuardianPhone" placeholder="e.g. 516-555-0123" autocomplete="tel"></label>
+                  <label class="checkline" id="hfSmsOptInRow331" hidden><input type="checkbox" id="hfSmsOptIn"> Text me about my child's posts (approvals, proofs, contest news). Message &amp; data rates may apply. Reply STOP to end.</label>
                   <!-- Round 205 (Emil, verbatim): what happens — and
                        doesn't — when the request is sent, while the
                        Round 200 Shopify handoff stays dark. -->
@@ -3758,6 +3772,6 @@
   </div>
 </div>
 
-<script src="app.js?v=330"></script>
+<script src="app.js?v=331"></script>
 </body>
 </html>

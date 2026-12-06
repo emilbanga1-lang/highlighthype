@@ -1048,7 +1048,7 @@ window.enterContest = (id) => {
   }
   setEnterMsg(id, `<form class="enter-form" onsubmit="submitContestEntry(${id}, this); return false">
     <p class="card-msg-text">Parents/guardians: enter the email you posted this play with to enter it. The winner is featured on the homepage and claims free HighlightHype swag — always through a parent/guardian.</p>
-    <input type="email" name="guardianEmail" required placeholder="Email used to post this play" autocomplete="email" aria-label="Email used to post this play">
+    <input type="text" name="guardianEmail" required placeholder="Email or mobile used to post this play" autocomplete="email" aria-label="Email or mobile used to post this play">
     <div class="card-msg-btns">
       <button type="submit" class="mini-btn">🏆 Enter in Hype of the Month</button>
       <button type="button" class="mini-btn" onclick="enterContestDismiss(${id})">Not now</button>
@@ -2085,10 +2085,15 @@ $("#mineFind").addEventListener("submit", async (e) => {
   const box = $("#mineFindResults");
   const email = $("#mineEmail").value.trim();
   const tag = $("#mineTag").value.trim();
-  if (!email && !tag) { box.innerHTML = `<p class="mine-find-msg">Enter the guardian email from the upload, or the athlete's HH tag.</p>`; return; }
+  if (!email && !tag) { box.innerHTML = `<p class="mine-find-msg">Enter the guardian email or mobile from the upload, or the athlete's HH tag.</p>`; return; }
   box.innerHTML = `<p class="mine-find-msg">Looking…</p>`;
   try {
-    const q = tag ? `tag=${encodeURIComponent(tag)}` : `email=${encodeURIComponent(email)}`;
+    /* Round 331: the credential field takes the email OR the
+       mobile from the upload — an "@" means email, anything
+       else goes as the phone (the server normalizes it; a
+       number that isn't on file answers empty, same as an
+       unknown email). */
+    const q = tag ? `tag=${encodeURIComponent(tag)}` : (email.includes("@") ? `email=${encodeURIComponent(email)}` : `phone=${encodeURIComponent(email)}`);
     const d = await api(`/api/athletes/lookup?${q}`);
     if (!tag) {
       const plays = d.plays || [];
@@ -2108,11 +2113,11 @@ $("#mineFind").addEventListener("submit", async (e) => {
         if (typeof armCutPoll319 === "function") armCutPoll319();
         return;
       }
-      box.innerHTML = `<p class="mine-find-msg">No plays found for that email yet. Double-check it's the email used to post the play — or try the athlete's HH tag to see their public plays.</p>`;
+      box.innerHTML = `<p class="mine-find-msg">No plays found for that email yet — or for that mobile, if that's what you typed. Double-check it's the contact used to post the play — or try the athlete's HH tag to see their public plays.</p>`;
       return;
     }
     const list = d.athletes || [];
-    if (!list.length) { box.innerHTML = `<p class="mine-find-msg">No approved plays found for that tag yet. Plays appear once the owner approves them — if you just posted, check back soon, or look the play up with the guardian email instead.</p>`; return; }
+    if (!list.length) { box.innerHTML = `<p class="mine-find-msg">No approved plays found for that tag yet. Plays appear once the owner approves them — if you just posted, check back soon, or look the play up with the guardian email or mobile instead.</p>`; return; }
     if (list.length === 1) { box.innerHTML = ""; openAthlete(list[0].athlete_id); return; }
     box.innerHTML = `<p class="mine-find-msg" style="margin-top:0">More than one athlete matches — pick yours:</p>` + list.map((a) => `
       <div class="queue-item" style="display:flex;gap:14px;align-items:center">
@@ -8134,6 +8139,11 @@ async function hfSubmitOrder206() {
       placement: hfState.placement,
       guardianName: $("#hfGuardianName").value.trim(),
       guardianEmail,
+      /* Round 331: the order's mobile pair — validated and
+         stored E.164 server-side; the proof-ready moment texts
+         it only when the opt-in box was checked. */
+      guardianPhone: ($("#hfGuardianPhone")?.value || "").trim(),
+      smsOptIn: !!$("#hfSmsOptIn")?.checked,
       image: hfState.printDataUrl,
       // Round 218: the design's name mode + label ride with the
       // back-text info (nameMode mirrors the backText choice
@@ -9689,6 +9699,35 @@ $$("[data-div-pick]").forEach((b) => b.addEventListener("click", () => setDivPic
 // the sport dropdown with the reset field values (Boys, no sport).
 window.syncQuickPicks = () => { setDivPick("boys"); setSportPick(""); if (window.syncMomentPick162) window.syncMomentPick162(); if (window.syncCategory317) window.syncCategory317(); if (window.syncTag327) window.syncTag327(); };
 
+/* Round 331 (2026-12-06): the upload form's text opt-in row
+   appears only once a guardian mobile is being entered — the
+   checkbox (name="textConsent", the field the server reads)
+   sits in #smsOptInRow331; clearing the number hides the row
+   and unchecks the box, so a consent can never ride along
+   without a number beside it. */
+(function wireSmsOptIn331() {
+  const form = document.getElementById("uploadForm");
+  const row = document.getElementById("smsOptInRow331");
+  if (!form || !row || !form.elements.guardianPhone) return;
+  const phone = form.elements.guardianPhone, box = row.querySelector("input");
+  const sync = () => { const on = !!phone.value.trim(); row.hidden = !on; if (!on && box) box.checked = false; };
+  phone.addEventListener("input", sync);
+  sync();
+})();
+
+/* Round 331: the studio's mobile opt-in — the same rule on the
+   order form (the row appears once a mobile is entered, and
+   clearing the number unchecks the box). */
+(function wireHfSms331() {
+  const phone = document.getElementById("hfGuardianPhone");
+  const row = document.getElementById("hfSmsOptInRow331");
+  if (!phone || !row) return;
+  const box = row.querySelector("input");
+  const sync = () => { const on = !!phone.value.trim(); row.hidden = !on; if (!on && box) box.checked = false; };
+  phone.addEventListener("input", sync);
+  sync();
+})();
+
 /* ---------------- upload + athlete prompt ---------------- */
 /* Round 145 (2026-11-13, Emil's own ask): the upload button
    LOCKS while a post is going out — submit button disabled and
@@ -10099,8 +10138,11 @@ function renderOwnerQueue157() {
       ${h.player_name ? `<br>Athlete: ${esc(h.athlete_label || h.player_name)}${h.athlete_tag ? ` · ${esc(h.athlete_tag)}` : ""}${h.team ? ` · ${esc(h.team)}` : ""}` : ""}
       ${(() => { const bits = [];
         if (h.guardian_email) bits.push(`${esc(h.guardian_email)} <a class="mini-btn" style="text-decoration:none" href="mailto:${esc(h.guardian_email)}?subject=${encodeURIComponent("HighlightHype — " + h.title)}">✉️ Contact guardian</a>`);
-        if (h.guardian_phone) bits.push(`${esc(h.guardian_phone)} <a class="mini-btn" style="text-decoration:none" href="tel:${esc(h.guardian_phone.replace(/[^+\d]/g, ""))}">📞 Call</a> <a class="mini-btn" style="text-decoration:none" href="sms:${esc(h.guardian_phone.replace(/[^+\d]/g, ""))}">💬 Text</a> ${h.text_consent ? `<span class="tagchip">Text opt-in: YES</span>` : `<span class="tagchip warn">No text opt-in — do not text</span>`}`);
-        return bits.length ? `<br>Parent/guardian (owner only): ${bits.join("<br>")}` : `<br><span style="color:var(--muted)">No parent/guardian contact on file — can't be crowned a winner or claim the free swag.</span>`; })()}
+        if (h.guardian_phone) bits.push(`${esc(h.guardian_phone)} <a class="mini-btn" style="text-decoration:none" href="tel:${esc(h.guardian_phone.replace(/[^+\d]/g, ""))}">📞 Call</a> <a class="mini-btn" style="text-decoration:none" href="sms:${esc(h.guardian_phone.replace(/[^+\d]/g, ""))}">💬 Text</a> ${(h.text_consent || h.sms_opt_in) ? `<span class="tagchip">Text opt-in: YES</span>` : `<span class="tagchip warn">No text opt-in — do not text</span>`}`);
+        /* Round 331: the contact channel as its own chip —
+           email / phone / both — ahead of the details. */
+        const channel331 = h.guardian_email && h.guardian_phone ? "Email + phone" : h.guardian_phone ? "Phone only" : h.guardian_email ? "Email only" : "";
+        return bits.length ? `<br>Parent/guardian (owner only) · <span class="tagchip">${channel331}</span>: ${bits.join("<br>")}` : `<br><span style="color:var(--muted)">No parent/guardian contact on file — can't be crowned a winner or claim the free swag.</span>`; })()}
       ${h.guardian_consent_at ? `<br>Guardian consent ✓ ${esc(new Date(h.guardian_consent_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}` : ""}
       ${h.story_consent ? `<br><span class="tagchip">⭐ Story OK — may feature as a Hype Story</span>${h.story_text ? `<br>“What made this moment matter?” ${esc(h.story_text)}` : ""}` : (h.story_text ? `<br><span style="color:var(--muted)">Story note (no story permission given):</span> ${esc(h.story_text)}` : "")}
       <br><label class="moment-set162">Moment tag: <select class="moment-select162" aria-label="Milestone tag for this play" onchange="setMomentKind162(${h.id}, this.value)"><option value="">None</option>${Object.entries(typeof MOMENT_LABELS162 !== "undefined" ? MOMENT_LABELS162 : {}).map(([k, l]) => `<option value="${k}"${h.moment_kind === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>${h.moment_kind && typeof momentChipInline162 === "function" ? ` ${momentChipInline162(h)}` : ""}
@@ -10176,7 +10218,7 @@ async function loadOwner() {
             Apparel: ${esc(o.apparel)} · ${esc(o.colorway)} · Size: ${esc(o.size || "YM")} · Print side: ${o.side === "front" ? "Front" : "Back"} · Image: ${o.image_style === "avatar" ? (o.avatar_generated ? "AI avatar (studio-generated — the print image IS the avatar)" : "Avatar (illustrate first)") : "Real photo"}<br>
             ${(() => { try { const p = JSON.parse(o.placement || ""); return p && p.cx != null ? `Placement: ${p.cx}% / ${p.cy}% · ${p.size}% size<br>` : ""; } catch { return ""; } })()}
             ${src ? `<a class="mini-btn" style="text-decoration:none" href="${src}" download="hypeframe-order-${o.id}.png">⬇ Download print image</a><br>` : ""}
-            Parent/guardian (owner only): ${o.guardian_name ? `${esc(o.guardian_name)} — ` : ""}${esc(o.guardian_email)} <a class="mini-btn" style="text-decoration:none" href="mailto:${esc(o.guardian_email)}?subject=${encodeURIComponent("HighlightHype — your Hype Frame request")}">✉️ Contact guardian</a><br>
+            Parent/guardian (owner only): ${o.guardian_name ? `${esc(o.guardian_name)} — ` : ""}${esc(o.guardian_email)} <a class="mini-btn" style="text-decoration:none" href="mailto:${esc(o.guardian_email)}?subject=${encodeURIComponent("HighlightHype — your Hype Frame request")}">✉️ Contact guardian</a> <span class="tagchip">${o.guardian_email && o.guardian_phone ? "Email + phone" : o.guardian_phone ? "Phone only" : "Email only"}</span>${o.guardian_phone ? `<br>Parent/guardian mobile (owner only): ${esc(o.guardian_phone)} ${o.sms_opt_in ? `<span class="tagchip">Text opt-in: YES</span>` : `<span class="tagchip warn">No text opt-in — do not text</span>`}` : ""}<br>
             ${typeof hfProofBlock258 === "function" ? hfProofBlock258(o) : ""}
             <span style="color:var(--muted)">${esc(o.created_at)} — confirm with the guardian before printing anything.</span>
           </div>
