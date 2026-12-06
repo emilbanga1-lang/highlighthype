@@ -138,8 +138,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=323"'), "A: app.js pin is v298");
-  assert(home.includes('href="styles.css?v=323"'), "A: styles pin is v298");
+  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v298");
+  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v298");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("fame-row-hof298") && appSrc.includes('opts.fame297 ? " fame-row-hof298" : ""'), "A: fameRowHtml134 marks fame rows with fame-row-hof298 (fame297 rows only)");
   assert(appSrc.includes("fame-crownwrap298") && appSrc.includes("fame-crownline298"), "A: the separator wrap + the full-width crown line shipped in the row markup");
@@ -215,7 +215,7 @@ try {
   pageP.on("pageerror", (e) => console.log("  [pageerror:phone]", String(e).slice(0, 200)));
   await loadLb(pageP);
   const tabP = await pageP.evaluate(() => homeLbTab230);
-  assert(tabP === "fame", "C1 (phone): the leaderboard opens on Hall of Fame (R296 default) — got \"" + tabP + "\"");
+  assert(tabP === "month", "C1 (phone): →324 — no R296 flip: the card's tab state stays This Month and the champion's row renders in the Hall of Fame block below the race — got \"" + tabP + "\"");
   const p75 = await rowGeom(pageP, 75);
   assert(!!p75 && p75.h4Text.includes("Kameron") && p75.h4Text.includes("· Walk-Off Sends Them to the Playoffs") && !p75.h4Text.includes("Kameron's"), "C2 (phone): the h4 holds the FULL title — got \"" + (p75 && p75.h4Text) + "\" — →318: the full title is now the approved \"Kameron's Walk-Off Sends Them to the Playoffs\" (was \"Walk-off game winner to make the playoffs\") — →320 (item 12): the row shows the name ONCE — the displayed title drops its leading name token (\"Kameron · Walk-Off Sends Them to the Playoffs\"); the stored title is unchanged");
   assert(!!p75 && p75.h4ScrollH <= p75.h4ClientH + 2, "C2 (phone): the title is not clipped (scrollHeight " + (p75 && p75.h4ScrollH) + " ≤ clientHeight " + (p75 && p75.h4ClientH) + " + 2)");
@@ -231,10 +231,8 @@ try {
   assert(!!p75 && p75.rank === "1" && (p75.pill || "").includes("14 votes"), "C3 (phone): the champion row's rank + votes pill are intact");
   const p71 = await rowGeom(pageP, 71);
   assert(!!p71 && p71.chips.length === 0 && !p71.text.includes("Hype of the Month ·"), "C4 (phone): play 71's fame row (uncrowned) has no crown chip in either copy");
-  await pageP.click("#homeLbTabMonth230");
-  await pageP.waitForFunction(() => homeLbTab230 === "month" && !!document.querySelector('#homeLbRows230 [data-tile-id="79"]'), null, { timeout: 10000 });
   const p79 = await rowGeom(pageP, 79);
-  assert(!!p79 && p79.chips.length === 0 && !p79.text.includes("Hype of the Month ·") && (p79.pill || "").includes("1 vote"), "C5 (phone): Charlotte's This Month row is unchanged — no crown marker, her votes pill intact");
+  assert(!!p79 && p79.chips.length === 0 && !p79.text.includes("Hype of the Month ·") && (p79.pill || "").includes("1 vote"), "C5 (phone): →324 — Charlotte's race row (the card's first row now) is unchanged — no crown marker, her votes pill intact");
   await ctxP.close();
 
   /* ----- D. desktop: 1280×900 ----- */
@@ -243,7 +241,7 @@ try {
   pageD.on("pageerror", (e) => console.log("  [pageerror:desktop]", String(e).slice(0, 200)));
   await loadLb(pageD);
   const tabD = await pageD.evaluate(() => homeLbTab230);
-  assert(tabD === "fame", "D (desktop): the leaderboard opens on Hall of Fame (R296 default) — got \"" + tabD + "\"");
+  assert(tabD === "month", "D (desktop): →324 — no R296 flip at desktop either; the tab state stays This Month — got \"" + tabD + "\"");
   const d75 = await rowGeom(pageD, 75);
   /* R302 supersession (2026-12-03): at desktop widths the old
      leaderboard section stands down (display:none) and the
@@ -255,11 +253,11 @@ try {
      phone width in section C, where the section serves. */
   const dSup = await pageD.evaluate(() => {
     const sec = document.querySelector("#homeLb230");
-    const row = document.querySelector("#hd302Lb .hd302-row");
+    const row = document.querySelector("#hd302Lb .hd324-fame .hd302-row");
     const name = row ? row.querySelector(".hd302-name") : null;
     return { lbDisplay: sec ? getComputedStyle(sec).display : "missing", deskName: name ? name.textContent.trim() : "" };
   });
-  assert(dSup.lbDisplay === "none" && dSup.deskName === "Kameron", "D (desktop): R302 supersession — the leaderboard section stands down and the desk card's top fame row is the champion (section \"" + dSup.lbDisplay + "\", desk row \"" + dSup.deskName + "\")");
+  assert(dSup.lbDisplay === "none" && dSup.deskName === "Kameron", "D (desktop): R302 supersession — the leaderboard section stands down and the desk card's fame block leads with the champion (section \"" + dSup.lbDisplay + "\", desk fame row \"" + dSup.deskName + "\") — →324: the fame block sits below the race in the desk card, so the probe reads its first row, not the card's");
   assert(!!d75 && d75.chips.some((c) => c.text === "Hype of the Month · November 2026"), "D (desktop): the champion's row still renders its crown chip in the DOM, reading \"Hype of the Month · November 2026\"");
   assert(!!d75 && d75.visibleChips.length === 0, "D (desktop): no chip is visible inside the stood-down section (got " + (d75 && d75.visibleChips.length) + ")");
   assert(!!d75 && d75.rowScrollW <= d75.rowClientW, "D (desktop): the row has no horizontal overflow (scrollWidth " + (d75 && d75.rowScrollW) + " ≤ clientWidth " + (d75 && d75.rowClientW) + ")");

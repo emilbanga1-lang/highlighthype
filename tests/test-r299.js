@@ -104,8 +104,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=323"'), "A: app.js pin is v299");
-  assert(home.includes('href="styles.css?v=323"'), "A: styles pin is v299");
+  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v299");
+  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v299");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("Round 299"), "A: the Round 299 block shipped");
   assert(cssSrc.includes(".wrap{max-width:1180px}"), "A: the desktop column cap shipped (1180px at ≥1024)");
@@ -190,14 +190,17 @@ try {
      test-r302.) */
   const deskLb = await pageC.evaluate(() => {
     const sec = document.querySelector("#homeLb230");
-    const row = document.querySelector("#hd302Lb .hd302-row");
+    /* →324: the desk card leads with the RACE (its first row is
+       December's lone entry); the fame block renders below it —
+       read the fame block's first row, not the card's. */
+    const row = document.querySelector("#hd302Lb .hd324-fame .hd302-row");
     const pill = row ? row.querySelector(".hd302-votepill") : null;
     const name = row ? row.querySelector(".hd302-name") : null;
     return { lbDisplay: sec ? getComputedStyle(sec).display : "missing",
       name: name ? name.textContent.trim() : "", pill: pill ? pill.textContent.trim() : "" };
   });
   assert(deskLb.lbDisplay === "none", "C3 (1440): the R299 leaderboard section stands down on desktop under R302 (display \"" + deskLb.lbDisplay + "\")");
-  assert(deskLb.name === "Kameron" && deskLb.pill.includes("14"), "C3 (1440): the desk card's top fame row is Kameron's with his 14-vote pill (name \"" + deskLb.name + "\", pill \"" + deskLb.pill + "\")");
+  assert(deskLb.name === "Kameron" && deskLb.pill.includes("14"), "C3 (1440): the desk card's top fame row is Kameron's with his 14-vote pill (name \"" + deskLb.name + "\", pill \"" + deskLb.pill + "\") — →324: read from the in-card fame block (the race leads the card now)");
 
   /* R302 supersedes the desktop feed geometry too: the
      swipe feed stands down at >=1024px (its cards still

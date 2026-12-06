@@ -158,7 +158,7 @@ try {
   console.log("— boot A: V3 hero derivation —");
   await boot();
   const idx = await get("/");
-  ok(idx.status === 200 && idx.body.includes("styles.css?v=323") && idx.body.includes("app.js?v=323"), "pins are v323 on the served index");
+  ok(idx.status === 200 && idx.body.includes("styles.css?v=324") && idx.body.includes("app.js?v=324"), "pins are v323 on the served index");
   const p75 = await waitHeroReady();
   ok(!!p75, `play 75 hero_url + hero_url_m in the payload (${p75 && p75.hero_url}, ${p75 && p75.hero_url_m})`);
   const heroFile = path.join(upDir, path.basename(((p75 && p75.hero_url) || "").split("?")[0]));
@@ -275,7 +275,14 @@ try {
     const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await desk.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await desk.waitForFunction(() => { const v = document.querySelector("#hd302Hero .hd306-video"); return v && v.getAttribute("src"); }, null, { timeout: 60000 });
-    const deskBox = await desk.locator("#hd302Hero .hero-snd323").boundingBox();
+    /* →324: the box read polls briefly — the toggle is the
+       44px icon now and the carousel's first paint can lag
+       the video-src wait by a frame or two (the R324 battery
+       run read null once while the same selector's click
+       asserts below all passed; test-r324 measures the box
+       at 44x44 on its own waits). */
+    let deskBox = null;
+    for (let i = 0; i < 20 && !deskBox; i++) { deskBox = await desk.locator("#hd302Hero .hero-snd323").boundingBox().catch(() => null); if (!deskBox) await sleep(500); }
     ok(!!deskBox && deskBox.height >= 40 && deskBox.width >= 40, `desktop hero: the sound toggle is a ≥40px target (${deskBox ? `${Math.round(deskBox.width)}x${Math.round(deskBox.height)}` : "missing"})`);
     const deskStakes = await desk.evaluate(() => { const p = ALL_PLAYS.find((h) => h.id === 75); const d = document.createElement("div"); d.innerHTML = hd302HeroHtml(p); const el = d.querySelector(".hd306-slide .hero-stakes323"); return el ? el.textContent.trim() : null; });
     ok(deskStakes === STAKES, "desktop hero: play 75's stakes line renders on slide 1 with the exact text");

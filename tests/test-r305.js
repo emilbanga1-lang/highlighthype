@@ -62,8 +62,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=323"'), "A: app.js pin is v305");
-  assert(home.includes('href="styles.css?v=323"'), "A: styles pin is v305");
+  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v305");
+  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v305");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("Round 305") && cssSrc.includes(".hf-stickybar293{position:static;padding-left:0;padding-right:0;box-shadow:none}"), "A: the R305 in-flow bar rule shipped");
   assert(cssSrc.includes("#hfProduct215{padding-bottom:16px}") && cssSrc.indexOf("#hfProduct215{padding-bottom:16px}") > cssSrc.indexOf("#hfProduct215{padding-bottom:200px}"), "A: the 200px fixed-bar reserve is superseded by 16px, later in the file");

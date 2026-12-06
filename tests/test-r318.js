@@ -149,7 +149,7 @@ async function main() {
   for (const s of ["R318_HERO_SPEC", "r318HeroCrop318", "r318spec", "R318_TITLES", "r318TitleMigration318", "R318_REPICKS", "r318RepickPosters318"])
     ok(serverSrc.includes(s), `server carries ${s}`);
   ok(appSrc.includes("nameOnly318") && appSrc.includes("nameOnly318: true"), "app.js carries the profile-scoped name-only athlete line");
-  ok(indexSrc.includes("styles.css?v=323") && indexSrc.includes("app.js?v=323"), "pins are v318");
+  ok(indexSrc.includes("styles.css?v=324") && indexSrc.includes("app.js?v=324"), "pins are v318");
 
   /* ---------- fixture truth ---------- */
   console.log("— fixture truth (pristine pinned nightly) —");
@@ -427,36 +427,27 @@ async function main() {
     ps318 = await pinState318();
     ok(ps318.pinShown && !ps318.listIds.includes(idB318) && ps318.listIds.includes(idA318), "moving the pin to the newer play restores the previously pinned play to the list");
 
-    /* ---------- (6) merch pair labels + black Crown tile (phone) ---------- */
-    console.log("— (6) merch pair kickers + black-backdrop Crown —");
+    /* ---------- (6) merch block (→324: the pair is replaced by the compact shop section) ---------- */
+    console.log("— (6) merch block: pair retired, compact Hype Frame section —");
     const mob318 = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await mob318.goto(BASE + "/", { waitUntil: "domcontentloaded" });
-    await mob318.waitForFunction(() => { const s = document.querySelector("#homePair311"); return s && !s.hidden && s.getClientRects().length > 0; }, null, { timeout: 30000 });
-    await mob318.evaluate(() => document.querySelector("#homePair311").scrollIntoView({ block: "center" }));
+    await mob318.waitForFunction(() => { const s = document.querySelector("#homeShop324"); return s && !s.hidden && s.getClientRects().length > 0; }, null, { timeout: 30000 });
+    await mob318.evaluate(() => document.querySelector("#homeShop324").scrollIntoView({ block: "center" }));
     await mob318.waitForTimeout(900);
     const pair318 = await mob318.evaluate(() => {
-      const R = (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
-      const labels = [...document.querySelectorAll("#homePair311 .hp311-kicker318")];
-      const cards = [...document.querySelectorAll("#homePair311 .hp311-card")];
-      const crown = document.querySelector("#homePair311 .pk-crown");
-      const cs = labels.length ? getComputedStyle(labels[0]) : null;
+      const sec = document.querySelector("#homeShop324");
+      const img = sec.querySelector(".hs324-img");
+      const kicker = sec.querySelector(".hs324-kicker");
       return {
-        labelTexts: labels.map((l) => l.textContent.trim()),
-        labelRects: labels.map(R),
-        cardRects: cards.map(R),
-        labelFont: cs ? cs.fontFamily : "", labelTransform: cs ? cs.textTransform : "", labelColor: cs ? cs.color : "",
-        crownSrc: crown ? crown.getAttribute("src") : "", crownLoaded: !!crown && crown.complete && crown.naturalWidth > 0,
-        btns: [...document.querySelectorAll("#homePair311 .hp311-btn")].map((b) => b.textContent.trim()),
+        pairGone: !document.querySelector("#homePair311"),
+        kickerText: kicker ? kicker.textContent.trim() : "",
+        imgSrc: img ? img.getAttribute("src") : "", imgLoaded: !!img && img.complete && img.naturalWidth > 0,
+        btn: sec.querySelector(".hs324-btn") ? sec.querySelector(".hs324-btn").textContent.trim() : "",
       };
     });
-    ok(pair318.labelTexts.length === 2 && pair318.labelTexts[0] === "Hoodie" && pair318.labelTexts[1] === "1 of 1", `both kicker labels render above the pair (got ${JSON.stringify(pair318.labelTexts)})`);
-    ok(pair318.labelFont.includes("Anton") && pair318.labelTransform === "uppercase", `the labels wear the kicker treatment (Anton, uppercase — "${pair318.labelFont}")`);
-    ok(Math.abs(pair318.labelRects[0].top - pair318.labelRects[1].top) <= 2, "the two labels sit on the same line");
-    ok(pair318.labelRects[0].bottom <= pair318.cardRects[0].top + 2 && pair318.labelRects[1].bottom <= pair318.cardRects[1].top + 2, "each label stands ABOVE its tile's image");
-    ok(Math.abs(pair318.labelRects[0].left - pair318.cardRects[0].left) <= 2 && Math.abs(pair318.labelRects[1].left - pair318.cardRects[1].left) <= 2, "each label is aligned to its tile's left edge");
-    ok(Math.abs(pair318.cardRects[0].top - pair318.cardRects[1].top) <= 2, "the tiles stay side by side in one row (not stacked)");
-    ok(pair318.crownSrc === "/mp-sample-crown-black.jpg" && pair318.crownLoaded, `the card tile's Crown image is the new black-backdrop asset (${pair318.crownSrc}, loaded=${pair318.crownLoaded})`);
-    ok(pair318.btns.includes("Explore Hype Frame") && pair318.btns.includes("Get the Moment Pack"), `both tile buttons are unchanged (${JSON.stringify(pair318.btns)})`);
+    ok(pair318.pairGone === true, "→324: the R318 merch pair (HOODIE / 1 OF 1 tiles) is removed from the homepage — the black-backdrop Crown tile leaves the homepage with it (the asset itself is untouched in public/)");
+    ok(pair318.kickerText === "Hype Frame" && pair318.imgSrc === "/hf-hoodie-kameron272.jpg" && pair318.imgLoaded, `→324: the compact shop section carries the Kameron hoodie sample under its Hype Frame kicker (${pair318.imgSrc}, loaded=${pair318.imgLoaded})`);
+    ok(pair318.btn === "Shop Hype Frame", `→324: the section's door is the Shop Hype Frame button (got "${pair318.btn}")`);
     await mob318.close();
 
     /* ---------- (7) audit BLOCKER: cards-only orders can submit ---------- */

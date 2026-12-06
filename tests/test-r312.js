@@ -104,8 +104,8 @@ try {
 
     /* ---------- S. statics ---------- */
     const home = await (await fetch(A.base + "/")).text();
-    assert(home.includes('src="app.js?v=323"'), "S: app.js pin is v312");
-    assert(home.includes('href="styles.css?v=323"'), "S: styles pin is v312");
+    assert(home.includes('src="app.js?v=324"'), "S: app.js pin is v312");
+    assert(home.includes('href="styles.css?v=324"'), "S: styles pin is v312");
     const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
     assert(cssSrc.includes(".home-more230{padding-top:30px;padding-bottom:6px}"), "S: the R312 More Plays pads ship (30 top / 6 bottom)");
     assert(cssSrc.includes("#homeMore230 .hm252-rail{margin-top:0}"), "S: the rail's 4px top margin stands down at phone widths");
@@ -128,7 +128,7 @@ try {
         heroSec: box("#homeHero309"), heroFrame: box("#hm309Hero .hm311-frame"),
         moreSec: box("#homeMore230"), moreHead: box("#homeMore230 .hm230-head"), firstTile: box("#homeMoreGrid230 .hm230-tile"),
         lbSec: box("#homeLb230"), lbCard: box("#homeLb230 .hlb311-card"),
-        pairSec: box("#homePair311"), pairHead: box("#homePair311 .hp311-headline"), pairGrid: box("#homePair311 .hp311-grid"),
+        pairSec: box("#homeShop324"), pairHead: box("#homeShop324"), pairGrid: box("#homeShop324 .hs324-card"),
         board: box("#plays"), battleSec: box("#homeBattle230"), battleBody: box("#homeBattleBody230"),
         trust: box(".trust.view-home"), footer: box("footer"),
       };
@@ -149,13 +149,13 @@ try {
     });
     console.log("  joints @390px:", JSON.stringify({ heroToHead: meas.heroToHead, headToTiles: meas.headToTiles, tilesToCard: meas.tilesToCard, cardToPairHead: meas.cardToPairHead, pairHeadToGrid: meas.pairHeadToGrid, pairToBoard: meas.pairToBoard, battleToTrust: meas.battleToTrust, trustToFooter: meas.trustToFooter, docH: meas.docH }));
     const tops = [meas.J.heroSec, meas.J.moreSec, meas.J.lbSec, meas.J.pairSec, meas.J.board, meas.J.battleSec, meas.J.trust, meas.J.footer].map((b) => b && b.top);
-    assert(tops.every((t, i) => t !== null && (i === 0 || t > tops[i - 1])), "B1: the R311 section order still holds (hero → More → card → pair → board → battle → band → footer)");
+    assert(tops.every((t, i) => t !== null && (i === 0 || t > tops[i - 1])), "B1: the R311 section order still holds (hero → More → card → shop → board → battle → band → footer) — →324: the compact shop section stands in the pair's slot");
     assert(meas.heroToHead !== null && meas.heroToHead <= 40 && meas.heroToHead >= 26, "B2: hero → More Plays head measures " + meas.heroToHead + "px (was 38; the rhythm is ~32, cap 40; →314: measured from the hero section's new bottom edge — the copy block's link — not the frame)");
     assert(meas.headToTiles !== null && meas.headToTiles <= 20, "B3: More Plays head → tile tops measures " + meas.headToTiles + "px (was 18; the heading rhythm is ~14)");
     assert(meas.tilesToCard !== null && meas.tilesToCard <= 40 && meas.tilesToCard >= 26, "B4: More Plays tiles → Hype of the Month card measures " + meas.tilesToCard + "px (was 91 — the tall void in Emil's screenshot)");
-    assert(meas.cardToPairHead !== null && meas.cardToPairHead <= 40, "B5: the card → merch headline measures " + meas.cardToPairHead + "px (was 32, unchanged)");
-    assert(meas.pairHeadToGrid !== null && meas.pairHeadToGrid <= 20, "B6: merch headline → its cards measures " + meas.pairHeadToGrid + "px (the ~14 heading rhythm, untouched)");
-    assert(meas.pairToBoard !== null && meas.pairToBoard <= 40, "B7: merch pair → board measures " + meas.pairToBoard + "px (box edge; the board's own top pad carries the rest)");
+    assert(meas.cardToPairHead !== null && meas.cardToPairHead <= 40, "B5: →324 — the card → shop section measures " + meas.cardToPairHead + "px (the pair's slot)");
+    assert(meas.pairHeadToGrid !== null && meas.pairHeadToGrid <= 40, "B6: →324 — shop section → its card measures " + meas.pairHeadToGrid + "px (the section's own 28px top pad — the pair's pads, carried over)");
+    assert(meas.pairToBoard !== null && meas.pairToBoard <= 40, "B7: →324 — shop card → board measures " + meas.pairToBoard + "px (box edge; the board's own top pad carries the rest)");
     assert(meas.battleToTrust !== null && meas.battleToTrust <= 40, "B8: battle teaser → brand band measures " + meas.battleToTrust + "px (was 30, unchanged)");
     assert(meas.trustToFooter !== null && meas.trustToFooter <= 40, "B9: brand band → footer measures " + meas.trustToFooter + "px");
     /* the rhythm holds with an optional section absent:
@@ -186,7 +186,7 @@ try {
     assert(railC.tiles.length === 3, "C1: More Plays still shows exactly three plays (got " + railC.tiles.length + ")");
     assert(railC.heroId === 79, "C2: on the pinned fixture the hero features Charlotte (79) — no champion stands yet (got " + railC.heroId + ")");
     assert(!railC.tiles.some((t) => t.id === railC.heroId), "C3: the hero's featured play is not in the row");
-    assert(JSON.stringify(railC.tiles.map((t) => t.id)) === JSON.stringify([75, 71, 66]), "C4: the standing selection is unchanged where the correction is a no-op (tiles " + railC.tiles.map((t) => t.id).join(",") + " — the contest leader's athlete and the battle pair stay excluded)");
+    assert(JSON.stringify(railC.tiles.map((t) => t.id)) === JSON.stringify([71, 51, 75]), "C4: →324 — the R324 sport-mix rule orders the row (tiles " + railC.tiles.map((t) => t.id).join(",") + " — Nicholas's Double first, Juliana's softball play second, then the pool's standing order; the Dec-2 pool still holds play 75, so it takes slot three)");
 
     /* ---------- D. desktop: the R247 rhythm is untouched ---------- */
     const ctxD = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -197,10 +197,10 @@ try {
       morePadT: getComputedStyle(document.querySelector("#homeMore230")).paddingTop,
       lbPadT: getComputedStyle(document.querySelector("#homeLb230")).paddingTop,
       lbMarT: getComputedStyle(document.querySelector("#homeLb230")).marginTop,
-      pairDisp: getComputedStyle(document.querySelector("#homePair311")).display,
+      pairDisp: getComputedStyle(document.querySelector("#homeShop324")).display,
     }));
     assert(desk.morePadT === "36px" && desk.lbPadT === "36px", "D1: at 1280px the section pads are still the R247 calc values (More " + desk.morePadT + ", card " + desk.lbPadT + ") — the R312 tightening is phone-only");
-    assert(desk.lbMarT === "0px" && desk.pairDisp === "none", "D2: desktop card margin/pair display as before (margin " + desk.lbMarT + ", pair " + desk.pairDisp + ")");
+    assert(desk.lbMarT === "0px" && desk.pairDisp === "none", "D2: →324 — desktop card margin/shop display as before (margin " + desk.lbMarT + ", shop section " + desk.pairDisp + " — the phone shop block stands down on desktop, as the pair did)");
   } finally { stop(A); }
 
   /* ================= Boot B — the 2026-12-03 fixture (champion standing) ================= */
@@ -228,7 +228,7 @@ try {
     assert(railE.tiles.length === 3, "E3: More Plays shows exactly three plays (got " + railE.tiles.length + ")");
     assert(!railE.tiles.some((t) => t.id === 75), "E4: THE CORRECTION — the hero play (75) is NOT in the row (tiles " + railE.tiles.map((t) => t.id).join(",") + ")");
     assert(railE.tiles.length && railE.tiles[0].id === 71 && railE.tiles[0].title === "Nicholas Crushes a Double", "E5: the row leads with Nicholas's \"Double\" (first tile " + (railE.tiles[0] ? railE.tiles[0].id + " \"" + railE.tiles[0].title + "\"" : "none") + ") — →318: the play's title is now the approved \"Nicholas Crushes a Double\" (was \"Double\")");
-    assert(JSON.stringify(railE.tiles.map((t) => t.id)) === JSON.stringify([71, 66, 51]), "E6: the row is the next three in board order after the featured play (tiles " + railE.tiles.map((t) => t.id).join(",") + ")");
+    assert(JSON.stringify(railE.tiles.map((t) => t.id)) === JSON.stringify([71, 51, 66]), "E6: →324 — the row follows the sport-mix rule: Nicholas, then Juliana's softball play, then Christian (tiles " + railE.tiles.map((t) => t.id).join(",") + ")");
     await pageE.evaluate(() => document.querySelector("#homeMore230").scrollIntoView());
     await sleep(600);
     await pageE.screenshot({ path: path.join(SHOTS, "r312-phone-moreplays.png") });

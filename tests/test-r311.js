@@ -120,10 +120,10 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=323"'), "A: app.js pin is v311");
-  assert(home.includes('href="styles.css?v=323"'), "A: styles pin is v311");
-  assert(home.includes('id="homePair311"') && home.includes("His walk-off. His hoodie."), "A: the merch pair section is in the markup with its headline");
-  assert(home.includes('id="homeLbMonth311"') && home.includes('id="homeLbVote311"') && home.includes("Vote for Your Favorite"), "A: the Hype of the Month card carries the month line and the Vote button");
+  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v311");
+  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v311");
+  assert(home.includes('id="homeShop324"') && home.includes("His walk-off. His hoodie.") && !home.includes('id="homePair311"'), "A: →324 REPAIR — the compact Hype Frame shop section replaces the merch pair in the markup (the pair is gone; its headline line survives on the shop card)");
+  assert(home.includes('id="homeLbMonth311"') && home.includes('id="homeLbVote311"') && home.includes("Vote for This Month's Winner"), "A: →324 — the Hype of the Month card carries the month line and the Vote button (R324 label: Vote for This Month's Winner)");
   assert(home.includes('<h2 class="hm230-title">More Plays</h2>'), "A: the rail's head reads More Plays");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function hm311HeroHtml") && appSrc.includes("Round 311"), "A: the permanent-hero builder shipped");
@@ -193,11 +193,11 @@ try {
   await sleep(2500);
   const arrB = await pageB.evaluate(() => ({
     feedOpen: feed189.open, filmHidden: document.querySelector("#homeIntro265").hidden,
-    pairDisplay: getComputedStyle(document.querySelector("#homePair311")).display,
+    pairDisplay: getComputedStyle(document.querySelector("#homeShop324")).display,
     titlePx: parseFloat(getComputedStyle(document.querySelector("#hd302Hero .hd302-hero-title")).fontSize),
   }));
   assert(arrB.feedOpen === false && arrB.filmHidden === true, "B1: a fresh desktop load lands on the homepage — no feed, no film");
-  assert(arrB.pairDisplay === "none", "B1: the merch pair is mobile-only (display " + arrB.pairDisplay + " at 1280px)");
+  assert(arrB.pairDisplay === "none", "B1: →324 — the compact shop section is mobile-only like the pair it replaced (display " + arrB.pairDisplay + " at 1280px; desktop carries its own Hype Frame card)");
   assert(arrB.titlePx <= 46, "B2: the desktop hero headline is reduced (computed " + arrB.titlePx.toFixed(1) + "px at 1280 — the old clamp gave ~54px)");
   await pageB.evaluate(() => window.hd306Go(2));
   await sleep(900);
@@ -284,14 +284,14 @@ try {
   const orderE = await pageC.evaluate(() => {
     const top = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return r.top + window.scrollY; };
     const disp = (sel) => getComputedStyle(document.querySelector(sel)).display;
-    return { hero: top("#homeHero309"), more: top("#homeMore230"), lb: top("#homeLb230"), pair: top("#homePair311"),
+    return { hero: top("#homeHero309"), more: top("#homeMore230"), lb: top("#homeLb230"), pair: top("#homeShop324"),
       board: top("#plays"), battle: top("#homeBattle230"), battleHidden: document.querySelector("#homeBattle230").hidden,
       feedDisp: disp("#homeFeed265"), merchDisp: disp("#merchTeaser125"), bannerVis: (() => { const b = document.querySelector("#homePrizeBanner261"); return b ? getComputedStyle(b).display !== "none" && !b.hidden && b.offsetParent !== null : false; })() };
   });
-  assert(orderE.hero < orderE.more && orderE.more < orderE.lb && orderE.lb < orderE.pair && orderE.pair < orderE.board, "E1: the phone flow runs hero → More Plays → Hype of the Month → merch pair → board");
+  assert(orderE.hero < orderE.more && orderE.more < orderE.lb && orderE.lb < orderE.pair && orderE.pair < orderE.board, "E1: →324 — the phone flow runs hero → More Plays → Hype of the Month → Hype Frame shop → board");
   assert(orderE.battleHidden || orderE.board < orderE.battle, "E1: Today's Battle stays below the board");
   assert(orderE.feedDisp === "none", "E2: the Round 265 swipe-feed section stands down on phones (display " + orderE.feedDisp + ")");
-  assert(orderE.merchDisp === "none", "E2: the Round 125 merch teaser stands down on phones — the pair replaces it (display " + orderE.merchDisp + ")");
+  assert(orderE.merchDisp === "none", "E2: the Round 125 merch teaser stands down on phones — the shop section replaces it (display " + orderE.merchDisp + ")");
   assert(orderE.bannerVis === false, "E2: the prize banner shows nowhere on the phone homepage — its job moved into the Hype of the Month card");
 
   /* ---------- F. More Plays ---------- */
@@ -328,17 +328,19 @@ try {
   /* ---------- G. the Hype of the Month card ---------- */
   const cardG = await pageC.evaluate(() => {
     const rows = [...document.querySelectorAll("#homeLbRows230 .fame-row")];
+    const raceRows = [...document.querySelectorAll("#homeLbRows230 .hlb324-race .fame-row")];
     return { title: document.querySelector(".hlb311-title").textContent.trim(),
       month: document.querySelector("#homeLbMonth311").textContent.trim(),
-      monthPressed: document.querySelector("#homeLbTabMonth230").getAttribute("aria-pressed"),
+      tabBtns: document.querySelectorAll("#homeLb230 #homeLbTabMonth230, #homeLb230 #homeLbTabFame230").length,
       rows: rows.length, firstRow: rows.length ? rows[0].textContent.replace(/\s+/g, " ").trim() : "",
+      raceRows: raceRows.length, raceFirst: raceRows.length ? raceRows[0].textContent.replace(/\s+/g, " ").trim() : "",
       voteBtn: document.querySelector("#homeLbVote311").textContent.trim(),
       enterBtn: document.querySelector(".hlb311-enter-btn").getAttribute("onclick") };
   });
   assert(/Hype of the Month/.test(cardG.title), "G1: the card is titled Hype of the Month");
   assert(cardG.month === "December", "G1: the month line reads from the live contest period (\"" + cardG.month + "\")");
-  assert(cardG.monthPressed === "true", "G2: This Month is the default tab in the fixture (December has an entry; no champion yet — the R296 fame default needs both a thin month AND a crown)");
-  assert(cardG.rows >= 1 && /Charlotte/.test(cardG.firstRow), "G2: the month rows show December's standings — Charlotte first (rows " + cardG.rows + ")");
+  assert(cardG.tabBtns === 0, "G2: →324 — the card carries no tabs; the race always presents first (the R296/R311 tab default is retired)");
+  assert(cardG.raceRows >= 1 && /Charlotte/.test(cardG.raceFirst), "G2: →324 — the race rows show December's standings — Charlotte first (race rows " + cardG.raceRows + ")");
   const rowG = await pageC.evaluate(() => {
     const row = document.querySelector("#homeLbRows230 .fame-row");
     const h4 = row.querySelector(".fame-info h4");
@@ -346,43 +348,37 @@ try {
     return { h4W: h4.clientWidth, thumbW: thumb.getBoundingClientRect().width };
   });
   assert(rowG.thumbW <= 70 && rowG.h4W >= 110, "G3: the card's rows use mock-sized thumbs and the name line has room to read (thumb " + Math.round(rowG.thumbW) + "px, name column " + rowG.h4W + "px — the board's wide-thumb grid squeezed it to ~36px)");
-  assert(cardG.voteBtn === "Vote for Your Favorite", "G3: the Vote button is the mock's");
+  assert(cardG.voteBtn === "Vote for This Month's Winner", "G3: →324 — the Vote button carries the R324 label");
   assert(cardG.enterBtn && cardG.enterBtn.includes("goSubmit()"), "G3: the entry line rides the Post a Play door (goSubmit)");
-  await pageC.click("#homeLbTabFame230");
-  await sleep(700);
   const fameG = await pageC.evaluate(() => {
-    const rows = [...document.querySelectorAll("#homeLbRows230 .fame-row")];
-    return { n: rows.length, first: rows.length ? rows[0].textContent.replace(/\s+/g, " ").trim() : "", pressed: document.querySelector("#homeLbTabFame230").getAttribute("aria-pressed") };
+    const rows = [...document.querySelectorAll("#homeLbRows230 .hlb324-fame .fame-row")];
+    return { n: rows.length, first: rows.length ? rows[0].textContent.replace(/\s+/g, " ").trim() : "" };
   });
-  assert(fameG.pressed === "true" && fameG.n >= 3 && /Kameron/.test(fameG.first), "G4: Hall of Fame is one tap away — Kameron's crowned play leads it (rows " + fameG.n + ")");
-  await pageC.click("#homeLbTabMonth230");
-  await sleep(700);
+  assert(fameG.n >= 3 && /Kameron/.test(fameG.first), "G4: →324 — the Hall of Fame block sits in the same card below the race, Kameron's play leading it (rows " + fameG.n + ")");
   await pageC.evaluate(() => document.querySelector("#homeLb230").scrollIntoView());
   await sleep(500);
   await pageC.screenshot({ path: path.join(SHOTS, "r311-phone-card.png") });
   await pageC.click("#homeLbVote311");
   await sleep(1400);
-  const boardG = await pageC.evaluate(() => { const r = document.querySelector("#plays").getBoundingClientRect(); return { top: r.top }; });
-  assert(boardG.top > -50 && boardG.top < 420, "G5: Vote for Your Favorite lands on the Watch board (board top at " + Math.round(boardG.top) + "px in the viewport)");
+  const boardG = await pageC.evaluate(() => ({ view: typeof currentView !== "undefined" ? currentView : null, sub: typeof monthSub !== "undefined" ? monthSub : null, monthHidden: document.querySelector("#viewMonth").hidden }));
+  assert(boardG.view === "month" && boardG.sub === "month" && boardG.monthHidden === false, "G5: →324 — Vote for This Month's Winner lands on the Leaderboard view's This Month tab (view " + boardG.view + ", sub " + boardG.sub + ")");
 
-  /* ---------- H. the merch pair ---------- */
+  /* ---------- H. the merch block (→324: the compact shop section) ---------- */
   const pairH = await pageC.evaluate(() => {
-    const sec = document.querySelector("#homePair311");
-    const cards = [...sec.querySelectorAll(".hp311-card")];
-    const c0 = cards[0].getBoundingClientRect(), c1 = cards[1].getBoundingClientRect();
-    const crown = sec.querySelector(".pk-crown").getBoundingClientRect();
-    return { hidden: sec.hidden, headline: sec.querySelector(".hp311-headline").textContent.replace(/\s+/g, " ").trim(),
-      sideBySide: Math.abs(c0.top - c1.top) < 2 && c1.left > c0.left,
-      hoodieLoaded: sec.querySelector(".hp311-hoodie").naturalWidth > 0,
-      crownIn: crown.left >= c1.left - 1 && crown.right <= c1.right + 1 && crown.top >= c1.top - 1 && crown.bottom <= c1.bottom + 1,
-      btns: [...sec.querySelectorAll(".hp311-btn")].map((b) => b.textContent.trim() + "|" + b.getAttribute("onclick")) };
+    const sec = document.querySelector("#homeShop324");
+    const img = sec.querySelector(".hs324-img");
+    const btn = sec.querySelector(".hs324-btn");
+    return { hidden: sec.hidden, pairGone: !document.querySelector("#homePair311"),
+      title: sec.querySelector(".hs324-title").textContent.replace(/\s+/g, " ").trim(),
+      price: sec.querySelector(".hs324-line").textContent.replace(/\s+/g, " ").trim(),
+      imgLoaded: img ? img.naturalWidth > 0 : false,
+      btn: btn ? btn.textContent.trim() + "|" + btn.getAttribute("onclick") : "" };
   });
-  assert(pairH.hidden === false, "H1: the pair section is live on the phone homepage");
-  assert(pairH.headline === "His walk-off. His hoodie. His 1-of-1.", "H1: the headline is the mock's line (\"" + pairH.headline + "\")");
-  assert(pairH.sideBySide === true, "H2: the two cards sit side by side");
-  assert(pairH.hoodieLoaded === true && pairH.crownIn === true, "H2: the hoodie photo loaded whole and the Crown slab sits inside its card");
-  assert(pairH.btns.length === 2 && /Explore Hype Frame/.test(pairH.btns[0]) && pairH.btns[0].includes("openHfStudio281()") && /Get the Moment Pack/.test(pairH.btns[1]) && pairH.btns[1].includes("mpStorePick289()"), "H3: the card buttons ride the standing doors — studio and pick-a-play");
-  await pageC.evaluate(() => document.querySelector("#homePair311").scrollIntoView());
+  assert(pairH.hidden === false && pairH.pairGone === true, "H1: →324 — the compact shop section is live on the phone homepage and the merch pair is gone");
+  assert(pairH.title === "His walk-off. His hoodie.", "H1: →324 — the shop card carries the pair's headline line (\"" + pairH.title + "\")");
+  assert(pairH.imgLoaded === true && /Hype Frame hoodie — \$110/.test(pairH.price), "H2: →324 — the Kameron hoodie sample loaded and the established price line reads on the card");
+  assert(/Shop Hype Frame/.test(pairH.btn) && pairH.btn.includes("openHfStudio281()"), "H3: →324 — the Shop Hype Frame button rides the studio door");
+  await pageC.evaluate(() => document.querySelector("#homeShop324").scrollIntoView());
   await sleep(700);
   await pageC.screenshot({ path: path.join(SHOTS, "r311-phone-pair.png") });
 

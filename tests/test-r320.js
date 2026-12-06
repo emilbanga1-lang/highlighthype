@@ -84,7 +84,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=323") && index.includes("app.js?v=323"), "pins are v320");
+  ok(index.includes("styles.css?v=324") && index.includes("app.js?v=324"), "pins are v320");
   ok(server.includes("r320RemoveSamples320"), "server carries the sample-removal migration");
   ok(server.includes("pinnedDefault320"), "server carries the most-voted default pin");
   for (const s of ["mpLandAtCards320", "stripNamePrefix320", "shortPlayLabel320", "sameAthlete320", "🏆 Enter in Hype of the Month", PURPOSE, EXPLAINER])
@@ -169,21 +169,21 @@ try {
   await page.evaluate(() => showHome());
   await sleep(500);
 
-  /* (3b) + (12): Hall of Fame tab header + name-once rows */
-  await page.click("#homeLbTabFame230");
-  await page.waitForFunction(() => document.querySelector("#homeLbMonth311").textContent === "Hall of Fame", null, { timeout: 10000 });
-  ok(true, "(3b) the Hall of Fame tab header reads 'Hall of Fame' (no month)");
+  /* (3b) + (12): →324 REPAIR — the homepage card's tabs and the
+     header swap are retired; the month line always names the
+     current month and the Hall of Fame rows render in their
+     own block below the race. The name-once row asserts (the
+     R320 item-12 substance) now read that block directly. */
+  ok(await page.evaluate(() => !document.querySelector("#homeLbTabFame230") && !document.querySelector("#homeLbTabMonth230")), "(3b) →324: the homepage card carries no tabs (the header swap is retired with them)");
+  ok(await page.evaluate(() => document.querySelector("#homeLbMonth311").textContent === "December"), "(3b) →324: the card's month line always names the current month");
   await page.evaluate(() => { try { homeLbFull240 = true; } catch (e) {} renderHomeLb230(); });
   await sleep(400);
-  const fameRows = await page.evaluate(() => { const out = {}; document.querySelectorAll(".fame-row[data-tile-id]").forEach((r) => { const h = r.querySelector("h4"); if (h) out[r.dataset.tileId] = h.textContent.replace(/\s+/g, " ").trim(); }); return out; });
+  const fameRows = await page.evaluate(() => { const out = {}; document.querySelectorAll(".hlb324-fame .fame-row[data-tile-id]").forEach((r) => { const h = r.querySelector("h4"); if (h) out[r.dataset.tileId] = h.textContent.replace(/\s+/g, " ").trim(); }); return out; });
   ok(fameRows["75"] === "Kameron · Walk-Off Sends Them to the Playoffs", `(12) fame row 75 shows the name once (got "${fameRows["75"]}")`);
   ok(fameRows["71"] === "Nicholas · Crushes a Double", `(12) fame row 71 shows the name once (got "${fameRows["71"]}")`);
   ok(fameRows["66"] === "christian · Goes Deep — Again", `(12) fame row 66 shows the name once (got "${fameRows["66"]}")`);
-  const fameNameBox = await page.evaluate(() => { const b = document.querySelector(".fame-row .fame-name317"); if (!b) return null; const r = b.getBoundingClientRect(); return { h: r.height }; });
+  const fameNameBox = await page.evaluate(() => { const b = document.querySelector(".hlb324-fame .fame-row .fame-name317"); if (!b) return null; const r = b.getBoundingClientRect(); return { h: r.height }; });
   ok(fameNameBox && fameNameBox.h >= 40, `(5) HotM card name hit height ≥40px (got ${fameNameBox && fameNameBox.h})`);
-  await page.click("#homeLbTabMonth230");
-  await page.waitForFunction(() => document.querySelector("#homeLbMonth311").textContent === "December", null, { timeout: 10000 });
-  ok(true, "(3b) the This Month tab keeps the month header");
 
   /* (12) unit-level: the strip + the Athlete-line dedupe */
   const units = await page.evaluate(() => {

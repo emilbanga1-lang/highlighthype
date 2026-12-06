@@ -72,8 +72,8 @@ try {
 
   /* ---------- S. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=323"'), "S: app.js pin is v314");
-  assert(home.includes('href="styles.css?v=323"'), "S: styles pin is v314");
+  assert(home.includes('src="app.js?v=324"'), "S: app.js pin is v314");
+  assert(home.includes('href="styles.css?v=324"'), "S: styles pin is v314");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("hm314-copy") && appSrc.includes("hm314-link") && appSrc.includes("Round 314"), "S: the R314 copy block and text link ship in the hero builder");
   assert(!appSrc.includes("hm311-overlay") && !appSrc.includes("hm311-scrim"), "S: the builder no longer emits the overlay or the scrim");

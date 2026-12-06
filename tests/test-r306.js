@@ -62,8 +62,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=323"'), "A: app.js pin is v306");
-  assert(home.includes('href="styles.css?v=323"'), "A: styles pin is v306");
+  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v306");
+  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v306");
   assert(home.includes('id="feedNext306"') && home.includes('id="feedPrev306"'), "A: the feed arrow buttons shipped in the feed markup");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("(100dvh - 256px) * 0.709") && cssSrc.indexOf("(100dvh - 256px) * 0.709") > cssSrc.indexOf("(100dvh - 320px) * 0.709"), "A: the R306 stage-cap override ships after the R304 rule");
@@ -160,7 +160,7 @@ try {
 
   /* ---------- C. the studio stage, bigger (desktop) ---------- */
   await openDesk(pageB);
-  await pageB.evaluate(() => { const b = [...document.querySelectorAll("button, a")].find((x) => x.offsetParent !== null && /explore hype frame/i.test(x.textContent || "")); if (b) b.click(); });
+  await pageB.evaluate(() => { const b = [...document.querySelectorAll("button, a")].find((x) => x.offsetParent !== null && /shop hype frame/i.test(x.textContent || "")); if (b) b.click(); }); // →324: the desk card's door is labeled Shop Hype Frame now (was Explore Hype Frame)
   await pageB.waitForFunction(() => { const i = document.querySelector("#hfGarmentImg206"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {});
   await sleep(800);
   const stage = await pageB.evaluate(() => {

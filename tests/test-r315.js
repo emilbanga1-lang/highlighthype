@@ -89,8 +89,8 @@ try {
 
   /* ---------- S. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=323"'), "S: app.js pin is v316");
-  assert(home.includes('href="styles.css?v=323"'), "S: styles pin is v316");
+  assert(home.includes('src="app.js?v=324"'), "S: app.js pin is v316");
+  assert(home.includes('href="styles.css?v=324"'), "S: styles pin is v316");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function posterVar315") && appSrc.includes("function heroSrc315") && appSrc.includes("stream_url_m"), "S: the R315 client helpers ship (posterVar315 / heroSrc315 / stream_url_m)");
   const srvSrc = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
@@ -196,14 +196,14 @@ try {
     return { rail: pick("#homeMoreGrid230 .hm230-media img"),
       thumbs: pick("#homeLb230 .fame-thumb134 img"),
       teaser: pick("#homeBattle230 .hb255-side img"),
-      pairFan: pick("#homePair311 .pk-l1, #homePair311 .pk-l2, #homePair311 .pk-r1, #homePair311 .pk-r2, #homePair311 .pk-crown") };
+      pairFan: pick("#homeShop324 .hs324-img") };
   });
   assert(surfE.rail.length >= 1 && surfE.rail.every((i) => i.src.includes("-640.jpg")), "E1: More Plays rail stills ride the 640 variant (" + surfE.rail.length + " tiles)");
   assert(surfE.rail.every((i) => i.loading !== "lazy"), "E1: and the rail stays EAGER (the R234 lesson — lazy homepage stills painted black behind video traffic)");
   assert(surfE.thumbs.length >= 1 && surfE.thumbs.every((i) => i.src.includes("-320.jpg") && i.loading === "lazy" && i.decoding === "async"), "E2: Hype of the Month thumbs ride the 320 variant, lazy + async (" + surfE.thumbs.length + " rows)");
   if (surfE.teaser.length) assert(surfE.teaser.every((i) => i.src.includes("-640.jpg") && i.loading === "lazy"), "E3: the battle teaser's stills ride the 640 variant, lazy");
   else console.log("  (note: no daily battle teaser on this fixture — E3 teaser assertions skipped)");
-  assert(surfE.pairFan.length === 5 && surfE.pairFan.every((i) => i.loading === "lazy" && i.decoding === "async"), "E4: the mobile merch pair's card fan is lazy + async");
+  assert(surfE.pairFan.length === 1 && surfE.pairFan.every((i) => i.loading === "lazy" && i.decoding === "async"), "E4: →324 — the merch block is the compact shop section now: its single Kameron hoodie still is lazy + async (the pair's five-image fan left with the pair)");
 
   /* ---------- F. the feed keeps its full-size sources ---------- */
   await pageD.evaluate(() => { homeOpenPlay232(79); });

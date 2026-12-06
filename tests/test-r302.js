@@ -109,8 +109,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=323"'), "A: app.js pin is v302");
-  assert(home.includes('href="styles.css?v=323"'), "A: styles pin is v302");
+  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v302");
+  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v302");
   assert(home.includes('id="homeDesk302"') && home.includes('id="hd302Hero"') && home.includes('id="hd302Lb"') && home.includes('id="hd302WatchGrid"') && home.includes('id="hd302Battle"'), "A: the desk section and its hosts shipped");
   const navSeg = (home.match(/<div class="desk-nav"[\s\S]*?<\/div>/) || [""])[0];
   assert(navSeg.includes('href="/battles"') && navSeg.includes('href="/?view=fame"') && navSeg.includes("desk-nav-hf302"), "A: the desktop nav carries Battles, Leaderboard and the Hype Frame button");
@@ -185,42 +185,39 @@ try {
   assert(hero.w > hero.lbW * 1.7 && hero.w < hero.lbW * 2.3, "C2 (1440): the hero runs about twice the leaderboard card's width (" + Math.round(hero.w) + " vs " + Math.round(hero.lbW) + ")");
   assert(hero.hgt >= 320, "C2 (1440): the hero stands tall (" + Math.round(hero.hgt) + "px)");
 
-  /* C3. the leaderboard card */
+  /* C3. the leaderboard card (→324: the race-preview structure —
+     no tabs; the race presents first, the Hall of Fame block
+     below it, one tail expanding both lists) */
   const lbState = (page) => page.evaluate(() => {
-    const tabs = [...document.querySelectorAll("#hd302Lb .hd302-lb-tab")].map((t) => ({ text: t.textContent.trim(), on: t.classList.contains("on") }));
-    const rows = [...document.querySelectorAll("#hd302Lb .hd302-row")].map((r) => ({
+    const read = (sel) => [...document.querySelectorAll(sel)].map((r) => ({
       name: r.querySelector(".hd302-name").textContent.trim(),
       pill: r.querySelector(".hd302-votepill").textContent.trim(),
       voted: r.querySelector(".hd302-votepill").classList.contains("voted"),
     }));
     const more = document.querySelector("#hd302Lb .hd302-more");
-    return { tabs, rows, more: more ? more.textContent.trim() : "" };
+    return { tabs: document.querySelectorAll("#hd302Lb .hd302-lb-tab").length,
+      race: read("#hd302Lb .hd324-race .hd302-row"), fame: read("#hd302Lb .hd324-fame .hd302-row"),
+      more: more ? more.textContent.trim() : "" };
   });
   let lb = await lbState(pageC);
-  assert(lb.tabs.length === 2 && lb.tabs[1].on && !lb.tabs[0].on, "C3 (1440): the Hall of Fame tab is the default (the Round 296 rule)");
-  assert(lb.rows.length === 3 && lb.rows[0].name === "Kameron" && lb.rows[0].pill.includes("14") && lb.rows[1].name === "Nicholas" && lb.rows[1].pill.includes("6") && lb.rows[2].name === "christian" && lb.rows[2].pill.includes("3"), "C3 (1440): the fame top 3 are Kameron 14, Nicholas 6, christian 3 (" + lb.rows.map((r) => r.name + " " + r.pill).join(" | ") + ")");
-  await pageC.click("#hd302Lb .hd302-lb-tab:first-child");
-  await sleep(300);
-  lb = await lbState(pageC);
-  assert(lb.rows.length === 1 && lb.rows[0].name === "Charlotte", "C3 (1440): This Month shows December's lone entry, Charlotte (" + lb.rows.map((r) => r.name).join(" | ") + ")");
-  await pageC.click("#hd302Lb .hd302-lb-tab:nth-child(2)");
-  await sleep(300);
-  lb = await lbState(pageC);
-  assert(lb.rows.length === 3 && lb.more.includes("View full leaderboard"), "C3 (1440): back on Hall of Fame — top 3 with the View full leaderboard tail");
+  assert(lb.tabs === 0, "C3 (1440): →324 — the desk card carries no tabs (the R296 default-tab question is retired with them)");
+  assert(lb.race.length === 1 && lb.race[0].name === "Charlotte", "C3 (1440): →324 — the race presents first: December's lone entry, Charlotte (" + lb.race.map((r) => r.name).join(" | ") + ")");
+  assert(lb.fame.length === 3 && lb.fame[0].name === "Kameron" && lb.fame[0].pill.includes("14") && lb.fame[1].name === "Nicholas" && lb.fame[1].pill.includes("6") && lb.fame[2].name === "christian" && lb.fame[2].pill.includes("3"), "C3 (1440): the fame block's top 3 are Kameron 14, Nicholas 6, christian 3 (" + lb.fame.map((r) => r.name + " " + r.pill).join(" | ") + ")");
+  assert(lb.more.includes("View full leaderboard"), "C3 (1440): the card's tail offers the full leaderboard");
   const fameLen = await pageC.evaluate(() => homeLbFameRanked243().length);
   await pageC.click("#hd302Lb .hd302-more");
   await sleep(300);
   lb = await lbState(pageC);
-  assert(lb.rows.length === fameLen && fameLen > 3 && lb.more.includes("Show less"), "C3 (1440): View full leaderboard expands to the full fame ranking (" + lb.rows.length + " rows)");
+  assert(lb.fame.length === fameLen && fameLen > 3 && lb.more.includes("Show less"), "C3 (1440): View full leaderboard expands to the full fame ranking (" + lb.fame.length + " rows)");
   await pageC.click("#hd302Lb .hd302-more");
   await sleep(300);
   lb = await lbState(pageC);
-  assert(lb.rows.length === 3, "C3 (1440): Show less collapses back to the top 3");
-  await pageC.click("#hd302Lb .hd302-row:first-child .hd302-votepill");
-  await pageC.waitForFunction(() => { const p = document.querySelector("#hd302Lb .hd302-row:first-child .hd302-votepill"); return p && p.classList.contains("voted") && p.textContent.includes("15"); }, null, { timeout: 15000 });
+  assert(lb.fame.length === 3, "C3 (1440): Show less collapses the fame block back to the top 3");
+  await pageC.click("#hd302Lb .hd324-fame .hd302-row:first-child .hd302-votepill");
+  await pageC.waitForFunction(() => { const p = document.querySelector("#hd302Lb .hd324-fame .hd302-row:first-child .hd302-votepill"); return p && p.classList.contains("voted") && p.textContent.includes("15"); }, null, { timeout: 15000 });
   assert(true, "C3 (1440): the champion's pill really votes (Voted, 15)");
-  await pageC.click("#hd302Lb .hd302-row:first-child .hd302-votepill");
-  await pageC.waitForFunction(() => { const p = document.querySelector("#hd302Lb .hd302-row:first-child .hd302-votepill"); return p && !p.classList.contains("voted") && p.textContent.includes("14"); }, null, { timeout: 15000 });
+  await pageC.click("#hd302Lb .hd324-fame .hd302-row:first-child .hd302-votepill");
+  await pageC.waitForFunction(() => { const p = document.querySelector("#hd302Lb .hd324-fame .hd302-row:first-child .hd302-votepill"); return p && !p.classList.contains("voted") && p.textContent.includes("14"); }, null, { timeout: 15000 });
   assert(true, "C3 (1440): a second tap takes the vote back (14)");
 
   /* C4. the watch grid */
@@ -261,7 +258,7 @@ try {
     text: (document.querySelector("#hd302Hf .hd302-hf-text") || {}).textContent || "",
   }));
   assert((hf.hoodie || "").includes("hf-hoodie-kameron272.jpg") && (hf.card || "").includes("mp-sample-crown.jpg"), "C5 (1440): the Hype Frame card shows the hoodie photo and the Crown card");
-  assert(hf.btn.includes("Explore Hype Frame") && hf.text.includes("custom cards or a hoodie"), "C5 (1440): the Hype Frame card carries its line and Explore button");
+  assert(hf.btn.includes("Shop Hype Frame") && hf.text.includes("custom cards or a hoodie"), "C5 (1440): the Hype Frame card carries its line and its door — →324: the button is the Shop Hype Frame door (was Explore Hype Frame), with the established $110 price line added above it");
   const nav = await pageC.evaluate(() => ({
     links: [...document.querySelectorAll(".desk-nav a")].map((a) => a.textContent.trim()),
     hfBtn: (document.querySelector(".desk-nav .desk-nav-hf302") || {}).textContent || "",

@@ -110,7 +110,7 @@ try {
   console.log("— boot A: versioned hero URLs —");
   await boot();
   const idx = await get("/");
-  ok(idx.status === 200 && idx.body.includes("styles.css?v=323") && idx.body.includes("app.js?v=323"), "pins are v322 on the served index");
+  ok(idx.status === 200 && idx.body.includes("styles.css?v=324") && idx.body.includes("app.js?v=324"), "pins are v322 on the served index");
   const p75 = await waitHeroReady();
   ok(!!p75, "play 75 hero_url + hero_url_m in the payload");
   const urlA = p75.hero_url, urlAm = p75.hero_url_m;

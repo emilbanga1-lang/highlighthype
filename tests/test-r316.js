@@ -285,12 +285,16 @@ async function main() {
     ok(await sheetClosed(desk), "…and the sheet did not open (card door)");
     await closeStudio(desk);
     await sleep(300);
-    // (f) mobile merch pair door (browse mode)
-    await mob.evaluate(() => { const b = document.querySelector('#homePair311 [onclick*="mpStorePick289"]'); if (b) b.click(); });
-    await mob.waitForFunction(() => typeof hfState !== "undefined" && hfState.browse281 === true, null, { timeout: 15000 }).catch(() => {});
+    // (f) mobile merch door — →324: the pair's "Get the Moment Pack"
+    // door (mpStorePick289, browse + pack pre-picked) left the
+    // homepage with the pair. The homepage's one merch door is now
+    // the compact shop section's "Shop Hype Frame" button, which
+    // rides the R316 studio door with the Kameron sample attached.
+    await mob.evaluate(() => { const b = document.querySelector('#homeShop324 .hs324-btn'); if (b) b.click(); });
+    await mob.waitForFunction(() => typeof hfState !== "undefined" && hfState.play && hfState.play.id === 75, null, { timeout: 15000 }).catch(() => {});
     await sleep(400);
     st = await studioState(mob);
-    ok(st.browse === true && st.mpAdded && st.mpCardsOnly, `mobile merch "Get the Moment Pack" → studio browse mode, pack pre-picked (browse=${st.browse})`);
+    ok(st.playId === 75 && st.studioVisible, `mobile merch "Shop Hype Frame" → studio with the Kameron sample (play 75) attached (play=${st.playId})`);
     ok(await sheetClosed(mob), "…and the sheet did not open (mobile merch door)");
     // (g) Crown claimed → the pre-pick resolves to pack-only (R292 rule)
     const claimDb = new DatabaseSync(path.join(dataDir, "highlighthype.db"));

@@ -124,7 +124,7 @@ try {
   console.log("— boot A: hero derivation —");
   await boot();
   const idx = await get("/");
-  ok(idx.status === 200 && idx.body.includes("styles.css?v=323") && idx.body.includes("app.js?v=323"), "pins are v321 on the served index");
+  ok(idx.status === 200 && idx.body.includes("styles.css?v=324") && idx.body.includes("app.js?v=324"), "pins are v321 on the served index");
   const p75 = await waitHeroReady();
   ok(!!p75, `play 75 hero_url + hero_url_m in the payload (${p75 && p75.hero_url}, ${p75 && p75.hero_url_m})`);
   const heroFile = path.join(upDir, path.basename(((p75 && p75.hero_url) || "").split("?")[0]) /* →322: hero URLs carry the R322 ?v= token; the file name is the part before it */);

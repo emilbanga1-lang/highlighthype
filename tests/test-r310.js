@@ -92,8 +92,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=323"'), "A: app.js pin is v310");
-  assert(home.includes('href="styles.css?v=323"'), "A: styles pin is v310");
+  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v310");
+  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v310");
   assert(!home.includes('id="feedContinue309"'), "A: the Continue pill is out of the feed top bar markup");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(!appSrc.includes("function maybeOpenArrivalFeed309") && !appSrc.includes("function arrivalFeedIds309") && !appSrc.includes("function arrivalFeedShouldShow309"), "A: the R309 arrival block is removed from app.js");

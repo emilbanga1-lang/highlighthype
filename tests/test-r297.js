@@ -98,13 +98,13 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=323"'), "A: app.js pin is v297");
-  assert(home.includes('href="styles.css?v=323"'), "A: styles pin is v297");
+  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v297");
+  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v297");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function fameCrownHtml297") && appSrc.includes('c.kind === "monthly"') && appSrc.includes("monthly297[0].title"), "A: fameCrownHtml297 shipped — monthly crowns only, the latest one's title");
   assert(appSrc.includes("opts.fame297") && appSrc.includes("fameCrownHtml297(h)"), "A: fameRowHtml134 renders the marker only under opts.fame297");
-  assert((appSrc.match(/fame297: true/g) || []).length === 2, "A: exactly the two Hall of Fame call sites pass fame297 (renderFame + the leaderboard's fame tab)");
-  assert(appSrc.includes("shown240.map((h, i) => fameRowHtml134(h, i, { home232: true }))"), "A: the leaderboard's This Month branch is unchanged (no fame297)");
+  assert((appSrc.match(/fame297: true/g) || []).length === 2, "A: exactly the two Hall of Fame call sites pass fame297 (renderFame + the homepage card's fame block — →324: the block replaced the fame tab)");
+  assert(appSrc.includes("raceShown.map((h, i) => fameRowHtml134(h, i, { home232: true, lbTab324: \"month\" }))"), "A: →324 — the card's race branch renders WITHOUT fame297 (the marker stays fame-only); the call carries its list tag (lbTab324 \"month\")");
   assert(appSrc.includes("fameRowHtml134(h, i, { feed189: true })"), "A: renderMonth's rows are unchanged (no fame297)");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes(".fame-info .fame-crown297"), "A: the meta-line lift for the champion chip shipped in styles.css");
@@ -149,11 +149,11 @@ try {
     };
   }, id);
 
-  /* C0. baseline: the fame tab by hand, before any crowning —
-     play 75's row carries no marker. */
+  /* C0. baseline (→324): the fame block renders in the card
+     by default — no tab to tap — and before any crowning
+     play 75's fame row carries no marker. */
   await loadLb(1);
-  await page.evaluate(() => document.getElementById("homeLbTabFame230").click());
-  await page.waitForFunction(() => homeLbTab230 === "fame" && !!document.querySelector('#homeLbRows230 [data-tile-id="75"]'), null, { timeout: 10000 });
+  await page.waitForFunction(() => !!document.querySelector('#homeLbRows230 .hlb324-fame [data-tile-id="75"]'), null, { timeout: 10000 });
   const r0 = await rowInfo(75);
   assert(!!r0 && !r0.anyChip && !r0.text.includes("Hype of the Month · November 2026"), "C0: before crowning, play 75's fame row has no crown marker");
 
@@ -161,11 +161,11 @@ try {
   const crown = await api297("POST", "/api/contest/winner", { highlightId: 75, period: "2026-11" }, true);
   assert(crown.status === 200 && crown.body && crown.body.ok === true, "setup: crowning play 75 for 2026-11 in the fixture succeeded");
 
-  /* C1 + C4 + C2. reload: R296's default opens on Hall of
-     Fame, and the champion's row wears the crown. */
+  /* C1 + C4 + C2. reload (→324): no flip — the race stays
+     first and the champion's fame row below wears the crown. */
   await loadLb(1);
   const tab297 = await page.evaluate(() => homeLbTab230);
-  assert(tab297 === "fame", "C1: with a crowned champion and December at 1 entry, the leaderboard opens on Hall of Fame (R296 default) — got \"" + tab297 + "\"");
+  assert(tab297 === "month", "C1: →324 — with a crowned champion and December at 1 entry, the R296 flip no longer fires; the tab state stays This Month — got \"" + tab297 + "\"");
   const r75 = await rowInfo(75);
   assert(!!r75 && r75.anyChip, "C1: play 75's Hall of Fame row shows the crown marker");
   assert(!!r75 && r75.chipIcon, "C1: the marker carries the crown icon (img.crown-ic227)");
@@ -177,12 +177,10 @@ try {
   const strip = await page.evaluate(() => { const s = document.querySelector("#lastWinner"); return s ? { hidden: s.hidden, text: s.textContent.trim() } : null; });
   assert(!!strip && !strip.hidden && strip.text.includes("Last month (November)"), "C1 regression: the last-month winner strip still renders November's winner");
 
-  /* C3. This Month is unchanged. */
-  /* R302: at this suite's 1280px default viewport the old leaderboard section stands down on desktop (display:none), so its tabs are driven through the DOM — the same click handlers fire; the section's desktop visibility is test-r302's subject. */
-  await page.evaluate(() => document.getElementById("homeLbTabMonth230").click());
-  await page.waitForFunction(() => homeLbTab230 === "month" && !!document.querySelector('#homeLbRows230 [data-tile-id="79"]'), null, { timeout: 10000 });
+  /* C3 (→324). the race row is unchanged: Charlotte's row
+     leads the card and carries no crown marker. */
   const r79 = await rowInfo(79);
-  assert(!!r79 && !r79.anyChip && !r79.text.includes("Hype of the Month ·"), "C3: Charlotte's This Month row carries no monthly-crown marker");
+  assert(!!r79 && !r79.anyChip && !r79.text.includes("Hype of the Month ·"), "C3: Charlotte's race row carries no monthly-crown marker");
   await ctx.close();
 
   console.log(`\ntest-r297: ${ok} passed, ${failed} failed`);
