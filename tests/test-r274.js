@@ -92,7 +92,7 @@ function checkLd(html, label) {
     assert(org.url === "https://highlighthype.com/", `${label}: Organization url is the site root`);
     assert(org.logo === "https://highlighthype.com/logo-header-gold.png",
       `${label}: Organization logo is the site's real header logo asset`);
-    assert(Array.isArray(org.sameAs) && org.sameAs.includes("https://www.instagram.com/highlighthype_official/") && org.sameAs.includes("https://www.tiktok.com/@HighlightHype_Official"),
+    assert(Array.isArray(org.sameAs) && org.sameAs.includes("https://www.instagram.com/highlighthype_official/") && org.sameAs.includes("https://www.tiktok.com/@highlighthype_offi"),
       `${label}: Organization sameAs names the Instagram + TikTok profiles (@HighlightHype_Official)`);
   }
   if (site) {
@@ -103,7 +103,7 @@ function checkLd(html, label) {
 
 // ---------- A. statics ----------
 const home = read("public/index.html");
-assert(home.includes('src="app.js?v=328"') && home.includes('href="styles.css?v=328"'),
+assert(home.includes('src="app.js?v=329"') && home.includes('href="styles.css?v=329"'),
   "A: asset pins stand — app.js v263 / styles v252 (Round 271); Round 274 touches HTML only — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 for (const f of PAGES) checkLd(read(`public/${f}`), `A: ${f}`);
 

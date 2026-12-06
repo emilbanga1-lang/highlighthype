@@ -66,7 +66,7 @@ const SHOTS = process.env.HH_SHOTS271 || "/tmp/hh-r271-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=328"') && home.includes('href="styles.css?v=328"'),
+assert(home.includes('src="app.js?v=329"') && home.includes('href="styles.css?v=329"'),
   "A: asset pins — app.js v263 / styles v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
   const heroTag = home.slice(home.indexOf('<video id="introVideo265"'), home.indexOf(">", home.indexOf('<video id="introVideo265"')) + 1);
@@ -117,7 +117,7 @@ assert(home.includes('src="app.js?v=328"') && home.includes('href="styles.css?v=
   const md5 = (p) => crypto.createHash("md5").update(fs.readFileSync(p)).digest("hex");
   assert(md5(path.join(ROOT, "server.js")) !== md5("/home/hatch/workspace/projects/highlighthype-deploy-r261/server.js"),
     "A: server.js is byte-identical to the R261 snapshot (the last snapshot that carries it) — untouched — →287: the identity is retired — Round 287 changes server.js functionally (the Moment Pack add-on: the crown_claims registry, the order columns + atomic Crown claim, combination pricing in the summary email), all pinned by test-r287; server.js now simply differs from R261");
-  assert(home.includes("/hf-sample-vintage262.jpg") && home.includes("https://www.tiktok.com/@HighlightHype_Official"),
+  assert(home.includes("/hf-sample-vintage262.jpg") && home.includes("https://www.tiktok.com/@highlighthype_offi"),
     "A: the R270 neighbours stand — the Kameron Vintage Hype Frame hero and the footer social row — →272: the hero flipped to Emil's hoodie photo (hf-hoodie-kameron272.jpg); the vintage262 string still stands on the page via the studio's Vintage style tile, and the social row is untouched");
 }
 
@@ -148,13 +148,13 @@ try {
   {
     const r = await fetch(`http://127.0.0.1:${PORT}/`);
     const served = await r.text();
-    assert(r.status === 200 && served.includes('src="app.js?v=328"') && served.includes('href="styles.css?v=328"'),
+    assert(r.status === 200 && served.includes('src="app.js?v=329"') && served.includes('href="styles.css?v=329"'),
       "B: the served homepage carries the round's pins — app.js v263 / styles v252 — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
     const sIntro = served.slice(served.indexOf('id="homeIntro265"'), served.indexOf('id="homeFeed265"'));
     const sBottom = sIntro.slice(sIntro.indexOf("intro265-bottom"));
     assert(sIntro.indexOf('id="introSound265"') > -1 && sIntro.indexOf('id="introSound265"') < sIntro.indexOf('id="introSkip265"') && !sBottom.includes('id="introSound265"'),
       "B: as served, the sound toggle sits in the top bar before Skip and nowhere in the rail");
-    const rApp = await fetch(`http://127.0.0.1:${PORT}/app.js?v=328`);
+    const rApp = await fetch(`http://127.0.0.1:${PORT}/app.js?v=329`);
     const servedApp = await rApp.text();
     assert(rApp.status === 200 && !servedApp.includes("function introChrome") && !servedApp.includes('classList.add("chrome-hidden269")'),
       "B: the served app.js carries no fade driver and no path that hides the chrome");

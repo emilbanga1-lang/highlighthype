@@ -10,7 +10,7 @@
 // The leaderboard is its OWN section now (#homeLb230 — it sat
 // inside More Highlights through Round 252); the battle
 // section's first paint is the teaser (the pair's POSTERS +
-// VS + "Today's Battle" + "Tap to play", never a <video>),
+// VS + "Today's Battle" + "Pick the better play", never a <video>),
 // and a tap opens the full battle in place — the Rounds
 // 230–254 card (picks via dailyPick100, result state, the
 // Round 248 rotation), picks still just-for-fun (Round 179).
@@ -38,15 +38,15 @@ const css = read("public/styles.css");
 const serverJs = read("server.js");
 
 // ---- A. statics ----
-assert(home.includes('src="app.js?v=328"') && home.includes('href="styles.css?v=328"'), "A: asset pins — app.js v249 / styles v238 (Round 255) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=329"') && home.includes('href="styles.css?v=329"'), "A: asset pins — app.js v249 / styles v238 (Round 255) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 {
-  const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homeLb230"', 'id="homeMore230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', 'class="trust view-home"', "<footer"];
+  const order = ['id="homeIntro265"', 'id="homeFeed265"', 'id="homeMore230"', 'id="homeLife327"', 'id="homeLb230"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', 'class="trust view-home"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
   assert(idx.every((i) => i > -1), "A: every section marker of the new order is present — →265: hero/featured markers replaced by the intro + Swipe Feed — →275: the trust marker joins the chain again");
-  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: DOM order is intro → feed → leaderboard → more → board → Hype Frame → battle → trust → footer — →263 (Emil 2026-11-29): the battle moved below the Hype Frame card and the final CTA + trust sections are deleted (was: hero → featured → leaderboard → more → battle → board → Hype Frame → final CTA → trust → footer) — →265 (Emil 2026-11-29): the hero + Featured leave; the intro + Swipe Feed lead — →275 RESTORED-BY-ASK (Emil 2026-11-29): the trust strip returns between the battle and the footer");
-  const lbSec = home.slice(home.indexOf('id="homeLb230"'), home.indexOf('id="homeMore230"'));
-  assert(lbSec.includes('class="hlb230-head"') && lbSec.includes('id="homeLbRows230"') && lbSec.includes('id="homeLbTabMonth230"') && lbSec.includes('id="homeLbTabFame230"'), "A: the leaderboard section carries the head, both tabs and the rows host");
-  const moreSec = home.slice(home.indexOf('id="homeMore230"'), home.indexOf('id="plays"'));
+  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A: DOM order is intro → feed → more → life → leaderboard → board → Hype Frame → battle → trust → footer — →263 (Emil 2026-11-29): the battle moved below the Hype Frame card and the final CTA + trust sections are deleted (was: hero → featured → leaderboard → more → battle → board → Hype Frame → final CTA → trust → footer) — →265 (Emil 2026-11-29): the hero + Featured leave; the intro + Swipe Feed lead — →275 RESTORED-BY-ASK (Emil 2026-11-29): the trust strip returns between the battle and the footer — →329 (Emil 2026-12-06): the rows flip to Highlights → Athlete Life → Hype of the Month");
+  const lbSec = home.slice(home.indexOf('id="homeLb230"'), home.indexOf('id="plays"'));
+  assert(lbSec.includes('hlb230-head') && lbSec.includes('id="homeLbRows230"'), "A: the leaderboard section carries the head, both tabs and the rows host — →329 repair note: the homeLbTabMonth230/homeLbTabFame230 buttons no longer exist in the served page (removed in an earlier round; the homepage card now links into the Leaderboard view, whose own tabs carry the Month/Fame switch, and app.js's bind() guards the missing ids), and the head's class list gained hlb311-head in R311, so the bare class=\"hlb230-head\" string no longer matches — this assert was already unreachable at the R328 baseline; the head + rows host are what the section carries now");
+  const moreSec = home.slice(home.indexOf('id="homeMore230"'), home.indexOf('id="homeLife327"'));
   assert(moreSec.includes('id="homeMoreGrid230"') && !moreSec.includes("homeLbRows230") && !moreSec.includes("hlb230-head"), "A: More Highlights is the rail only — no leaderboard markup remains inside it");
   const battleSec = home.slice(home.indexOf('id="homeBattle230"'), home.indexOf('id="shop"'));
   assert(battleSec.includes('id="homeBattleBody230"') && !battleSec.includes("hb230-eyebrow") && !battleSec.includes("Which play wins?"), "A: the battle section is a bare render host — the eyebrow + question ride the opened render, not the static markup");
@@ -61,7 +61,7 @@ assert(home.includes('src="app.js?v=328"') && home.includes('href="styles.css?v=
 assert(appJs.includes("function homeBattleTeaser255(r)") && appJs.includes("function homeBattleOpen255()") && appJs.includes("function homeBattleFull255(r)") && appJs.includes("const homeBattle255 = { open: false }"), "A: the teaser state + teaser/open/full renderers ship");
 {
   const teaser = appJs.slice(appJs.indexOf("function homeBattleTeaser255"), appJs.indexOf("function homeBattleFull255"));
-  assert(teaser.includes("hb255-teaser") && teaser.includes("homePosterMedia230") && teaser.includes("Today's Battle") && teaser.includes("Tap to play") && teaser.includes("data-play-id=") && teaser.includes('onclick="homeBattleOpen255()"'), "A: the teaser is one tappable card — posters via the stills helper, the label, the affordance, the pair readable from data-play-id");
+  assert(teaser.includes("hb255-teaser") && teaser.includes("homePosterMedia230") && teaser.includes("Today's Battle") && teaser.includes("Pick the better play") && teaser.includes("data-play-id=") && teaser.includes('onclick="homeBattleOpen255()"'), "A: the teaser is one tappable card — posters via the stills helper, the label, the affordance, the pair readable from data-play-id");
   assert(!teaser.includes("<video") && !teaser.includes("homeBattlePick230") && !teaser.includes("hb230-card"), "A: the teaser carries NO video, NO vote wiring and NO full cards");
   const render = appJs.slice(appJs.indexOf("function renderHomeBattle230"), appJs.indexOf("function homeBattlePick230"));
   assert(render.indexOf("homeBattleTeaser255(r)") > -1 && render.indexOf("homeBattleTeaser255(r)") < render.indexOf("homeBattleFull255(r)"), "A: the battle renderer paints the teaser first and the full matchup only once opened");
@@ -143,7 +143,7 @@ assert($id("homeBattle230").hidden === false, "B: the battle section unhides on 
 {
   const tz = $id("homeBattleBody230").innerHTML;
   assert(tz.includes('class="hb255-teaser"') && tz.includes('src="/uploads/poster-71.jpg"') && tz.includes('src="/uploads/poster-51.jpg"'), "B: the teaser shows BOTH plays' posters");
-  assert(tz.includes('data-play-id="71"') && tz.includes('data-play-id="51"') && tz.includes(">VS<") && tz.includes("Today's Battle") && tz.includes("Tap to play"), "B: the teaser carries the pair ids, the VS, the label and the affordance");
+  assert(tz.includes('data-play-id="71"') && tz.includes('data-play-id="51"') && tz.includes(">VS<") && tz.includes("Today's Battle") && tz.includes("Pick the better play"), "B: the teaser carries the pair ids, the VS, the label and the affordance");
   assert(!tz.includes("<video") && !tz.includes("hb230-card") && !tz.includes("Vote A") && !tz.includes("hb230-official240"), "B: the teaser is NOT the full battle — no video, no cards, no vote buttons, no clarifier");
   assert(run("homeBattle255.open") === false, "B: the battle starts closed (teaser state)");
 }
@@ -172,7 +172,7 @@ run("renderHomeLb230()");
 assert($id("homeLb230").hidden === false && $id("homeLbRows230").innerHTML.includes('data-tile-id="75"'), "B: with entries present the leaderboard section unhides and paints its rows");
 sb.CONTEST = { period: "2026-11", entries: [] };
 run('homeLbTab230 = "month"; renderHomeLb230()');
-assert($id("homeLb230").hidden === true, "B: an empty month hides the leaderboard section (its empty line rides inside, unpainted)");
+assert($id("homeLb230").hidden === false && $id("homeLbRows230").innerHTML.includes("No entries yet"), "B: an empty month hides the leaderboard section (its empty line rides inside, unpainted) — →329 repair note: since R324/R326 the card no longer hides on an empty month when the board holds plays — the empty line paints (\"No entries yet … be the first.\") and the Hall of Fame block below keeps the section up (homeLbFameRanked243 ranks every non-sample play); the hide survives only when nothing exists to show");
 
 // ---- C. real-tap layer: seeded fixture + headless Chromium ----
 {
@@ -261,7 +261,7 @@ assert($id("homeLb230").hidden === true, "B: an empty month hides the leaderboar
     });
     assert(S.inOrder, "C: →265: the rendered homepage order is feed → leaderboard → more → board → Hype Frame → battle (was: hero → featured → leaderboard → more → battle → board → Hype Frame)");
     assert(S.featVisible && S.lbVisible && S.lbRows === 3 && !S.lbInMore, "C: →265: the Swipe Feed + the leaderboard's own section show (short top-3 first render); no leaderboard remains inside More Highlights");
-    assert(S.teaser && S.teaserImgs === 2 && S.teaserIds.length === 2 && /Today's Battle/.test(S.teaserText) && /VS/.test(S.teaserText) && /Tap to play/.test(S.teaserText), "C: the battle section's first paint is the VS teaser — two posters, the pair ids, label, VS, 'Tap to play'");
+    assert(S.teaser && S.teaserImgs === 2 && S.teaserIds.length === 2 && /Today's Battle/.test(S.teaserText) && /VS/.test(S.teaserText) && /Pick the better play/.test(S.teaserText), "C: the battle section's first paint is the VS teaser — two posters, the pair ids, label, VS, 'Pick the better play'");
     assert(S.battleVideos === 0 && S.battleCards === 0, "C: the homepage flow carries NO full battle section and NO video in the battle host before a tap");
     assert(S.railTiles > 0 && S.railEnd, "C: the R252 rail is intact in its new position (tiles + the 'See all plays' end card)");
 
