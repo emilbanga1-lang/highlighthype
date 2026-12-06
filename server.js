@@ -15,6 +15,7 @@ import { execFile } from "node:child_process";
 import { createRequire } from "node:module";
 import { DatabaseSync } from "node:sqlite";
 import tls from "node:tls";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -983,9 +984,39 @@ try { db.exec("ALTER TABLE highlights ADD COLUMN moment_kind TEXT"); } catch {}
    profile only. Validated at every write path by
    validCategory317 below; never trusted raw. */
 try { db.exec("ALTER TABLE highlights ADD COLUMN category TEXT DEFAULT 'plays'"); } catch {}
-const CATEGORIES317 = { plays: "Plays", skills: "Skills & Firsts", gameday: "Game Day" };
+const CATEGORIES317 = { plays: "Plays", skills: "Skills & Firsts", gameday: "Game Day", life: "Athlete Life" };
 const validCategory317 = (v) => { const k = String(v || "").trim().toLowerCase(); return Object.prototype.hasOwnProperty.call(CATEGORIES317, k) ? k : "plays"; };
 const categoryOf317 = (row) => validCategory317(row && row.category);
+/* Round 327 (2026-12-06): ATHLETE LIFE — the two upload KINDS.
+   kindOf327 is the ONE place the kind is decided: category
+   'plays' is the Highlight kind; EVERY other category (skills,
+   gameday, life) is the Athlete Life kind. Contest / Battles
+   eligibility follows the KIND and never the tag — every wall
+   in this file already keys on category === 'plays' (autoEnter
+   at upload, the Battles pool + pick, the vote refusal, the
+   contest enter/board reads), so a 'life' post is refused at
+   all of them by construction, exactly like skills/gameday
+   posts are today. The TAG is browse metadata only: one
+   optional tag per post, stored on highlights.tag, never read
+   by any eligibility check. Legacy skills/gameday posts keep
+   their category value (their kind maps to Athlete Life) and
+   backfill their namesake tag below so the browse chips find
+   them. */
+const TAGS327 = { skills: "Skills & Firsts", gameday: "Game Day", daysoff: "Days Off", friends: "Friends", food: "Food", hobbies: "Hobbies" };
+const validTag327 = (v) => { const t = String(v || "").trim().toLowerCase(); return Object.prototype.hasOwnProperty.call(TAGS327, t) ? t : null; };
+const kindOf327 = (row) => categoryOf317(row) === "plays" ? "highlight" : "life";
+/* Round 327 (item I): the post's MEDIA TYPE — derived, no new
+   column: a file upload whose mime (or extension) is an image
+   is an "image" post; everything else (file videos, links) is
+   "video". Image posts are Athlete Life only (the upload
+   handler coerces the form's kind for a photo — see below);
+   the hero control refuses them (a photo can't lead the hero
+   at launch) and every video surface ignores them by
+   construction (they are never Plays). */
+const mediaType327 = (row) => (row && row.media_kind === "file" && (String(row.mime || "").startsWith("image/") || /\.(jpe?g|png|gif|webp)$/i.test(String(row.media_url || "")))) ? "image" : "video";
+try { db.exec("ALTER TABLE highlights ADD COLUMN tag TEXT"); } catch {}
+try { db.prepare("UPDATE highlights SET tag = 'skills' WHERE category = 'skills' AND (tag IS NULL OR tag = '')").run(); } catch {}
+try { db.prepare("UPDATE highlights SET tag = 'gameday' WHERE category = 'gameday' AND (tag IS NULL OR tag = '')").run(); } catch {}
 /* Round 317: the per-athlete profile record — the small table
    the spec calls for. Everything else about a profile is DERIVED
    from the athlete's plays (name/sport/avatar/pin defaults), so
@@ -1003,6 +1034,12 @@ db.exec(`CREATE TABLE IF NOT EXISTS athlete_profiles(
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );`);
 const profileRow317 = (athleteKey) => db.prepare("SELECT * FROM athlete_profiles WHERE athlete_key=?").get(athleteKey) || null;
+/* Round 327: the profile line expands past the sport — optional
+   guardian-written identity tags (e.g. "Art · Beach days"),
+   stored on the profile row and rendered after the sport.
+   (ALTER rides after the CREATE above so a fresh database
+   gets the column too.) */
+try { db.exec("ALTER TABLE athlete_profiles ADD COLUMN identity_tags TEXT DEFAULT ''"); } catch {}
 /* Round 317: the public one-line story — consent first (an
    unconsented story yields ""), then the FIRST LINE of the
    family's words with whitespace normalized; a line longer
@@ -2847,6 +2884,36 @@ function getSpotlight162() {
   try { const j = JSON.parse(getSetting(SPOTLIGHT_KEY162) || "null"); return j && Number(j.play_id) ? { play_id: Number(j.play_id), set_at: j.set_at || "", set_by: j.set_by || "" } : null; } catch { return null; }
 }
 
+/* Round 327 (2026-12-06): ATHLETE LIFE settings — both live in
+   the settings table, owner-written, no code change to rotate.
+   The weekly PROMPT: title/question + one instruction line +
+   button label; the seeded default is the launch food prompt
+   (spec §2). The HERO FEATURE: one approved Athlete Life post
+   the owner picks to lead the homepage hero (spec decision 3);
+   unset (the deploy default) leaves the hero exactly as the
+   base round built it. */
+const LIFE_PROMPT_KEY327 = "life_prompt327";
+const LIFE_PROMPT_DEFAULT327 = { title: "What's your go-to game-day meal?", line: "Show us what you eat and tell us why it's your pick.", button: "Post Your Game-Day Meal" };
+function getLifePrompt327() {
+  try {
+    const j = JSON.parse(getSetting(LIFE_PROMPT_KEY327) || "null");
+    if (j && (j.title || j.line || j.button)) return { title: String(j.title || "").slice(0, 120), line: String(j.line || "").slice(0, 200), button: String(j.button || "").slice(0, 60) };
+  } catch { /* fall through to the default */ }
+  return { ...LIFE_PROMPT_DEFAULT327 };
+}
+const LIFE_HERO_KEY327 = "life_hero327";
+function getLifeHero327() {
+  try { const j = JSON.parse(getSetting(LIFE_HERO_KEY327) || "null"); return j && Number(j.play_id) ? { play_id: Number(j.play_id), set_at: j.set_at || "", set_by: j.set_by || "" } : null; } catch { return null; }
+}
+/* The approved Athlete Life posts, newest first — the ONE read
+   behind the homepage row, the browse page and the owner's
+   hero picker. Kind decides membership (kindOf327); samples
+   are content too here (a sample life post is still a life
+   post — the hero picker applies its own sample rule). */
+function lifePosts327() {
+  return db.prepare("SELECT * FROM highlights WHERE status='approved' ORDER BY id DESC").all().filter((r) => kindOf327(r) === "life");
+}
+
 /* Round 232 (2026-11-27, Emil — "I still see the fence on the
    still images"): poster-<id>.jpg is REGENERATED IN PLACE — the
    Round 227 fence clean rewrites the same filename, and a smart
@@ -3067,6 +3134,15 @@ function publicHighlight(row, voterToken = "", viewsMap151 = null) {
     // endpoints, so the payload flag is never the only guard.
     category: categoryOf317(row),
     category_label: CATEGORIES317[categoryOf317(row)],
+    /* Round 327: the upload KIND (highlight | life) and the
+       optional browse TAG ride every play payload — the client
+       keys its Athlete Life surfaces on kind, its browse chips
+       on tag; eligibility never reads either (the server walls
+       key on category). */
+    kind: kindOf327(row),
+    media_type: mediaType327(row),
+    tag: validTag327(row.tag),
+    tag_label: validTag327(row.tag) ? TAGS327[validTag327(row.tag)] : "",
     // Round 317: the byline portrait for the card surfaces —
     // the athlete's profile avatar (see athleteAvatarUrl317).
     athlete_avatar_url: athleteAvatarUrl317(row.athlete_id),
@@ -4025,6 +4101,43 @@ async function r315EnsurePosterVariantNow(id, w) {
     fs.renameSync(tmp, varAbs);
     return true;
   } catch (e) { console.error(`[r315] poster variant ${id}-${w} failed (source serves):`, e.message); return false; }
+}
+/* Round 327 (item I): IMAGE POSTS — an Athlete Life post may
+   be a single PHOTO. It skips the video pipeline entirely
+   (no enhancement agent, no renditions, no template cuts —
+   the upload handler's video branch never sees it); all it
+   gets is this web-sized derivative, written to the post's
+   poster slot (poster-<id>.jpg, fit inside 1600×1600, resize
+   only, JPEG -q:v 4 — the R315 derivative pattern at a
+   detail-view size). From that one file the standing
+   machinery does the rest: tiles resolve it through
+   posterUrlFor134 and shrink it further via the lazy
+   poster-<id>-640/320 variants, and the detail view shows
+   it full-width. The ORIGINAL upload stays media_url
+   (full resolution, untouched). Best-effort, never a gate
+   (the house fallback contract): ffmpeg unavailable or a
+   failed conversion leaves poster_url empty and every
+   surface falls back to the original photo, exactly as
+   image uploads behaved before this round. GIFs are
+   skipped — a still derivative would freeze the animation
+   the family posted; they keep the pre-327 behavior. */
+async function r327ProcessImagePost(id, uploadedName) {
+  try {
+    const bins = await r124ResolveBins();
+    if (!bins) return;
+    const abs = path.join(UPLOAD_DIR, uploadedName);
+    if (!fs.existsSync(abs)) return;
+    const posterName = `poster-${id}.jpg`;
+    const dest = path.join(UPLOAD_DIR, posterName);
+    const tmp = dest + ".r327tmp.jpg";
+    const ok = await r138SerializeFfmpeg(async () => {
+      const { err } = await r124Run(bins.ffmpeg, ["-y", "-i", abs, "-vf", "scale='min(1600,iw)':'min(1600,ih)':force_original_aspect_ratio=decrease", "-q:v", "4", tmp], 60000);
+      return !err && fs.existsSync(tmp);
+    });
+    if (!ok) { try { fs.unlinkSync(tmp); } catch {} return; }
+    fs.renameSync(tmp, dest);
+    db.prepare("UPDATE highlights SET poster_url=? WHERE id=?").run(`/uploads/${posterName}`, id);
+  } catch (e) { console.error(`[r327] image derivative for post ${id} failed (original serves):`, e.message); }
 }
 function r315FitDims315(w, h) {
   // Fit the WIDTH inside 854, never upscale; the height
@@ -7899,6 +8012,230 @@ function r319BootScan319() {
   } catch (e) { console.error("[r319] boot scan failed:", e.message); }
 }
 
+/* ================= Round 325 (2026-12-05): serve-time asset hygiene =================
+   An outside reviewer's audit (Emil-approved fix) found what
+   anyone could already read: the served public/app.js carried
+   ~444 KB of round-by-round build-note comments (of its
+   1,061,191 bytes), styles.css another ~178 KB, index.html
+   ~109 KB — the notes describe internal mechanics (the Round
+   152 passcode design, the moderation flows), and every phone
+   downloads and parses them before the homepage's main content
+   can paint (the R322 boot gate holds sections hidden until
+   the first render, so the 1 MB script is on the critical
+   path). No secret VALUES were ever in the code — owner tokens
+   live only in the owner's browser and the API never sends
+   them — this is hygiene plus load time, not a breach fix.
+
+   THE SHAPE: the three text assets are transformed AT SERVE
+   TIME, in this server, and cached in memory keyed by the
+   file's mtime+size (a redeploy or a file edit invalidates).
+   The documented source on disk is never touched — the repo
+   keeps its comments; visitors get lean bytes. app.js goes
+   through terser (a real parser-based minifier — a regex
+   stripper would corrupt a file this full of template
+   literals and strings holding "//" and "/*"); styles.css
+   through the tokenizer-aware minifier below (strings and
+   unquoted url(...) pass raw, spaces drop only adjacent to
+   { } ; , where CSS proves them meaningless — calc()'s
+   required spaces and the descendant-combinator space are
+   never touched); index.html gets comments only, no
+   whitespace changes, with <script>/<style> bodies copied
+   verbatim and conditional comments preserved.
+
+   FAIL-SAFE, three layers: (1) terser is loaded by dynamic
+   import inside a try — if the package is absent the
+   transform is simply unavailable; (2) every output passes a
+   validity gate before it can be cached (the JS must re-parse
+   under vm.Script, the CSS must keep its exact brace counts,
+   the HTML must keep its script tags and doctype shape, and
+   every output must be smaller than its input); (3) any throw
+   anywhere serves the ORIGINAL bytes and logs — the site can
+   never serve a broken bundle because of this round. A failed
+   transform is not retried for 60s (a 1 MB minify is seconds
+   of CPU; a failure must not tax every request). Two switches:
+   HH_MINIFY_OFF=1 disables the transform outright (ops), and
+   HH_MINIFY_SABOTAGE325=1 forces the transform to throw (the
+   test hook that proves layer 3). Cache headers and the ?v=
+   pin contract are exactly as before — the transform applies
+   regardless of query string. */
+const R325_ASSET_KINDS325 = { "app.js": "js", "styles.css": "css", "index.html": "html" };
+const R325_MINIFY_OFF325 = process.env.HH_MINIFY_OFF === "1";
+const R325_MINIFY_SABOTAGE325 = process.env.HH_MINIFY_SABOTAGE325 === "1";
+const r325AssetCache325 = new Map();   // abs path -> { key, buf|null, failAt }
+const r325AssetInflight325 = new Map(); // abs path -> Promise<Buffer|null>
+let r325Terser325; // undefined = untried, null = unavailable, function = minify
+async function r325LoadTerser325() {
+  if (r325Terser325 !== undefined) return r325Terser325;
+  try {
+    const t = await import("terser");
+    r325Terser325 = typeof t.minify === "function" ? t.minify : null;
+  } catch (e) {
+    console.error("[r325] terser unavailable — serving original assets:", e && e.message);
+    r325Terser325 = null;
+  }
+  return r325Terser325;
+}
+function r325CssBraces325(s) {
+  /* { and } counts outside strings and comments — the CSS
+     transform's integrity check (a tokenizer slip that eats a
+     brace changes the counts and the output is refused). */
+  let open = 0, close = 0, i = 0; const n = s.length;
+  while (i < n) {
+    const c = s[i];
+    if (c === "/" && s[i + 1] === "*") { const e = s.indexOf("*/", i + 2); if (e === -1) break; i = e + 2; continue; }
+    if (c === '"' || c === "'") { i++; while (i < n) { if (s[i] === "\\") { i += 2; continue; } if (s[i] === c) { i++; break; } i++; } continue; }
+    if (c === "{") open++; else if (c === "}") close++;
+    i++;
+  }
+  return { open, close };
+}
+function r325MinifyCss325(src) {
+  const pieces = []; // {ws:true} | {v:string}
+  let i = 0; const n = src.length;
+  let cur = "";
+  const flush = () => { if (cur) { pieces.push({ v: cur }); cur = ""; } };
+  const ws = () => { flush(); if (!pieces.length || !pieces[pieces.length - 1].ws) pieces.push({ ws: true }); };
+  while (i < n) {
+    const c = src[i];
+    if (c === "/" && src[i + 1] === "*") {
+      const end = src.indexOf("*/", i + 2);
+      if (end === -1) throw new Error("unterminated css comment");
+      i = end + 2; ws(); continue;
+    }
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < n) { if (src[j] === "\\") { j += 2; continue; } if (src[j] === c) { j++; break; } j++; }
+      if (j > n) throw new Error("unterminated css string");
+      cur += src.slice(i, j); i = j; continue;
+    }
+    if ((c === "u" || c === "U") && src.slice(i, i + 4).toLowerCase() === "url(") {
+      let j = i + 4; while (j < n && /\s/.test(src[j])) j++;
+      if (src[j] !== '"' && src[j] !== "'") {
+        let depth = 1, k = i + 4;
+        while (k < n && depth > 0) { if (src[k] === "\\") { k += 2; continue; } if (src[k] === "(") depth++; else if (src[k] === ")") depth--; k++; }
+        if (depth !== 0) throw new Error("unterminated url()");
+        cur += src.slice(i, k); i = k; continue;
+      }
+    }
+    if (/\s/.test(c)) { ws(); i++; continue; }
+    cur += c; i++;
+  }
+  flush();
+  let out = "";
+  for (let k = 0; k < pieces.length; k++) {
+    const p = pieces[k];
+    if (!p.ws) { out += p.v; continue; }
+    const prevCh = out.slice(-1);
+    let nextCh = "";
+    for (let m = k + 1; m < pieces.length; m++) { if (!pieces[m].ws) { nextCh = pieces[m].v[0]; break; } }
+    if (!prevCh || !nextCh) continue;
+    if ("{};,".includes(prevCh) || "{};,".includes(nextCh)) continue;
+    out += " ";
+  }
+  out = out.replace(/;}/g, "}").trim();
+  const a = r325CssBraces325(src), b = r325CssBraces325(out);
+  if (!out || a.open !== b.open || a.close !== b.close) throw new Error("css brace check failed");
+  return out;
+}
+function r325StripHtml325(src) {
+  /* Comments only — no whitespace changes. <script>/<style>
+     bodies are raw text and pass verbatim; conditional
+     comments survive; quoted attribute values are respected
+     so a "<!--" inside an attribute is never a comment. */
+  let out = ""; let i = 0; const n = src.length;
+  const lower = src.toLowerCase();
+  while (i < n) {
+    if (src.startsWith("<!--", i)) {
+      const end = src.indexOf("-->", i + 4);
+      if (end === -1) throw new Error("unterminated html comment");
+      const body = src.slice(i + 4, end);
+      if (/^\s*\[if/.test(body) || /\[endif\]\s*$/.test(body) || body.startsWith("!")) out += src.slice(i, end + 3);
+      i = end + 3; continue;
+    }
+    if (src[i] === "<" && /[a-zA-Z/!?]/.test(src[i + 1] || "")) {
+      const m = /^<\/?\s*([a-zA-Z][a-zA-Z0-9]*)/.exec(src.slice(i, i + 40));
+      const tag = m ? m[1].toLowerCase() : "";
+      let j = i + 1;
+      while (j < n) {
+        const ch = src[j];
+        if (ch === '"' || ch === "'") { const q = ch; j++; while (j < n && src[j] !== q) j++; if (j < n) j++; continue; }
+        if (ch === ">") { j++; break; }
+        j++;
+      }
+      out += src.slice(i, j);
+      const isCloseTag = src[i + 1] === "/";
+      i = j;
+      if ((tag === "script" || tag === "style") && !isCloseTag) {
+        const close = lower.indexOf("</" + tag, i);
+        if (close === -1) throw new Error("unterminated " + tag);
+        out += src.slice(i, close); i = close;
+      }
+      continue;
+    }
+    out += src[i]; i++;
+  }
+  return out;
+}
+async function r325Transform325(kind, raw) {
+  if (R325_MINIFY_SABOTAGE325) throw new Error("sabotaged by HH_MINIFY_SABOTAGE325 (test hook)");
+  const src = raw.toString("utf8");
+  if (kind === "js") {
+    const minify = await r325LoadTerser325();
+    if (!minify) throw new Error("terser unavailable");
+    /* toplevel stays FALSE: the page's inline handlers call
+       app.js globals by name (homeLbVote324, openHfStudio281,
+       ...), so top-level names are the public surface and are
+       never renamed or dropped. */
+    const out = await minify(src, { toplevel: false, format: { comments: false } });
+    const code = out && out.code;
+    if (!code) throw new Error("terser produced no output");
+    new vm.Script(code); // parse gate — a corrupt bundle is refused here
+    return Buffer.from(code, "utf8");
+  }
+  if (kind === "css") return Buffer.from(r325MinifyCss325(src), "utf8");
+  if (kind === "html") {
+    const out = r325StripHtml325(src);
+    const scripts = (s) => (s.toLowerCase().match(/<script/g) || []).length;
+    if (!out || scripts(out) !== scripts(src) || !out.includes('<script src="app.js')) throw new Error("html shape check failed");
+    return Buffer.from(out, "utf8");
+  }
+  throw new Error("unknown asset kind " + kind);
+}
+async function r325ServedAsset325(abs, kind) {
+  if (R325_MINIFY_OFF325) return null;
+  let st;
+  try { st = fs.statSync(abs); } catch { return null; }
+  const key = st.mtimeMs + ":" + st.size;
+  const hit = r325AssetCache325.get(abs);
+  if (hit && hit.key === key && (hit.buf || Date.now() - (hit.failAt || 0) < 60000)) return hit.buf;
+  if (r325AssetInflight325.has(abs)) return r325AssetInflight325.get(abs);
+  const job = (async () => {
+    try {
+      const raw = fs.readFileSync(abs);
+      const buf = await r325Transform325(kind, raw);
+      if (!buf || buf.length === 0 || buf.length >= raw.length) throw new Error("transform did not shrink the asset");
+      r325AssetCache325.set(abs, { key, buf, failAt: 0 });
+      return buf;
+    } catch (e) {
+      console.error("[r325] asset transform failed for " + path.basename(abs) + " — serving original bytes:", e && e.message);
+      r325AssetCache325.set(abs, { key, buf: null, failAt: Date.now() });
+      return null;
+    } finally { r325AssetInflight325.delete(abs); }
+  })();
+  r325AssetInflight325.set(abs, job);
+  return job;
+}
+/* Warm the cache shortly after boot so the first visitor
+   never pays the one-time minify (seconds of CPU for app.js). */
+setTimeout(() => {
+  try {
+    for (const name of Object.keys(R325_ASSET_KINDS325)) {
+      const abs = path.join(__dirname, "public", name);
+      if (fs.existsSync(abs)) r325ServedAsset325(abs, R325_ASSET_KINDS325[name]).catch(() => {});
+    }
+  } catch { /* warm-up is a courtesy only */ }
+}, 1200);
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://localhost");
@@ -8408,6 +8745,10 @@ const server = http.createServer(async (req, res) => {
           display_name: athleteDisplayName(athlete.display_name || (rows[0] && rows[0].player_name) || ""),
           division: athlete.division || (rows[0] && rows[0].division) || "",
           sport,
+          /* Round 327: the guardian's optional identity tags —
+             the profile line renders sport first, then these,
+             joined with " · " (empty string = sport only). */
+          identity_tags: (prof && prof.identity_tags) || "",
           hidden: !!(prof && prof.hidden),
           yours,
           avatar_url: avatarPlay ? (avatarPlay.poster_url || "") : "",
@@ -8439,15 +8780,19 @@ const server = http.createServer(async (req, res) => {
       const athlete = athleteId ? db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(athleteId) : null;
       if (!athlete) return sendJson(res, 404, { ok: false, message: "Profile not found." });
       if (!guardianOwnsAthlete317(req, athleteId, String(body.email || ""))) return sendJson(res, 403, { ok: false, message: "Only this athlete's parent or guardian can manage the profile." });
-      const cur = profileRow317(athleteId) || { pin_play_id: null, avatar_play_id: null, sport: "", hidden: 0 };
+      const cur = profileRow317(athleteId) || { pin_play_id: null, avatar_play_id: null, sport: "", hidden: 0, identity_tags: "" };
       const owns317 = (v) => { const id = Number(v); if (!Number.isInteger(id) || id <= 0) return null; const r = db.prepare("SELECT id FROM highlights WHERE id=? AND athlete_id=?").get(id, athleteId); return r ? id : undefined; };
-      let pin = cur.pin_play_id, avatar = cur.avatar_play_id, sport = cur.sport || "", hidden = cur.hidden ? 1 : 0;
+      let pin = cur.pin_play_id, avatar = cur.avatar_play_id, sport = cur.sport || "", hidden = cur.hidden ? 1 : 0, identityTags = cur.identity_tags || "";
       if (Object.prototype.hasOwnProperty.call(body, "pinPlayId")) { if (body.pinPlayId === null) pin = null; else { const v = owns317(body.pinPlayId); if (v === undefined) return sendJson(res, 400, { ok: false, message: "That play isn't this athlete's." }); pin = v; } }
       if (Object.prototype.hasOwnProperty.call(body, "avatarPlayId")) { if (body.avatarPlayId === null) avatar = null; else { const v = owns317(body.avatarPlayId); if (v === undefined) return sendJson(res, 400, { ok: false, message: "That play isn't this athlete's." }); avatar = v; } }
       if (Object.prototype.hasOwnProperty.call(body, "sport")) sport = String(body.sport || "").trim().slice(0, 40);
+      /* Round 327: identity tags — free text the guardian
+         writes (e.g. "Art · Beach days"), rendered after the
+         sport on the profile line. Plain text, capped. */
+      if (Object.prototype.hasOwnProperty.call(body, "identityTags")) identityTags = String(body.identityTags || "").trim().slice(0, 80);
       if (Object.prototype.hasOwnProperty.call(body, "hidden")) hidden = body.hidden ? 1 : 0;
-      db.prepare("INSERT INTO athlete_profiles(athlete_key,pin_play_id,avatar_play_id,sport,hidden,updated_at) VALUES(?,?,?,?,?,datetime('now')) ON CONFLICT(athlete_key) DO UPDATE SET pin_play_id=excluded.pin_play_id, avatar_play_id=excluded.avatar_play_id, sport=excluded.sport, hidden=excluded.hidden, updated_at=datetime('now')").run(athleteId, pin, avatar, sport, hidden);
-      return sendJson(res, 200, { ok: true, profile: { athlete_id: athleteId, pin_play_id: pin, avatar_play_id: avatar, sport, hidden: !!hidden } });
+      db.prepare("INSERT INTO athlete_profiles(athlete_key,pin_play_id,avatar_play_id,sport,hidden,identity_tags,updated_at) VALUES(?,?,?,?,?,?,datetime('now')) ON CONFLICT(athlete_key) DO UPDATE SET pin_play_id=excluded.pin_play_id, avatar_play_id=excluded.avatar_play_id, sport=excluded.sport, hidden=excluded.hidden, identity_tags=excluded.identity_tags, updated_at=datetime('now')").run(athleteId, pin, avatar, sport, hidden, identityTags);
+      return sendJson(res, 200, { ok: true, profile: { athlete_id: athleteId, pin_play_id: pin, avatar_play_id: avatar, sport, identity_tags: identityTags, hidden: !!hidden } });
     }
 
     // POST /api/highlights/:id/category { email, category } —
@@ -8472,10 +8817,15 @@ const server = http.createServer(async (req, res) => {
       const prev = categoryOf317(row);
       if (next !== prev) {
         db.prepare("UPDATE highlights SET category=? WHERE id=?").run(next, id);
+        /* Round 327: moving a post onto Skills & Firsts / Game
+           Day names its browse tag too (when it carries none
+           yet) — those categories ARE their namesake tags now. */
+        if ((next === "skills" || next === "gameday") && !validTag327(row.tag)) db.prepare("UPDATE highlights SET tag=? WHERE id=?").run(next, id);
         if (next !== "plays") db.prepare("DELETE FROM contest_entries WHERE highlight_id=? AND period>=?").run(id, currentPeriod());
         console.log(`[r317] play ${id} category ${prev} -> ${next} (guardian move)`);
       }
-      return sendJson(res, 200, { ok: true, id, category: next, category_label: CATEGORIES317[next] });
+      const after317 = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
+      return sendJson(res, 200, { ok: true, id, category: next, category_label: CATEGORIES317[next], kind: kindOf327(after317), tag: validTag327(after317 && after317.tag) });
     }
 
     // ---- Round 165: Hype Reel download (guardian-only) ----
@@ -8855,6 +9205,13 @@ const server = http.createServer(async (req, res) => {
       let mediaHash145 = null; // Round 145: sha256 of the file bytes (file uploads only)
       if (file && file.filename) {
         const ext = EXT[file.ctype] || path.extname(file.filename).replace(".", "").toLowerCase();
+        /* Round 327 (item I): HEIC/HEIF — the bundled ffmpeg
+           carries no HEIF decoder (verified against its
+           decoder list), so the derivative pipeline cannot
+           convert them; reject with a plain message rather
+           than storing a photo no browser can show. */
+        if (ext === "heic" || ext === "heif" || /image\/hei[cf]/i.test(file.ctype || ""))
+          return sendJson(res, 400, { ok: false, message: "HEIC photos can't be posted yet — please choose a JPG or PNG instead." });
         if (!["mp4", "webm", "mov", "avi", "jpg", "jpeg", "png", "gif", "webp"].includes(ext) || !(file.ctype.startsWith("video/") || file.ctype.startsWith("image/")))
           return sendJson(res, 400, { ok: false, message: "Upload a video or photo file." });
         // Round 145: dedupe, checked BEFORE any file write or row
@@ -8920,8 +9277,26 @@ const server = http.createServer(async (req, res) => {
       // checked in a stale form, but a Skills & Firsts / Game Day
       // post can never ride it into the contest (autoEnter's own
       // category guard is the second wall).
-      const category317v = validCategory317(fields.category);
+      let category317v = validCategory317(fields.category);
+      /* Round 327 (item I): a PHOTO can never be a Highlight.
+         When the submit names its kind explicitly — the web
+         form always does (its hidden category field) — an
+         image file landing on 'plays' is coerced to Athlete
+         Life: the post goes where photos belong instead of
+         failing a family's upload over a toggle. (A submit
+         with NO category field keeps the Round 317 legacy
+         default untouched.) The client flow prevents the
+         mismatch up front (picking a photo flips the kind
+         pick; the server coercion is the backstop.) */
+      if (file && file.filename && (file.ctype || "").startsWith("image/") && Object.prototype.hasOwnProperty.call(fields, "category") && category317v === "plays") category317v = "life";
       const contestOptin317 = category317v !== "plays" ? 0 : contestOptin130;
+      /* Round 327: the optional browse TAG — allowlisted, null
+         when absent or junk. A legacy client still posting
+         category=skills/gameday with no tag field gets the
+         namesake tag, so its post lands under the same browse
+         chip it always implied. The tag never touches
+         eligibility (kindOf327 / the category walls decide). */
+      const tag327v = validTag327(fields.tag) || ((category317v === "skills" || category317v === "gameday") ? category317v : null);
       // Round 319: the template-cut request rides the same
       // submit (cutTemplate / cutMoment / cutBeat / cutStakes /
       // cutFirstTitle / cutFullClip). The browser form always
@@ -8931,9 +9306,13 @@ const server = http.createServer(async (req, res) => {
       // before. Only a video FILE upload can carry one (a photo
       // or a link has nothing to cut); the render itself waits
       // for approval (r319MaybeStartCut is the only starter).
-      const cutReq319 = file && file.filename && (file.ctype || "").startsWith("video/")
+      const cutReq319raw = file && file.filename && (file.ctype || "").startsWith("video/")
         ? r319SanitizeCutRequest({ template: fields.cutTemplate, moment: fields.cutMoment, beat: fields.cutBeat, stakes: fields.cutStakes, firstTitle: fields.cutFirstTitle, fullClip: fields.cutFullClip })
         : null;
+      /* Round 327: template cuts are Highlight-only at launch
+         (spec §6) — an Athlete Life post never carries a cut
+         request, whatever the form sent. */
+      const cutReq319 = category317v === "plays" ? cutReq319raw : null;
       // Upload Assist (Round 99): the browser's AI result rides along
       // as an untrusted label (see sanitizeAiField) — display only.
       const aiJson = sanitizeAiField(fields.ai);
@@ -8958,8 +9337,8 @@ const server = http.createServer(async (req, res) => {
       const trusted155 = aiGateBlocksLane155(aiJson) ? null : trustedGuardianFor155(guardianHash155);
       const insertStatus155 = trusted155 ? "approved" : "pending";
       const fastLanedAt155 = trusted155 ? new Date().toISOString().replace("T", " ").slice(0, 19) : null;
-      const info = db.prepare(`INSERT INTO highlights(title,sport,division,play_type,player_name,story,media_kind,media_url,mime,embed_url,host_label,status,review,team,notify_email,notify_email_hash,athlete_id,athlete_tag,athlete_group,jersey,guardian_phone,text_consent,guardian_consent_at,story_consent,story_consent_at,ai_json,contest_optin,media_hash,fast_laned_at,moment_kind,category,cut_status,cut_template,cut_moment,cut_beat,cut_stakes,cut_first_title,cut_full,cut_requested_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(title, sport, division, fields.playType || "", fields.playerName || "", fields.story || "", media_kind, media_url, mime, embed_url, host_label, insertStatus155, JSON.stringify(review), String(fields.team || "").trim(), notifyEmail155, guardianHash155, athlete.athlete_id, athlete.athlete_tag, athlete.athlete_group, String(fields.jersey || "").trim(), guardianPhone, textConsent, new Date().toISOString(), storyConsent, storyConsent ? new Date().toISOString() : "", aiJson, contestOptin317, mediaHash145, fastLanedAt155, momentKind162v, category317v,
+      const info = db.prepare(`INSERT INTO highlights(title,sport,division,play_type,player_name,story,media_kind,media_url,mime,embed_url,host_label,status,review,team,notify_email,notify_email_hash,athlete_id,athlete_tag,athlete_group,jersey,guardian_phone,text_consent,guardian_consent_at,story_consent,story_consent_at,ai_json,contest_optin,media_hash,fast_laned_at,moment_kind,category,tag,cut_status,cut_template,cut_moment,cut_beat,cut_stakes,cut_first_title,cut_full,cut_requested_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(title, sport, division, fields.playType || "", fields.playerName || "", fields.story || "", media_kind, media_url, mime, embed_url, host_label, insertStatus155, JSON.stringify(review), String(fields.team || "").trim(), notifyEmail155, guardianHash155, athlete.athlete_id, athlete.athlete_tag, athlete.athlete_group, String(fields.jersey || "").trim(), guardianPhone, textConsent, new Date().toISOString(), storyConsent, storyConsent ? new Date().toISOString() : "", aiJson, contestOptin317, mediaHash145, fastLanedAt155, momentKind162v, category317v, tag327v,
         cutReq319 ? "queued" : "", cutReq319 ? cutReq319.template : "", cutReq319 ? cutReq319.moment : null, cutReq319 ? cutReq319.beat : "", cutReq319 ? cutReq319.stakes : "", cutReq319 ? cutReq319.firstTitle : "", cutReq319 ? cutReq319.full : 0, cutReq319 ? new Date().toISOString().replace("T", " ").slice(0, 19) : "");
       const newPlayId = Number(info.lastInsertRowid);
       // Round 124: the media pipeline runs BEFORE the response —
@@ -8968,6 +9347,12 @@ const server = http.createServer(async (req, res) => {
       // every failure path inside keeps the original file and the
       // 201 below still goes out (see the fallback contract above).
       if (uploadedName && file && (file.ctype || "").startsWith("video/")) await r124ProcessUpload(newPlayId, uploadedName);
+      /* Round 327 (item I): an image post skips the video
+         pipeline entirely — its only processing is the
+         web-sized poster derivative (GIFs excluded: their
+         poster slot stays empty and the original serves,
+         as before this round). */
+      else if (uploadedName && file && (file.ctype || "").startsWith("image/") && file.ctype !== "image/gif") await r327ProcessImagePost(newPlayId, uploadedName);
       const rowNow = db.prepare("SELECT media_url, poster_url FROM highlights WHERE id=?").get(newPlayId);
       if (rowNow) { media_url = rowNow.media_url; }
       if (trusted155) {
@@ -10382,6 +10767,72 @@ const server = http.createServer(async (req, res) => {
         .map((r) => ({ id: r.id, player_name: r.player_name || "", title: r.title || "", moment_kind: r.moment_kind || null, moment_label: r.moment_kind ? (MOMENT_LABELS162[r.moment_kind] || "") : "", has_story: !!(r.story && r.story.trim()), story_consent: !!r.story_consent, created_at: r.created_at || "" }));
       return sendJson(res, 200, { ok: true, current: current162, picker: picker162 });
     }
+    /* Round 327: ATHLETE LIFE — the public read behind the
+       homepage row, the browse page, the upload prompt block,
+       the detail prompt card and the life-led hero. One payload:
+       the current prompt, the owner's hero pick (only while it
+       still names an approved Athlete Life post — a pick whose
+       post was hidden or moved back to Highlights simply stops
+       resolving and the base hero returns), and every approved
+       Athlete Life post, newest first. */
+    if (p === "/api/life327" && req.method === "GET") {
+      const voter327 = u.searchParams.get("voterToken") || "";
+      const counts327 = playViewCounts151();
+      const posts327 = lifePosts327().map((r) => publicHighlight(r, voter327, counts327));
+      let hero327 = null;
+      const pick327 = getLifeHero327();
+      if (pick327) { const found327 = posts327.find((pl) => pl.id === pick327.play_id); if (found327 && found327.media_type !== "image") hero327 = found327; }
+      return sendJson(res, 200, { ok: true, prompt: getLifePrompt327(), hero: hero327, posts: posts327 });
+    }
+    /* Round 327: the owner's Athlete Life controls — the
+       prompt editor state + the hero picker list in one read. */
+    if (p === "/api/owner/life-state327" && req.method === "GET") {
+      if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
+      const pick327 = getLifeHero327();
+      let current327 = null;
+      if (pick327) {
+        const r = db.prepare("SELECT id, player_name, title, status FROM highlights WHERE id=?").get(pick327.play_id);
+        if (r) current327 = { play_id: r.id, player_name: r.player_name || "", title: r.title || "", status: r.status, set_at: pick327.set_at, set_by: pick327.set_by };
+      }
+      const picker327 = lifePosts327().map((r) => ({ id: r.id, player_name: r.player_name || "", title: r.title || "", is_sample: !!r.is_sample, media_type: mediaType327(r) }));
+      return sendJson(res, 200, { ok: true, prompt: getLifePrompt327(), current: current327, picker: picker327 });
+    }
+    /* Round 327: rotate the weekly prompt — plain settings
+       write; every surface re-reads it, no code change. */
+    if (p === "/api/owner/life-prompt327" && req.method === "POST") {
+      if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const prompt327 = { title: String(body.title || "").trim().slice(0, 120), line: String(body.line || "").trim().slice(0, 200), button: String(body.button || "").trim().slice(0, 60) };
+      if (!prompt327.title && !prompt327.line && !prompt327.button) return sendJson(res, 400, { ok: false, message: "Write at least the prompt question." });
+      setSetting(LIFE_PROMPT_KEY327, JSON.stringify(prompt327));
+      return sendJson(res, 200, { ok: true, prompt: getLifePrompt327() });
+    }
+    /* Round 327: feature / unfeature the Athlete Life hero —
+       the spotlight rules mirrored: approved posts only, never
+       a sample, and the post must be the Athlete Life KIND
+       (a Highlight can never lead the life hero). */
+    if (p === "/api/owner/life-hero327" && req.method === "POST") {
+      if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const actor327 = ownerActor152(req);
+      if (body.playId == null) {
+        const prev327 = getLifeHero327();
+        setSetting(LIFE_HERO_KEY327, "");
+        if (prev327) logModeration146(prev327.play_id, "life-hero-clear", actor327, "Athlete Life hero cleared");
+        return sendJson(res, 200, { ok: true, hero: null });
+      }
+      const id = Number(body.playId);
+      const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
+      if (!row) return sendJson(res, 404, { ok: false, message: "Post not found." });
+      if (row.is_sample) return sendJson(res, 400, { ok: false, message: "Sample posts can't be the Athlete Life hero." });
+      if (row.status !== "approved") return sendJson(res, 400, { ok: false, message: "Only an approved post can be the Athlete Life hero." });
+      if (kindOf327(row) !== "life") return sendJson(res, 400, { ok: false, message: "Only an Athlete Life post can be the Athlete Life hero." });
+      if (mediaType327(row) === "image") return sendJson(res, 400, { ok: false, message: "The homepage hero needs a video — a photo can't be the hero yet." });
+      const pick327 = { play_id: id, set_at: new Date().toISOString(), set_by: actor327 };
+      setSetting(LIFE_HERO_KEY327, JSON.stringify(pick327));
+      logModeration146(id, "life-hero-set", actor327, `"${row.title}" set as the Athlete Life hero`);
+      return sendJson(res, 200, { ok: true, hero: pick327 });
+    }
     const statusMatch = p.match(/^\/api\/highlights\/(\d+)\/status$/);
     if (statusMatch && req.method === "POST") {
       if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
@@ -10619,6 +11070,34 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { "content-type": type, "accept-ranges": "bytes", "content-length": feedOffBuf189.length, "cache-control": "no-cache" });
         return res.end(feedOffBuf189);
       } catch { /* fall through to the plain static serve */ }
+    }
+    /* Round 325: the three text assets ride the serve-time
+       transform (comment-stripped + minified, cached in
+       memory — see the Round 325 block above the server). A
+       null return (transform off, unavailable or failed)
+       falls through to the plain serve below with the
+       original bytes; ranges ride the transformed buffer
+       with the same RFC corrections as the disk path. */
+    const r325Kind325 = R325_ASSET_KINDS325[path.basename(filePath)];
+    if (r325Kind325) {
+      const buf325 = await r325ServedAsset325(filePath, r325Kind325);
+      if (buf325) {
+        const range325 = req.headers.range;
+        if (range325) {
+          const m325 = /bytes=(\d*)-(\d*)/.exec(range325);
+          let start325, end325;
+          if (m325 && !m325[1] && m325[2]) { start325 = Math.max(0, buf325.length - Number(m325[2])); end325 = buf325.length - 1; }
+          else {
+            start325 = m325 && m325[1] ? Number(m325[1]) : 0;
+            end325 = m325 && m325[2] ? Math.min(Number(m325[2]), buf325.length - 1) : buf325.length - 1;
+          }
+          if (start325 >= buf325.length || start325 > end325) { res.writeHead(416, { "content-range": `bytes */${buf325.length}` }); return res.end(); }
+          res.writeHead(206, { "content-type": type, "accept-ranges": "bytes", "content-range": `bytes ${start325}-${end325}/${buf325.length}`, "content-length": end325 - start325 + 1, "cache-control": cacheControl });
+          return res.end(buf325.subarray(start325, end325 + 1));
+        }
+        res.writeHead(200, { "content-type": type, "accept-ranges": "bytes", "content-length": buf325.length, "cache-control": cacheControl });
+        return res.end(buf325);
+      }
     }
     const range = req.headers.range;
     if (range) {
