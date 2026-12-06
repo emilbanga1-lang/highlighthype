@@ -49,7 +49,7 @@ const css = fs.readFileSync(path.join(ROOT, "public/styles.css"), "utf8");
 const serverJs = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
 
 // ---- A. pins ----
-assert(home.includes('src="app.js?v=323"') && home.includes('href="styles.css?v=323"'), "A: asset pins — app.js v236 / styles v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=324"') && home.includes('href="styles.css?v=324"'), "A: asset pins — app.js v236 / styles v226 (Round 240) — →242: app.js now v237 (Round 242); styles now v227 (Round 242) — →243: app.js now v238 (Round 243); styles keeps v227 (unchanged this round) — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 
 // ---- B. statics ----
 // B1 (item 1): the clarifier + the relabeled skip.
@@ -67,8 +67,8 @@ const practiceRule = css.slice(css.indexOf(".hb230-practice{"), css.indexOf("}",
 assert(officialRule.includes("text-align:center") && officialRule.includes("font-size:13.5px") && practiceRule.includes("font-size:13.5px"), "B1: the clarifier is styled as the practice line's twin (the card's existing small print)");
 // B2 (item 3): the short render + the link + the landing expansion.
 const lbRender = appJs.slice(appJs.indexOf("function renderHomeLb230"), appJs.indexOf("function renderHomeMore230"));
-assert(lbRender.includes("rankedAll.slice(0, 3)") && lbRender.includes("entries.slice(0, 3)"), "B2: BOTH homepage tabs render short — top 3 rows (Hall of Fame from its top-10 ranking; This Month from the entries)");
-assert(lbRender.includes("homeLbTailHtml243(rankedAll.length, ranked.length)") && lbRender.includes("homeLbTailHtml243(entries.length, shown240.length)"), "B2: the View-full link renders only while rows remain hidden (never on a short or empty board) — →243: both branches render their tail through homeLbTailHtml243, which returns the expand link when short and the new 'Show less' collapse when expanded (driven in test-r243)");
+assert(lbRender.includes("fameAll.slice(0, 3)") && lbRender.includes("entries.slice(0, 3)"), "B2: BOTH homepage lists render short — top 3 rows (Hall of Fame from its top-10 ranking; This Month from the entries) — →324: the two tab renders are the race + fame lists of the one card (the fame local is fameAll)");
+assert(lbRender.includes("homeLbTailHtml324()") && appJs.includes("entries.length > 3 || homeLbFameRanked243().length > 3"), "B2: the View-full link renders only while rows remain hidden in EITHER list (never on a fully-shown board) — →243: both branches render their tail through homeLbTailHtml243 — →324: homeLbTailHtml243 is RETIRED; homeLbTailHtml324 decides across both lists (expand when short with rows hidden, 'Show less' when expanded — driven in test-r243)");
 assert(appJs.includes("View full leaderboard") && appJs.includes('onclick="homeLbMore240()"'), "B2: the link is 'View full leaderboard' and calls homeLbMore240");
 const moreFn = appJs.slice(appJs.indexOf("function homeLbMore240()"), appJs.indexOf("function renderHomeLb230"));
 assert(moreFn.includes("homeLbFull240 = true") && !moreFn.includes("homeLbLanding232(") && moreFn.includes("renderHomeLb230()"), "B2: the link lands through homeLbLanding232 — the existing full-board landing, on the current tab — →245: NO LONGER. Emil tapped the link standing AT the board and the landing's section-top scroll threw him up to More Highlights; the in-section link now expands in place (state + repaint via renderHomeLb230, re-anchored) and never calls the landing — the landing still serves arrivals from other surfaces (driven in test-r245)");
@@ -76,7 +76,7 @@ const landingFn = appJs.slice(appJs.indexOf("function homeLbLanding232(tab)")); 
 assert(landingFn.includes("homeLbFull240 = true") && landingFn.includes("renderHomeLb230()"), "B2: EVERY full-board landing expands the section before repainting — fame/month links keep landing on the complete rankings");
 assert(css.includes(".hlb230-more240{"), "B2: the View-full link is styled (the battle skip's quiet text-button treatment)");
 const moreRender = appJs.slice(appJs.indexOf("function renderHomeMore230"), appJs.indexOf("function renderHome230()"));
-assert(moreRender.includes(".slice(0, 4)") && moreRender.includes("renderHomeLb230()"), "B2: More Highlights itself is unchanged — same 4 tiles, same leaderboard call");
+assert(moreRender.includes("homeMoreOrder324(pool324).slice(0, 3)") && moreRender.includes("renderHomeLb230()"), "B2: →324 — More Highlights renders through the sport-mix ordering rule (homeMoreOrder324) into the same 3 tiles, same leaderboard call (the R311 rail's count is unchanged; only the pool's order is R324's subject)");
 // B3 (item 4): the one-tap chain's links, statically.
 /* →265 REMOVED-BY-SPEC (Emil 2026-11-29): the hero anchor
    is gone with the hero — the one-tap chain's first door is
@@ -105,7 +105,8 @@ function mkEl(id) {
 }
 const REG = new Map();
 const ctasEl = mkEl(""); ctasEl.className = "hero-ctas";
-for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", "homeLbTabMonth230", "homeLbTabFame230"])
+/* →324: homeLbTabMonth230 / homeLbTabFame230 leave the id lists — the homepage card's tabs are retired (the Leaderboard view keeps its own sub-tabs). */
+for (const id of ["homeBattle230", "homeBattleBody230", "homeFeat230", "homeFeatBody230", "homeMore230", "homeMoreGrid230", "homeLbRows230", ])
   REG.set(id, mkEl(id));
 const documentStub = {
   getElementById: (id) => REG.get(id) || null,
@@ -159,6 +160,11 @@ vm.runInContext(helpers + "\n" + block230, sb);
 const $id = (id) => REG.get(id);
 const run = (code) => vm.runInContext(code, sb);
 const rowCount = (html) => (html.match(/data-tile-id=/g) || []).length;
+/* →324: per-list counts — the card renders the race block
+   (.hlb324-race) and the fame block (.hlb324-fame) in one
+   rows host. */
+const raceCount = (html) => rowCount(html.slice(html.indexOf("hlb324-race"), html.indexOf("hlb324-fame")));
+const fameCount = (html) => rowCount(html.slice(html.indexOf("hlb324-fame")));
 
 // ---- C. VM drive: the battle card (item 1) ----
 sb.d100.daily = { available: true, practice: false, a: P77, b: P78, yourPick: null, split: null };
@@ -184,7 +190,7 @@ sb.CONTEST = { period: "2026-11", entries: [P75, P71, P50, P51, P77] };
 sb.ALL_PLAYS = [P75, P71, P50, P51, P77];
 run("renderHomeMore230()");
 let lb = $id("homeLbRows230").innerHTML;
-assert(rowCount(lb) === 3 && lb.indexOf('data-tile-id="75"') > -1 && lb.indexOf('data-tile-id="75"') < lb.indexOf('data-tile-id="71"'), "D: the homepage's first render is the TOP 3 — the leader's #1 row first (Kameron's row stays)");
+assert(raceCount(lb) === 3 && fameCount(lb) === 3 && lb.indexOf('data-tile-id="75"') > -1 && lb.indexOf('data-tile-id="75"') < lb.indexOf('data-tile-id="71"'), "D: the homepage's first render is the TOP 3 of each list — the race leader's #1 row first (Kameron's row stays), the fame block's top 3 below (→324)");
 assert(lb.includes("View full leaderboard") && lb.includes('onclick="homeLbMore240()"'), "D: the short render ends with the 'View full leaderboard' link");
 assert(run("homeLbFull240") === false, "D: nothing has expanded the section yet");
 assert($id("homeMoreGrid230").innerHTML.includes("homeOpenPlay232(50)"), "D: More Highlights tiles render as before alongside the short board");
@@ -192,24 +198,24 @@ const scrollsBefore245 = $id("homeMore230").scrolls;
 run("homeLbMore240()");
 await wait(160);
 lb = $id("homeLbRows230").innerHTML;
-assert(run("homeLbFull240") === true && rowCount(lb) === 5 && !lb.includes("View full leaderboard"), "D: the link expands the SAME section to all 5 entries — the complete This Month rankings, no link left over");
+assert(run("homeLbFull240") === true && raceCount(lb) === 5 && fameCount(lb) === 5 && !lb.includes("View full leaderboard"), "D: the link expands the SAME section to all 5 entries — the complete This Month rankings (and the fame block's full 5 — →324: one expansion covers both lists), no link left over");
 assert($id("homeMore230").scrolls === scrollsBefore245, "D: the expansion lands like every full-board landing — the section scrolls into view — →245: NO LONGER. The in-section link expands in place and the section does NOT scroll (the landing's section-top scroll threw Emil up to More Highlights on the live site); the landing + its scroll still serve arrivals from other surfaces (test-r245)");
 run("homeLbFull240 = false");
 sb.ALL_PLAYS = [P75, P201, P202, P71, P51, P50];
 run('homeLbTab230 = "fame"; renderHomeLb230()');
 lb = $id("homeLbRows230").innerHTML;
-assert(rowCount(lb) === 3 && lb.indexOf('data-tile-id="75"') > -1 && lb.includes("View full leaderboard"), "D: the Hall of Fame tab is short too — its top 3 (the 14-vote leader first) + the link");
+assert(fameCount(lb) === 3 && lb.indexOf('data-tile-id="75"') > -1 && lb.includes("View full leaderboard"), "D: the Hall of Fame block is short too — its top 3 (the 14-vote leader first) + the link (→324: it renders under the race, whose own top 3 stand above it)");
 run('homeLbLanding232("fame")');
 await wait(160);
 lb = $id("homeLbRows230").innerHTML;
-assert(rowCount(lb) === 6 && !lb.includes("View full leaderboard"), "D: a fame landing paints the FULL Hall of Fame ranking (all 6) — landings never land on a short board");
+assert(fameCount(lb) === 6 && raceCount(lb) === 5 && !lb.includes("View full leaderboard"), "D: a fame landing paints the FULL Hall of Fame ranking (all 6, the race's 5 above it) — landings never land on a short board");
 run("homeLbFull240 = false");
 sb.CONTEST = { period: "2026-11", entries: [P75, P71] };
 run('homeLbTab230 = "month"; renderHomeLb230()');
 lb = $id("homeLbRows230").innerHTML;
-assert(rowCount(lb) === 2 && !lb.includes("View full leaderboard"), "D: a board with ≤3 entries renders them all with NO link (nothing hidden, nothing to expand)");
+assert(raceCount(lb) === 2 && lb.includes("View full leaderboard"), "D: a race with ≤3 entries renders them all — →324: the expand link still stands, for the fame block below (6 ranked, 3 shown; the old per-tab rule showed no link when the visible tab was short)");
 sb.CONTEST = { period: "2026-11", entries: [] };
-assert(run("renderHomeLb230()") === false && $id("homeLbRows230").innerHTML.includes("No entries yet") && !$id("homeLbRows230").innerHTML.includes("View full leaderboard"), "D: an empty month keeps its empty line and gains no link");
+assert(run("renderHomeLb230()") === true && $id("homeLbRows230").innerHTML.includes("No entries yet") && fameCount($id("homeLbRows230").innerHTML) === 3 && $id("homeLbRows230").innerHTML.includes("View full leaderboard"), "D: →324 — an empty month keeps its empty line; the section STANDS on the fame block's plays (the tabbed card returned false here) and the expand watches the fame block's hidden rows");
 
 // ---- E. poster re-picks (item 2): server statics + deploy artifacts ----
 const ptBlock = serverJs.slice(serverJs.indexOf("let posterTime223"), serverJs.indexOf("poster_time: posterTime223"));
@@ -287,7 +293,7 @@ if (fs.existsSync(deployDir)) {
       } catch { await wait(250); }
     }
     servedApp = await (await fetch("http://127.0.0.1:3541/app.js")).text();
-    assert(servedHome.includes('src="app.js?v=323"') && servedHome.includes('href="styles.css?v=323"'), "G: the served homepage carries the Round 240 pins — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+    assert(servedHome.includes('src="app.js?v=324"') && servedHome.includes('href="styles.css?v=324"'), "G: the served homepage carries the Round 240 pins — →244: app.js now v239 (Round 244); styles now v228 (Round 244) — →245: app.js now v240 (Round 245); styles keeps v228 (unchanged this round) — →246: app.js now v241 (Round 246); styles now v230 (Round 246) — →247: styles now v230 (Round 247) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
     assert(servedApp.includes("Today's official matchup — votes here decide today's winner.") && servedApp.includes("Try another battle →") && servedApp.includes("View full leaderboard"), "G: the served app.js carries the clarifier, the relabeled skip and the View-full link");
   } finally {
     child.kill();

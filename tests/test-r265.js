@@ -79,7 +79,7 @@ const SHOTS = process.env.HH_SHOTS265 || "/tmp/hh-r265-shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- A. statics ----------
-assert(home.includes('src="app.js?v=323"') && home.includes('href="styles.css?v=323"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
+assert(home.includes('src="app.js?v=324"') && home.includes('href="styles.css?v=324"'), "A: asset pins — app.js v258 / styles v247 (Round 265) — →266: app.js now v259 (Round 266); styles now v248 (Round 266) — →267: app.js now v260 (Round 267); styles unchanged at v248 — →268: app.js now v261 (Round 268); styles now v249 (Round 268) — →269: app.js now v262 (Round 269); styles now v250 (Round 269) — →270: styles now v251 (Round 270); app.js unchanged at v262 — →271: app.js now v263 (Round 271); styles now v252 (Round 271) — →277: app.js now v264 (Round 277); styles keeps v252 (unchanged this round) — →279: app.js now v279 (Round 279); styles keeps v252 (unchanged this round) — →280: app.js now v280 (Round 280); styles keeps v252 (unchanged this round)");
 // (3) The hero is gone from the homepage DOM.
 assert(!home.includes('class="hero view-home"') && !home.includes('id="heroVideo"') && !home.includes('id="heroMute"') && !home.includes('id="heroPlay233"'), "A(3): the film hero section is absent from the homepage — no hero element, no hero video, no hero chrome");
 // (1) The intro overlay carries the hero's own asset set.
@@ -110,10 +110,10 @@ assert(css.includes("@media(max-width:760px){ .brand-film265{display:none} }"), 
 assert(css.includes("@media(min-width:761px){ #menuBrandFilm265{display:none} }"), "A(2): on wide screens the menu duplicate stands down (the bar carries the replay)");
 // (4)+(5) The feed section and the order below it.
 {
-  const order = ['id="homeFeed265"', 'id="homeFeedTrack265"', 'id="homeFeedHint265"', 'id="homeFeedDots265"', 'id="homePrizeBanner261"', 'id="homeMore230"', 'id="homeLb230"', 'id="homePair311"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
+  const order = ['id="homeFeed265"', 'id="homeFeedTrack265"', 'id="homeFeedHint265"', 'id="homeFeedDots265"', 'id="homePrizeBanner261"', 'id="homeMore230"', 'id="homeLb230"', 'id="homeShop324"', 'id="plays"', 'id="merchTeaser125"', 'id="homeBattle230"', "<footer"];
   const idx = order.map((s) => home.indexOf(s));
-  assert(idx.every((i) => i > -1), "A(4/5): every marker of the new order is present (feed, track, hint, dots, banner, more, leaderboard, the merch pair, board, Hype Frame, battle, footer)");
-  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A(4/5): DOM order is Swipe Feed → banner → More Highlights → Leaderboard → merch pair (→311) → board → Hype Frame card → Today's Battle → footer");
+  assert(idx.every((i) => i > -1), "A(4/5): every marker of the new order is present (feed, track, hint, dots, banner, more, leaderboard, the merch block, board, Hype Frame, battle, footer)");
+  assert(idx.every((v, i) => i === 0 || v > idx[i - 1]), "A(4/5): DOM order is Swipe Feed → banner → More Highlights → Leaderboard → merch block (→311 pair → →324 compact shop section) → board → Hype Frame card → Today's Battle → footer");
 }
 assert(!home.includes('id="homeFeat230"') && !home.includes('id="homeFeatBody230"') && !appJs.includes("homeFeat230"), "A(4): the Featured Play card is gone — markup and renderer references both");
 assert(appJs.includes("function renderHomeFeed265()") && appJs.includes("function homeFeedCard265("), "A(4): the feed renderer ships");
@@ -363,7 +363,7 @@ async function boot(port, dir) {
       const dots = [...document.querySelectorAll("#homeFeedDots265 .hfeed265-dot")]; // →266: dots are buttons now
       const track = document.getElementById("homeFeedTrack265");
       const banner = document.getElementById("homePrizeBanner261");
-      const ids = ["homeFeed265", "homeMore230", "homeLb230", "homePair311", "plays", "merchTeaser125", "homeBattle230"];
+      const ids = ["homeFeed265", "homeMore230", "homeLb230", "homeShop324", "plays", "merchTeaser125", "homeBattle230"];
       const els = ids.map((id) => document.getElementById(id));
       let inOrder = true;
       for (let i = 1; i < els.length; i++)
