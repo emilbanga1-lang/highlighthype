@@ -68,7 +68,7 @@ try {
   const diskIdx = fs.readFileSync(path.join(ROOT, "public", "index.html"));
   const serverSrc = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
   ok(diskApp.toString("utf8").includes("Round 258") && diskApp.toString("utf8").includes("Round 152"), "disk app.js still carries its build notes (source untouched)");
-  ok(diskIdx.toString("utf8").includes("styles.css?v=328") && diskIdx.toString("utf8").includes("app.js?v=328"), "pins are v325");
+  ok(diskIdx.toString("utf8").includes("styles.css?v=329") && diskIdx.toString("utf8").includes("app.js?v=329"), "pins are v325");
   ok(serverSrc.includes("r325ServedAsset325") && serverSrc.includes("HH_MINIFY_OFF") && serverSrc.includes("HH_MINIFY_SABOTAGE325"), "server.js carries the transform + both switches");
   ok(serverSrc.includes('import("terser")'), "terser loads by dynamic import (absent package = original bytes)");
 
@@ -76,8 +76,8 @@ try {
   console.log("— (1) transformed serving —");
   const A = boot(NIGHTLY_A, 39851, {});
   ok(await waitUp(A), "boot A up");
-  const sApp = await get(A.base, "/app.js?v=328");
-  ok(sApp.status === 200, "GET /app.js?v=328 200");
+  const sApp = await get(A.base, "/app.js?v=329");
+  ok(sApp.status === 200, "GET /app.js?v=329 200");
   ok(!sApp.body.equals(diskApp), "served app.js differs from disk bytes (transform active)");
   const appRatio = sApp.body.length / diskApp.length;
   ok(appRatio <= 0.60 && appRatio >= 0.30, `served app.js is ${sApp.body.length} of ${diskApp.length} bytes (${(appRatio * 100).toFixed(1)}% — within the 30–60% band)`);
@@ -86,7 +86,7 @@ try {
   ok(sAppTxt.includes("homeLbVote324") && sAppTxt.includes("openHfStudio281"), "served app.js keeps the inline-handler globals by name");
   ok(gz(sApp.body) < gz(diskApp), `gzip: served ${gz(sApp.body)} < disk ${gz(diskApp)}`);
   ok((sApp.headers["cache-control"] || "") === "public, max-age=604800", "cache policy unchanged for the versioned script");
-  const sCss = await get(A.base, "/styles.css?v=328");
+  const sCss = await get(A.base, "/styles.css?v=329");
   ok(sCss.status === 200 && !sCss.body.equals(diskCss) && sCss.body.length <= 0.70 * diskCss.length, `served styles.css is ${sCss.body.length} of ${diskCss.length} bytes`);
   const sCssTxt = sCss.body.toString("utf8");
   ok(!/Round \d/.test(sCssTxt) && sCssTxt.includes(".hero-snd323"), "served styles.css: no build notes, real rules intact");
@@ -95,12 +95,12 @@ try {
   const diskIdxTxt = diskIdx.toString("utf8");
   ok(sIdx.status === 200 && sIdx.body.length < diskIdx.length && sIdx.body.length >= 0.40 * diskIdx.length, `served index.html is ${sIdx.body.length} of ${diskIdx.length} bytes`);
   const sIdxTxt = sIdx.body.toString("utf8");
-  ok(sIdxTxt.includes('<script src="app.js?v=328"') && sIdxTxt.toLowerCase().startsWith("<!doctype html"), "served index.html keeps its doctype + script tag");
+  ok(sIdxTxt.includes('<script src="app.js?v=329"') && sIdxTxt.toLowerCase().startsWith("<!doctype html"), "served index.html keeps its doctype + script tag");
   ok(!sIdxTxt.includes("Round 84") && !sIdxTxt.includes("Round 189"), "served index.html carries no build-note comments");
   /* range rides the transformed buffer */
-  const r1 = await get(A.base, "/app.js?v=328", { Range: "bytes=0-99" });
+  const r1 = await get(A.base, "/app.js?v=329", { Range: "bytes=0-99" });
   ok(r1.status === 206 && r1.body.length === 100 && r1.body.equals(sApp.body.subarray(0, 100)), "range head of the transformed app.js");
-  const r2 = await get(A.base, "/app.js?v=328", { Range: "bytes=-50" });
+  const r2 = await get(A.base, "/app.js?v=329", { Range: "bytes=-50" });
   ok(r2.status === 206 && r2.body.equals(sApp.body.subarray(sApp.body.length - 50)), "range suffix of the transformed app.js");
 
   /* ---------- (2) the page boots on transformed bytes ---------- */
@@ -135,12 +135,12 @@ try {
   const appPath = path.join(ROOT, "public", "app.js");
   try {
     fs.writeFileSync(appPath, Buffer.concat([diskApp, Buffer.from("\n;window.__r325touch=1;\n")]));
-    const t1 = await get(A.base, "/app.js?v=328");
+    const t1 = await get(A.base, "/app.js?v=329");
     ok(t1.body.toString("utf8").includes("__r325touch"), "edited app.js re-transforms (the touch marker serves)");
   } finally {
     fs.writeFileSync(appPath, diskApp);
   }
-  const t2 = await get(A.base, "/app.js?v=328");
+  const t2 = await get(A.base, "/app.js?v=329");
   ok(!t2.body.toString("utf8").includes("__r325touch") && t2.body.equals(sApp.body), "restored app.js re-transforms back to the cached shape");
   await stop(A);
 
@@ -148,7 +148,7 @@ try {
   console.log("— (4) fail-safe (sabotage) —");
   const B = boot(NIGHTLY_A, 39852, { HH_MINIFY_SABOTAGE325: "1" });
   ok(await waitUp(B), "boot B up");
-  const bApp = await get(B.base, "/app.js?v=328");
+  const bApp = await get(B.base, "/app.js?v=329");
   ok(bApp.body.equals(diskApp), "sabotaged transform → original app.js bytes serve");
   ok(/\[r325\] asset transform failed/.test(B.log), "the failure is logged, not silent");
   {
@@ -162,8 +162,8 @@ try {
   console.log("— (5) HH_MINIFY_OFF —");
   const C = boot(NIGHTLY_A, 39853, { HH_MINIFY_OFF: "1" });
   ok(await waitUp(C), "boot C up");
-  const cApp = await get(C.base, "/app.js?v=328");
-  const cCss = await get(C.base, "/styles.css?v=328");
+  const cApp = await get(C.base, "/app.js?v=329");
+  const cCss = await get(C.base, "/styles.css?v=329");
   ok(cApp.body.equals(diskApp) && cCss.body.equals(diskCss), "HH_MINIFY_OFF → original bytes for both assets");
   await stop(C);
   await browser.close();

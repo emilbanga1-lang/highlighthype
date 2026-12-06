@@ -32,7 +32,16 @@
    holds play 79 alone. The 0-entry and 2+-entry modes are
    asserted by in-page CONTEST drives (the test-r232/r240
    renderer-drive precedent). Rig mirrors test-r324's env.
-   Run from the hosting tree root: node test-r326.js */
+   Run from the hosting tree root: node test-r326.js
+   →329 REPAIRS (2026-12-06, annotate-only): Round 329
+   replaced the under-card winner link with the Hall of
+   Fame invitation ("🏆 Check Out the Hall of Fame →",
+   homeFameLinkHtml329) landing on the Leaderboard view's
+   Hall of Fame tab, and removed the dynamic winner
+   builder (homeWinner326/homeWinnerLinkHtml326). This
+   suite's link text + tap asserts follow; the render
+   conditions (thin modes + a standing champion) are
+   unchanged. */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -45,8 +54,8 @@ const NIGHTLY_A = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-0
 const NIGHTLY_B = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-03");
 const OWNER = "r326-owner-token";
 const PURPOSE = "Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.";
-const EXPLAINER = "Your Play. As a Card. Four designs in a sealed pack — plus the one-of-one Crown Edition.";
-const WINNER_LINK = "🏆 November Winner · Watch Kameron’s Walk-Off →";
+const EXPLAINER = "Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.";
+const WINNER_LINK = "🏆 Check Out the Hall of Fame →"; /* →329: the line under the card invites into the Hall of Fame (was "🏆 November Winner · Watch Kameron’s Walk-Off →" in R326) */
 let pass = 0, fail = 0;
 const ok = (cond, label) => { if (cond) { pass++; console.log("  PASS", label); } else { fail++; console.log("  FAIL", label); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -84,12 +93,12 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=328") && index.includes("app.js?v=328"), "pins are v326");
+  ok(index.includes("styles.css?v=329") && index.includes("app.js?v=329"), "pins are v326");
   const fnBody328 = (name) => { const i = appJs.indexOf("function " + name); if (i < 0) return ""; const j = appJs.indexOf("\nfunction ", i + 10); return appJs.slice(i, j < 0 ? undefined : j); };
   ok(!appJs.includes("heroStakes323") && !fnBody328("hm311HeroHtml").includes("hero-stakes323") && !fnBody328("hd302HeroHtml").includes("hero-stakes323") && css.includes(".hero-stakes323{"), "(1) →328: the stakes line is gone from the PLAY hero — the builder is deleted (R326) and neither play-hero builder emits the chip; the class survives ONLY as the R327 life hero's title chip (its emitters are hm327LifeHeroHtml/hd327LifeHeroHtml, and the merge restored the rules for that chip alone)");
   ok(appJs.includes("heroWatchLabel326") && css.includes(".hero-watch326"), "(1) the on-video watch label is in");
   ok(!appJs.includes("hm314-link") && !css.includes(".hm314-link{"), "(1) the gold link under the phone frame is gone (markup + rule)");
-  ok(appJs.includes("homeFeatHtml326") && appJs.includes("hd302FeatHtml326") && appJs.includes("homeWinner326"), "(2) app.js carries the featured builders and the winner source");
+  ok(appJs.includes("homeFeatHtml326") && appJs.includes("hd302FeatHtml326") && appJs.includes("homeFameLinkHtml329") && appJs.includes("homeFameDoor329"), "(2) app.js carries the featured builders and the under-card link (→329: the Hall of Fame invitation + its door; the R326 dynamic winner builder is removed)");
   ok(index.includes('id="homeLbWinner326"') && index.includes("hd302-lbcol326") && index.includes('id="hd302Winner326"'), "(2) both winner-link hosts are in the markup (the desk one in the card's new column)");
   ok(!index.includes('id="lastWinner"') && !appJs.includes("lastWinner") && !css.includes(".last-winner"), "(4) the Round 9 winner strip is gone — element, render and rules");
   ok(index.includes('id="homeMp326"') && index.includes('id="hd302Mp326"'), "(3) both Moment Pack blocks are in the markup");
@@ -216,7 +225,7 @@ try {
       out.restored = { feat: !!rowsHost.querySelector(".hlb326-feat"), winHidden: document.querySelector("#homeLbWinner326").hidden };
       return out;
     });
-    ok(drives.winFeat.hidden === false && drives.winFeat.text === WINNER_LINK, `(2) with a winner standing, the link renders under the featured card ("${drives.winFeat.text}")`);
+    ok(drives.winFeat.hidden === false && drives.winFeat.text === WINNER_LINK, `(2) with a winner standing, the link renders under the featured card ("${drives.winFeat.text}"; →329: the Hall of Fame invitation)`);
     ok(drives.winBelow === true, "(2) the winner link sits directly BELOW the card, outside it");
     ok(drives.empty.text.includes("No entries yet for December — be the first.") && !drives.empty.feat && !drives.empty.race, `(2) EMPTY: the be-the-first line stands, no featured block, no race ("${drives.empty.text}")`);
     ok(drives.empty.voteHidden === true && drives.empty.winHidden === false && drives.empty.winText === WINNER_LINK, "(2) EMPTY: the Vote door stands down and the winner link still renders");
@@ -466,17 +475,19 @@ try {
         label: lab ? lab.textContent.trim() : null, hero75,
       };
     });
-    ok(bb.hidden === false && bb.text === WINNER_LINK, `(2) boot B: the winner link renders with the exact line ("${bb.text}")`);
+    ok(bb.hidden === false && bb.text === WINNER_LINK, `(2) boot B: the link renders with the exact line ("${bb.text}"; →329: the Hall of Fame invitation)`);
     ok(bb.below === true, "(2) boot B: the link sits directly below the featured card");
     ok(bb.meta === bb.expectedMeta, `(2) boot B: December is still featured, its count live from the contest state ("${bb.meta}")`);
     ok(bb.hero75 === true && bb.label === "Watch Kameron’s Walk-Off", `(1) boot B: the live hero features play 75 and its label is the exact line ("${bb.label}")`);
-    /* tapping the winner link opens the winning play */
+    /* →329: tapping the link lands on the Leaderboard
+       view's Hall of Fame tab (R326 opened the winning
+       play in the feed) */
     await bp.locator("#homeLbWinner326 .winner-link326").click();
     await sleep(1200);
-    const opened = await bp.evaluate(() => ({ feed: (typeof feed189 !== "undefined" && feed189 && feed189.open) === true, cur: typeof feed189 !== "undefined" && feed189 && feed189.ids ? feed189.ids[feed189.index] : null }));
-    ok(opened.feed === true && opened.cur === 75, "(2) the winner link opens the winning play (75) in the feed");
+    const opened = await bp.evaluate(() => ({ view: typeof currentView !== "undefined" ? currentView : null, sub: typeof monthSub !== "undefined" ? monthSub : null, monthHidden: document.querySelector("#viewMonth").hidden }));
+    ok(opened.view === "month" && opened.sub === "fame" && opened.monthHidden === false, `(2) →329: the link lands on the Leaderboard view with its Hall of Fame tab active (view ${opened.view}, sub ${opened.sub})`);
     /* the Month view carries no winner strip anymore */
-    await bp.evaluate(() => { if (typeof window.closeFeed189 === "function") window.closeFeed189(); switchView("month"); });
+    await bp.evaluate(() => { switchView("month"); });
     await sleep(600);
     const monthView = await bp.evaluate(() => ({ strip: document.querySelector("#lastWinner") === null, stripText: document.querySelector("#viewMonth").textContent.includes("Last month (November)") }));
     ok(monthView.strip === true && monthView.stripText === false, "(4) the board's Month view shows no winner strip (its only render location was there — see NOTES)");

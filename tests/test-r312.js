@@ -104,8 +104,8 @@ try {
 
     /* ---------- S. statics ---------- */
     const home = await (await fetch(A.base + "/")).text();
-    assert(home.includes('src="app.js?v=328"'), "S: app.js pin is v312");
-    assert(home.includes('href="styles.css?v=328"'), "S: styles pin is v312");
+    assert(home.includes('src="app.js?v=329"'), "S: app.js pin is v312");
+    assert(home.includes('href="styles.css?v=329"'), "S: styles pin is v312");
     const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
     assert(cssSrc.includes(".home-more230{padding-top:30px;padding-bottom:6px}"), "S: the R312 More Plays pads ship (30 top / 6 bottom)");
     assert(cssSrc.includes("#homeMore230 .hm252-rail{margin-top:0}"), "S: the rail's 4px top margin stands down at phone widths");
@@ -188,7 +188,7 @@ try {
     assert(railC.tiles.length === 3, "C1: More Plays still shows exactly three plays (got " + railC.tiles.length + ")");
     assert(railC.heroId === 79, "C2: on the pinned fixture the hero features Charlotte (79) — no champion stands yet (got " + railC.heroId + ")");
     assert(!railC.tiles.some((t) => t.id === railC.heroId), "C3: the hero's featured play is not in the row");
-    assert(JSON.stringify(railC.tiles.map((t) => t.id)) === JSON.stringify([71, 51, 75]), "C4: →324 — the R324 sport-mix rule orders the row (tiles " + railC.tiles.map((t) => t.id).join(",") + " — Nicholas's Double first, Juliana's softball play second, then the pool's standing order; the Dec-2 pool still holds play 75, so it takes slot three)");
+    assert(JSON.stringify(railC.tiles.map((t) => t.id)) === JSON.stringify([77, 51, 75]), "C4: →324 — the R324 sport-mix rule orders the row (tiles " + railC.tiles.map((t) => t.id).join(",") + " — Nicholas's Double first, Juliana's softball play second, then the pool's standing order; the Dec-2 pool still holds play 75, so it takes slot three) — →329 (Emil 2026-12-06): the lead is now play 77 (Marco's 40-Yard Run); Juliana's play still takes the first-non-baseball slot; play 71 returns to its standing position (here slot three is 75, the pool's standing head)");
 
     /* ---------- D. desktop: the R247 rhythm is untouched ---------- */
     const ctxD = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -229,8 +229,8 @@ try {
     assert(/Watch Kameron/.test(railE.linkText), "E2: →314 REPAIR — the hero LINK names Kameron's play (\"" + railE.linkText + "\"; R312 read the same naming off the pill button, which R314 replaced with the text link) — →326: the on-video watch LABEL carries the naming now");
     assert(railE.tiles.length === 3, "E3: More Plays shows exactly three plays (got " + railE.tiles.length + ")");
     assert(!railE.tiles.some((t) => t.id === 75), "E4: THE CORRECTION — the hero play (75) is NOT in the row (tiles " + railE.tiles.map((t) => t.id).join(",") + ")");
-    assert(railE.tiles.length && railE.tiles[0].id === 71 && railE.tiles[0].title === "Nicholas Crushes a Double", "E5: the row leads with Nicholas's \"Double\" (first tile " + (railE.tiles[0] ? railE.tiles[0].id + " \"" + railE.tiles[0].title + "\"" : "none") + ") — →318: the play's title is now the approved \"Nicholas Crushes a Double\" (was \"Double\")");
-    assert(JSON.stringify(railE.tiles.map((t) => t.id)) === JSON.stringify([71, 51, 66]), "E6: →324 — the row follows the sport-mix rule: Nicholas, then Juliana's softball play, then Christian (tiles " + railE.tiles.map((t) => t.id).join(",") + ")");
+    assert(railE.tiles.length && railE.tiles[0].id === 77 && railE.tiles[0].title === "Marco's 40-Yard Run", "E5: the row leads with Nicholas's \"Double\" (first tile " + (railE.tiles[0] ? railE.tiles[0].id + " \"" + railE.tiles[0].title + "\"" : "none") + ") — →318: the play's title is now the approved \"Nicholas Crushes a Double\" (was \"Double\") — →329 (Emil 2026-12-06): the row now leads with Marco's 40-Yard Run (play 77)");
+    assert(JSON.stringify(railE.tiles.map((t) => t.id)) === JSON.stringify([77, 51, 71]), "E6: →324 — the row follows the sport-mix rule: Nicholas, then Juliana's softball play, then Christian (tiles " + railE.tiles.map((t) => t.id).join(",") + ") — →329: Marco leads, Juliana's play takes the first-non-baseball slot, then the standing order (Nicholas's Double here)");
     await pageE.evaluate(() => document.querySelector("#homeMore230").scrollIntoView());
     await sleep(600);
     await pageE.screenshot({ path: path.join(SHOTS, "r312-phone-moreplays.png") });

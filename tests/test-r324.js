@@ -43,7 +43,15 @@
    stakes line; the shop→board joint is measured as its
    two ≤40px sub-joints; the hero guard's poll window is
    lengthened (the V3 encode starves under parallel load —
-   a rig-timing repair, not an app change). */
+   a rig-timing repair, not an app change).
+   →329 REPAIRS (2026-12-06, annotate-only): Round 329
+   changed the Highlights lead rule — Marco's play 77
+   leads now (homeMoreOrder329), play 71 returns to its
+   standing-order place, and the DESKTOP Watch grid takes
+   the same rule (it was R324's explicit non-goal). This
+   suite's order asserts follow: units re-derived under
+   the new lead, boot A row [77, 51, 75], boot B row
+   [77, 51, 71], desktop grid [77, 51, 75, 71]. */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -96,7 +104,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=328") && index.includes("app.js?v=328"), "pins are v324");
+  ok(index.includes("styles.css?v=329") && index.includes("app.js?v=329"), "pins are v324");
   ok(!index.includes('id="homeLbTabMonth230"') && !index.includes('id="homeLbTabFame230"'), "(2) the homepage card's tabs are gone from the markup");
   ok(index.indexOf("vote-purpose320") > -1 && index.indexOf("vote-purpose320") < index.indexOf('id="homeLbRows230"'), "(2) the purpose line sits above the rows host in the card");
   ok(index.includes("Vote for This Month's Winner") && index.includes('onclick="homeLbVote324()"'), "(2) the Vote button carries the new label and door");
@@ -104,7 +112,7 @@ try {
   ok(index.includes('id="homeShop324"') && index.includes("Shop Hype Frame") && index.includes("Hype Frame hoodie — $110 · Made to order"), "(4) the compact Hype Frame section is in with the established price line");
   ok(index.indexOf('id="homeLb230"') < index.indexOf('id="homeShop324"') && index.indexOf('id="homeShop324"') < index.indexOf('id="deck"'), "(4) the shop section sits directly below the leaderboard section in the flow");
   ok(!appJs.includes("hero-snd-lab") && !appJs.includes(">Sound</span>"), "(1) the sound button renders no visible label");
-  ok(appJs.includes("homeMoreOrder324") && appJs.includes("hlb324-fame") && appJs.includes("homeLbVote324"), "(2)(3) app.js carries the race structure, the vote door and the row ordering rule");
+  ok(appJs.includes("homeMoreOrder329") && appJs.includes("hlb324-fame") && appJs.includes("homeLbVote324"), "(2)(3) app.js carries the race structure, the vote door and the row ordering rule (→329: homeMoreOrder329 — Marco's 77 leads)")
   ok(!appJs.includes("entries296"), "(2) the R296 homepage flip computation is retired");
   ok(css.includes(".hero-snd323{") && css.includes("width:44px;height:44px"), "(1) the sound button is a 44px circle");
   ok(css.includes("max-width:calc(100% - 64px)"), "(1) the phone hero's bottom-left overlay clears the icon (64px reserve) — →326: the reserve now belongs to the watch label that replaced the stakes line");
@@ -219,16 +227,17 @@ try {
       if (daily && daily.available) { if (daily.a) excluded.push(daily.a); if (daily.b) excluded.push(daily.b); }
       let heroFeat = null; try { heroFeat = hd302Featured(); } catch (e) {}
       const pool = ALL_PLAYS.filter((h) => !(heroFeat && Number(h.id) === Number(heroFeat.id)) && !excluded.some((x) => homeSameAthlete230(x, h)));
-      const expected = homeMoreOrder324(pool).slice(0, 3).map((h) => h.id);
-      const unit = (arr) => homeMoreOrder324(arr.map((id) => { const p = byId(id); return p || { id, sport: "baseball" }; })).map((h) => h.id);
-      return { tiles, expected, sports: tiles.map((id) => (byId(id) || {}).sport), u1: unit([71, 66, 51]), u2: unit([75, 71, 66, 51]), u3: unit([66, 75]) };
+      const expected = homeMoreOrder329(pool).slice(0, 3).map((h) => h.id);
+      const unit = (arr) => homeMoreOrder329(arr.map((id) => { const p = byId(id); return p || { id, sport: "baseball" }; })).map((h) => h.id);
+      return { tiles, expected, sports: tiles.map((id) => (byId(id) || {}).sport), u1: unit([71, 66, 51]), u2: unit([75, 71, 66, 51]), u3: unit([66, 75]), u4: unit([71, 77, 51]) };
     });
-    ok(JSON.stringify(row.u1) === JSON.stringify([71, 51, 66]), `(3) unit: pool [71,66,51] orders to [71,51,66] (got ${JSON.stringify(row.u1)})`);
-    ok(JSON.stringify(row.u2) === JSON.stringify([71, 51, 75, 66]), `(3) unit: pool [75,71,66,51] orders to [71,51,75,66] (got ${JSON.stringify(row.u2)})`);
-    ok(JSON.stringify(row.u3) === JSON.stringify([66, 75]), `(3) unit: an all-baseball pool keeps its order (got ${JSON.stringify(row.u3)})`);
+    ok(JSON.stringify(row.u1) === JSON.stringify([51, 71, 66]), `(3) unit: pool [71,66,51] orders to [51,71,66] — no 77 in the pool, so the non-baseball slot leads and 71 keeps its standing place (got ${JSON.stringify(row.u1)})`);
+    ok(JSON.stringify(row.u2) === JSON.stringify([51, 75, 71, 66]), `(3) unit: pool [75,71,66,51] orders to [51,75,71,66] (got ${JSON.stringify(row.u2)})`);
+    ok(JSON.stringify(row.u3) === JSON.stringify([66, 75]), `(3) unit: an all-baseball pool without 77 keeps its order (got ${JSON.stringify(row.u3)})`);
+    ok(JSON.stringify(row.u4) === JSON.stringify([77, 51, 71]), `(3) unit: →329 — pool [71,77,51] orders to [77,51,71]: Marco leads, Juliana's non-baseball slot follows, 71 stands in order (got ${JSON.stringify(row.u4)})`);
     ok(JSON.stringify(row.tiles) === JSON.stringify(row.expected), `(3) the live row matches the rule over the live pool (tiles ${JSON.stringify(row.tiles)}, expected ${JSON.stringify(row.expected)})`);
-    ok(row.tiles[0] === 71 && row.tiles[1] === 51, `(3) the row leads Nicholas's double, then Juliana's softball play (got ${JSON.stringify(row.tiles)} — the Dec-2 pool holds play 75, so slot three is 75; boot B asserts [71,51,66])`);
-    ok(row.sports[0] === "baseball" && row.sports[1] !== "baseball", `(3) the first two tiles mix sports (${JSON.stringify(row.sports)})`);
+    ok(row.tiles[0] === 77 && row.tiles[1] === 51, `(3) →329: the row leads Marco's 40-Yard Run, then Juliana's softball play (got ${JSON.stringify(row.tiles)} — the Dec-2 pool holds play 75, so slot three is 75; boot B asserts [77,51,71])`);
+    ok(row.sports[0] === "football" && row.sports[1] !== "baseball", `(3) the first two tiles mix sports (${JSON.stringify(row.sports)})`);
 
     /* ---------- (1) the sound icon ---------- */
     console.log("— (1) sound icon + stakes geometry —");
@@ -366,7 +375,7 @@ try {
     ok(desk.raceName === "Charlotte" && (desk.raceTitle || "").length > 0, `(2) desktop race row names athlete + play ("${desk.raceName}" · "${desk.raceTitle}")`);
     ok(desk.fameHead === "Hall of Fame" && JSON.stringify(desk.fameIds) === JSON.stringify([75, 71, 66]), `(2) desktop fame block below the race, all-time top three (got ${JSON.stringify(desk.fameIds)})`);
     ok(desk.voteBtn === "Vote for This Month's Winner", "(2) the desktop card carries the same Vote button");
-    ok(JSON.stringify(desk.gridIds) === JSON.stringify([75, 71, 66, 51]), `(3) the DESKTOP Watch grid order is unchanged (got ${JSON.stringify(desk.gridIds)})`);
+    ok(JSON.stringify(desk.gridIds) === JSON.stringify([77, 51, 75, 71]), `(3) →329: the DESKTOP Watch grid takes the same lead rule — Marco, Juliana, then the standing order (75, 71) (got ${JSON.stringify(desk.gridIds)}; R324 asserted this grid unchanged at [75,71,66,51])`);
     ok(desk.sndW >= 40 && desk.sndH >= 40 && desk.sndW <= 50 && desk.sndText === "", `(1) the desktop sound button is the same compact icon (${desk.sndW}x${desk.sndH}, no text)`);
     ok(desk.shopDisp === "none" && desk.hfBtn.startsWith("Shop Hype Frame"), `(4) desktop: the phone shop section stands down; the desk Hype Frame card carries the Shop Hype Frame door ("${desk.hfBtn}")`);
     await pageD.locator("#hd302Hero .hero-snd323").click();
@@ -410,7 +419,7 @@ try {
       ok(b.tabState === "month", "(2) R296 RETIRED: with a champion standing and December at 1 entry, the homepage tab state stays on month — the flip no longer fires");
       ok(JSON.stringify(b.raceIds) === JSON.stringify([79, 71]), `(2) boot B: the race still presents first — December's play 79, then the driven entry (got ${JSON.stringify(b.raceIds)}; →326 drive)`);
       ok(b.fameIds[0] === 75 && b.crownChip === true, "(2) boot B: the champion leads the Hall of Fame block below, crown chip rendered");
-      ok(JSON.stringify(b.tiles) === JSON.stringify([71, 51, 66]), `(3) boot B: the row is [71, 51, 66] — Nicholas, Juliana (softball), Christian (got ${JSON.stringify(b.tiles)})`);
+      ok(JSON.stringify(b.tiles) === JSON.stringify([77, 51, 71]), `(3) boot B: the row is [77, 51, 71] — Marco, Juliana (softball), then Nicholas in his standing-order place (got ${JSON.stringify(b.tiles)}; →329 lead)`);
       await ctxB.close();
     } finally { await stop(B); }
   } else {

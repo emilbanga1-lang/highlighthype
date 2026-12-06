@@ -177,7 +177,7 @@ try {
   for (const s of ["wireCutControls319", "cutControlsHtml319", "cutRowHtml319", "cutDetailHtml319", "openCutEditor319", "shareCut319", "Make a template cut", "armCutPoll319"])
     ok(appJs.includes(s), `app.js carries ${s}`);
   ok(index.includes('id="cutBlock319"') && index.includes('name="cutTemplate"') && index.includes('name="cutMoment"'), "the upload form carries the cut block + hidden fields");
-  ok(index.includes("styles.css?v=328") && index.includes("app.js?v=328"), "pins are v319");
+  ok(index.includes("styles.css?v=329") && index.includes("app.js?v=329"), "pins are v319");
   ok(css.includes(".cut-block319") && css.includes(".mine-cut319") && css.includes(".cut-detail319"), "styles carry the 319 cut classes");
 
   /* ---------- (1) beats registry ---------- */
@@ -335,6 +335,7 @@ try {
     };
   });
   ok(defaults.template === "clutch" && defaults.pressed === "true" && defaults.orig === "true" && defaults.beat === "", "the block stands on the silent defaults (Clutch + original sound)");
+  await page.click("#createContinue329"); /* →329: the details fields live on step 2 of Create a Post */
   await page.fill("#uploadForm input[name=playerName]", "Cutkid Ui");
   await page.evaluate(() => {
     const form = document.querySelector("#uploadForm");

@@ -7,7 +7,9 @@
    eligibility follows the KIND, never the tag; the owner-set
    weekly prompt (seeded food default) on three surfaces; the
    homepage order Athlete Life → Highlights → HotM with the
-   section hidden at zero life videos; the life-led hero
+   section hidden at zero life videos (→329 item 8 flipped
+   the row order to Highlights → Athlete Life → HotM; the
+   order asserts below follow the flip); the life-led hero
    mechanism (unset = base hero; set = life video hero + the
    walk-off back in the Highlights pool); the browse page
    (ATHLETE LIFE, tag chips, prompt card mid-grid); profile
@@ -105,7 +107,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=328") && index.includes("app.js?v=328"), "pins are v327");
+  ok(index.includes("styles.css?v=329") && index.includes("app.js?v=329"), "pins are v327");
   for (const s of ["TAGS327", "kindOf327", "mediaType327", "r327ProcessImagePost", "HEIC photos can't be posted yet", '"/api/life327"', '"/api/owner/life-state327"', '"/api/owner/life-prompt327"', '"/api/owner/life-hero327"', "life_prompt327", "life_hero327", "identity_tags", "ADD COLUMN tag"])
     ok(server.includes(s), `server carries ${s}`);
   for (const s of ["loadLife327", "lifePromptCardHtml327", "renderHomeLife327", "openLife327", "goSubmitLife327", "renderOwnerLife327", "lifeHeroPost327", "hm327LifeHeroHtml", "hd327LifeHeroHtml", "lifeDetailPromptHtml327", "setKindPick327", "setTagPick327"])
@@ -114,11 +116,11 @@ try {
   ok(index.includes('name="tag" value=""') && ["skills", "gameday", "daysoff", "friends", "food", "hobbies"].every((t) => index.includes(`data-tag-pick327="${t}"`)), "the tag picker carries all six tags + the hidden tag field");
   ok(index.includes('id="lifePromptBlock327"'), "the upload form carries the prompt block");
   ok(index.includes('id="homeLife327"') && index.includes("Athletes are bigger than sports.") && index.includes("Beach days, pizza with friends, what you're into lately. We want to see that side of you, too.") && index.includes("Watch Athlete Life"), "the homepage carries the Athlete Life section with the decided intro copy + doors");
-  ok(index.indexOf('id="homeLife327"') < index.indexOf('id="homeFeed265"') && index.indexOf('id="homeMore230"') < index.indexOf('id="homeLb230"'), "homepage order in the markup: Athlete Life section ahead of the Highlights row, the row ahead of the HotM section");
+  ok(index.indexOf('id="homeMore230"') < index.indexOf('id="homeLife327"') && index.indexOf('id="homeLife327"') < index.indexOf('id="homeLb230"'), "homepage order in the markup: the Highlights row leads, Athlete Life directly below it, then the HotM section (→329 item 8: the R327 order flipped on outside design feedback)");
   ok(!index.includes('<h2 class="hm230-title">More Plays</h2>') && index.includes('<h2 class="hm230-title">Highlights</h2>'), "the More Plays row is titled Highlights now");
-  ok(index.includes('id="postPlayBtn">+ Post a Video') && index.includes('id="menuPost222">+ Post a Video') && index.includes('aria-label="Post a Video — go to the upload form"'), "the header button family reads + Post a Video");
+  ok(index.includes('id="postPlayBtn">+ Post') && index.includes('id="menuPost222">+ Post') && index.includes('aria-label="Post — go to the upload form"'), "the header button family reads + Post (→329 item 7, superseding item 5's '+ Post a Moment' the same day on outside design feedback)");
   ok(index.includes('id="life" data-panel="life"') && index.includes(">Athlete Life</h2>") && ["all", "daysoff", "friends", "food", "hobbies", "gameday"].every((t) => index.includes(`data-lchip327="${t}"`)), "the browse panel carries ATHLETE LIFE + the six chips");
-  ok(index.includes('data-pchip317="life"') && index.includes(">All Videos</button>") && index.includes(">Athlete Life</button>") && index.includes(">Highlights</button>"), "the profile tabs are All Videos / Athlete Life / Highlights");
+  ok(index.includes('data-pchip317="life"') && index.includes(">All Posts</button>") && index.includes(">Athlete Life</button>") && index.includes(">Highlights</button>"), "the profile tabs are All Posts / Athlete Life / Highlights (→329 item 10: 'All Videos' renamed — photos are posts now)");
   ok(index.includes('id="ownerLife327"'), "the owner panel carries the Athlete Life controls host");
   ok(!appJs.includes("Watch youth sports highlights and vote for your favorite plays."), "the old subhead is gone from app.js");
   ok((appJs.split(SUBHEAD).length - 1) >= 3, "the new subhead rides the hero surfaces (desktop + phone + life heroes)");
@@ -151,7 +153,7 @@ try {
     }));
     ok(zero.lifeHidden === true, "(C) with zero life videos the Athlete Life section is hidden");
     ok(zero.moreVisible === true, "(C) Highlights leads while the life section is hidden");
-    ok(zero.header === "+ Post a Video", `(C) the header reads "+ Post a Video" ("${zero.header}")`);
+    ok(zero.header === "+ Post", `(C) the header reads "+ Post" ("${zero.header}"; →329 item 7)`);
     ok(zero.sub === SUBHEAD, "(C) the hero subhead is the decided line");
     ok(zero.lifeChip === false, "(D) hero unset: no life hero chip — the base hero stands");
     await pageA.close();
@@ -365,7 +367,7 @@ try {
       const top = (id) => { const el = document.getElementById(id); const r = el.getBoundingClientRect(); return r.top + window.scrollY; };
       const grid = document.getElementById("homeLifeGrid327");
       return {
-        order: [top("homeLife327"), top("homeMore230"), top("homeLb230")],
+        order: [top("homeMore230"), top("homeLife327"), top("homeLb230")],
         intro: (document.querySelector(".life-intro-title327") || {}).textContent || "",
         tiles: grid.querySelectorAll(".life-tile327").length,
         promptInRail: !!grid.querySelector(".life-prompt-card327"),
@@ -374,11 +376,11 @@ try {
         rowIds: [...document.querySelectorAll("#homeMoreGrid230 .hm230-tile")].map((t) => { const m = (t.innerHTML || "").match(/(?:homeOpenPlay232|openPlayDetail)\((\d+)\)/); return m ? Number(m[1]) : null; }),
       };
     });
-    ok(home.order[0] < home.order[1] && home.order[1] < home.order[2], "(C) homepage order: Athlete Life → Highlights → Hype of the Month");
+    ok(home.order[0] < home.order[1] && home.order[1] < home.order[2], "(C) homepage order: Highlights → Athlete Life → Hype of the Month (→329 item 8 flip)");
     ok(home.intro === "Athletes are bigger than sports.", "(C) the intro block leads with the belief line");
     ok(home.tiles === 2, `(C) the life row shows the two seeded life posts (${home.tiles} tiles)`);
     ok(home.promptInRail && home.promptTitle === PROMPT0.title, "(B-ii) the prompt card sits at the end of the homepage life row");
-    ok(home.moreTitle === "Highlights", "(C) the second row is titled Highlights");
+    ok(home.moreTitle === "Highlights", "(C) the lead row is titled Highlights");
     ok(!home.rowIds.includes(75), "(D) hero unset: the hero's play (75, the champion) stays OUT of the Highlights row");
 
     console.log("— (B2) browse page —");
@@ -403,7 +405,7 @@ try {
     await pageB.evaluate((id) => openAthlete(id), TK);
     await pageB.waitForFunction(() => { const b = document.getElementById("athleteBoard"); return b && b.textContent.includes("home run"); }, null, { timeout: 15000 });
     const profAll = await pageB.evaluate(() => document.getElementById("athleteBoard").textContent);
-    ok(profAll.includes("home run") && profAll.includes("eats on game day"), "(F) All Videos shows the athlete's Highlight + Athlete Life posts");
+    ok(profAll.includes("home run") && profAll.includes("eats on game day"), "(F) All Posts shows the athlete's Highlight + Athlete Life posts");
     await pageB.evaluate(() => setProfileChip317("life"));
     const profLife = await pageB.evaluate(() => document.getElementById("athleteBoard").textContent);
     ok(profLife.includes("eats on game day") && !profLife.includes("home run"), "(F) the Athlete Life tab filters to life posts only");
@@ -492,7 +494,7 @@ try {
     /* The photo post is Testkid's newest — it sits in the
        pinned slot; either way it renders on the profile. */
     await pageB3.waitForFunction(() => { const p = document.getElementById("athlete"); return p && p.textContent.includes("game-day fuel"); }, null, { timeout: 15000 });
-    ok(true, "(I) the photo post renders on the athlete's profile (All Videos)");
+    ok(true, "(I) the photo post renders on the athlete's profile (All Posts)");
     await pageB3.close();
   } finally { await stop(B); }
 

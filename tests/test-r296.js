@@ -111,8 +111,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v296");
-  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v296");
+  assert(home.includes('src="app.js?v=329"'), "A: app.js pin is v296");
+  assert(home.includes('href="styles.css?v=329"'), "A: styles pin is v296");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(!appSrc.includes("entries296") && !appSrc.includes("champion296"), "A (→324): the R296 conditional is RETIRED — applyDefaultView carries no flip computation");
   assert(!home.includes('id="homeLbTabMonth230"') && !home.includes('id="homeLbTabFame230"'), "A (→324): the homepage card's tab buttons are gone from the markup");
@@ -185,7 +185,7 @@ try {
   const s2 = await lbState();
   assert(s2.tab === "month", "C2 (→324): with a crowned champion and December at 1 entry, the R296 flip does NOT fire — the tab state stays \"month\" — got \"" + s2.tab + "\"");
   assert(s2.featId === 79 && s2.raceIds.length === 0, "C2 (→326): December's play 79 stands featured — the thin mode presents it first and alone");
-  assert(s2.winText === "🏆 November Winner · Watch Kameron’s Walk-Off →", "C2 (→326): the winner link under the card carries the champion's line — got \"" + s2.winText + "\"");
+  assert(s2.winText === "🏆 Check Out the Hall of Fame →", "C2 (→326; →329): the link under the card is the Hall of Fame invitation — got \"" + s2.winText + "\"");
   assert(s2.secHidden === false, "C2: the leaderboard section is visible");
   const strip = await page.evaluate(() => document.querySelector("#lastWinner") === null);
   assert(strip === true, "C2 (→326): the last-month winner strip is REMOVED — its job moved to the winner link asserted above");

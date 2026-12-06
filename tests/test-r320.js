@@ -43,7 +43,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const OWNER = "r320-owner-token";
 const SAMPLE_IDS = [31, 32, 33, 34, 35, 48];
 const PURPOSE = "Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.";
-const EXPLAINER = "Your Play. As a Card. Four designs in a sealed pack — plus the one-of-one Crown Edition.";
+const EXPLAINER = "Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.";
 const KAMERON = "bf76409cc549a0b2", CHARLOTTE = "89cb1508bbabd5f5";
 let pass = 0, fail = 0;
 const ok = (cond, label) => { if (cond) { pass++; console.log("  PASS", label); } else { fail++; console.log("  FAIL", label); } };
@@ -84,7 +84,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=328") && index.includes("app.js?v=328"), "pins are v320");
+  ok(index.includes("styles.css?v=329") && index.includes("app.js?v=329"), "pins are v320");
   ok(server.includes("r320RemoveSamples320"), "server carries the sample-removal migration");
   ok(server.includes("pinnedDefault320"), "server carries the most-voted default pin");
   for (const s of ["mpLandAtCards320", "stripNamePrefix320", "shortPlayLabel320", "sameAthlete320", "🏆 Enter in Hype of the Month", PURPOSE, EXPLAINER])
@@ -268,6 +268,7 @@ try {
 
   /* (10) the upload form */
   await page.evaluate(() => goSubmit());
+  await page.click("#createContinue329"); /* →329: the guardian block lives on step 2 of Create a Post */
   await page.waitForSelector(".guardian-block", { timeout: 15000 });
   const upload = await page.evaluate(() => {
     const g = document.querySelector(".guardian-block");
@@ -276,18 +277,24 @@ try {
   ok(!upload.banner && !upload.youth, "(10) no youth-note box on the upload form");
   ok(upload.gate.toLowerCase().includes("needed to win") && upload.gate.includes("just can't win"), "(10) the win-gate copy stands exactly as it was (the label renders uppercase by CSS)");
 
-  /* (4) same-athlete daily: teaser + Battles view */
+  /* (4) same-athlete daily: Battles view (unchanged) + the
+     homepage teaser (→329 items 2+12: the homepage never
+     duplicates the HotM card's top play and prefers two
+     different athletes, so its card substitutes play 79 out
+     and wears the practice line; the official pairing itself
+     stands in the Battles view, where the same-athlete short
+     labels live on) */
   const setDaily = await jpost("/api/owner/daily-battle", { playAId: 50, playBId: 79 }, { "x-owner-token": OWNER });
   ok(setDaily.status === 200 && setDaily.body.practice === false, "(4) the owner sets an official Charlotte-vs-Charlotte daily");
   await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
-  await page.waitForFunction(() => !!document.querySelector(".hb255-play320"), null, { timeout: 20000 });
+  await page.waitForFunction(() => document.querySelectorAll(".hb255-side").length === 2, null, { timeout: 20000 });
   const teaser = await page.evaluate(() => {
     const tag = document.querySelector(".hb255-fun263");
-    const sides = [...document.querySelectorAll(".hb255-side")].map((s) => ({ id: s.dataset.playId, label: (s.querySelector(".hb255-play320") || {}).textContent || "" }));
-    return { tag: tag ? tag.textContent.trim() : "", sides };
+    const sides = [...document.querySelectorAll(".hb255-side")].map((s) => ({ id: Number(s.dataset.playId), label: (s.querySelector(".hb255-play320") || {}).textContent || "" }));
+    return { tag: tag ? tag.textContent.trim() : "", sides, shortLabels: document.querySelectorAll(".hb255-play320").length };
   });
-  ok(teaser.tag === "Picks decide today's winner", `(4a) the official teaser states the stakes (got "${teaser.tag}")`);
-  ok(teaser.sides.length === 2 && teaser.sides[0].label === "Gold and silver in both Kata…" && teaser.sides[1].label === "Lightning-Fast Spinning Kick…", `(4b) teaser sides carry distinct short labels (got ${JSON.stringify(teaser.sides.map((s) => s.label))})`);
+  ok(teaser.tag === "Practice matchup", `(4a) the homepage teaser is the substituted practice pairing, not the official Charlotte-vs-Charlotte (got "${teaser.tag}")`);
+  ok(teaser.sides.length === 2 && teaser.sides[0].id === 50 && teaser.sides[1].id === 51 && teaser.shortLabels === 0, `(4b) homepage sides are 50 vs 51 — the featured play substituted out, two different athletes, no same-athlete short labels (got ${JSON.stringify(teaser.sides.map((s) => s.id))})`);
   await page.goto(BASE + "/?view=battles&daily=1", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.querySelectorAll("#dailyMatchup .btl-mshort320").length === 2, null, { timeout: 20000 });
   const minis = await page.evaluate(() => [...document.querySelectorAll("#dailyMatchup .btl-mshort320")].map((e) => e.textContent.trim()));

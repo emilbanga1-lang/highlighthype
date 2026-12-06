@@ -125,8 +125,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v311");
-  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v311");
+  assert(home.includes('src="app.js?v=329"'), "A: app.js pin is v311");
+  assert(home.includes('href="styles.css?v=329"'), "A: styles pin is v311");
   assert(home.includes('id="homeShop324"') && home.includes('His walk-off. <span class="gold">His hoodie.</span>') && !home.includes('id="homePair311"'), "A: →324 REPAIR — the compact Hype Frame shop section replaces the merch pair in the markup (the pair is gone; its headline line survives on the shop card) — →325: the headline needle reads the card's real h2 markup (with its gold span) — the R324 needle's contiguous string lived only inside a source comment, which R325 strips at serve time");
   assert(home.includes('id="homeLbMonth311"') && home.includes('id="homeLbVote311"') && home.includes("Vote for This Month's Winner"), "A: →324 — the Hype of the Month card carries the month line and the Vote button (R324 label: Vote for This Month's Winner)");
   assert(home.includes('<h2 class="hm230-title">Highlights</h2>'), "A: the rail's head reads Highlights (→327 retitle of the More Plays row)");

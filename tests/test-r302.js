@@ -33,9 +33,16 @@
    Charlotte alone; View full leaderboard expands to the
    full fame ranking and Show less collapses it; a vote
    pill really votes (14 -> Voted 15 -> back to 14).
-   C4. the watch grid: exactly 4 tiles in the mock's order —
-   Charlotte (the month's leader), Nicholas, christian,
-   Juliana — each with a poster, a title and a Vote button.
+   C4. the watch grid: exactly 4 tiles — order updated by
+   Round 329 (2026-12-06): the homepage lead rule
+   (homeMoreOrder329) leads with Marco's play 77, then the
+   first non-baseball play in the candidate sequence, then
+   the standing order. This suite crowns play 75 in setup,
+   so the hero features the champion and the sequence runs
+   [79, 71, 66, 51…]: the grid is Marco 77, Charlotte 79
+   (Martial Arts — the first non-baseball), Nicholas 71,
+   christian 66 — each tile with a poster, a title and a
+   Vote button.
    C5. the battle card: two sides + the VS badge from the
    daily pair; a side tap lands on the Battles view. The
    Hype Frame card: the hoodie photo, the Crown card, the
@@ -109,8 +116,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v302");
-  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v302");
+  assert(home.includes('src="app.js?v=329"'), "A: app.js pin is v302");
+  assert(home.includes('href="styles.css?v=329"'), "A: styles pin is v302");
   assert(home.includes('id="homeDesk302"') && home.includes('id="hd302Hero"') && home.includes('id="hd302Lb"') && home.includes('id="hd302WatchGrid"') && home.includes('id="hd302Battle"'), "A: the desk section and its hosts shipped");
   const navSeg = (home.match(/<div class="desk-nav"[\s\S]*?<\/div>/) || [""])[0];
   assert(navSeg.includes('href="/battles"') && navSeg.includes('href="/?view=fame"') && navSeg.includes("desk-nav-hf302"), "A: the desktop nav carries Battles, Leaderboard and the Hype Frame button");
@@ -242,9 +249,9 @@ try {
     imgNat: (t.querySelector(".hd302-tile-media img") || {}).naturalWidth || 0,
   })));
   assert(grid.length === 4, "C4 (1440): the watch grid holds exactly 4 tiles (got " + grid.length + ")");
-  assert(grid[0].sub.startsWith("Charlotte") && grid[1].sub.startsWith("Nicholas") && grid[2].sub.startsWith("christian") && grid[3].sub.startsWith("Juliana"), "C4 (1440): the grid order is the mock's — Charlotte, Nicholas, christian, Juliana (" + grid.map((g) => g.sub).join(" | ") + ")");
+  assert(grid[0].sub.startsWith("Marco") && grid[1].sub.startsWith("Charlotte") && grid[2].sub.startsWith("Nicholas") && grid[3].sub.startsWith("christian"), "C4 (1440): the grid order follows the R329 lead rule over this suite's crowned sequence — Marco, Charlotte, Nicholas, christian (" + grid.map((g) => g.sub).join(" | ") + ")");
   assert(grid.every((g) => g.hasVote && g.hasImg && g.title.length > 0), "C4 (1440): every tile carries a poster, a title and a Vote button");
-  assert(grid[1].title.toLowerCase().includes("double"), "C4 (1440): Nicholas's tile is his Double (\"" + grid[1].title + "\")");
+  assert(grid[2].title.toLowerCase().includes("double"), "C4 (1440): Nicholas's tile is his Double (\"" + grid[2].title + "\")");
   assert(grid.every((g) => g.imgNat > 0), "C4 (1440): every tile poster really loaded (naturalWidth > 0) — the geometry below is not vacuous");
   const mhs = grid.map((g) => g.mediaH);
   assert(Math.max(...mhs) - Math.min(...mhs) <= 2, "C4 (1440): the four tile media boxes share one height (R303 — got " + mhs.map((h) => Math.round(h)).join("/") + ")");
