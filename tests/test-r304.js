@@ -136,8 +136,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v304");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v304");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v304");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v304");
   assert(home.includes('class="intro265-blur"'), "A: the intro blur layer shipped in the markup");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
@@ -176,6 +176,8 @@ try {
   assert(filmC.fit === "contain", "C1 (1280): the film itself stays whole (contain)");
 
   /* C2. the fame landing */
+  const e71c2 = await api304("POST", "/api/contest/enter", { highlightId: 71, period: "2026-12" }, true); /* →326: a second December entry puts the card in race mode, where the fame landing's expansion lives (the thin modes carry no fame block to expand) */
+  assert(e71c2.status === 201 && e71c2.body && e71c2.body.ok === true, "C2 setup (→326): play 71 entered into December so the card renders its race shape");
   await pageC.goto(BASE + "/?view=fame", { waitUntil: "domcontentloaded" });
   await pageC.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
   await pageC.waitForFunction(() => document.querySelectorAll("#hd302Lb .hd302-row").length >= 1, null, { timeout: 20000 }).catch(() => {});

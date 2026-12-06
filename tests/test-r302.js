@@ -109,8 +109,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v302");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v302");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v302");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v302");
   assert(home.includes('id="homeDesk302"') && home.includes('id="hd302Hero"') && home.includes('id="hd302Lb"') && home.includes('id="hd302WatchGrid"') && home.includes('id="hd302Battle"'), "A: the desk section and its hosts shipped");
   const navSeg = (home.match(/<div class="desk-nav"[\s\S]*?<\/div>/) || [""])[0];
   assert(navSeg.includes('href="/battles"') && navSeg.includes('href="/?view=fame"') && navSeg.includes("desk-nav-hf302"), "A: the desktop nav carries Battles, Leaderboard and the Hype Frame button");
@@ -148,7 +148,6 @@ try {
        that stood here for one round are retired with the
        surface they served. */
     await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && document.querySelectorAll("#hd302WatchGrid .hd302-tile").length === 4, null, { timeout: 20000 });
-    await page.waitForFunction(() => document.querySelectorAll("#hd302Lb .hd302-row").length >= 1, null, { timeout: 20000 });
   };
   const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   const disp = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); return el ? getComputedStyle(el).display : "missing"; }, sel);
@@ -200,8 +199,19 @@ try {
       more: more ? more.textContent.trim() : "" };
   });
   let lb = await lbState(pageC);
+  const featC = await pageC.evaluate(() => { const f = document.querySelector("#hd302Lb .hd326-feat"); return f ? f.textContent.replace(/\s+/g, " ").trim() : ""; });
+  assert(lb.race.length === 0 && lb.fame.length === 0 && /Charlotte/.test(featC) && !lb.more, "C3 (1440): →326 — December's lone entry stands FEATURED: Charlotte's featured block, no race, no fame block, no tail");
+  /* →326: drive the second entry back in — the race + fame
+     shape asserted below is the R324 shape, in race mode. */
+  const e71_302 = await api302("POST", "/api/contest/enter", { highlightId: 71, period: "2026-12" }, true);
+  assert(e71_302.status === 201 && e71_302.body && e71_302.body.ok === true, "C3 setup (→326): play 71 entered into December on the server — the card's race shape now survives the vote path's loadData refresh (a client-side drive would not)");
+  await pageC.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+  await pageC.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
+  await pageC.waitForFunction(() => document.querySelectorAll("#hd302Lb .hd302-row").length >= 1, null, { timeout: 20000 });
+  await sleep(300);
+  lb = await lbState(pageC);
   assert(lb.tabs === 0, "C3 (1440): →324 — the desk card carries no tabs (the R296 default-tab question is retired with them)");
-  assert(lb.race.length === 1 && lb.race[0].name === "Charlotte", "C3 (1440): →324 — the race presents first: December's lone entry, Charlotte (" + lb.race.map((r) => r.name).join(" | ") + ")");
+  assert(lb.race.length === 2 && lb.race[0].name === "Charlotte", "C3 (1440): →324 — the race presents first: December's lone entry, Charlotte (" + lb.race.map((r) => r.name).join(" | ") + ")");
   assert(lb.fame.length === 3 && lb.fame[0].name === "Kameron" && lb.fame[0].pill.includes("14") && lb.fame[1].name === "Nicholas" && lb.fame[1].pill.includes("6") && lb.fame[2].name === "christian" && lb.fame[2].pill.includes("3"), "C3 (1440): the fame block's top 3 are Kameron 14, Nicholas 6, christian 3 (" + lb.fame.map((r) => r.name + " " + r.pill).join(" | ") + ")");
   assert(lb.more.includes("View full leaderboard"), "C3 (1440): the card's tail offers the full leaderboard");
   const fameLen = await pageC.evaluate(() => homeLbFameRanked243().length);

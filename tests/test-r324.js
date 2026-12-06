@@ -29,7 +29,21 @@
    the rule's outcome there is [71, 51, 75]; the brief's
    [71, 51, 66] is the same rule where 75 is out of the
    pool — asserted on boot B and as a unit on synthetic
-   pools. Run from the hosting tree root: node test-r324.js */
+   pools. Run from the hosting tree root: node test-r324.js
+   →326 REPAIRS (2026-12-05, annotate-only): Round 326 gave
+   the card THIN modes (1 entry → featured, 0 → empty;
+   test-r326 owns those asserts), retired the hero stakes
+   line for the on-video watch label, removed the gold
+   link under the phone frame, and set the Moment Pack
+   block between the shop section and the board. This
+   suite's race asserts now DRIVE the card to two entries
+   in-page (a 0-vote second entry, so the race order and
+   pills read as before) and assert the R324 shape there;
+   the hero geometry asserts the label that replaced the
+   stakes line; the shop→board joint is measured as its
+   two ≤40px sub-joints; the hero guard's poll window is
+   lengthened (the V3 encode starves under parallel load —
+   a rig-timing repair, not an app change). */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -42,7 +56,7 @@ const NIGHTLY_A = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-0
 const NIGHTLY_B = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-03");
 const OWNER = "r324-owner-token";
 const PURPOSE = "Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.";
-const STAKES = "Last inning. 2 outs. The walk-off that sent them to the playoffs.";
+const STAKES = "Last inning. 2 outs. The walk-off that sent them to the playoffs."; /* →326: retired copy — kept as the record of what the label replaced */
 let pass = 0, fail = 0;
 const ok = (cond, label) => { if (cond) { pass++; console.log("  PASS", label); } else { fail++; console.log("  FAIL", label); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -82,7 +96,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=324") && index.includes("app.js?v=324"), "pins are v324");
+  ok(index.includes("styles.css?v=328") && index.includes("app.js?v=328"), "pins are v324");
   ok(!index.includes('id="homeLbTabMonth230"') && !index.includes('id="homeLbTabFame230"'), "(2) the homepage card's tabs are gone from the markup");
   ok(index.indexOf("vote-purpose320") > -1 && index.indexOf("vote-purpose320") < index.indexOf('id="homeLbRows230"'), "(2) the purpose line sits above the rows host in the card");
   ok(index.includes("Vote for This Month's Winner") && index.includes('onclick="homeLbVote324()"'), "(2) the Vote button carries the new label and door");
@@ -93,7 +107,7 @@ try {
   ok(appJs.includes("homeMoreOrder324") && appJs.includes("hlb324-fame") && appJs.includes("homeLbVote324"), "(2)(3) app.js carries the race structure, the vote door and the row ordering rule");
   ok(!appJs.includes("entries296"), "(2) the R296 homepage flip computation is retired");
   ok(css.includes(".hero-snd323{") && css.includes("width:44px;height:44px"), "(1) the sound button is a 44px circle");
-  ok(css.includes("max-width:calc(100% - 64px)"), "(1) the phone stakes line clears the icon (64px reserve)");
+  ok(css.includes("max-width:calc(100% - 64px)"), "(1) the phone hero's bottom-left overlay clears the icon (64px reserve) — →326: the reserve now belongs to the watch label that replaced the stakes line");
   ok(css.includes(".hlb324-fame-head") && css.includes(".hs324-card") && css.includes(".hd302-vote324"), "(2)(4) styles carry the fame head, the shop card and the desk vote button");
 
   const { chromium } = await import("/home/hatch/workspace/.pwtest/node_modules/playwright-core/index.mjs");
@@ -108,7 +122,7 @@ try {
     /* The hero stage encodes play 75's renditions at boot (the r323
        suite polls the same way) — poll until they land. */
     let p75 = null;
-    for (let i = 0; i < 60 && !p75; i++) {
+    for (let i = 0; i < 170 && !p75; i++) {
       try {
         const hl = await get(A.base, "/api/highlights");
         const cand = (JSON.parse(hl.body).highlights || []).find((h) => h.id === 75);
@@ -123,26 +137,39 @@ try {
     const page = await ctxP.newPage();
     page.on("pageerror", (e) => console.log("  [pageerror:phone]", String(e).slice(0, 200)));
     await page.goto(A.base + "/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && document.querySelectorAll("#homeLbRows230 .fame-row").length > 0, null, { timeout: 30000 });
+    await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#homeLbRows230 .hlb326-feat, #homeLbRows230 .fame-row"), null, { timeout: 30000 });
     await sleep(1200);
 
     const joints = await page.evaluate(() => {
       const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY }; };
-      const J = { heroSec: box("#homeHero309"), moreHead: box("#homeMore230 .hm230-head"), firstTile: box("#homeMoreGrid230 .hm230-tile"), lbCard: box("#homeLb230 .hlb311-card"), shopCard: box("#homeShop324 .hs324-card"), board: box("#plays"), battleBody: box("#homeBattleBody230"), trust: box(".trust.view-home"), footer: box("footer") };
+      const J = { heroSec: box("#homeHero309"), moreHead: box("#homeMore230 .hm230-head"), firstTile: box("#homeMoreGrid230 .hm230-tile"), lbCard: box("#homeLb230 .hlb311-card"), shopCard: box("#homeShop324 .hs324-card"), mpCard: box("#homeMp326 .hmp326-card"), board: box("#plays"), battleBody: box("#homeBattleBody230"), trust: box(".trust.view-home"), footer: box("footer") };
       const gap = (a, b) => (a && b) ? Math.round(b.top - a.bottom) : null;
-      return { J, heroToHead: gap(J.heroSec, J.moreHead), headToTiles: gap(J.moreHead, J.firstTile), tilesToCard: gap(J.firstTile, J.lbCard), cardToShop: gap(J.lbCard, J.shopCard), shopToBoard: gap(J.shopCard, J.board), battleToTrust: gap(J.battleBody, J.trust), trustToFooter: gap(J.trust, J.footer) };
+      return { J, heroToHead: gap(J.heroSec, J.moreHead), headToTiles: gap(J.moreHead, J.firstTile), tilesToCard: gap(J.firstTile, J.lbCard), cardToShop: gap(J.lbCard, J.shopCard), shopToMp: gap(J.shopCard, J.mpCard), mpToBoard: gap(J.mpCard, J.board), battleToTrust: gap(J.battleBody, J.trust), trustToFooter: gap(J.trust, J.footer) };
     });
-    console.log("  joints @390px:", JSON.stringify({ heroToHead: joints.heroToHead, headToTiles: joints.headToTiles, tilesToCard: joints.tilesToCard, cardToShop: joints.cardToShop, shopToBoard: joints.shopToBoard, battleToTrust: joints.battleToTrust, trustToFooter: joints.trustToFooter }));
+    console.log("  joints @390px:", JSON.stringify({ heroToHead: joints.heroToHead, headToTiles: joints.headToTiles, tilesToCard: joints.tilesToCard, cardToShop: joints.cardToShop, shopToMp: joints.shopToMp, mpToBoard: joints.mpToBoard, battleToTrust: joints.battleToTrust, trustToFooter: joints.trustToFooter }));
     ok(joints.heroToHead !== null && joints.heroToHead <= 40 && joints.heroToHead >= 26, `joint hero → More Plays head ${joints.heroToHead}px (R312 rhythm)`);
     ok(joints.headToTiles !== null && joints.headToTiles <= 40, `joint head → tiles ${joints.headToTiles}px ≤40`);
     ok(joints.tilesToCard !== null && joints.tilesToCard <= 40 && joints.tilesToCard >= 26, `joint tiles → HotM card ${joints.tilesToCard}px (R312 rhythm)`);
     ok(joints.cardToShop !== null && joints.cardToShop <= 40, `joint HotM card → shop card ${joints.cardToShop}px ≤40 (the pair's slot, the pair's pads)`);
-    ok(joints.shopToBoard !== null && joints.shopToBoard <= 40, `joint shop card → board ${joints.shopToBoard}px ≤40`);
+    ok(joints.shopToMp !== null && joints.shopToMp <= 40 && joints.mpToBoard !== null && joints.mpToBoard <= 40, `→326: the Moment Pack block sits in the old shop→board joint — both sub-joints hold ≤40 (shop→pack ${joints.shopToMp}px, pack→board ${joints.mpToBoard}px)`);
     ok(joints.battleToTrust !== null && joints.battleToTrust <= 40, `joint battle → brand band ${joints.battleToTrust}px ≤40`);
     ok(joints.trustToFooter !== null && joints.trustToFooter <= 40, `joint brand band → footer ${joints.trustToFooter}px ≤40`);
 
     /* ---------- (2) the phone card ---------- */
     console.log("— (2) phone HotM card —");
+    /* →326: natively the fixture's single entry renders the
+       FEATURED mode now (test-r326 owns its asserts); this
+       suite's subject is the RACE shape, so the card is
+       driven to two entries first — a 0-vote second entry,
+       keeping December's own row first with its real count. */
+    const native326 = await page.evaluate(() => ({ feat: !!document.querySelector("#homeLbRows230 .hlb326-feat"), voteHidden: document.querySelector("#homeLbVote311").hidden }));
+    ok(native326.feat === true && native326.voteHidden === true, "→326: natively the card stands in featured mode (one entry) and the race Vote door stands down");
+    await page.evaluate(() => {
+      const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false };
+      CONTEST.entries = [CONTEST.entries[0], e71];
+      renderHomeLb230();
+    });
+    await sleep(400);
     const card = await page.evaluate(() => {
       const cardEl = document.querySelector("#homeLb230 .hlb311-card");
       const purpose = cardEl.querySelector(".vote-purpose320");
@@ -169,7 +196,7 @@ try {
     ok(card.purposeBeforeRows, "(2) the purpose line renders above the rows");
     ok(card.month === "December", `(2) the card's month line names the current month (got "${card.month}")`);
     ok(card.tabs === false, "(2) no tab buttons render in the card");
-    ok(JSON.stringify(card.raceIds) === JSON.stringify([79]), `(2) the race shows December's entries as they stand — play 79 alone (got ${JSON.stringify(card.raceIds)})`);
+    ok(JSON.stringify(card.raceIds) === JSON.stringify([79, 71]), `(2) the race shows the month's entries in race order — December's play 79 first, the driven second entry behind it (got ${JSON.stringify(card.raceIds)}; →326 drive, see the section note)`);
     ok(/1 vote/.test(card.racePill || ""), `(2) the race row's count is THIS month's (pill "${card.racePill}")`);
     ok((card.raceTitle || "").startsWith("Charlotte"), `(2) the race row leads with the athlete ("${card.raceTitle}")`);
     ok(card.fameHead === "Hall of Fame", "(2) the Hall of Fame block carries its own heading");
@@ -220,32 +247,44 @@ try {
     await page.locator("#hm309Hero .hero-snd323").click();
     const snd2 = await page.evaluate(() => document.querySelector("#hm309Hero .hd306-video").muted);
     ok(snd2 === true, "(1) the second tap re-mutes");
-    /* stakes vs icon geometry on the play-75 builder output,
-       injected at phone width (the fixture's live hero is
-       Charlotte, who carries no stakes line) */
+    /* →326: the stakes line is retired — the geometry now
+       guards the on-video WATCH LABEL that replaced it
+       (same disjointness rule against the sound icon),
+       built from the play-75 builder output injected at
+       phone width (the fixture's live hero is Charlotte). */
     const geo = await page.evaluate(() => {
       const p = ALL_PLAYS.find((h) => h.id === 75);
       const host = document.createElement("div");
+      host.className = "hm309-hero";
       host.style.cssText = "position:fixed;left:0;top:0;width:390px;z-index:9999;background:#000";
       host.innerHTML = hm311HeroHtml(p);
       document.body.appendChild(host);
-      const s = host.querySelector(".hero-stakes323").getBoundingClientRect();
+      const lab = host.querySelector(".hero-watch326");
+      const s = lab.getBoundingClientRect();
       const b = host.querySelector(".hero-snd323").getBoundingClientRect();
-      const out = { stakesText: host.querySelector(".hero-stakes323").textContent.trim(), overlap: !(s.right <= b.left + 1 || b.right <= s.left + 1 || s.bottom <= b.top + 1 || b.bottom <= s.top + 1), stakesRight: Math.round(s.right), btnLeft: Math.round(b.left) };
+      const out = { labelText: lab.textContent.trim(), stakesGone: !host.querySelector(".hero-stakes323"), overlap: !(s.right <= b.left + 1 || b.right <= s.left + 1 || s.bottom <= b.top + 1 || b.bottom <= s.top + 1), labelRight: Math.round(s.right), btnLeft: Math.round(b.left) };
       host.remove();
       return out;
     });
-    ok(geo.stakesText === STAKES, "(1) play 75's stakes line renders with the exact text");
-    ok(geo.overlap === false, `(1) at 390px the stakes line and the icon do not overlap (stakes right edge ${geo.stakesRight}, icon left edge ${geo.btnLeft})`);
-    const guards = await page.evaluate(() => ({ introHidden: document.querySelector("#homeIntro265").hidden, link: document.querySelector(".hm314-link").textContent.replace(/\s+/g, " ").trim() }));
+    ok(geo.labelText === "Watch Kameron’s Walk-Off", "→326: play 75's hero carries the watch label with the retired link's exact line");
+    ok(geo.stakesGone === true && geo.overlap === false, `→326: no stakes chip, and at 390px the label and the icon do not overlap (label right edge ${geo.labelRight}, icon left edge ${geo.btnLeft})`);
+    const guards = await page.evaluate(() => ({ introHidden: document.querySelector("#homeIntro265").hidden, linkGone: !document.querySelector(".hm314-link"), label: (document.querySelector("#homeHero309 .hero-watch326") || { textContent: "" }).textContent.replace(/\s+/g, " ").trim() }));
     ok(guards.introHidden === true, "guard R310: a fresh load lands on the homepage (intro closed)");
-    ok(/Watch Charlotte’s Highlight/.test(guards.link), `guard R314: the gold link under the hero is intact ("${guards.link}")`);
+    ok(guards.linkGone === true && /Watch Charlotte’s Highlight/.test(guards.label), `→326: the gold link under the hero is retired — its line rides the video as the label ("${guards.label}")`);
 
     /* ---------- (2) the Vote button door (fresh page) ---------- */
     const ctxV = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const pageV = await ctxV.newPage();
     await pageV.goto(A.base + "/", { waitUntil: "domcontentloaded" });
     await pageV.waitForFunction(() => document.querySelector("#homeLbVote311") && typeof CONTEST !== "undefined" && CONTEST.period === "2026-12", null, { timeout: 30000 });
+    /* →326: the Vote door stands down in featured mode —
+       drive the card to two entries so the door stands. */
+    await pageV.evaluate(() => {
+      const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false };
+      CONTEST.entries = [CONTEST.entries[0], e71];
+      renderHomeLb230();
+    });
+    await pageV.waitForFunction(() => { const b = document.querySelector("#homeLbVote311"); return b && !b.hidden; }, null, { timeout: 10000 });
     await pageV.click("#homeLbVote311");
     await sleep(900);
     const vote = await pageV.evaluate(() => ({ view: typeof currentView !== "undefined" ? currentView : null, sub: typeof monthSub !== "undefined" ? monthSub : null, monthHidden: document.querySelector("#viewMonth").hidden, allHidden: document.querySelector("#viewAll").hidden }));
@@ -289,8 +328,16 @@ try {
     const pageD = await ctxD.newPage();
     pageD.on("pageerror", (e) => console.log("  [pageerror:desk]", String(e).slice(0, 200)));
     await pageD.goto(A.base + "/", { waitUntil: "domcontentloaded" });
-    await pageD.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && document.querySelectorAll("#hd302Lb .hd302-row").length > 0, null, { timeout: 30000 });
+    await pageD.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#hd302Lb .hd326-feat, #hd302Lb .hd302-row"), null, { timeout: 30000 });
     await sleep(1000);
+    /* →326: drive the desktop card to race mode (two
+       entries) — its native state here is featured. */
+    await pageD.evaluate(() => {
+      const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false };
+      CONTEST.entries = [CONTEST.entries[0], e71];
+      renderHomeDesk302();
+    });
+    await sleep(400);
     const desk = await pageD.evaluate(() => {
       const lb = document.querySelector("#hd302Lb");
       const raceIds = [...lb.querySelectorAll(".hd324-race .hd302-row")].map((r) => { const m = /hd302OpenPlay\((\d+)/.exec(r.querySelector(".hd302-thumb").getAttribute("onclick") || ""); return m ? Number(m[1]) : null; });
@@ -315,7 +362,7 @@ try {
       };
     });
     ok(desk.purpose === PURPOSE && desk.tabs === 0, "(2) desktop card: purpose line present, tabs retired");
-    ok(JSON.stringify(desk.raceIds) === JSON.stringify([79]) && /1 vote/.test(desk.racePill || ""), `(2) desktop race: December's play 79 with its month count (pill "${desk.racePill}")`);
+    ok(JSON.stringify(desk.raceIds) === JSON.stringify([79, 71]) && /1 vote/.test(desk.racePill || ""), `(2) desktop race: December's play 79 first with its month count, the driven entry behind it (pill "${desk.racePill}"; →326 drive)`);
     ok(desk.raceName === "Charlotte" && (desk.raceTitle || "").length > 0, `(2) desktop race row names athlete + play ("${desk.raceName}" · "${desk.raceTitle}")`);
     ok(desk.fameHead === "Hall of Fame" && JSON.stringify(desk.fameIds) === JSON.stringify([75, 71, 66]), `(2) desktop fame block below the race, all-time top three (got ${JSON.stringify(desk.fameIds)})`);
     ok(desk.voteBtn === "Vote for This Month's Winner", "(2) the desktop card carries the same Vote button");
@@ -340,8 +387,18 @@ try {
       const pageB = await ctxB.newPage();
       pageB.on("pageerror", (e) => console.log("  [pageerror:phoneB]", String(e).slice(0, 200)));
       await pageB.goto(B.base + "/", { waitUntil: "domcontentloaded" });
-      await pageB.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && document.querySelectorAll("#homeLbRows230 .fame-row").length > 0, null, { timeout: 30000 });
+      await pageB.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && !!document.querySelector("#homeLbRows230 .hlb326-feat, #homeLbRows230 .fame-row"), null, { timeout: 30000 });
       await sleep(1200);
+      /* →326: December still holds one entry on boot B —
+         the card stands featured; drive it to race mode
+         for this suite's race + fame asserts. The winner
+         link the thin modes carry is test-r326's subject. */
+      await pageB.evaluate(() => {
+        const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false };
+        CONTEST.entries = [CONTEST.entries[0], e71];
+        renderHomeLb230();
+      });
+      await sleep(400);
       const b = await pageB.evaluate(() => {
         const rowsHost = document.querySelector("#homeLbRows230");
         const race = rowsHost.querySelector(".hlb324-race"), fame = rowsHost.querySelector(".hlb324-fame");
@@ -351,7 +408,7 @@ try {
       });
       ok(b.champ === 75, `boot B state: play 75 stands as the crowned champion (got ${b.champ})`);
       ok(b.tabState === "month", "(2) R296 RETIRED: with a champion standing and December at 1 entry, the homepage tab state stays on month — the flip no longer fires");
-      ok(JSON.stringify(b.raceIds) === JSON.stringify([79]), `(2) boot B: the race still presents first — December's play 79 (got ${JSON.stringify(b.raceIds)})`);
+      ok(JSON.stringify(b.raceIds) === JSON.stringify([79, 71]), `(2) boot B: the race still presents first — December's play 79, then the driven entry (got ${JSON.stringify(b.raceIds)}; →326 drive)`);
       ok(b.fameIds[0] === 75 && b.crownChip === true, "(2) boot B: the champion leads the Hall of Fame block below, crown chip rendered");
       ok(JSON.stringify(b.tiles) === JSON.stringify([71, 51, 66]), `(3) boot B: the row is [71, 51, 66] — Nicholas, Juliana (softball), Christian (got ${JSON.stringify(b.tiles)})`);
       await ctxB.close();

@@ -104,8 +104,8 @@ try {
 
     /* ---------- S. statics ---------- */
     const home = await (await fetch(A.base + "/")).text();
-    assert(home.includes('src="app.js?v=324"'), "S: app.js pin is v312");
-    assert(home.includes('href="styles.css?v=324"'), "S: styles pin is v312");
+    assert(home.includes('src="app.js?v=328"'), "S: app.js pin is v312");
+    assert(home.includes('href="styles.css?v=328"'), "S: styles pin is v312");
     const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
     assert(cssSrc.includes(".home-more230{padding-top:30px;padding-bottom:6px}"), "S: the R312 More Plays pads ship (30 top / 6 bottom)");
     assert(cssSrc.includes("#homeMore230 .hm252-rail{margin-top:0}"), "S: the rail's 4px top margin stands down at phone widths");
@@ -129,6 +129,7 @@ try {
         moreSec: box("#homeMore230"), moreHead: box("#homeMore230 .hm230-head"), firstTile: box("#homeMoreGrid230 .hm230-tile"),
         lbSec: box("#homeLb230"), lbCard: box("#homeLb230 .hlb311-card"),
         pairSec: box("#homeShop324"), pairHead: box("#homeShop324"), pairGrid: box("#homeShop324 .hs324-card"),
+        mpCard: box("#homeMp326 .hmp326-card"),
         board: box("#plays"), battleSec: box("#homeBattle230"), battleBody: box("#homeBattleBody230"),
         trust: box(".trust.view-home"), footer: box("footer"),
       };
@@ -142,12 +143,13 @@ try {
         tilesToCard: gap(J.firstTile, J.lbCard),
         cardToPairHead: gap(J.lbCard, J.pairHead),
         pairHeadToGrid: gap(J.pairHead, J.pairGrid),
-        pairToBoard: gap(J.pairGrid, J.board),
+        pairToMp: gap(J.pairGrid, J.mpCard),
+        mpToBoard: gap(J.mpCard, J.board),
         battleToTrust: gap(J.battleBody, J.trust),
         trustToFooter: gap(J.trust, J.footer),
         docH: document.documentElement.scrollHeight };
     });
-    console.log("  joints @390px:", JSON.stringify({ heroToHead: meas.heroToHead, headToTiles: meas.headToTiles, tilesToCard: meas.tilesToCard, cardToPairHead: meas.cardToPairHead, pairHeadToGrid: meas.pairHeadToGrid, pairToBoard: meas.pairToBoard, battleToTrust: meas.battleToTrust, trustToFooter: meas.trustToFooter, docH: meas.docH }));
+    console.log("  joints @390px:", JSON.stringify({ heroToHead: meas.heroToHead, headToTiles: meas.headToTiles, tilesToCard: meas.tilesToCard, cardToPairHead: meas.cardToPairHead, pairHeadToGrid: meas.pairHeadToGrid, pairToMp: meas.pairToMp, mpToBoard: meas.mpToBoard, battleToTrust: meas.battleToTrust, trustToFooter: meas.trustToFooter, docH: meas.docH }));
     const tops = [meas.J.heroSec, meas.J.moreSec, meas.J.lbSec, meas.J.pairSec, meas.J.board, meas.J.battleSec, meas.J.trust, meas.J.footer].map((b) => b && b.top);
     assert(tops.every((t, i) => t !== null && (i === 0 || t > tops[i - 1])), "B1: the R311 section order still holds (hero → More → card → shop → board → battle → band → footer) — →324: the compact shop section stands in the pair's slot");
     assert(meas.heroToHead !== null && meas.heroToHead <= 40 && meas.heroToHead >= 26, "B2: hero → More Plays head measures " + meas.heroToHead + "px (was 38; the rhythm is ~32, cap 40; →314: measured from the hero section's new bottom edge — the copy block's link — not the frame)");
@@ -155,7 +157,7 @@ try {
     assert(meas.tilesToCard !== null && meas.tilesToCard <= 40 && meas.tilesToCard >= 26, "B4: More Plays tiles → Hype of the Month card measures " + meas.tilesToCard + "px (was 91 — the tall void in Emil's screenshot)");
     assert(meas.cardToPairHead !== null && meas.cardToPairHead <= 40, "B5: →324 — the card → shop section measures " + meas.cardToPairHead + "px (the pair's slot)");
     assert(meas.pairHeadToGrid !== null && meas.pairHeadToGrid <= 40, "B6: →324 — shop section → its card measures " + meas.pairHeadToGrid + "px (the section's own 28px top pad — the pair's pads, carried over)");
-    assert(meas.pairToBoard !== null && meas.pairToBoard <= 40, "B7: →324 — shop card → board measures " + meas.pairToBoard + "px (box edge; the board's own top pad carries the rest)");
+    assert(meas.pairToMp !== null && meas.pairToMp <= 40 && meas.mpToBoard !== null && meas.mpToBoard <= 40, "B7: →324 — shop card → board measured the joint directly; →326 — the Moment Pack block sits in it: shop card → pack card measures " + meas.pairToMp + "px and pack card → board " + meas.mpToBoard + "px — both sub-joints hold the rhythm");
     assert(meas.battleToTrust !== null && meas.battleToTrust <= 40, "B8: battle teaser → brand band measures " + meas.battleToTrust + "px (was 30, unchanged)");
     assert(meas.trustToFooter !== null && meas.trustToFooter <= 40, "B9: brand band → footer measures " + meas.trustToFooter + "px");
     /* the rhythm holds with an optional section absent:
@@ -218,13 +220,13 @@ try {
         const m = /homeOpenPlay232\((\d+)\)/.exec(oc || "");
         return { id: m ? Number(m[1]) : null, title: t.querySelector("h4").textContent.trim() };
       });
-      const link = document.querySelector("#hm309Hero .hm314-link");
+      const label = document.querySelector("#hm309Hero .hero-watch326");
       return { tiles, heroId: typeof hd302Featured === "function" ? (hd302Featured() || {}).id : null,
         champId: typeof hd302Champion === "function" ? (hd302Champion() || {}).id : null,
-        linkText: link ? link.textContent.replace(/\s+/g, " ").trim() : "" };
+        linkText: label ? label.textContent.replace(/\s+/g, " ").trim() : "" };
     });
     assert(railE.champId === 75 && railE.heroId === 75, "E1: on the Dec 3 fixture the standing champion is the hero play (champion " + railE.champId + ", featured " + railE.heroId + ") — the state in Emil's screenshot");
-    assert(/Watch Kameron/.test(railE.linkText), "E2: →314 REPAIR — the hero LINK names Kameron's play (\"" + railE.linkText + "\"; R312 read the same naming off the pill button, which R314 replaced with the text link)");
+    assert(/Watch Kameron/.test(railE.linkText), "E2: →314 REPAIR — the hero LINK names Kameron's play (\"" + railE.linkText + "\"; R312 read the same naming off the pill button, which R314 replaced with the text link) — →326: the on-video watch LABEL carries the naming now");
     assert(railE.tiles.length === 3, "E3: More Plays shows exactly three plays (got " + railE.tiles.length + ")");
     assert(!railE.tiles.some((t) => t.id === 75), "E4: THE CORRECTION — the hero play (75) is NOT in the row (tiles " + railE.tiles.map((t) => t.id).join(",") + ")");
     assert(railE.tiles.length && railE.tiles[0].id === 71 && railE.tiles[0].title === "Nicholas Crushes a Double", "E5: the row leads with Nicholas's \"Double\" (first tile " + (railE.tiles[0] ? railE.tiles[0].id + " \"" + railE.tiles[0].title + "\"" : "none") + ") — →318: the play's title is now the approved \"Nicholas Crushes a Double\" (was \"Double\")");

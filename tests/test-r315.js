@@ -89,8 +89,8 @@ try {
 
   /* ---------- S. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "S: app.js pin is v316");
-  assert(home.includes('href="styles.css?v=324"'), "S: styles pin is v316");
+  assert(home.includes('src="app.js?v=328"'), "S: app.js pin is v316");
+  assert(home.includes('href="styles.css?v=328"'), "S: styles pin is v316");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function posterVar315") && appSrc.includes("function heroSrc315") && appSrc.includes("stream_url_m"), "S: the R315 client helpers ship (posterVar315 / heroSrc315 / stream_url_m)");
   const srvSrc = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
@@ -183,14 +183,16 @@ try {
     const frame = hero.querySelector(".hm311-frame");
     return { src: v ? v.getAttribute("src") || "" : "", poster: v ? v.getAttribute("poster") || "" : "",
       clean: !!frame && !frame.querySelector(".hd302-hero-btn") && !frame.querySelector(".hd302-hero-title"),
-      link: !!hero.querySelector(".hm314-link"), frameRole: frame ? frame.getAttribute("role") : "" };
+      link: !!hero.querySelector(".hero-watch326"), frameRole: frame ? frame.getAttribute("role") : "" };
   });
   assert(heroD.src.includes(path.basename(p79.media_url).replace(/\.[^.]+$/, "") + "-m.mp4"), "D1: at 390px the hero video loads the PHONE encode (" + heroD.src.split("/").pop() + ")");
   assert(p79 && heroD.src === p79.stream_url_m, "D1: and it is the featured play's own mobile encode, not its full rendition");
   assert(heroD.poster.includes("poster-79-640.jpg"), "D2: at 390px the hero poster is the 640 variant (" + heroD.poster.split("/").pop() + ")");
-  assert(heroD.clean && heroD.link && heroD.frameRole === "button", "D3: the R314 hero structure is intact — clean frame (tap target), copy below, text link");
+  assert(heroD.clean && heroD.link && heroD.frameRole === "button", "D3: the R314 hero structure is intact — clean frame (tap target), copy below, text link — →326: the link rides the video as the watch label");
 
   /* ---------- E. phone: surface wiring (rail / thumbs / teaser / pair) ---------- */
+  await pageD.evaluate(() => { try { const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false }; if (CONTEST.entries.length < 2) CONTEST.entries = [CONTEST.entries[0], e71]; renderHomeLb230(); } catch (e) {} }); /* →326: the card's fame rows live in race mode now — drive a second entry in before reading them */
+  await sleep(300);
   const surfE = await pageD.evaluate(() => {
     const pick = (sel) => [...document.querySelectorAll(sel)].map((img) => ({ src: img.getAttribute("src") || "", loading: img.getAttribute("loading") || "", decoding: img.getAttribute("decoding") || "" }));
     return { rail: pick("#homeMoreGrid230 .hm230-media img"),

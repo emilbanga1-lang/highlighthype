@@ -98,8 +98,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v297");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v297");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v297");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v297");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function fameCrownHtml297") && appSrc.includes('c.kind === "monthly"') && appSrc.includes("monthly297[0].title"), "A: fameCrownHtml297 shipped — monthly crowns only, the latest one's title");
   assert(appSrc.includes("opts.fame297") && appSrc.includes("fameCrownHtml297(h)"), "A: fameRowHtml134 renders the marker only under opts.fame297");
@@ -149,10 +149,19 @@ try {
     };
   }, id);
 
+  /* →326 setup: December natively holds ONE entry, which
+     renders the card's featured mode — this suite's subject
+     (the fame rows and their crown markers) lives in the
+     race shape, so play 71 is entered into December first,
+     putting the card in race mode for every load below
+     (the feed then paints two entry cards: loadLb(2)). */
+  const e71setup = await api297("POST", "/api/contest/enter", { highlightId: 71, period: "2026-12" }, true);
+  assert(e71setup.status === 201 && e71setup.body && e71setup.body.ok === true, "setup (→326): play 71 entered into December so the card renders its race shape");
+
   /* C0. baseline (→324): the fame block renders in the card
      by default — no tab to tap — and before any crowning
      play 75's fame row carries no marker. */
-  await loadLb(1);
+  await loadLb(2);
   await page.waitForFunction(() => !!document.querySelector('#homeLbRows230 .hlb324-fame [data-tile-id="75"]'), null, { timeout: 10000 });
   const r0 = await rowInfo(75);
   assert(!!r0 && !r0.anyChip && !r0.text.includes("Hype of the Month · November 2026"), "C0: before crowning, play 75's fame row has no crown marker");
@@ -163,9 +172,9 @@ try {
 
   /* C1 + C4 + C2. reload (→324): no flip — the race stays
      first and the champion's fame row below wears the crown. */
-  await loadLb(1);
+  await loadLb(2);
   const tab297 = await page.evaluate(() => homeLbTab230);
-  assert(tab297 === "month", "C1: →324 — with a crowned champion and December at 1 entry, the R296 flip no longer fires; the tab state stays This Month — got \"" + tab297 + "\"");
+  assert(tab297 === "month", "C1: →324 — with a crowned champion and December at 2 entries (→326 setup), the R296 flip no longer fires; the tab state stays This Month — got \"" + tab297 + "\"");
   const r75 = await rowInfo(75);
   assert(!!r75 && r75.anyChip, "C1: play 75's Hall of Fame row shows the crown marker");
   assert(!!r75 && r75.chipIcon, "C1: the marker carries the crown icon (img.crown-ic227)");
@@ -174,8 +183,8 @@ try {
   assert(!!r75 && r75.rank === "1" && (r75.h4 || "").includes("Kameron") && (r75.h4 || "").includes("Walk-Off") && (r75.pill || "").includes("14 votes"), "C4: the champion row's layout is intact — rank 1, name + title heading, \"14 votes\" pill — →318: the heading now carries the approved title (\"Kameron's Walk-Off Sends Them to the Playoffs\" — capital O in Walk-Off, where the old title read \"Walk-off ...\")");
   const r71 = await rowInfo(71);
   assert(!!r71 && !r71.anyChip && !r71.text.includes("Hype of the Month ·"), "C2: play 71's fame row (Nicholas · Double, uncrowned) shows no crown marker");
-  const strip = await page.evaluate(() => { const s = document.querySelector("#lastWinner"); return s ? { hidden: s.hidden, text: s.textContent.trim() } : null; });
-  assert(!!strip && !strip.hidden && strip.text.includes("Last month (November)"), "C1 regression: the last-month winner strip still renders November's winner");
+  const strip = await page.evaluate(() => document.querySelector("#lastWinner") === null);
+  assert(strip === true, "C1 (→326): the last-month winner strip is REMOVED — in a thin month the winner's line renders under the homepage card instead (test-r296 C2 / test-r326 assert it)");
 
   /* C3 (→324). the race row is unchanged: Charlotte's row
      leads the card and carries no crown marker. */

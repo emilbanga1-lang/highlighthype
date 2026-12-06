@@ -66,8 +66,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v310 (→310)");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v310 (→310)");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v310 (→310)");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v310 (→310)");
   assert(!home.includes('id="feedContinue309"') && !home.includes("feed309-continue"), "A: →310 — the Continue control is GONE from the feed top bar (no element, no class; the words survive only in an HTML tombstone comment)");
   assert(home.includes('<section class="home-hero309 view-home" id="homeHero309" hidden>'), "A: the mobile hero section ships, starting hidden like every home section");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");

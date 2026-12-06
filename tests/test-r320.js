@@ -84,7 +84,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=324") && index.includes("app.js?v=324"), "pins are v320");
+  ok(index.includes("styles.css?v=328") && index.includes("app.js?v=328"), "pins are v320");
   ok(server.includes("r320RemoveSamples320"), "server carries the sample-removal migration");
   ok(server.includes("pinnedDefault320"), "server carries the most-voted default pin");
   for (const s of ["mpLandAtCards320", "stripNamePrefix320", "shortPlayLabel320", "sameAthlete320", "🏆 Enter in Hype of the Month", PURPOSE, EXPLAINER])
@@ -152,7 +152,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => typeof openPlayDetail === "function", null, { timeout: 30000 });
-  await page.waitForSelector("#homeLbVote311", { timeout: 20000 });
+  await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries && document.querySelectorAll(".tile-info").length > 0, null, { timeout: 30000 }); /* →326: the old wait keyed on #homeLbVote311 VISIBILITY — a natural data-ready signal in race mode; in the thin modes the button stands down (hidden), so wait on the board + contest state directly */
 
   /* (2) purpose line: HotM card yes, board tiles no */
   const hotmPurpose = await page.evaluate(() => { const el = document.querySelector("#homeLb230 .vote-purpose320") || document.querySelector(".vote-purpose320"); return el ? el.textContent.trim() : ""; });
@@ -176,7 +176,7 @@ try {
      R320 item-12 substance) now read that block directly. */
   ok(await page.evaluate(() => !document.querySelector("#homeLbTabFame230") && !document.querySelector("#homeLbTabMonth230")), "(3b) →324: the homepage card carries no tabs (the header swap is retired with them)");
   ok(await page.evaluate(() => document.querySelector("#homeLbMonth311").textContent === "December"), "(3b) →324: the card's month line always names the current month");
-  await page.evaluate(() => { try { homeLbFull240 = true; } catch (e) {} renderHomeLb230(); });
+  await page.evaluate(() => { try { homeLbFull240 = true; } catch (e) {} try { const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false }; CONTEST.entries = [CONTEST.entries[0], e71]; } catch (e) {} renderHomeLb230(); }); /* →326: a second entry drives the card to race mode, where the fame block lives */
   await sleep(400);
   const fameRows = await page.evaluate(() => { const out = {}; document.querySelectorAll(".hlb324-fame .fame-row[data-tile-id]").forEach((r) => { const h = r.querySelector("h4"); if (h) out[r.dataset.tileId] = h.textContent.replace(/\s+/g, " ").trim(); }); return out; });
   ok(fameRows["75"] === "Kameron · Walk-Off Sends Them to the Playoffs", `(12) fame row 75 shows the name once (got "${fameRows["75"]}")`);
@@ -184,6 +184,7 @@ try {
   ok(fameRows["66"] === "christian · Goes Deep — Again", `(12) fame row 66 shows the name once (got "${fameRows["66"]}")`);
   const fameNameBox = await page.evaluate(() => { const b = document.querySelector(".hlb324-fame .fame-row .fame-name317"); if (!b) return null; const r = b.getBoundingClientRect(); return { h: r.height }; });
   ok(fameNameBox && fameNameBox.h >= 40, `(5) HotM card name hit height ≥40px (got ${fameNameBox && fameNameBox.h})`);
+  await page.evaluate(() => { try { CONTEST.entries = [CONTEST.entries[0]]; renderHomeLb230(); } catch (e) {} }); /* →326: restore the native single entry — the driven clone must not leak into the detail enter-button state read below */
 
   /* (12) unit-level: the strip + the Athlete-line dedupe */
   const units = await page.evaluate(() => {

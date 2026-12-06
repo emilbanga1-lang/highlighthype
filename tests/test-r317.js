@@ -58,10 +58,10 @@ try {
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   for (const s of ["athlete_profiles", "validCategory317", "categoryOf317", '"/api/profile"', "/api/profile/update", "guardianOwnsAthlete317", "ADD COLUMN category"])
     ok(server.includes(s), `server carries ${s}`);
-  for (const s of ["setProfileChip317", "setPlayCategory317", "profileManagerHtml317", "loadProfileManagers317", "saveProfile317", "setCategoryPick317", "profile-actions317"])
+  for (const s of ["setProfileChip317", "setPlayCategory317", "profileManagerHtml317", "loadProfileManagers317", "saveProfile317", "setKindPick327", "profile-actions317"])
     ok(appJs.includes(s) || index.includes(s), `client carries ${s}`);
-  ok(index.includes('data-cat-pick317="plays"') && index.includes('name="category" value="plays"'), "upload form carries the category pick, Plays pre-picked");
-  ok(index.includes("styles.css?v=324") && index.includes("app.js?v=324"), "pins are v318");
+  ok(index.includes('data-kind-pick327="plays"') && index.includes('name="category" value="plays"'), "upload form carries the kind pick (→327: data-kind-pick327), Highlight pre-picked");
+  ok(index.includes("styles.css?v=328") && index.includes("app.js?v=328"), "pins are v318");
   ok(css.includes(".pchip317") && css.includes(".profile-mgr317"), "styles carry the 317 profile classes");
   const athleteSection = index.slice(index.indexOf('id="athlete"'), index.indexOf('id="athlete"') + 6000);
   ok(!/>Follow</.test(athleteSection), "NO Follow button in the athlete panel (Phase 2 is out of scope)");
@@ -291,14 +291,14 @@ try {
   await page.evaluate(() => { if (typeof hidePlayDetail === "function") hidePlayDetail(); });
   await page.evaluate((aid) => openAthlete(aid), NICHOLAS);
   await page.waitForFunction(() => document.querySelector("#athleteName") && document.querySelector("#athleteName").textContent.includes("Nicholas"), null, { timeout: 20000 });
-  await page.evaluate(() => setProfileChip317("skills"));
+  await page.evaluate(() => setProfileChip317("life"));
   await sleep(300);
   const filt = await page.evaluate(() => ({
     cards: document.querySelectorAll("#athleteBoard .card").length,
     emptyShown: document.querySelector("#athleteEmpty").style.display !== "none",
     emptyText: document.querySelector("#athleteEmpty").textContent,
   }));
-  ok(filt.cards === 0 && filt.emptyShown && filt.emptyText.includes("Skills & Firsts"), `the Skills & Firsts chip filters to the right (empty) set with an honest note ("${filt.emptyText}")`);
+  ok(filt.cards === 0 && filt.emptyShown && filt.emptyText.includes("Athlete Life"), `the Athlete Life chip filters to the right (empty) set with an honest note ("${filt.emptyText}") — →327: profile chips filter by KIND (All Videos / Athlete Life / Highlights); the R317 Skills & Firsts category chip retired in the fold`);
   await page.evaluate(() => setProfileChip317("all"));
   await sleep(300);
   ok(await page.evaluate(() => !document.querySelector('#athleteBoard .card[data-play-id="71"]') && document.querySelector("#athleteEmpty").style.display !== "none"), "the All chip restores the full list — →318: his only play is the pinned one, so the restored list is the empty state, not a duplicate card");
@@ -312,16 +312,16 @@ try {
   await page.evaluate(() => { document.querySelector("#uploadForm").scrollIntoView(); });
   const cat = await page.evaluate(() => {
     const form = document.querySelector("#uploadForm");
-    const before = { val: form.elements.category.value, pressed: document.querySelector('[data-cat-pick317="plays"]').getAttribute("aria-pressed"), boxDisabled: form.elements.contestOptin.disabled };
-    document.querySelector('[data-cat-pick317="skills"]').click();
+    const before = { val: form.elements.category.value, pressed: document.querySelector('[data-kind-pick327="plays"]').getAttribute("aria-pressed"), boxDisabled: form.elements.contestOptin.disabled };
+    document.querySelector('[data-kind-pick327="life"]').click();
     const after = { val: form.elements.category.value, boxDisabled: form.elements.contestOptin.disabled, boxChecked: form.elements.contestOptin.checked, noteShown: !document.querySelector("#catNote317").hidden };
-    document.querySelector('[data-cat-pick317="plays"]').click();
+    document.querySelector('[data-kind-pick327="plays"]').click();
     const back = { val: form.elements.category.value, boxDisabled: form.elements.contestOptin.disabled };
     return { before, after, back };
   });
-  ok(cat.before.val === "plays" && cat.before.pressed === "true" && cat.before.boxDisabled === false, "the upload category starts on Plays, contest box live");
-  ok(cat.after.val === "skills" && cat.after.boxDisabled === true && cat.after.boxChecked === false && cat.after.noteShown, "picking Skills & Firsts unchecks + disables the contest box and shows the profile-only note");
-  ok(cat.back.val === "plays" && cat.back.boxDisabled === false, "picking Plays again re-enables the contest box");
+  ok(cat.before.val === "plays" && cat.before.pressed === "true" && cat.before.boxDisabled === false, "the upload kind starts on Highlight (Plays), contest box live");
+  ok(cat.after.val === "life" && cat.after.boxDisabled === true && cat.after.boxChecked === false && cat.after.noteShown, "picking Athlete Life unchecks + disables the contest box and shows the life note (→327: the kind pick replaces the R317 category pick; Skills & Firsts survives as a tag)");
+  ok(cat.back.val === "plays" && cat.back.boxDisabled === false, "picking Highlight again re-enables the contest box");
   /* My Plays manager */
   await page.evaluate(() => showPanel("mine"));
   await page.fill("#mineEmail", DYANNA);

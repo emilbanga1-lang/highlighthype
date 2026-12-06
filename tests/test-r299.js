@@ -104,8 +104,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v299");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v299");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v299");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v299");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("Round 299"), "A: the Round 299 block shipped");
   assert(cssSrc.includes(".wrap{max-width:1180px}"), "A: the desktop column cap shipped (1180px at ≥1024)");
@@ -137,7 +137,13 @@ try {
   const loadLb = async (page) => {
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
-    await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && typeof LAST_MONTH !== "undefined" && LAST_MONTH.period === "2026-11" && !!document.querySelector('#homeLbRows230 [data-tile-id="75"]'), null, { timeout: 20000 });
+    await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && typeof LAST_MONTH !== "undefined" && LAST_MONTH.period === "2026-11", null, { timeout: 20000 });
+    /* →326: the fame rows this suite measures live in the
+       card's RACE mode — with December's single entry the
+       card renders featured and carries no fame rows, so
+       drive a second entry in and re-render both widths. */
+    await page.evaluate(() => { try { const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false }; if (CONTEST.entries.length < 2) CONTEST.entries = [CONTEST.entries[0], e71]; renderHomeLb230(); if (typeof renderHomeDesk302 === "function") renderHomeDesk302(); } catch (e) {} });
+    await page.waitForFunction(() => !!document.querySelector('#homeLbRows230 [data-tile-id="75"]'), null, { timeout: 20000 });
   };
   const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   const rowGeom = (page, id) => page.evaluate((rid) => {

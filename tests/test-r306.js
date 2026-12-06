@@ -62,8 +62,8 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v306");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v306");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v306");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v306");
   assert(home.includes('id="feedNext306"') && home.includes('id="feedPrev306"'), "A: the feed arrow buttons shipped in the feed markup");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   assert(cssSrc.includes("(100dvh - 256px) * 0.709") && cssSrc.indexOf("(100dvh - 256px) * 0.709") > cssSrc.indexOf("(100dvh - 320px) * 0.709"), "A: the R306 stage-cap override ships after the R304 rule");
@@ -150,13 +150,14 @@ try {
   });
   assert(/On a Hoodie/i.test(heroC.s2) && heroC.s3fan === 5 && !/takes the crown/i.test(heroC.heroText), "B5: crowned or not, the hero lineup is unchanged — no championship slide (R307)");
   await pageB.evaluate(() => {
-    const tabs = [...document.querySelectorAll("#hd302Lb .hd302-lb-tab")];
-    const fameTab = tabs.find((t) => /hall of fame/i.test(t.textContent || ""));
-    if (fameTab) fameTab.click();
+    /* →326: the desk card carries no tabs (→324) and its fame
+       block lives in RACE mode — drive a second entry in and
+       re-render; the fame rows below the race carry the crown. */
+    try { const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false }; if (CONTEST.entries.length < 2) CONTEST.entries = [CONTEST.entries[0], e71]; if (typeof renderHomeDesk302 === "function") renderHomeDesk302(); } catch (e) {}
   });
   await sleep(600);
   const fameRows = await pageB.evaluate(() => [...document.querySelectorAll("#hd302Lb .hd302-row")].map((r) => r.textContent.replace(/\s+/g, " ")).join(" | "));
-  assert(/Kameron/i.test(fameRows), "B5: the crown shows in the leaderboard card's Hall of Fame tab instead (\"" + fameRows.slice(0, 90) + "\")");
+  assert(/Kameron/i.test(fameRows), "B5: the crown shows in the leaderboard card's Hall of Fame block instead (\"" + fameRows.slice(0, 90) + "\") — →326: the block renders under the race (the tab this step used to click was retired at →324)");
 
   /* ---------- C. the studio stage, bigger (desktop) ---------- */
   await openDesk(pageB);

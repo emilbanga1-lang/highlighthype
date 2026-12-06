@@ -37,7 +37,12 @@
    ENABLED (no HH_NO_STREAM192 — the hero stage rides
    that switch), the other pipeline stages off, API keys
    blanked, OWNER_TOKEN set, mail captured.
-   Run from the hosting tree root: node test-r323.js */
+   Run from the hosting tree root: node test-r323.js    →326 REPAIRS (2026-12-05, annotate-only): the stakes
+   line's RENDER retired (the server payload asserts stand —
+   the field still ships); the hero asserts now read the
+   watch label that replaced the chip + the retired gold
+   link. test-r326 owns the label's own asserts.
+*/
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -158,7 +163,7 @@ try {
   console.log("— boot A: V3 hero derivation —");
   await boot();
   const idx = await get("/");
-  ok(idx.status === 200 && idx.body.includes("styles.css?v=324") && idx.body.includes("app.js?v=324"), "pins are v323 on the served index");
+  ok(idx.status === 200 && idx.body.includes("styles.css?v=328") && idx.body.includes("app.js?v=328"), "pins are v323 on the served index");
   const p75 = await waitHeroReady();
   ok(!!p75, `play 75 hero_url + hero_url_m in the payload (${p75 && p75.hero_url}, ${p75 && p75.hero_url_m})`);
   const heroFile = path.join(upDir, path.basename(((p75 && p75.hero_url) || "").split("?")[0]));
@@ -242,8 +247,8 @@ try {
     await mob.waitForFunction(() => { const v = document.querySelector("#hm309Hero .hd306-video"); return v && v.getAttribute("src"); }, null, { timeout: 60000 });
     const intro = await mob.evaluate(() => ({ hidden: document.querySelector("#homeIntro265").hidden, open: document.body.classList.contains("intro-open265") }));
     ok(intro.hidden && !intro.open, "R310/R307 guard: a fresh load lands on the homepage — the intro film did not open on arrival");
-    const linkTxt = await mob.evaluate(() => { const b = document.querySelector(".hm314-link"); return b ? b.textContent.trim() : ""; });
-    ok(/Watch Charlotte’s Highlight/.test(linkTxt) && linkTxt.includes("→"), `R314 guard: the gold link below the phone hero is intact ("${linkTxt}" — the fixture's featured play is Charlotte; test-r314 B6 documents the same)`);
+    const linkTxt = await mob.evaluate(() => { const b = document.querySelector("#homeHero309 .hero-watch326"); return b ? b.textContent.trim() : ""; });
+    ok(/Watch Charlotte’s Highlight/.test(linkTxt), `→326: the gold link below the phone hero is retired — its line rides the video as the watch label ("${linkTxt}" — the fixture's featured play is Charlotte; test-r314 B6 documents the same)`);
     const phoneBox = await mob.locator("#hm309Hero .hero-snd323").boundingBox();
     ok(!!phoneBox && phoneBox.height >= 40 && phoneBox.width >= 40, `phone hero: the sound toggle is a ≥40px target (${phoneBox ? `${Math.round(phoneBox.width)}x${Math.round(phoneBox.height)}` : "missing"})`);
     /* The fixture's featured play is Charlotte (no stakes
@@ -251,10 +256,17 @@ try {
        the builders' own output for the play-75 payload
        object, and the LIVE hero asserts the negative: the
        toggle rides it, no stakes overlay appears. */
-    const phoneStakes = await mob.evaluate(() => { const p = ALL_PLAYS.find((h) => h.id === 75); const d = document.createElement("div"); d.innerHTML = hm311HeroHtml(p); const el = d.querySelector(".hero-stakes323"); return el ? el.textContent.trim() : null; });
-    ok(phoneStakes === STAKES, `phone hero: play 75's stakes line renders with the exact text ("${phoneStakes}")`);
-    const liveStakes = await mob.evaluate(() => !!document.querySelector("#hm309Hero .hero-stakes323"));
-    ok(liveStakes === false, "phone hero: the featured play (Charlotte, no stakes line) renders NO stakes overlay");
+    /* →326: the stakes line is retired on both heroes.
+       Play 75's builder output now asserts the ABSENCE of
+       the chip and the PRESENCE of its replacement (the
+       watch label), and the LIVE hero asserts the same
+       shape for the featured play. The server's hero_stakes
+       payload asserts above are unchanged — the field still
+       ships; only its render retired. */
+    const phoneStakes = await mob.evaluate(() => { const p = ALL_PLAYS.find((h) => h.id === 75); const d = document.createElement("div"); d.innerHTML = hm311HeroHtml(p); const el = d.querySelector(".hero-stakes323"); const lab = d.querySelector(".hero-watch326"); return { stakes: el ? el.textContent.trim() : null, label: lab ? lab.textContent.trim() : null }; });
+    ok(phoneStakes.stakes === null && phoneStakes.label === "Watch Kameron’s Walk-Off", `→326: phone hero: play 75 renders NO stakes chip — the watch label carries the line instead ("${phoneStakes.label}")`);
+    const liveStakes = await mob.evaluate(() => ({ stakes: !!document.querySelector("#hm309Hero .hero-stakes323"), label: (document.querySelector("#homeHero309 .hero-watch326") || { textContent: "" }).textContent.trim() }));
+    ok(liveStakes.stakes === false && liveStakes.label === "Watch Charlotte’s Highlight", "→326: phone hero: the featured play (Charlotte) renders NO stakes overlay — her watch label rides the video");
     const m0 = await mob.evaluate(() => document.querySelector("#hm309Hero .hd306-video").muted);
     ok(m0 === true, "phone hero: the video starts muted (muted autoplay unchanged)");
     await mob.locator("#hm309Hero .hero-snd323").click();
@@ -270,7 +282,7 @@ try {
       const html = hm311HeroHtml(fake);
       return { stakes: html.includes("hero-stakes323"), toggle: html.includes("hero-snd323") };
     });
-    ok(noStakes.stakes === false && noStakes.toggle === true, "a hero play WITHOUT a stakes line renders the toggle but no stakes overlay (renders as before, plus the toggle)");
+    ok(noStakes.stakes === false && noStakes.toggle === true, "a hero play WITHOUT a stakes line renders the toggle but no stakes overlay (renders as before, plus the toggle) — →326: no play renders the chip at all now; the toggle half still guards");
 
     const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await desk.goto(BASE + "/", { waitUntil: "domcontentloaded" });
@@ -284,10 +296,10 @@ try {
     let deskBox = null;
     for (let i = 0; i < 20 && !deskBox; i++) { deskBox = await desk.locator("#hd302Hero .hero-snd323").boundingBox().catch(() => null); if (!deskBox) await sleep(500); }
     ok(!!deskBox && deskBox.height >= 40 && deskBox.width >= 40, `desktop hero: the sound toggle is a ≥40px target (${deskBox ? `${Math.round(deskBox.width)}x${Math.round(deskBox.height)}` : "missing"})`);
-    const deskStakes = await desk.evaluate(() => { const p = ALL_PLAYS.find((h) => h.id === 75); const d = document.createElement("div"); d.innerHTML = hd302HeroHtml(p); const el = d.querySelector(".hd306-slide .hero-stakes323"); return el ? el.textContent.trim() : null; });
-    ok(deskStakes === STAKES, "desktop hero: play 75's stakes line renders on slide 1 with the exact text");
+    const deskStakes = await desk.evaluate(() => { const p = ALL_PLAYS.find((h) => h.id === 75); const d = document.createElement("div"); d.innerHTML = hd302HeroHtml(p); const el = d.querySelector(".hd306-slide .hero-stakes323"); const btn = d.querySelector(".hd306-slide .hd302-hero-btn"); return { stakes: el ? el.textContent.trim() : null, btn: btn ? btn.textContent.replace(/\s+/g, " ").trim() : null }; });
+    ok(deskStakes.stakes === null && /Watch Kameron’s Walk-Off/.test(deskStakes.btn || ""), `→326: desktop hero: play 75's slide 1 renders NO stakes chip — the slide's own gold button carries the label ("${deskStakes.btn}")`);
     const deskLiveStakes = await desk.evaluate(() => !!document.querySelector("#hd302Hero .hero-stakes323"));
-    ok(deskLiveStakes === false, "desktop hero: the featured play (Charlotte, no stakes line) renders NO stakes overlay");
+    ok(deskLiveStakes === false, "desktop hero: the featured play (Charlotte, no stakes line) renders NO stakes overlay — →326: no slide renders one");
     const d0 = await desk.evaluate(() => document.querySelector("#hd302Hero .hd306-video").muted);
     ok(d0 === true, "desktop hero: the video starts muted");
     await desk.locator("#hd302Hero .hero-snd323").click();

@@ -111,8 +111,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v296");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v296");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v296");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v296");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(!appSrc.includes("entries296") && !appSrc.includes("champion296"), "A (→324): the R296 conditional is RETIRED — applyDefaultView carries no flip computation");
   assert(!home.includes('id="homeLbTabMonth230"') && !home.includes('id="homeLbTabFame230"'), "A (→324): the homepage card's tab buttons are gone from the markup");
@@ -153,36 +153,42 @@ try {
     tabBtns: document.querySelectorAll("#homeLb230 .hlb311-tabs, #homeLb230 #homeLbTabMonth230, #homeLb230 #homeLbTabFame230").length,
     raceIds: [...document.querySelectorAll("#homeLbRows230 .hlb324-race [data-tile-id]")].map((n) => Number(n.getAttribute("data-tile-id"))),
     fameIds: [...document.querySelectorAll("#homeLbRows230 .hlb324-fame [data-tile-id]")].map((n) => Number(n.getAttribute("data-tile-id"))),
+    featId: (() => { const m = document.querySelector("#homeLbRows230 .hlb326-feat-media"); const oc = m ? m.getAttribute("onclick") || "" : ""; const mm = /homeLbOpenPlay243\((\d+)/.exec(oc); return mm ? Number(mm[1]) : null; })(),
+    winText: document.querySelector("#homeLbWinner326") && !document.querySelector("#homeLbWinner326").hidden ? document.querySelector("#homeLbWinner326").textContent.replace(/\s+/g, " ").trim() : null,
     crown75: !!document.querySelector('#homeLbRows230 .hlb324-fame [data-tile-id="75"] .fame-crown297'),
     raceBeforeFame: (() => { const r = document.querySelector("#homeLbRows230 .hlb324-race"); const f = document.querySelector("#homeLbRows230 .hlb324-fame"); return !!(r && f && (r.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING)); })(),
     secHidden: document.getElementById("homeLb230")?.hidden,
   }));
 
-  /* C1 (→324). baseline: no champion — the race presents December's
-     play 79 and the fame block renders below it, no tabs anywhere. */
+  /* C1 (→324; →326). baseline: no champion — December's single
+     entry renders the card's FEATURED mode (→326: no race list,
+     no fame block — test-r326 owns the featured shape); the
+     race shape is asserted at C3, where December holds three. */
   await loadLb(1);
   const s1 = await lbState();
   assert(s1.tab === "month", "C1: the landing tab state is This Month (homeLbTab230 \"month\") — got \"" + s1.tab + "\"");
   assert(s1.tabBtns === 0, "C1 (→324): the homepage card carries no tab buttons");
-  assert(s1.raceIds.length === 1 && s1.raceIds[0] === 79, "C1: the race shows December's play 79 alone");
-  assert(s1.fameIds.length === 3 && s1.raceBeforeFame, "C1 (→324): the Hall of Fame block renders BELOW the race");
+  assert(s1.featId === 79 && s1.raceIds.length === 0 && s1.fameIds.length === 0, "C1 (→326): December's play 79 stands FEATURED — no race rows, no fame rows in the thin mode");
+  assert(s1.winText === null, "C1 (→326): no champion stands — the winner link under the card omits");
   assert(s1.secHidden === false, "C1: the leaderboard section is visible");
 
   /* Crown November in the fixture (the R295 owner shape). */
   const crown = await api296("POST", "/api/contest/winner", { highlightId: 75, period: "2026-11" }, true);
   assert(crown.status === 200 && crown.body && crown.body.ok === true, "setup: crowning play 75 for 2026-11 in the fixture succeeded");
 
-  /* C2 (→324). champion + thin month → NO flip: the race still
-     presents first; the champion leads the fame block below,
-     crown chip rendered. */
+  /* C2 (→324; →326). champion + thin month → NO flip, and the
+     card stands FEATURED: the winner's moment renders as the
+     link under the card (→326 — the fame block and the
+     last-month strip no longer carry it in a thin month;
+     the fame-block shape is asserted at C3). */
   await loadLb(1);
   const s2 = await lbState();
   assert(s2.tab === "month", "C2 (→324): with a crowned champion and December at 1 entry, the R296 flip does NOT fire — the tab state stays \"month\" — got \"" + s2.tab + "\"");
-  assert(s2.raceIds.length === 1 && s2.raceIds[0] === 79, "C2 (→324): the race still presents December's play 79 first");
-  assert(s2.fameIds[0] === 75 && s2.crown75, "C2 (→324): the champion leads the Hall of Fame block below, crown chip rendered");
+  assert(s2.featId === 79 && s2.raceIds.length === 0, "C2 (→326): December's play 79 stands featured — the thin mode presents it first and alone");
+  assert(s2.winText === "🏆 November Winner · Watch Kameron’s Walk-Off →", "C2 (→326): the winner link under the card carries the champion's line — got \"" + s2.winText + "\"");
   assert(s2.secHidden === false, "C2: the leaderboard section is visible");
-  const strip = await page.evaluate(() => { const s = document.querySelector("#lastWinner"); return s ? { hidden: s.hidden, text: s.textContent.trim() } : null; });
-  assert(!!strip && !strip.hidden && strip.text.includes("Last month (November)"), "C2 regression: the last-month winner strip still renders November's winner");
+  const strip = await page.evaluate(() => document.querySelector("#lastWinner") === null);
+  assert(strip === true, "C2 (→326): the last-month winner strip is REMOVED — its job moved to the winner link asserted above");
   const feedLead = await page.evaluate(() => { const m = document.querySelector("#homeFeedTrack265 .hfeed265-card .hfeed265-media"); const oc = m ? m.getAttribute("onclick") || "" : ""; const mm = /homeLbOpenPlay243\((\d+)\)/.exec(oc); return mm ? Number(mm[1]) : null; });
   assert(feedLead === 79, "C2 regression: the swipe feed still leads with THIS month's entry (play 79) — got " + feedLead);
 

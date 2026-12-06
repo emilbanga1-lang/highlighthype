@@ -102,8 +102,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v295");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v295");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v295");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v295");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("window.markWinner = async (id, period)"), "A: markWinner takes (id, period)");
   assert(appSrc.includes("period ? { highlightId: id, period } : { highlightId: id }"), "A: markWinner sends the period explicitly when one is given");
@@ -169,8 +169,8 @@ try {
   await page.waitForFunction(() => typeof LAST_MONTH !== "undefined" && LAST_MONTH.winnerId === 75, null, { timeout: 20000 });
   assert(true, "C3: clicking play 75's Mark winner button crowned November (LAST_MONTH.winnerId === 75)");
   assert(!dialogs.some((m) => /not entered/i.test(m)), "C3: no 'not entered in this month's contest' bounce on the click");
-  const strip = await page.evaluate(() => { const s = document.querySelector("#lastWinner"); return s ? { hidden: s.hidden, text: s.textContent.trim() } : null; });
-  assert(!!strip && !strip.hidden && strip.text.includes("Last month (November)") && strip.text.includes(title75), "C3: the winner strip now shows November's winner — " + (strip ? strip.text : "(no strip)"));
+  const strip = await page.evaluate(() => ({ gone: document.querySelector("#lastWinner") === null, winHidden: document.querySelector("#homeLbWinner326").hidden, winText: document.querySelector("#homeLbWinner326").textContent.replace(/\s+/g, " ").trim() }));
+  assert(strip.gone && !strip.winHidden && strip.winText === "🏆 November Winner · Watch Kameron’s Walk-Off →", "C3: →326: the winner strip is retired — with November crowned, the winner's line renders as the link under the homepage card (\"" + strip.winText + "\")");
   const after = await page.evaluate(() => ({ lmWinner: LAST_MONTH.winnerId, lm75Winner: (LAST_MONTH.entries || []).some((e) => e.id === 75 && e.isWinner), decWinner: CONTEST.winnerId, decIds: (CONTEST.entries || []).map((e) => e.id) }));
   assert(after.lmWinner === 75 && after.lm75Winner, "C3: the reloaded November payload marks play 75 as the winner");
   assert(after.decWinner === null && after.decIds.length === 1 && after.decIds[0] === 79, "C3: December is untouched in-page (no winner, play 79 intact)");

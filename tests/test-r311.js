@@ -57,7 +57,12 @@
    below are repaired to that truth (marked →314); the
    crop proof in D is unchanged — it measures the same
    frame. test-r314 carries the new layout's own
-   assertions. */
+   assertions.    →326 REPAIRS (2026-12-05, annotate-only): the hero link
+   reads as the on-video watch label (C/D/I sections), and
+   the card section drives two entries before its race
+   asserts — the fixture's single entry renders the card's
+   featured mode natively now (test-r326 owns it).
+*/
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -120,11 +125,11 @@ try {
 
   /* ---------- A. statics ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v311");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v311");
-  assert(home.includes('id="homeShop324"') && home.includes("His walk-off. His hoodie.") && !home.includes('id="homePair311"'), "A: →324 REPAIR — the compact Hype Frame shop section replaces the merch pair in the markup (the pair is gone; its headline line survives on the shop card)");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v311");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v311");
+  assert(home.includes('id="homeShop324"') && home.includes('His walk-off. <span class="gold">His hoodie.</span>') && !home.includes('id="homePair311"'), "A: →324 REPAIR — the compact Hype Frame shop section replaces the merch pair in the markup (the pair is gone; its headline line survives on the shop card) — →325: the headline needle reads the card's real h2 markup (with its gold span) — the R324 needle's contiguous string lived only inside a source comment, which R325 strips at serve time");
   assert(home.includes('id="homeLbMonth311"') && home.includes('id="homeLbVote311"') && home.includes("Vote for This Month's Winner"), "A: →324 — the Hype of the Month card carries the month line and the Vote button (R324 label: Vote for This Month's Winner)");
-  assert(home.includes('<h2 class="hm230-title">More Plays</h2>'), "A: the rail's head reads More Plays");
+  assert(home.includes('<h2 class="hm230-title">Highlights</h2>'), "A: the rail's head reads Highlights (→327 retitle of the More Plays row)");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("function hm311HeroHtml") && appSrc.includes("Round 311"), "A: the permanent-hero builder shipped");
   assert(!appSrc.includes("function hm309Arm") && !appSrc.includes("window.hm309Go"), "A: the mobile carousel controller is retired");
@@ -220,8 +225,8 @@ try {
       slides: hero.querySelectorAll(".hd306-slide").length, tracks: hero.querySelectorAll(".hd306-track").length, dots: hero.querySelectorAll(".hd306-dot").length,
       frame: { w: fr.width, h: fr.height },
       title: R(hero.querySelector(".hm314-copy .hd302-hero-title")),
-      link: R(hero.querySelector(".hm314-link")),
-      linkText: hero.querySelector(".hm314-link").textContent.replace(/\s+/g, " ").trim(),
+      label: R(hero.querySelector(".hero-watch326")),
+      labelText: hero.querySelector(".hero-watch326").textContent.replace(/\s+/g, " ").trim(),
       overlayGone: !hero.querySelector(".hm311-overlay") && !hero.querySelector(".hm311-scrim") && !hero.querySelector(".hd302-hero-btn"),
       video: v ? { paused: v.paused, ready: v.readyState } : null };
   });
@@ -230,11 +235,11 @@ try {
   const ratioHero = heroC.frame.w / heroC.frame.h;
   assert(Math.abs(ratioHero - 1.6) < 0.03, "C2: the hero frame is the mock's wide frame (ratio " + ratioHero.toFixed(3) + " ≈ 8/5)");
   assert(heroC.overlayGone === true, "C3: →314 REPAIR — the overlay stack is gone from the phone hero (no overlay, no scrim, no pill; R311 asserted them over the frame — Emil: \"The text is all over the video\")");
-  assert(heroC.title.top >= heroC.frame.h - 1 && heroC.link.top > heroC.title.top, "C3: →314 — headline and link stand BELOW the frame (title top " + Math.round(heroC.title.top) + " vs frame height " + Math.round(heroC.frame.h) + ", the link below the headline)");
+  assert(heroC.title.top >= heroC.frame.h - 1 && heroC.label.bottom <= heroC.frame.h + 1 && heroC.label.top >= 0, "C3: →314 — headline stands BELOW the frame (title top " + Math.round(heroC.title.top) + " vs frame height " + Math.round(heroC.frame.h) + "); →326 — the link that stood under it is retired and its successor, the watch label, rides INSIDE the frame's bottom-left");
   const hostC = await pageC.evaluate(() => ({ hostH: document.querySelector("#hm309Hero").getBoundingClientRect().height, frameH: document.querySelector(".hm311-frame").getBoundingClientRect().height, copyH: document.querySelector(".hm314-copy").getBoundingClientRect().height, frameW: document.querySelector(".hm311-frame").getBoundingClientRect().width }));
   assert(Math.abs(hostC.hostH - (hostC.frameH + hostC.copyH)) <= 3, "C5: →314 — the hero host hugs frame + copy block, no dead well (host " + Math.round(hostC.hostH) + " vs frame " + Math.round(hostC.frameH) + " + copy " + Math.round(hostC.copyH) + "; R311 measured host vs frame alone, when the frame was the whole hero)");
   assert(hostC.frameW >= 385, "C5: the hero is full-bleed like the mock (frame " + Math.round(hostC.frameW) + "px wide on a 390px phone)");
-  assert(/Watch Charlotte/.test(heroC.linkText), "C3: →314 — the hero link names the featured play (\"" + heroC.linkText + "\" — the fixture's featured play is Charlotte)");
+  assert(/Watch Charlotte/.test(heroC.labelText), "C3: →314 — the hero link names the featured play; →326 — the on-video label carries the line (\"" + heroC.labelText + "\" — the fixture's featured play is Charlotte)");
   assert(heroC.video && heroC.video.paused === false, "C4: the hero video is playing on the landing");
   await pageC.screenshot({ path: path.join(SHOTS, "r311-phone-hero.png") });
 
@@ -248,8 +253,8 @@ try {
     const v = document.querySelector("#hm309Hero .hd306-video");
     const frame = document.querySelector("#hm309Hero .hm311-frame");
     const fr = frame.getBoundingClientRect(), vr = v.getBoundingClientRect();
-    const link = document.querySelector("#hm309Hero .hm314-link");
-    return { vw: v.videoWidth, vh: v.videoHeight, fw: fr.width, fh: fr.height, mediaH: vr.height, mediaBottom: vr.bottom - fr.top, fit: getComputedStyle(v).objectFit, linkText: link.textContent.replace(/\s+/g, " ").trim() };
+    const label = document.querySelector("#hm309Hero .hero-watch326");
+    return { vw: v.videoWidth, vh: v.videoHeight, fw: fr.width, fh: fr.height, mediaH: vr.height, mediaBottom: vr.bottom - fr.top, fit: getComputedStyle(v).objectFit, labelText: label.textContent.replace(/\s+/g, " ").trim() };
   });
   assert(geoD.vw === 1280 && geoD.vh === 720, "D1: the Kameron stream encode is 1280×720 (got " + geoD.vw + "×" + geoD.vh + ")");
   assert(geoD.fit === "cover", "D1: the frame renders cover (fit \"" + geoD.fit + "\")");
@@ -258,7 +263,7 @@ try {
   assert(cropFracD >= 0.15 && cropFracD <= 0.25, "D2: the top crop is " + (cropFracD * 100).toFixed(1) + "% of the footage (the media box overflows the frame's top)");
   assert(cropPxD > 64, "D2: the crop clears the banner's measured bottom edge (≈32px in this encode) with 2× margin — " + Math.round(cropPxD) + "px of 720 cropped");
   assert(Math.abs(geoD.mediaBottom - geoD.fh) <= 1.5, "D2: the media is bottom-anchored — its bottom is the frame's bottom (Δ " + Math.abs(geoD.mediaBottom - geoD.fh).toFixed(1) + "px), so the play's bottom (home plate) is never cropped");
-  assert(/Watch Kameron’s Walk-Off/.test(geoD.linkText), "D3: →314 — on the champion's own render the LINK carries the mock's naming (\"" + geoD.linkText + "\"; R311 asserted the same words on the pill button)");
+  assert(/Watch Kameron’s Walk-Off/.test(geoD.labelText), "D3: →314 — on the champion's own render the LINK carries the mock's naming; →326 — the on-video LABEL carries it (\"" + geoD.labelText + "\"; R311 asserted the same words on the pill button)");
   await pageC.evaluate(async () => {
     const v = document.querySelector("#hm309Hero .hd306-video");
     v.pause();
@@ -303,7 +308,7 @@ try {
     const rail = grid.getBoundingClientRect();
     const second = tiles[1] ? tiles[1].getBoundingClientRect() : null;
     return { tiles: tiles.length, endCard: !!grid.querySelector(".hm252-endcard"),
-      headTitle: document.querySelector(".hm230-title").textContent.trim(),
+      headTitle: document.querySelector("#homeMore230 .hm230-title").textContent.trim(),
       viewAll: !!document.querySelector(".hm311-viewall"),
       tileW: fr ? fr.width : 0, peek: second ? second.left < rail.right - 4 : false,
       bodyPos: first ? getComputedStyle(first.querySelector(".hm230-body")).position : "",
@@ -312,7 +317,7 @@ try {
   });
   assert(moreF.tiles === 3, "F1: More Plays shows three plays (got " + moreF.tiles + ")");
   assert(moreF.endCard === true, "F1: the rail still ends with the See all plays card");
-  assert(moreF.headTitle === "More Plays" && moreF.viewAll === true, "F2: the head is the mock's — More Plays + View all");
+  assert(moreF.headTitle === "Highlights" && moreF.viewAll === true, "F2: the head is the mock's — Highlights + View all (→327 retitle)");
   assert(moreF.tileW >= 200 && moreF.peek === true, "F3: the tiles are large and the row swipes — first tile " + Math.round(moreF.tileW) + "px wide, the next tile peeks into the rail");
   assert(moreF.bodyPos === "absolute" && moreF.pillDisp === "none" && moreF.badgeDisp === "grid", "F4: the overlay look is live — title over the poster, vote pill stood down, play badge shown");
   await pageC.evaluate(() => document.querySelector("#homeMore230").scrollIntoView());
@@ -326,6 +331,16 @@ try {
   assert(await pageC.evaluate(() => feed189.open) === false, "F5: and the feed's ✕ closes it");
 
   /* ---------- G. the Hype of the Month card ---------- */
+  /* →326: the fixture's single entry renders the card's
+     FEATURED mode natively (test-r326 owns it); this
+     section's subject is the race + fame shape, so the
+     card is driven to two entries first. */
+  await pageC.evaluate(() => {
+    const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false };
+    CONTEST.entries = [CONTEST.entries[0], e71];
+    renderHomeLb230();
+  });
+  await sleep(400);
   const cardG = await pageC.evaluate(() => {
     const rows = [...document.querySelectorAll("#homeLbRows230 .fame-row")];
     const raceRows = [...document.querySelectorAll("#homeLbRows230 .hlb324-race .fame-row")];
@@ -385,10 +400,10 @@ try {
   /* ---------- I. the hero link opens the featured play ---------- */
   await pageC.evaluate(() => window.scrollTo(0, 0));
   await sleep(600);
-  await pageC.click("#hm309Hero .hm314-link");
+  await pageC.click("#hm309Hero .hero-watch326");
   await sleep(900);
   const feedI = await pageC.evaluate(() => ({ open: feed189.open, current: feed189.open ? feed189.ids[feed189.index] : null }));
-  assert(feedI.open === true && feedI.current === 79, "I1: →314 — the hero link opens the feed AT the featured play (current slide id " + feedI.current + " — the fixture's featured play is Charlotte, 79; the frame tap carries its own assert in test-r314)");
+  assert(feedI.open === true && feedI.current === 79, "I1: →314 — the hero link opens the feed AT the featured play; →326 — the on-video watch label is the tap (current slide id " + feedI.current + " — the fixture's featured play is Charlotte, 79; the frame tap carries its own assert in test-r314)");
   await pageC.click("#feedClose189");
   await sleep(500);
 

@@ -138,8 +138,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v298");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v298");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v298");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v298");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(appSrc.includes("fame-row-hof298") && appSrc.includes('opts.fame297 ? " fame-row-hof298" : ""'), "A: fameRowHtml134 marks fame rows with fame-row-hof298 (fame297 rows only)");
   assert(appSrc.includes("fame-crownwrap298") && appSrc.includes("fame-crownline298"), "A: the separator wrap + the full-width crown line shipped in the row markup");
@@ -173,7 +173,13 @@ try {
     /* →310 REPAIR (was →309): the arrival swipe feed is
        REMOVED — a plain landing IS the homepage again, so
        the loader goes straight to its content wait. */
-    await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && typeof LAST_MONTH !== "undefined" && LAST_MONTH.period === "2026-11" && !!document.querySelector('#homeLbRows230 [data-tile-id="75"]'), null, { timeout: 20000 });
+    await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && typeof LAST_MONTH !== "undefined" && LAST_MONTH.period === "2026-11", null, { timeout: 20000 });
+    /* →326: the fame rows this suite measures live in the
+       card's RACE mode — with December's single entry the
+       card renders featured and carries no fame rows, so
+       drive a second entry in and re-render both widths. */
+    await page.evaluate(() => { try { const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false }; if (CONTEST.entries.length < 2) CONTEST.entries = [CONTEST.entries[0], e71]; renderHomeLb230(); if (typeof renderHomeDesk302 === "function") renderHomeDesk302(); } catch (e) {} });
+    await page.waitForFunction(() => !!document.querySelector('#homeLbRows230 [data-tile-id="75"]'), null, { timeout: 20000 });
   };
   /* Geometry reader: the title's clip state, every crown
      chip in the row with its rendered box + which copy it

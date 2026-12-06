@@ -111,8 +111,8 @@ try {
 
   /* ---------- A. statics: pins + shipped code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=324"'), "A: app.js pin is v301");
-  assert(home.includes('href="styles.css?v=324"'), "A: styles pin is v301");
+  assert(home.includes('src="app.js?v=328"'), "A: app.js pin is v301");
+  assert(home.includes('href="styles.css?v=328"'), "A: styles pin is v301");
   const cssSrc = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   assert(cssSrc.includes("Round 301"), "A: the Round 301 block shipped");
@@ -140,10 +140,21 @@ try {
   const shellDir = fs.readdirSync(path.join(os.homedir(), ".cache/ms-playwright")).find((d) => d.startsWith("chromium_headless_shell-"));
   browser = await pw.chromium.launch({ executablePath: path.join(os.homedir(), ".cache/ms-playwright", shellDir, "chrome-headless-shell-linux64/chrome-headless-shell"), args: ["--no-sandbox"] });
 
-  const loadLb = async (page) => {
+  const loadLb = async (page, needCard = true) => {
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await page.evaluate(() => { if (window.closeIntro265) window.closeIntro265(); });
-    await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && typeof LAST_MONTH !== "undefined" && LAST_MONTH.period === "2026-11" && !!document.querySelector('#homeLbRows230 [data-tile-id="75"]'), null, { timeout: 20000 });
+    await page.waitForFunction(() => typeof CONTEST !== "undefined" && CONTEST.period === "2026-12" && typeof LAST_MONTH !== "undefined" && LAST_MONTH.period === "2026-11", null, { timeout: 20000 });
+    if (needCard) {
+      /* →326: the fame rows this loader waits on live in the
+         card's RACE mode — with December's single entry the
+         card renders featured and carries none, so drive a
+         second entry in and re-render. The phone E load passes
+         needCard=false: its feed-count asserts read the track
+         the INITIAL build produced, and a re-render rebuilds
+         the track with the driven entry pooled in. */
+      await page.evaluate(() => { try { const e71 = { ...ALL_PLAYS.find((p) => p.id === 71), voteCount: 0, hasVoted: false }; if (CONTEST.entries.length < 2) CONTEST.entries = [CONTEST.entries[0], e71]; renderHomeLb230(); if (typeof renderHomeDesk302 === "function") renderHomeDesk302(); } catch (e) {} });
+      await page.waitForFunction(() => !!document.querySelector('#homeLbRows230 [data-tile-id="75"]'), null, { timeout: 20000 });
+    }
     await page.waitForFunction(() => document.querySelectorAll("#homeFeedTrack265 .hfeed265-card").length >= 2, null, { timeout: 20000 });
   };
   const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -226,7 +237,7 @@ try {
   const ctxE = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const pageE = await ctxE.newPage();
   pageE.on("pageerror", (e) => console.log("  [pageerror:phone]", String(e).slice(0, 200)));
-  await loadLb(pageE);
+  await loadLb(pageE, false); /* →326: feed-only section — no card drive (see loadLb) */
   const gE = await pageE.evaluate(() => {
     const track = document.querySelector("#homeFeedTrack265");
     const cards = [...track.querySelectorAll(".hfeed265-card")];
