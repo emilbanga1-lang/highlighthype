@@ -12056,4 +12056,162 @@ async function r332RepickPoster332() {
   }
 }
 
-server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 332: the Jaxon play poster re-pick (the re-keyable R332_REPICK_SPEC — final key: play 81, 20.617 → 3.3) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either; the guard makes it a no-op on any database where the spec's play does not stand at the spec's fromTime. */ r332RepickPoster332(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 323: the play-75 poster re-pick (20.0 → 15.0, the V3 cut's opening frame) runs on a 14s timer so R316's own phase-2 grab settles first on a database where R316 is only now applying; its guard re-checks the R316 origin at run time either way. */ setTimeout(() => { r323Repick75Poster323(); }, 14000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
+/* ================= Round 335 (2026-12-06): DECOUPLED poster
+   stills — a poster-ONLY override =================
+   WHY THIS ROUND EXISTS. poster_time has always done two
+   jobs at once: it names the frame the poster image is
+   grabbed from AND the second the Watch feed starts
+   playing at (publicHighlight ships it; r209/r227time own
+   it). Emil's December review pulled the two apart: Jaxon
+   (81) starts best at the contact frame (3.3s — the Round
+   332 re-pick) but his still reads best at 20.5s; Charlotte
+   (79) starts at 6.872s but her leg-extended instant sits
+   at ~9.6s. Moving poster_time to please the still would
+   move the playback start with it — so this round re-grabs
+   ONLY the poster file and never writes a poster time.
+   THE MECHANISM. A curated spec table in the Round 332
+   guarded-migration shape: each entry names a play, the
+   poster_time it must be STANDING at for the override to
+   fire (fromPosterTime), and the still's own time
+   (stillTime). Phase 1 (synchronous, no await before the
+   write, so the record is durable before any backfill
+   timer is scheduled) fires only when the play is a live
+   file play standing at the recorded from-state with no
+   r335 marker of its own — and writes the marker into the
+   play's enhance record (ej.r335: origin "still-r335",
+   the still time, the poster_time it found, grabbed:false)
+   WITHOUT touching either poster-time slot (r209.chosenTime
+   / r227time.t stay byte-identical). Phase 2 preserves the
+   outgoing poster (poster-<id>-prestill335.jpg), grabs the
+   still at stillTime from the master via the Round 124
+   maker, and rides the Round 227 stage directly; on
+   success the marker settles with grabbed:true and the
+   post-ride poster sig. On ANY failure the preserved
+   poster bytes are restored and the marker dropped — the
+   next boot retries the whole override. A settled marker
+   (grabbed:true) is a strict no-op on later boots; a
+   marker found with grabbed:false (a boot that died
+   mid-grab) re-drives phase 2 only while poster_time still
+   stands at the recorded from-state.
+   WHY THE PIPELINE CANNOT STOMP IT. The normal poster
+   stages never re-grab an established play: r209Backfill
+   is stamp-gated (r209_checked_at / r213_checked_at) and
+   both plays carry their stamps; r227Backfill's coverage
+   re-pick fires only when NO poster time is recorded, and
+   its settle record (ej.r227 {decision, poster, sig}) is
+   keyed to the poster FILE's sig — a replaced poster is
+   re-checked once under its new sig and re-settled, never
+   reverted (its clean phase, when enabled, edits the new
+   poster in place; the r335 marker records the post-ride
+   sig). The Round 232 ?v= token derives from the poster
+   file's sig at read time, so the new still replaces
+   itself everywhere with no stored-URL change. And since
+   no poster-time slot is ever written, the feed start is
+   exactly where the earlier rounds left it.
+   COMPOSITION WITH ROUND 332. Play 81's from-state IS
+   the Round 332 end state, so its entry carries
+   afterR332: phase 1 additionally requires the r332
+   marker standing at the re-picked time AND the Round
+   227 settle record matching the poster file on disk —
+   i.e. R332's grab and ride have FULLY settled, not
+   merely been recorded. On a database where R332 is
+   still mid-flight (its record phase is synchronous at
+   boot, its grab is not), the still stands down and
+   follows on a later boot, so the two migrations never
+   race the same poster file; on the production database
+   (R332 settled 2026-12-06) the gate passes at once. */
+const R335_STILL_SPECS = [
+  { playId: 81, fromPosterTime: 3.3, stillTime: 20.5, afterR332: true },
+  { playId: 79, fromPosterTime: 6.872, stillTime: 9.6 },
+];
+const R335_FROM_TOL335 = 0.01;
+async function r335ApplyStill335(spec) {
+  const ID = spec.playId, FROM = spec.fromPosterTime, STILL = spec.stillTime;
+  let phase2 = false, backedUp335 = false, posterAbs335 = null;
+  try { // phase 1 (synchronous — no await before the write)
+    const row = db.prepare("SELECT media_kind, media_url, poster_url, status, enhance_json FROM highlights WHERE id=?").get(ID);
+    if (!row) { console.log(`[r335] play ${ID}: not found — decoupled still skipped`); return; }
+    if (row.status === "trashed" || row.media_kind !== "file" || !row.media_url) { console.log(`[r335] play ${ID}: not a live file play — decoupled still skipped`); return; }
+    let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch { ej = {}; }
+    const eff = r316EffectivePosterTime316(ej);
+    /* The Round 332 composition gate, consulted only once
+       the play otherwise stands eligible to fire (below):
+       the re-pick's marker at the re-picked time AND the
+       Round 227 settle record matching the poster on
+       disk — R332's grab and ride fully settled, not
+       merely recorded. */
+    const gate335 = () => {
+      if (!spec.afterR332) return true;
+      const m332 = ej.r332;
+      const posterName335 = path.basename(row.poster_url || `poster-${ID}.jpg`);
+      return !!(m332 && m332.origin === "repick-r332" && Math.abs(Number(m332.t) - FROM) <= R335_FROM_TOL335
+        && r227IsSettled228(ej.r227, posterName335, r227PosterSig227(path.join(UPLOAD_DIR, posterName335))));
+    };
+    const mark = ej.r335;
+    if (mark && mark.origin === "still-r335" && mark.stillTime === STILL) {
+      if (mark.grabbed) return; // settled — strict no-op
+      if (eff.t === null || Math.abs(eff.t - FROM) > R335_FROM_TOL335) { console.log(`[r335] play ${ID}: poster_time moved to ${eff.t} since the still was recorded — override stands down, never stomped`); return; }
+      if (!gate335()) { console.log(`[r335] play ${ID}: the Round 332 re-pick has not fully settled on this database — the decoupled still follows on a later boot`); return; }
+      phase2 = true; // recorded but the grab never landed: re-drive it
+    } else if (mark) {
+      console.log(`[r335] play ${ID}: an r335 record for a different still stands — this round's pick stands down`);
+      return;
+    } else {
+      if (eff.t === null || Math.abs(eff.t - FROM) > R335_FROM_TOL335) {
+        console.log(`[r335] play ${ID}: poster_time stands at ${eff.t} (expected ≈${FROM}) — decoupled still skipped, never stomped`);
+        return;
+      }
+      if (!gate335()) { console.log(`[r335] play ${ID}: the Round 332 re-pick has not fully settled on this database — the decoupled still follows on a later boot`); return; }
+      ej.r335 = { origin: "still-r335", playId: ID, stillTime: STILL, posterTimeAtRecord: eff.t, grabbed: false, at: new Date().toISOString() };
+      db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ej), ID);
+      console.log(`[r335] play ${ID}: decoupled still recorded (poster image → ${STILL}s; poster_time stays ${eff.t}) — grab queued`);
+      phase2 = true;
+    }
+  } catch (e) { console.error(`[r335] play ${ID} decoupled still record failed:`, e.message); return; }
+  if (!phase2) return;
+  try { // phase 2 — preserve, grab, ride the cleaner, settle
+    const bins = await r124ResolveBins();
+    if (!bins) throw new Error("ffmpeg unavailable");
+    const row = db.prepare("SELECT media_url, stream_url, poster_url, enhance_json FROM highlights WHERE id=?").get(ID);
+    let ejNow = {}; try { ejNow = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch { ejNow = {}; }
+    if (!ejNow.r335 || ejNow.r335.origin !== "still-r335" || ejNow.r335.stillTime !== STILL) throw new Error("still record moved before the grab");
+    const effNow = r316EffectivePosterTime316(ejNow);
+    if (effNow.t === null || Math.abs(effNow.t - FROM) > R335_FROM_TOL335) throw new Error("poster_time moved before the grab");
+    posterAbs335 = path.join(UPLOAD_DIR, path.basename(row.poster_url || `poster-${ID}.jpg`));
+    let videoAbs = null;
+    for (const cand of [row.media_url, row.stream_url]) {
+      if (!cand) continue;
+      const abs = path.join(UPLOAD_DIR, path.basename(cand));
+      if (fs.existsSync(abs)) { videoAbs = abs; break; }
+    }
+    if (!videoAbs) throw new Error(`no local video file for play ${ID}`);
+    const backupAbs335 = path.join(UPLOAD_DIR, `poster-${ID}-prestill335.jpg`);
+    try { if (fs.existsSync(posterAbs335)) { fs.copyFileSync(posterAbs335, backupAbs335); backedUp335 = true; } } catch (e) { console.error(`[r335] play ${ID}: outgoing-poster preserve failed (continuing):`, e.message); }
+    const grab = await r124MakePoster(bins, videoAbs, posterAbs335, STILL);
+    if (!grab) throw new Error(`poster grab at ${STILL}s failed`);
+    await r227ProcessPoster227(bins, ID);
+    const row2 = db.prepare("SELECT enhance_json FROM highlights WHERE id=?").get(ID);
+    let ej2 = {}; try { ej2 = row2.enhance_json ? JSON.parse(row2.enhance_json) : {}; } catch { ej2 = {}; }
+    if (ej2.r335 && ej2.r335.origin === "still-r335" && ej2.r335.stillTime === STILL) {
+      ej2.r335 = Object.assign({}, ej2.r335, { grabbed: true, sig: r227PosterSig227(posterAbs335), grabbedAt: new Date().toISOString() });
+      db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ej2), ID);
+    }
+    console.log(`[r335] play ${ID}: poster still re-grabbed at ${STILL}s from ${path.basename(videoAbs)} — poster_time unchanged`);
+  } catch (e) {
+    try { // revert: restore the outgoing poster bytes, drop the marker
+      const row = db.prepare("SELECT poster_url, enhance_json FROM highlights WHERE id=?").get(ID);
+      if (row) {
+        const pAbs = posterAbs335 || path.join(UPLOAD_DIR, path.basename(row.poster_url || `poster-${ID}.jpg`));
+        const bAbs = path.join(UPLOAD_DIR, `poster-${ID}-prestill335.jpg`);
+        if (backedUp335 && fs.existsSync(bAbs)) fs.copyFileSync(bAbs, pAbs);
+        let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch { ej = {}; }
+        delete ej.r335;
+        db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ej), ID);
+      }
+    } catch {}
+    console.error(`[r335] play ${ID} decoupled still failed — poster and records reverted:`, e.message);
+  }
+}
+function r335ApplyStills335() { for (const spec of R335_STILL_SPECS) r335ApplyStill335(spec); }
+
+server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 332: the Jaxon play poster re-pick (the re-keyable R332_REPICK_SPEC — final key: play 81, 20.617 → 3.3) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either; the guard makes it a no-op on any database where the spec's play does not stand at the spec's fromTime. */ r332RepickPoster332(); /* Round 335: the decoupled poster stills (poster image ONLY — play 81's still from 20.5s while its poster_time stays 3.3; play 79's from 9.6s while its stays 6.872) start here too — phase 1 is likewise synchronous, and the guard makes each a no-op on any database where the play does not stand at its recorded from-state. */ r335ApplyStills335(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 323: the play-75 poster re-pick (20.0 → 15.0, the V3 cut's opening frame) runs on a 14s timer so R316's own phase-2 grab settles first on a database where R316 is only now applying; its guard re-checks the R316 origin at run time either way. */ setTimeout(() => { r323Repick75Poster323(); }, 14000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
