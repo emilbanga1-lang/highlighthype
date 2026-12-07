@@ -6875,3 +6875,36 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
    .lp-drop337 in the markup); what remains is the name, the
    picker, the caption, the guardian contact and consent. */
 #uploadForm.lifephoto337 .lp-drop337{display:none}
+
+/* ================= Round 339: guardian of record +
+   connected athletes =================
+   The profile access block (guardian doors + the connected
+   device's banner), the Manage access panel, the My Plays
+   guardian list, and the upload form's connected-device
+   mode. Colors ride the standing dark theme tokens. */
+.athlete-access339{margin:14px 0 4px;border:1px solid #2c2c33;border-radius:14px;padding:12px 14px;background:#141417}
+.device-banner339{margin:0 0 8px;font-weight:700;color:var(--gold,#f0b400)}
+.athlete-access-actions339{margin:0;display:flex;gap:8px;flex-wrap:wrap}
+.access-panel339{margin-top:12px;border-top:1px solid #2c2c33;padding-top:12px}
+.access-panel339 h4{margin:0 0 6px;font-size:15px}
+.access-panel339 .acc-note339{color:var(--muted);font-size:13px;margin:4px 0 10px}
+.acc-row339{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #232329}
+.acc-row339:last-of-type{border-bottom:none}
+.acc-row339 .acc-main339{min-width:0;overflow-wrap:anywhere}
+.acc-row339 .acc-sub339{color:var(--muted);font-size:12px}
+.acc-add339{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acc-add339 input{flex:1;min-width:200px}
+.acc-msg339{font-size:13px;margin:8px 0 0}
+.acc-invite339{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.acc-invite-link339{flex:1;min-width:220px}
+.acc-invite-link339 input{width:100%}
+.qr339{background:#fff;border-radius:10px;padding:8px;line-height:0}
+.qr339 svg{display:block;width:132px;height:132px}
+.guardians339{margin-top:10px;border-top:1px solid #232329;padding-top:10px}
+.guardians339 h5{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.device-upload-banner339{border:1px solid var(--gold,#f0b400);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600;background:#1a1a10}
+/* Connected-device upload mode: the guardian contact +
+   consent block and the athlete picker stand down — the
+   device token carries the athlete and the attestation. */
+#uploadForm.device339 .guardian-block{display:none}
+#uploadForm.device339 #athletePicker337{display:none}

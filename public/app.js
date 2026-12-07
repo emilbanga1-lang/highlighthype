@@ -1983,6 +1983,7 @@ function profileManagerHtml317(athleteId, plays) {
       <span class="mgr-note327">Shows on the profile line after the sport — the rest of who they are.</span></label>
     <label class="mgr-row317 mgr-hide317"><input type="checkbox" data-mgr-hidden317 onchange="saveProfile317('${esc(athleteId)}', { hidden: this.checked }, this)"> Hide this profile — the page closes for everyone else; the plays stay on the boards.</label>
     <p class="mgr-msg317" data-mgr-msg317 hidden></p>
+    <div class="guardians339" data-guardians339="${esc(athleteId)}"><h5>Guardians on file</h5><p class="mgr-note327">Loading…</p></div>
   </div>`;
 }
 window.saveProfile317 = async (athleteId, patch, el) => {
@@ -2152,6 +2153,13 @@ $("#mineFind").addEventListener("submit", async (e) => {
         const mgrs317 = [...byAthlete317.entries()].map(([aid, ps]) => profileManagerHtml317(aid, ps)).join("");
         box.innerHTML = note338 + mgrs317 + guardianPlaysHtml121(scoped338);
         if (typeof loadProfileManagers317 === "function") loadProfileManagers317(email);
+        /* Round 339: remember this browser's guardian contact
+           (the profile pages' guardian doors key off it; the
+           server still proves it against each athlete's set),
+           then load the guardian-of-record lists into the
+           manager cards alongside the profile values. */
+        try { hhStorageSet("hhGuardian339", email); } catch {}
+        if (typeof loadGuardians339 === "function") loadGuardians339(email);
         /* Round 319: if any of the family's template cuts is
            still rendering, arm the self-refresh so the finished
            cut lands here on its own. */
@@ -2979,7 +2987,11 @@ window.openAthlete = async (athleteId) => {
     } else { pinBox.innerHTML = ""; pinBox.hidden = true; }
     $("#profileChips317").hidden = !(p.plays || []).length;
     renderProfileBoard317();
+    /* Round 339: the guardian / connected-device access
+       block follows the profile that just rendered. */
+    if (typeof syncAthleteAccess339 === "function") syncAthleteAccess339(p);
   } catch (e) {
+    const ab339 = $("#athleteAccess339"); if (ab339) ab339.hidden = true;
     $("#athleteBoard").innerHTML = "";
     $("#profileActions317").hidden = true; $("#profilePinned317").hidden = true; $("#profileChips317").hidden = true;
     $("#athleteName").textContent = "Athlete profile";
@@ -3745,6 +3757,9 @@ window.addEventListener("hashchange", () => {
      being restored already describes the destination, and
      re-routing the hash here would fight the restore. */
   if (typeof hhSuppressHash139 !== "undefined" && hhSuppressHash139) return;
+  /* Round 339: an invite link tapped while the app is open
+     redeems the same way as at boot. */
+  if (/^#connect-[a-f0-9]{48}$/.test(location.hash)) { routeConnect339(); return; }
   if (location.hash === "#post") goSubmit();
   if (location.hash === "#shop") showStore();
   /* Round 108: same-page #stories navigation opens the panel. */
@@ -3806,6 +3821,10 @@ function openUploadOverlay() {
 }
 function closeUploadOverlay() {
   document.body.classList.remove("upload-open");
+  /* Round 339: closing the form disarms a connected-device
+     session — the next open starts as the plain public form
+     unless Add a moment arms it again. */
+  if (typeof window.clearDeviceUpload339 === "function") window.clearDeviceUpload339();
   const f = document.getElementById("uploadForm");
   try {
     if (f && uploadHomeSpot && uploadHomeSpot.parentNode) {
@@ -9962,7 +9981,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
   // parent/guardian or have the guardian's permission. The server
   // enforces it too (400); this check just answers in place, in the
   // same inline style as the validations above.
-  if (!form.elements.guardianConsent || !form.elements.guardianConsent.checked) { msg.textContent = "Please confirm you're the parent/guardian, or have their permission, to post this video."; $(".guardian-block")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if ((!form.elements.guardianConsent || !form.elements.guardianConsent.checked) && !deviceUpload339) { msg.textContent = "Please confirm you're the parent/guardian, or have their permission, to post this video."; $(".guardian-block")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   // Upload Assist gate (Round 99): a confident AI "not a play" holds
   // the submit here so the guardian sees the gate note (and its
   // override). __uaGateCheck is defined by the assist wiring at the
@@ -9975,7 +9994,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
   // Duplicate-name check: if this name already belongs to an athlete and
   // the uploader hasn't answered the prompt for this exact name yet, ask
   // "same athlete or a different athlete with the same name?" first.
-  if (fullName125 && athleteCheckDoneFor !== fullName125.toLowerCase()) {
+  if (fullName125 && !deviceUpload339 && athleteCheckDoneFor !== fullName125.toLowerCase()) {
     try {
       const chk = await api(`/api/athletes/check?name=${encodeURIComponent(fullName125)}`);
       if (chk.matches && chk.matches.length) {
@@ -10013,6 +10032,12 @@ $("#uploadForm").addEventListener("submit", async (e) => {
        that never had the box" (a missing field is legacy and is
        never auto-entered; see server.js contest_optin note). */
     fdSend125.set("contestOptin", form.elements.contestOptin && form.elements.contestOptin.checked ? "1" : "0");
+    /* Round 339: a connected-device post carries its device
+       token (the server files it under the token's athlete,
+       flagged as a connected submission) and never rides the
+       contest checkbox — entering is the guardian's call,
+       made later from My Plays. */
+    if (deviceUpload339) { fdSend125.set("deviceToken339", deviceUpload339.token); fdSend125.set("contestOptin", "0"); }
     // Round 145: the lock engages HERE, at the point of no return —
     // every earlier exit (a validation message, the AI gate, the
     // athlete prompt's interrupt-and-resume) leaves the form fully
@@ -10034,6 +10059,9 @@ $("#uploadForm").addEventListener("submit", async (e) => {
     if (window.syncQuickPicks) window.syncQuickPicks();
     form.elements.athleteChoice.value = ""; form.elements.athleteKey.value = "";
     athleteCheckDoneFor = "";
+    /* Round 339: the device session ends with its post — the
+       form returns to its public shape. */
+    if (deviceUpload339 && typeof window.clearDeviceUpload339 === "function") window.clearDeviceUpload339();
     $("#athletePrompt").hidden = true;
     // Round 145: a deduped answer is a SUCCESS, not an error —
     // the clip already landed once; show the variant screen.
@@ -10510,7 +10538,7 @@ function renderOwnerQueue157() {
        queue head (Select all + Review mode + the batch bar) is
        prepended below, and each PENDING card carries a batch
        checkbox whose state comes from batchSel150. */
-    const queueCards150 = viewRows157.map((h) => groupHeader145(h) + `<div class="queue-item">${h.status === "pending" ? `<label class="qsel150"><input type="checkbox" class="qsel-box150" data-qsel="${h.id}" ${batchSel150.has(h.id) ? "checked" : ""} onchange="toggleBatchSel150(${h.id}, this.checked)"> Select for batch actions</label><br>` : ""}<b>${esc(h.title)}</b> — ${esc(h.sport)} — status: <b>${esc(h.status)}</b>${h.kind === "life" ? ` — <span class="tagchip">🌿 ${esc(h.category_label || "Athlete Life")}${h.tag_label ? ` · ${esc(h.tag_label)}` : ""}</span>${h.media_type === "image" ? ` <span class="tagchip">📷 Photo post</span>` : ""}` : ""}${h.isSample ? ` — <span class="tagchip">⭐ Sample play</span>` : ""}${h.fast_laned_at ? ` — <span class="tagchip">⚡ Fast lane</span>` : ""}${h.link_live ? ` — <span class="tagchip">🔗 Link live</span>` : ""}${h.appeal_at ? ` — <span class="tagchip warn">⚖️ Appeal — second look</span>` : ""}${h.missing_rendition ? ` — <span class="tagchip">⚠ No rendition</span>` : ""}${h.text_flag227 ? ` — <span class="tagchip warn">⚠ Check text: ${esc(h.text_flag227)}</span>` : ""} — ${h.voteCount} votes
+    const queueCards150 = viewRows157.map((h) => groupHeader145(h) + `<div class="queue-item">${h.status === "pending" ? `<label class="qsel150"><input type="checkbox" class="qsel-box150" data-qsel="${h.id}" ${batchSel150.has(h.id) ? "checked" : ""} onchange="toggleBatchSel150(${h.id}, this.checked)"> Select for batch actions</label><br>` : ""}<b>${esc(h.title)}</b> — ${esc(h.sport)} — status: <b>${esc(h.status)}</b>${h.kind === "life" ? ` — <span class="tagchip">🌿 ${esc(h.category_label || "Athlete Life")}${h.tag_label ? ` · ${esc(h.tag_label)}` : ""}</span>${h.media_type === "image" ? ` <span class="tagchip">📷 Photo post</span>` : ""}` : ""}${h.isSample ? ` — <span class="tagchip">⭐ Sample play</span>` : ""}${h.fast_laned_at ? ` — <span class="tagchip">⚡ Fast lane</span>` : ""}${h.link_live ? ` — <span class="tagchip">🔗 Link live</span>` : ""}${h.appeal_at ? ` — <span class="tagchip warn">⚖️ Appeal — second look</span>` : ""}${h.missing_rendition ? ` — <span class="tagchip">⚠ No rendition</span>` : ""}${h.text_flag227 ? ` — <span class="tagchip warn">⚠ Check text: ${esc(h.text_flag227)}</span>` : ""}${h.submit_source339 === "connected" ? ` — <span class="tagchip">📱 Connected device</span>` : ""}${h.not_on_file339 ? ` — <span class="tagchip warn">⚠ Contact not on file for this athlete</span>` : ""} — ${h.voteCount} votes
       ${h.player_name ? `<br>Athlete: ${esc(h.athlete_label || h.player_name)}${h.athlete_tag ? ` · ${esc(h.athlete_tag)}` : ""}${h.team ? ` · ${esc(h.team)}` : ""}` : ""}
       ${(() => { const bits = [];
         if (h.guardian_email) bits.push(`${esc(h.guardian_email)} <a class="mini-btn" style="text-decoration:none" href="mailto:${esc(h.guardian_email)}?subject=${encodeURIComponent("HighlightHype — " + h.title)}">✉️ Contact guardian</a>`);
@@ -11389,6 +11417,10 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
   // form has no in-page position anymore, so the deep link opens
   // the overlay instead of anchor-jumping to a hidden element.
   if (location.hash === "#post") { bootHashTarget = true; goSubmit(); }
+  /* Round 339: a #connect-<token> invite link redeems at
+     boot — one-time use, then the athlete's page opens on
+     the connected device. */
+  if (/^#connect-[a-f0-9]{48}$/.test(location.hash)) { bootHashTarget = true; routeConnect339(); }
   /* Round 200: a parent returning from Shopify checkout lands on
      /?hf_order=<id> — open the return view (it polls the order's
      payment status and confirms in place). */
@@ -19625,4 +19657,484 @@ function feedWarmNeedsLoad334(v) {
     }
     return true;
   } catch (e) { return true; }
+}
+
+/* ================= Round 339 (2026-12-07, Emil): guardian of
+   record + the connected-athlete path ================= */
+/* Compact QR encoder (byte mode, EC level M, versions 1–8).
+   Returns { size, modules } (1 = dark) or null when the text
+   exceeds V8-M byte capacity. Verified against jsQR. */
+function qrEncode339(text) {
+  const EXP = new Array(512), LOG = new Array(256);
+  { let x = 1; for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; } for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255]; }
+  const gmul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+  function rsGen(deg) {
+    /* generator coefficients in DESCENDING degree order,
+       leading coefficient always 1: multiply by (x + a^i)
+       for i = 0..deg-1 */
+    let p = [1];
+    for (let i = 0; i < deg; i++) {
+      const c = EXP[i];
+      const n = new Array(p.length + 1).fill(0);
+      n[0] = p[0];
+      for (let j = 1; j < p.length; j++) n[j] = p[j] ^ gmul(p[j - 1], c);
+      n[p.length] = gmul(p[p.length - 1], c);
+      p = n;
+    }
+    return p;
+  }
+  function rsEc(data, gen) {
+    const res = new Array(gen.length - 1).fill(0);
+    for (const b of data) { const f = b ^ res.shift(); res.push(0); for (let i = 0; i < res.length; i++) res[i] ^= gmul(gen[i + 1], f); }
+    return res;
+  }
+  const V = [null,
+    [10, [[1, 16]], [], 0], [16, [[1, 28]], [6, 18], 7], [26, [[1, 44]], [6, 22], 7],
+    [18, [[2, 32]], [6, 26], 7], [24, [[2, 43]], [6, 30], 7], [16, [[4, 27]], [6, 34], 7],
+    [18, [[4, 31]], [6, 22, 38], 0], [22, [[2, 38], [2, 39]], [6, 24, 42], 0]];
+  const bytes = [...new TextEncoder().encode(text)];
+  let ver = 0, spec = null;
+  for (let v = 1; v <= 8; v++) { const cap = V[v][1].reduce((a, g) => a + g[0] * g[1], 0); if (bytes.length <= cap - 2) { ver = v; spec = V[v]; break; } }
+  if (!ver) return null;
+  const [ecLen, groups, align, remBits] = spec;
+  const dataCap = groups.reduce((a, g) => a + g[0] * g[1], 0);
+  const bits = [];
+  const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  push(0b0100, 4); push(bytes.length, 8);
+  for (const b of bytes) push(b, 8);
+  push(0, Math.min(4, dataCap * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+  for (let pad = 0xec; data.length < dataCap; pad = pad === 0xec ? 0x11 : 0xec) data.push(pad);
+  const gen = rsGen(ecLen), blocks = [];
+  let off = 0;
+  for (const [count, per] of groups) for (let i = 0; i < count; i++) { const d = data.slice(off, off + per); off += per; blocks.push({ d, e: rsEc(d, gen) }); }
+  const stream = [];
+  const maxD = Math.max(...blocks.map((b) => b.d.length));
+  for (let i = 0; i < maxD; i++) for (const b of blocks) if (i < b.d.length) stream.push(b.d[i]);
+  for (let i = 0; i < ecLen; i++) for (const b of blocks) stream.push(b.e[i]);
+  const allBits = [];
+  for (const b of stream) for (let i = 7; i >= 0; i--) allBits.push((b >>> i) & 1);
+  for (let i = 0; i < remBits; i++) allBits.push(0);
+
+  const size = ver * 4 + 17;
+  const base = Array.from({ length: size }, () => new Array(size).fill(null));
+  const isData = Array.from({ length: size }, () => new Array(size).fill(false));
+  const setF = (x, y, v) => { if (x >= 0 && x < size && y >= 0 && y < size) base[y][x] = v; };
+  function finder(cx, cy) {
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const ax = cx + dx, ay = cy + dy;
+      if (ax < 0 || ax >= size || ay < 0 || ay >= size) continue;
+      const d = Math.max(Math.abs(dx), Math.abs(dy));
+      /* d=3 border ring and d<=1 core are dark; d=2 the
+         light ring; d=4 the separator */
+      base[ay][ax] = (d === 3 || d <= 1) ? 1 : 0;
+    }
+  }
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  for (let i = 8; i < size - 8; i++) { base[6][i] = i % 2 === 0 ? 1 : 0; base[i][6] = i % 2 === 0 ? 1 : 0; }
+  for (const cy of align) for (const cx of align) {
+    if ((cx === 6 && cy === 6) || (cx === 6 && cy === size - 7) || (cx === size - 7 && cy === 6)) continue;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const d = Math.max(Math.abs(dx), Math.abs(dy));
+      base[cy + dy][cx + dx] = d === 1 ? 0 : 1;
+    }
+  }
+  /* reserve format + version cells (value -1 = reserved) */
+  for (let i = 0; i < 9; i++) { if (base[8][i] === null) base[8][i] = -1; if (base[i][8] === null) base[i][8] = -1; }
+  for (let i = 0; i < 8; i++) { if (base[8][size - 1 - i] === null) base[8][size - 1 - i] = -1; if (base[size - 1 - i][8] === null) base[size - 1 - i][8] = -1; }
+  base[size - 8][8] = 1;
+  if (ver >= 7) for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { base[i][size - 11 + j] = -1; base[size - 11 + j][i] = -1; }
+  /* place data bits (record which cells are data) */
+  let bi = 0, upward = true;
+  for (let col = size - 1; col > 0; col -= 2) {
+    if (col === 6) col = 5;
+    for (let i = 0; i < size; i++) {
+      const row = upward ? size - 1 - i : i;
+      for (const c of [col, col - 1]) {
+        if (base[row][c] === null) { base[row][c] = bi < allBits.length ? allBits[bi] : 0; isData[row][c] = true; bi++; }
+      }
+    }
+    upward = !upward;
+  }
+  const MASKS = [
+    (r, c) => (r + c) % 2 === 0, (r) => r % 2 === 0, (r, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0, (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => (r * c) % 2 + (r * c) % 3 === 0, (r, c) => ((r * c) % 2 + (r * c) % 3) % 2 === 0,
+    (r, c) => ((r + c) % 2 + (r * c) % 3) % 2 === 0];
+  function formatBits(mask) {
+    const data5 = mask;
+    let rem = data5 << 10;
+    const g = 0b10100110111;
+    for (let i = 14; i >= 10; i--) if ((rem >>> i) & 1) rem ^= g << (i - 10);
+    return (((data5 << 10) | rem) ^ 0b101010000010010).toString(2).padStart(15, "0");
+  }
+  function versionBits() {
+    let rem = ver << 12;
+    const g = 0b1111100100101;
+    for (let i = 17; i >= 12; i--) if ((rem >>> i) & 1) rem ^= g << (i - 12);
+    return ((ver << 12) | rem).toString(2).padStart(18, "0");
+  }
+  function drawFormat(mm, mask) {
+    const s = formatBits(mask);
+    const bit = (i) => Number(s[14 - i]);
+    const pos1 = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
+    pos1.forEach(([x, y], i) => { mm[y][x] = bit(i); });
+    for (let i = 0; i < 7; i++) mm[size - 1 - i][8] = bit(i);
+    for (let i = 0; i < 8; i++) mm[8][size - 8 + i] = bit(7 + i);
+    mm[size - 8][8] = 1;
+    if (ver >= 7) {
+      const vs = versionBits();
+      for (let i = 0; i < 18; i++) {
+        const b = Number(vs[17 - i]);
+        mm[Math.floor(i / 3)][size - 11 + (i % 3)] = b;
+        mm[size - 11 + (i % 3)][Math.floor(i / 3)] = b;
+      }
+    }
+  }
+  function penalty(mm) {
+    let pen = 0;
+    for (let y = 0; y < size; y++) {
+      let run = 1, prev = mm[y][0];
+      for (let x = 1; x < size; x++) { if (mm[y][x] === prev) { run++; if (run === 5) pen += 3; else if (run > 5) pen += 1; } else { run = 1; prev = mm[y][x]; } }
+      run = 1; prev = mm[0][y];
+      for (let x = 1; x < size; x++) { if (mm[x][y] === prev) { run++; if (run === 5) pen += 3; else if (run > 5) pen += 1; } else { run = 1; prev = mm[x][y]; } }
+    }
+    for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) if (mm[y][x] === mm[y][x + 1] && mm[y][x] === mm[y + 1][x] && mm[y][x] === mm[y + 1][x + 1]) pen += 3;
+    const pat = [1, 0, 1, 1, 1, 0, 1];
+    const isPat = (arr, i) => pat.every((v, j) => arr[i + j] === v);
+    for (let y = 0; y < size; y++) for (let x = 0; x + 11 <= size; x++) {
+      const w = mm[y].slice(x, x + 11);
+      if ((isPat(w, 0) && w.slice(7).every((v) => v === 0)) || (isPat(w, 4) && w.slice(0, 4).every((v) => v === 0))) pen += 40;
+    }
+    for (let x = 0; x < size; x++) for (let y = 0; y + 11 <= size; y++) {
+      const w = []; for (let i = 0; i < 11; i++) w.push(mm[y + i][x]);
+      if ((isPat(w, 0) && w.slice(7).every((v) => v === 0)) || (isPat(w, 4) && w.slice(0, 4).every((v) => v === 0))) pen += 40;
+    }
+    let dark = 0; for (const row of mm) for (const v of row) if (v === 1) dark++;
+    pen += Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+    return pen;
+  }
+  let best = null, bestPen = Infinity;
+  for (let mask = 0; mask < 8; mask++) {
+    const mm = base.map((row) => row.slice());
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (isData[y][x] && MASKS[mask](y, x)) mm[y][x] ^= 1;
+    drawFormat(mm, mask);
+    const pen = penalty(mm);
+    if (pen < bestPen) { bestPen = pen; best = mm; }
+  }
+  return { size, modules: best };
+}
+function qrSvg339(text, cell = 4, quiet = 4) {
+  const q = qrEncode339(text);
+  if (!q) return "";
+  const n = q.size + quiet * 2;
+  let d = "";
+  for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.modules[y][x] === 1) d += `M${x + quiet} ${y + quiet}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${n * cell}" height="${n * cell}" role="img" aria-label="QR code for the invite link"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+
+/* ---- the device store ----
+   A connected device keeps its token in the app's safe
+   storage (hhStorageGet/Set — localStorage with the house
+   fallbacks) on THIS device only. It is a bearer credential
+   (the private-link family): never rendered, never sent
+   anywhere but this origin's own API. */
+const HH_DEVICE_KEY339 = "hhDevice339";
+function deviceStore339() {
+  try { const v = JSON.parse(hhStorageGet(HH_DEVICE_KEY339) || "null"); return v && v.token && v.athlete_id ? v : null; } catch { return null; }
+}
+function deviceForAthlete339(athleteId) {
+  const d = deviceStore339();
+  return d && d.athlete_id === athleteId ? d : null;
+}
+function saveDevice339(d) { try { hhStorageSet(HH_DEVICE_KEY339, JSON.stringify(d)); } catch {} }
+function dropDevice339() { try { hhStorageSet(HH_DEVICE_KEY339, ""); } catch {} }
+
+/* Who is the guardian on THIS browser? The contact last used
+   for a successful My Plays lookup on this browser (saved by
+   the lookup handler as hhGuardian339 — an email or a mobile,
+   the Round 331 convention). The server proves it against
+   the athlete's guardian-of-record set on every call; this
+   only decides whether to ASK. */
+function guardianProof339() {
+  try { return hhStorageGet("hhGuardian339") || ""; } catch { return ""; }
+}
+
+/* ---- the profile access block ---- */
+let accessState339 = { athleteId: "", profile: null, device: null, guardian: false, contact: "" };
+async function syncAthleteAccess339(p) {
+  const block = $("#athleteAccess339");
+  if (!block || !p) return;
+  const athleteId = p.athlete_id || "";
+  const st = { athleteId, profile: p, device: deviceForAthlete339(athleteId), guardian: false, contact: "" };
+  accessState339 = st;
+  const banner = $("#deviceBanner339"), addBtn = $("#addMomentBtn339"), invBtn = $("#inviteBtn339"), manBtn = $("#manageAccessBtn339"), panel = $("#accessPanel339");
+  panel.hidden = true; panel.innerHTML = "";
+  /* The connected device's own treatment needs no network:
+     this device is connected to THIS athlete. */
+  if (st.device) {
+    banner.hidden = false;
+    banner.textContent = `📱 This is your athlete page, ${p.display_name || "athlete"} — this device is connected by your parent/guardian.`;
+    addBtn.hidden = false;
+    validateDevice339(); /* a disconnected token clears itself */
+  } else { banner.hidden = true; addBtn.hidden = true; }
+  invBtn.hidden = true; manBtn.hidden = true;
+  block.hidden = !st.device;
+  addBtn.onclick = () => armDeviceUpload339();
+  /* Guardian treatment: ask the server whether this browser's
+     My Plays contact is in this athlete's set. The contact
+     rides the `email` field — the server's credential field
+     carries an email OR a mobile (Round 331 convention). */
+  const contact = guardianProof339();
+  if (!contact) return;
+  try {
+    const d = await api(`/api/guardians339?athleteId=${encodeURIComponent(athleteId)}&email=${encodeURIComponent(contact)}`);
+    if (!d.ok || accessState339.athleteId !== athleteId) return;
+    st.guardian = true;
+    st.contact = contact;
+    block.hidden = false;
+    addBtn.hidden = false;
+    addBtn.onclick = () => armGuardianUpload339(p);
+    invBtn.hidden = false;
+    invBtn.textContent = `📩 Let ${p.display_name || "your athlete"} add posts`;
+    manBtn.hidden = false;
+    invBtn.onclick = () => showInvite339();
+    manBtn.onclick = () => showManageAccess339();
+  } catch { /* not a guardian on this browser — the block
+              stays as the device/public rules left it */ }
+}
+
+/* ---- the upload form's connected modes ---- */
+let deviceUpload339 = null; /* { token } while armed */
+function paintDeviceBanner339(text) {
+  const b = $("#deviceUploadBanner339");
+  if (b) { b.textContent = text; b.hidden = !text; }
+}
+function armDeviceUpload339() {
+  const st = accessState339;
+  const dev = st.device || deviceForAthlete339(st.athleteId);
+  if (!dev) return;
+  const form = $("#uploadForm");
+  if (!form) return;
+  deviceUpload339 = { token: dev.token };
+  form.classList.add("device339");
+  if (form.elements.playerName) form.elements.playerName.value = dev.display_name || st.profile?.display_name || "";
+  paintDeviceBanner339(`📱 You're adding a moment for ${dev.display_name || "your athlete"} — it goes to their page and into the review queue, just like any post.`);
+  if (typeof openUploadOverlay === "function") openUploadOverlay();
+}
+function armGuardianUpload339(p) {
+  /* The guardian's own Add a moment is the ordinary form
+     pre-picked to this athlete (Round 337 picker rules). */
+  const form = $("#uploadForm");
+  if (!form || !p) return;
+  window.clearDeviceUpload339();
+  if (form.elements.playerName) form.elements.playerName.value = p.display_name || "";
+  if (form.elements.athleteChoice) form.elements.athleteChoice.value = "same";
+  if (form.elements.athleteKey) form.elements.athleteKey.value = p.athlete_id || "";
+  if (typeof openUploadOverlay === "function") openUploadOverlay();
+}
+window.clearDeviceUpload339 = function () {
+  deviceUpload339 = null;
+  const form = $("#uploadForm");
+  if (form) form.classList.remove("device339");
+  paintDeviceBanner339("");
+};
+
+/* ---- the invite panel (guardian only) ---- */
+function showInvite339() {
+  const panel = $("#accessPanel339");
+  const st = accessState339;
+  if (!panel || !st.guardian) return;
+  const name = st.profile?.display_name || "your athlete";
+  panel.hidden = false;
+  panel.innerHTML = `
+    <h4>Let ${esc(name)} add posts</h4>
+    <p class="acc-note339">Make a one-time link and open it on ${esc(name)}'s phone (or let them scan the code). Their device connects to this page — they get an <b>Add a moment</b> button here, with no forms or passwords. Posts from their device come to the review queue like any post. You can disconnect their device any time under Manage access.</p>
+    <button type="button" class="primary" id="makeInvite339">Make the one-time link</button>
+    <div id="inviteOut339"></div>
+    <p class="acc-msg339" id="inviteMsg339" hidden></p>`;
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $("#makeInvite339").onclick = async () => {
+    const msg = $("#inviteMsg339"), out = $("#inviteOut339");
+    msg.hidden = true;
+    try {
+      const d = await api("/api/athlete-invite339", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ athleteId: st.athleteId, email: st.contact }) });
+      if (!d.ok) throw new Error(d.message || "The link couldn't be made.");
+      const svg = typeof qrSvg339 === "function" ? qrSvg339(d.url) : "";
+      out.innerHTML = `
+        <div class="acc-invite339">
+          ${svg ? `<div class="qr339">${svg}</div>` : ""}
+          <div class="acc-invite-link339">
+            <label class="mgr-row317">One-time link — it works once, on the first device that opens it:
+              <input type="text" readonly value="${esc(d.url)}" onclick="this.select()" />
+            </label>
+            <button type="button" class="mini-btn" id="copyInvite339">Copy the link</button>
+            <p class="acc-note339">Keep it private — anyone who opens it first connects their device to ${esc(name)}'s page. Once it's used, it can't be used again.</p>
+          </div>
+        </div>`;
+      $("#copyInvite339").onclick = async () => {
+        try { await navigator.clipboard.writeText(d.url); msg.textContent = "Copied."; }
+        catch { msg.textContent = "Copy didn't work here — long-press the link to copy it."; }
+        msg.hidden = false;
+      };
+    } catch (e) { msg.textContent = e.message; msg.hidden = false; }
+  };
+}
+
+/* ---- Manage access (guardian only): the set + devices ---- */
+async function showManageAccess339() {
+  const panel = $("#accessPanel339");
+  const st = accessState339;
+  if (!panel || !st.guardian) return;
+  panel.hidden = false;
+  panel.innerHTML = `<h4>Manage access</h4><p class="acc-note339">Loading…</p>`;
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  try {
+    const d = await api(`/api/guardians339?athleteId=${encodeURIComponent(st.athleteId)}&email=${encodeURIComponent(st.contact)}`);
+    if (!d.ok) throw new Error(d.message || "Access couldn't be loaded.");
+    renderAccessPanel339(d);
+  } catch (e) { panel.innerHTML = `<h4>Manage access</h4><p class="acc-msg339">${esc(e.message)}</p>`; }
+}
+function renderAccessPanel339(d) {
+  const panel = $("#accessPanel339");
+  const st = accessState339;
+  const name = st.profile?.display_name || "this athlete";
+  const contactRow = (c) => `
+    <div class="acc-row339">
+      <div class="acc-main339"><b>${esc(c.value)}</b> ${c.you ? `<span class="tagchip">You</span>` : ""}
+        <div class="acc-sub339">${c.kind === "email" ? "Email" : "Mobile"}${c.at ? ` · on file since ${esc(String(c.at).slice(0, 10))}` : ""}</div></div>
+      <button type="button" class="mini-btn danger" data-remove-contact339="${esc(c.value)}">Remove</button>
+    </div>`;
+  const deviceRow = (v) => `
+    <div class="acc-row339">
+      <div class="acc-main339"><b>📱 ${esc(v.label || "Connected device")}</b>
+        <div class="acc-sub339">Connected ${esc(String(v.created_at || "").slice(0, 10))}${v.last_seen_at ? ` · last active ${esc(String(v.last_seen_at).slice(0, 10))}` : ""}</div></div>
+      <button type="button" class="mini-btn danger" data-disconnect-device339="${v.id}">Disconnect</button>
+    </div>`;
+  panel.innerHTML = `
+    <h4>Manage access</h4>
+    <p class="acc-note339">These are ${esc(name)}'s guardians of record. They manage the posts, get the notifications, and are the only ones who can change this list. There's always at least one guardian.</p>
+    ${d.contacts.map(contactRow).join("")}
+    <div class="acc-add339">
+      <input type="text" id="addContact339" placeholder="Add a guardian — email or mobile number" autocomplete="off" />
+      <button type="button" class="mini-btn" id="addContactBtn339">Add guardian</button>
+    </div>
+    ${d.devices && d.devices.length ? `<h4 style="margin-top:14px">Connected devices</h4>${d.devices.map(deviceRow).join("")}` : `<p class="acc-note339" style="margin-top:12px">No connected devices. Use “Let ${esc(name)} add posts” to connect one.</p>`}
+    <p class="acc-msg339" id="accessMsg339" hidden></p>`;
+  const note = (t) => { const m = $("#accessMsg339"); if (m) { m.textContent = t; m.hidden = false; } };
+  $("#addContactBtn339").onclick = async () => {
+    const v = $("#addContact339").value.trim();
+    if (!v) { note("Type an email or mobile number first."); return; }
+    try {
+      const r = await api("/api/guardians339/add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ athleteId: st.athleteId, email: st.contact, contact: v }) });
+      if (!r.ok) throw new Error(r.message || "That contact couldn't be added.");
+      note(r.already ? "That contact is already a guardian." : "Added — they can manage the posts and will get the notifications from now on.");
+      renderAccessPanel339(r);
+    } catch (e) { note(e.message); }
+  };
+  panel.querySelectorAll("[data-remove-contact339]").forEach((b) => b.onclick = async () => {
+    try {
+      const r = await api("/api/guardians339/remove", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ athleteId: st.athleteId, email: st.contact, contact: b.dataset.removeContact339 }) });
+      if (!r.ok) throw new Error(r.message || "That contact couldn't be removed.");
+      renderAccessPanel339(r);
+    } catch (e) { note(e.message); }
+  });
+  panel.querySelectorAll("[data-disconnect-device339]").forEach((b) => b.onclick = async () => {
+    try {
+      const r = await api("/api/guardians339/disconnect-device", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ athleteId: st.athleteId, email: st.contact, deviceId: Number(b.dataset.disconnectDevice339) }) });
+      if (!r.ok) throw new Error(r.message || "That device couldn't be disconnected.");
+      note("Disconnected — that device can't add posts anymore.");
+      renderAccessPanel339(r);
+    } catch (e) { note(e.message); }
+  });
+}
+
+/* ---- the My Plays guardian lists (item 6) ----
+   One list per managed athlete, rendered into the manager
+   card's Round 339 section; the same add/remove endpoints
+   as Manage access drive it. */
+window.loadGuardians339 = async function (email) {
+  const sections = document.querySelectorAll("[data-guardians339]");
+  if (!sections.length) return;
+  for (const sec of sections) {
+    const athleteId = sec.getAttribute("data-guardians339");
+    try {
+      const d = await api(`/api/guardians339?athleteId=${encodeURIComponent(athleteId)}&email=${encodeURIComponent(email)}`);
+      if (!d.ok) { sec.innerHTML = `<h5>Guardians on file</h5><p class="mgr-note327">${esc(d.message || "Couldn't load the guardian list.")}</p>`; continue; }
+      renderGuardiansSection339(sec, d, email);
+    } catch { sec.innerHTML = `<h5>Guardians on file</h5><p class="mgr-note327">Couldn't load the guardian list.</p>`; }
+  }
+};
+function renderGuardiansSection339(sec, d, email) {
+  const athleteId = d.athlete_id;
+  sec.innerHTML = `
+    <h5>Guardians on file</h5>
+    <p class="mgr-note327">Guardians manage this athlete's posts and get the notifications. There's always at least one.</p>
+    ${d.contacts.map((c) => `
+      <div class="acc-row339">
+        <div class="acc-main339"><b>${esc(c.value)}</b> ${c.you ? `<span class="tagchip">You</span>` : ""}
+          <div class="acc-sub339">${c.kind === "email" ? "Email" : "Mobile"}</div></div>
+        <button type="button" class="mini-btn danger" data-g339-remove="${esc(c.value)}">Remove</button>
+      </div>`).join("")}
+    <div class="acc-add339">
+      <input type="text" data-g339-input placeholder="Add a guardian — email or mobile number" autocomplete="off" />
+      <button type="button" class="mini-btn" data-g339-add>Add guardian</button>
+    </div>
+    <p class="acc-msg339" data-g339-msg hidden></p>`;
+  const note = (t) => { const m = sec.querySelector("[data-g339-msg]"); if (m) { m.textContent = t; m.hidden = false; } };
+  sec.querySelector("[data-g339-add]").onclick = async () => {
+    const v = sec.querySelector("[data-g339-input]").value.trim();
+    if (!v) { note("Type an email or mobile number first."); return; }
+    try {
+      const r = await api("/api/guardians339/add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ athleteId, email, contact: v }) });
+      if (!r.ok) throw new Error(r.message || "That contact couldn't be added.");
+      renderGuardiansSection339(sec, r, email);
+    } catch (e) { note(e.message); }
+  };
+  sec.querySelectorAll("[data-g339-remove]").forEach((b) => b.onclick = async () => {
+    try {
+      const r = await api("/api/guardians339/remove", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ athleteId, email, contact: b.dataset.g339Remove }) });
+      if (!r.ok) throw new Error(r.message || "That contact couldn't be removed.");
+      renderGuardiansSection339(sec, r, email);
+    } catch (e) { note(e.message); }
+  });
+}
+
+/* ---- the connect landing (the invite's other end) ----
+   #connect-<token>: redeem once, keep the device token,
+   land on the athlete's page. A used or unknown link gets
+   one plain message — never a hint which it was. */
+async function routeConnect339() {
+  const m = String(location.hash || "").match(/^#connect-([a-f0-9]{48})$/);
+  if (!m) return false;
+  try {
+    const d = await api("/api/connect339/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: m[1] }) });
+    if (!d.ok || !d.deviceToken || !d.athlete) throw new Error("bad");
+    saveDevice339({ token: d.deviceToken, athlete_id: d.athlete.athlete_id, display_name: d.athlete.display_name || "" });
+    history.replaceState(null, "", `#athlete-${d.athlete.athlete_id}`);
+    alert(`You're connected! This device can now add moments to ${d.athlete.display_name || "the athlete"}'s page — look for the Add a moment button there.`);
+    if (typeof openAthlete === "function") openAthlete(d.athlete.athlete_id);
+  } catch {
+    history.replaceState(null, "", "#home");
+    alert("That invite link doesn't work anymore — it may have been used already, or a newer link replaced it. Ask your parent/guardian for a fresh one.");
+    if (typeof showHome === "function") showHome();
+  }
+  return true;
+}
+
+/* A stored device whose token the server no longer honors
+   (disconnected by a guardian) clears itself the next time
+   its profile opens: syncAthleteAccess339 asks /me once per
+   profile open when a device is present, and a 401 drops
+   the local copy so the banner and button go away. */
+async function validateDevice339() {
+  const d = deviceStore339();
+  if (!d) return;
+  try {
+    const r = await api("/api/device339/me", { headers: { "x-device-token339": d.token } });
+    if (!r.ok) dropDevice339();
+    else if (r.athlete && r.athlete.display_name && r.athlete.display_name !== d.display_name) saveDevice339({ ...d, display_name: r.athlete.display_name });
+  } catch { /* offline — keep the local state */ }
 }
