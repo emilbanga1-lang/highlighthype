@@ -1473,7 +1473,22 @@ function resolveAthlete({ playerName, team, division = "", jersey = "", notifyEm
   const group = nameNorm + "|" + teamNorm;
   const emailHash = notifyEmail ? sha(normIdentity(notifyEmail)) : "";
   if (athleteChoice === "same" && athleteKey) {
-    const a = db.prepare("SELECT * FROM athletes WHERE athlete_key=? AND name_norm=?").get(String(athleteKey), nameNorm);
+    /* Round 337 (item 10): the same-branch resolves by KEY
+       alone. The key reaches this branch only from an
+       explicit pick — the R337 upload picker's tap (name
+       lookup or guardian-contact choices) or the legacy
+       submit-time prompt's radio, both of which present the
+       athlete by their public name + sport/team first — and
+       the key itself is the PUBLIC profile id: it rides
+       every athlete link and every #athlete- URL on the
+       site, so the name_norm match added no real protection,
+       only a failure mode (a contact-picked athlete whose
+       name was typed slightly differently fell through and
+       minted a duplicate athlete). A wrong pick still
+       grants NO management rights: My Plays management
+       requires the guardian contact + the HH tag, and the
+       approval queue is unchanged. */
+    const a = db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(String(athleteKey));
     if (a) return { athlete_id: a.athlete_key, athlete_tag: a.tag, athlete_group: group };
   }
   if (emailHash) {
@@ -8640,6 +8655,11 @@ const server = http.createServer(async (req, res) => {
       const matches = rows.map((a) => ({
         athleteKey: a.athlete_key, tag: a.tag, displayName: a.display_name,
         team: db.prepare("SELECT team FROM highlights WHERE athlete_id=? AND team<>'' LIMIT 1").get(a.athlete_key)?.team || "",
+        /* Round 337 (item 10): the upload picker's name lookup
+           shows sport + team so a family can tell two
+           same-name athletes apart — the athlete's most
+           recent post's sport. Additive; public facts only. */
+        sport: db.prepare("SELECT sport FROM highlights WHERE athlete_id=? AND sport<>'' ORDER BY id DESC LIMIT 1").get(a.athlete_key)?.sport || "",
         playCount: db.prepare("SELECT COUNT(*) c FROM highlights WHERE athlete_id=?").get(a.athlete_key).c,
       }));
       return sendJson(res, 200, { matches });
@@ -8705,7 +8725,11 @@ const server = http.createServer(async (req, res) => {
         const playCount = db.prepare("SELECT COUNT(*) c FROM highlights WHERE athlete_id=? AND status='approved'").get(a.athlete_key).c;
         if (!playCount) continue;
         const team = db.prepare("SELECT team FROM highlights WHERE athlete_id=? AND status='approved' AND team<>'' LIMIT 1").get(a.athlete_key)?.team || "";
-        athletes.push({ athlete_id: a.athlete_key, tag: a.tag, name: a.display_name, team, playCount });
+        /* Round 337 (item 10): the picker's contact choices
+           carry the sport too — additive, same derivation as
+           the name lookup's. */
+        const sport = db.prepare("SELECT sport FROM highlights WHERE athlete_id=? AND status='approved' AND sport<>'' ORDER BY id DESC LIMIT 1").get(a.athlete_key)?.sport || "";
+        athletes.push({ athlete_id: a.athlete_key, tag: a.tag, name: a.display_name, team, sport, playCount });
       }
       // Round 121: the guardian's own plays (email lookups only).
       // Round 331: mobile lookups resolve to the SAME family view
