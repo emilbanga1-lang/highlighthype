@@ -6794,3 +6794,13 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
 .hd333-fill{display:block;height:100%;width:38%;background:var(--gold);border-radius:99px;transition:width .15s ease}
 /* --- Hype Frame homepage subline (item 13) --- */
 .hs324-sub333{font-size:14.5px;font-weight:700;color:#fff;margin:0 0 4px}
+/* --- Round 335: HotM refinements — the standings tie note
+   and the tied-rank chip. The card badges (.hlb333-badge /
+   .hd333-badge) need no new rules: the T- form is text in
+   the same chip, top-left on the still, and the play
+   affordance sits bottom-right — measured clear at 390px
+   in test-r335. The standings rank chip is a large Anton
+   numeral, so its tied form steps down to hold the rank
+   column. --- */
+.tie-note335{margin-top:10px}
+.fame-rank-tie335{font-size:.6em;letter-spacing:.01em;white-space:nowrap}

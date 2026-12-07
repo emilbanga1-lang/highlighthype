@@ -1361,7 +1361,20 @@ function renderMonth() {
      filter keeps its current behavior. Watch keeps its own
      division filtering in renderAll2, untouched. */
   const filtered = entries.filter((h) => monthSport === "all" || h.sport === monthSport);
-  const mrEl232 = $("#monthRows"); if (mrEl232) mrEl232.innerHTML = filtered.map((h, i) => fameRowHtml134(h, i, { feed189: true })).join("");
+  /* Round 335: the standings rows carry the tie-aware
+     ranks (contestRanks335 over the list being rendered —
+     the unfiltered standings are the payload's own list,
+     so the rows and the homepage card's badges agree
+     exactly), and the view's tie note stands whenever the
+     month has entries: ties share the rank, and the
+     winner is crowned from the top plays at month end —
+     no invented tiebreaker. (#monthRows is retired from
+     the shipped markup, so the row write stays a guarded
+     no-op there, as Round 232 left it; the note's host is
+     live in the view.) */
+  const ranks335 = typeof contestRanks335 === "function" ? contestRanks335(filtered) : [];
+  const mrEl232 = $("#monthRows"); if (mrEl232) mrEl232.innerHTML = filtered.map((h, i) => fameRowHtml134(h, i, { feed189: true, rank335: ranks335[i] })).join("");
+  const tieEl335 = $("#monthTieNote335"); if (tieEl335) tieEl335.hidden = entries.length === 0;
   hydrateDurPills();
   /* Round 163: after every rebuild, if the Month view is the
      one on screen, the (possibly new) #1's showcase starts —
@@ -1785,8 +1798,18 @@ function fameRowHtml134(h, i, opts = {}) {
      row, shown only at ≤640px (CSS). Month rows never
      carry the class or either copy. */
   const hof298 = opts && opts.fame297 ? " fame-row-hof298" : "";
-  return `<div class="fame-row${i === 0 ? " top" : ""}${hof298}" data-tile-id="${h.id}" role="button" tabindex="0" title="See this play's card" onclick="${tap134}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${tap134}}">
-      <span class="fame-rank">${i + 1}</span>
+  /* Round 335: opts.rank335 — a tie-aware rank computed by
+     the caller (renderMonth, over the standings it
+     renders). When present, the rank chip carries it
+     (T-n on a shared rank) and the "top" styling follows
+     rank 1 rather than the row position. When absent the
+     row renders exactly as it always has (the Hall of
+     Fame's positional ranks are untouched). */
+  const rk335 = opts && opts.rank335 ? opts.rank335 : null;
+  const rankChip335 = rk335 ? (rk335.tied ? `T-${rk335.rank}` : `${rk335.rank}`) : `${i + 1}`;
+  const top335 = rk335 ? (rk335.rank === 1 ? " top" : "") : (i === 0 ? " top" : "");
+  return `<div class="fame-row${top335}${hof298}" data-tile-id="${h.id}" role="button" tabindex="0" title="See this play's card" onclick="${tap134}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${tap134}}">
+      <span class="fame-rank${rk335 && rk335.tied ? " fame-rank-tie335" : ""}">${rankChip335}</span>
       <span class="fame-thumb fame-thumb134">${thumb}</span>
       <div class="fame-info"><h4>${name ? (h.athlete_id ? `<button type="button" class="athlete-link fame-name317" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')" onkeydown="event.stopPropagation()">${esc(name)}</button> · ` : `${esc(name)} · `) : ""}${esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}${crown297 ? `<span class="fame-crownwrap298"> · ${crown297}</span>` : ""}</p>${pill220}</div>
       ${crown297 ? `<div class="fame-crownline298" aria-hidden="true">${crown297}</div>` : ""}
@@ -2371,7 +2394,7 @@ function watchHtml107(h, entry, markPeriod) {
       h.category && h.category !== "plays" ? `<p class="cat-line317 watch-cat317"><span class="cat-chip317">${esc(h.category_label || "")}</span><span class="cat-note-inline317">On the athlete's profile — celebrated, not voted on.</span></p>` : `<div class="watch-vote">
       ${h.isSample ? "" : `<button type="button" class="votebtn watch-votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : `${CROWN227} Vote for Hype of the Month`}</button>`}
       <p class="watch-count"><b>${votes}</b> ${voteLabel} vote${votes === 1 ? "" : "s"}</p>
-      <p class="vote-purpose320">Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.</p>
+      <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes earns a homepage feature and HighlightHype swag.</p>
     </div>`}
     <div class="card-actions watch-actions">
       ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
@@ -16963,6 +16986,44 @@ function homeMonthName326() {
   const pp = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
   return pp[0] && pp[1] && typeof MONTHS !== "undefined" ? MONTHS[pp[1] - 1] : "";
 }
+/* ---------------- Round 335 (2026-12-06, Emil): tie-aware
+   ranks. The contest ranks by votes with STANDARD
+   COMPETITION ranking ("1224"): an entry's rank is 1 +
+   the number of entries with strictly more votes, so
+   entries tied on votes SHARE the better rank and the
+   next distinct total skips (two tied at 1 → the next
+   entry is 3). A shared rank displays with a T- prefix
+   (T-1) — December's real 2–2 showed #1/#2 under the
+   Round 333 positional badges, which read as a ranking
+   the votes never made. There is NO tiebreaker: the
+   month's winner is crowned from the top plays when the
+   month ends (the manual crowning), and the standings
+   view says so (see renderMonth's tie note). One helper
+   feeds every rank the contest presents — the homepage
+   card's badges (both hosts) and the Month standings
+   rows (renderMonth passes the result into
+   fameRowHtml134 as opts.rank335) — so the surfaces can
+   never disagree. Card order is untouched: the payload
+   arrives vote-sorted and ranks are computed over the
+   list as rendered, preserving the standing order within
+   a tie. ---------------- */
+function contestRanks335(entries) {
+  const list = Array.isArray(entries) ? entries : [];
+  return list.map((h, i) => {
+    const v = Number(h && h.voteCount) || 0;
+    let rank = 1, tied = false;
+    list.forEach((o, j) => {
+      const ov = Number(o && o.voteCount) || 0;
+      if (ov > v) rank++;
+      else if (j !== i && ov === v) tied = true;
+    });
+    return { rank, tied };
+  });
+}
+function hotmBadge335(rk) {
+  if (!rk) return "";
+  return rk.tied ? `T-${rk.rank}` : `#${rk.rank}`;
+}
 /* ---------------- Round 333 (2026-12-06, Emil): the
    HotM entry card — ONE component for every mode, built
    to the outside reviewer's mock Emil adopted: a wide
@@ -16983,12 +17044,15 @@ function homeHotmVote333(h) {
   if (h.isSample) return `<span class="hlb333-vote is-static">Vote</span>${count}`;
   return `<button type="button" class="hlb333-vote${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"}</button>${count}`;
 }
-function homeHotmCard333(h, rank) {
+function homeHotmCard333(h, rk335) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
   const media = poster
     ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async"><span class="hlb333-play" aria-hidden="true"><svg width="13" height="15" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
     : `<span class="fame-thumb-fallback134">${esc(cap(h.sport))}</span>`;
-  const badge = rank ? `<span class="hlb333-badge" aria-hidden="true">#${rank}</span>` : "";
+  /* Round 335: the badge carries the tie-aware rank
+     (hotmBadge335) — T-1 on a shared lead, #1 on a sole
+     one; the featured mode still passes no rank. */
+  const badge = rk335 ? `<span class="hlb333-badge" aria-hidden="true">${hotmBadge335(rk335)}</span>` : "";
   const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
   return `<article class="hlb333-card">
     <button type="button" class="hlb333-media" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${media}${badge}</button>
@@ -17006,10 +17070,16 @@ function homeHotmCard333(h, rank) {
    rides homeLbVote324, the established standings door. */
 function homeHotmHtml333(entries) {
   if (entries.length === 1) {
-    return `<div class="hlb333-feat">${homeHotmCard333(entries[0], 0)}<p class="hlb333-feat-meta">${esc(homeMonthName326())}’s first entry</p></div>`;
+    return `<div class="hlb333-feat">${homeHotmCard333(entries[0], null)}<p class="hlb333-feat-meta">${esc(homeMonthName326())}’s first entry</p></div>`;
   }
-  const cards = entries.map((h, i) => homeHotmCard333(h, i + 1)).join("");
-  const allLabel = `View All ${entries.length} ${esc(homeMonthName326())} Entries →`;
+  /* Round 335: ranks come from the votes (contestRanks335),
+     not the array position; the footer link is the
+     standings label — "View {Month} standings →" (the
+     counted "View All {N} … Entries" read redundant with
+     every entry already on the card). */
+  const ranks335 = contestRanks335(entries);
+  const cards = entries.map((h, i) => homeHotmCard333(h, ranks335[i])).join("");
+  const allLabel = `View ${esc(homeMonthName326())} standings →`;
   if (entries.length === 2) {
     return `<div class="hlb333-pair">${cards}</div><div class="hlb333-allrow"><button type="button" class="hlb333-viewall" onclick="homeLbVote324()">${allLabel}</button></div>`;
   }
@@ -17051,12 +17121,13 @@ function hd333VoteHtml(h) {
   if (h.isSample) return `<span class="hd333-vote is-static">Vote</span>${count}`;
   return `<button type="button" class="hd333-vote${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"}</button>${count}`;
 }
-function hd333CardHtml(h, rank) {
+function hd333CardHtml(h, rk335) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
   const media = poster
     ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async"><span class="hd333-play" aria-hidden="true"><svg width="13" height="15" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
     : `<span class="home-poster-fallback232">${esc(cap(h.sport || "Hype"))}</span>`;
-  const badge = rank ? `<span class="hd333-badge" aria-hidden="true">#${rank}</span>` : "";
+  /* Round 335: the tie-aware rank badge, as the phone card's. */
+  const badge = rk335 ? `<span class="hd333-badge" aria-hidden="true">${hotmBadge335(rk335)}</span>` : "";
   const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
   return `<article class="hd333-card">
     <button type="button" class="hd333-media" onclick="hd302OpenPlay(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${media}${badge}</button>
@@ -17067,10 +17138,13 @@ function hd333CardHtml(h, rank) {
 }
 function hd333HotmHtml(entries) {
   if (entries.length === 1) {
-    return `<div class="hd333-feat">${hd333CardHtml(entries[0], 0)}<p class="hd333-feat-meta">${esc(homeMonthName326())}’s first entry</p></div>`;
+    return `<div class="hd333-feat">${hd333CardHtml(entries[0], null)}<p class="hd333-feat-meta">${esc(homeMonthName326())}’s first entry</p></div>`;
   }
-  const cards = entries.map((h, i) => hd333CardHtml(h, i + 1)).join("");
-  const allLabel = `View All ${entries.length} ${esc(homeMonthName326())} Entries →`;
+  /* Round 335: tie-aware ranks + the standings label, as
+     the phone card's builder. */
+  const ranks335 = contestRanks335(entries);
+  const cards = entries.map((h, i) => hd333CardHtml(h, ranks335[i])).join("");
+  const allLabel = `View ${esc(homeMonthName326())} standings →`;
   if (entries.length === 2) {
     return `<div class="hd333-pair">${cards}</div><div class="hd333-allrow"><button type="button" class="hd333-viewall" onclick="homeLbVote324()">${allLabel}</button></div>`;
   }
@@ -17732,7 +17806,7 @@ function hd302LbHtml() {
      the Round 333 modes (see the →333 note at the mode
      branch below). */
   const head326 = `<div class="hd302-lb-head">${CROWN227}<h3 class="hd302-lb-title">Hype of the Month</h3></div>
-    <p class="vote-purpose320">Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.</p>`;
+    <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes earns a homepage feature and HighlightHype swag.</p>`;
   /* →333 (2026-12-06, Emil): the desk card takes the
      Round 333 presentation (hd333HotmHtml) — featured /
      pair / swipe modes of the same entry-card component;
