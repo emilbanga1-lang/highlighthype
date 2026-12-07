@@ -2956,6 +2956,14 @@ function showPanel(name) {
      body.hf-studio-open205, the body.store-open / body.upload-open
      pattern; the pill itself and its menu entry are untouched. */
   if (document.body && document.body.classList && typeof document.body.classList.toggle === "function") document.body.classList.toggle("hf-studio-open205", name === "hypeframe");
+  /* Round 337 (A1): the athlete profile stands alone — while
+     it is the active panel, body.athlete-open337 hides every
+     .view-home homepage section (the CSS mirrors the R205
+     studio rule, #deck carved out). Before this round nothing
+     hid the pre-deck sections or the post-deck battle card +
+     brand pillars, so a profile trailed off into the
+     homepage. */
+  if (document.body && document.body.classList && typeof document.body.classList.toggle === "function") document.body.classList.toggle("athlete-open337", name === "athlete");
   /* Round 236 (2026-11-27, Emil): the floating Post a Play pill
      stands down while the homepage view (the plays panel) is
      active — the header carries the same button there, and the
@@ -9584,6 +9592,11 @@ window.closeIntro265 = closeIntro265;
       preview.hidden = true;
       pVideo.removeAttribute("src"); pVideo.load(); pImg.removeAttribute("src");
     }
+    /* Round 337: step 1's picked-file receipt + Continue
+       visibility + the life-photo short form all resync off
+       the same landing point (window.resetDropzone rides
+       through here too). */
+    if (typeof window.syncCreateFile337 === "function") window.syncCreateFile337();
   }
   window.resetDropzone = () => { input.value = ""; showFile(); };
   dz.addEventListener("click", (e) => { if (window.__hhUploadLock145) return; if (e.target !== input) input.click(); });
@@ -9663,18 +9676,24 @@ function setKindPick327(cat) {
   if (next === "plays" && pf327 && (pf327.type || "").startsWith("image/")) next = "life";
   form.elements.category.value = next;
   $$("[data-kind-pick327]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kindPick327 === next)));
-  const box = form.elements.contestOptin, note = $("#catNote317");
+  const box = form.elements.contestOptin;
   if (box) {
     if (next !== "plays") { box.checked = false; box.disabled = true; }
     else { box.disabled = false; }
   }
-  if (note) note.hidden = next === "plays";
-  /* Round 329 (item 14): the Create a Post first step's Upload
-     Photo button follows the kind — photos are Athlete Life
-     posts, so under Highlight the button stands disabled with
-     its note showing; under Athlete Life both buttons work. */
-  const upb329 = $("#uploadPhotoBtn329"); if (upb329) upb329.disabled = next === "plays";
-  const upn329 = $("#photoNote329"); if (upn329) upn329.hidden = next !== "plays";
+  /* Round 337 (B5): the destination line under the pick
+     buttons — one sentence per kind, saying where the post
+     lands. It replaces the R317 cat note (retired with the
+     step-1 rebuild). */
+  const dest337 = $("#kindDest337");
+  if (dest337) dest337.textContent = next === "life"
+    ? "Share it on your athlete profile and in Athlete Life."
+    : "Fans can vote for your play in Hype of the Month.";
+  /* Round 337 (B5): under Highlight the photo button is
+     HIDDEN, not disabled — a Highlight is video-only, and
+     the R329 disabled button + its note are retired. Under
+     Athlete Life both buttons work. */
+  const upb329 = $("#uploadPhotoBtn329"); if (upb329) upb329.hidden = next === "plays";
   const pb = $("#lifePromptBlock327");
   if (pb) { pb.hidden = next !== "life"; if (next === "life" && typeof fillLifePromptBlock327 === "function") fillLifePromptBlock327(); }
   const cut = $("#cutBlock319");
@@ -9682,6 +9701,9 @@ function setKindPick327(cat) {
     if (next !== "plays") cut.hidden = true;
     else { const fi = $("#fileInput"); const f = fi && fi.files && fi.files[0]; cut.hidden = !(f && String(f.type || "").startsWith("video/")); }
   }
+  /* Round 337: a kind change can flip the life-photo short
+     form (a photo is already picked) — resync it. */
+  if (typeof window.syncCreateFile337 === "function") window.syncCreateFile337();
 }
 window.syncCategory317 = () => setKindPick327("plays");
 $$("[data-kind-pick327]").forEach((b) => b.addEventListener("click", () => setKindPick327(b.dataset.kindPick327)));
@@ -9703,7 +9725,16 @@ window.showCreateStep329 = (n) => {
 };
 {
   const cont329 = $("#createContinue329");
-  if (cont329) cont329.addEventListener("click", () => window.showCreateStep329(2));
+  /* Round 337 (B7): Continue starts hidden and appears only
+     once a file is chosen (syncCreateFile337 owns its
+     visibility); the click stays gated on a file standing
+     picked, so a stray activation can't advance an empty
+     step 1. */
+  if (cont329) cont329.addEventListener("click", () => {
+    const fi = $("#fileInput");
+    if (!fi || !fi.files || !fi.files[0]) return;
+    window.showCreateStep329(2);
+  });
   const fi329 = $("#fileInput");
   const pick329 = (accept) => { if (window.__hhUploadLock145 || !fi329) return; fi329.accept = accept; fi329.click(); };
   const pv329 = $("#uploadVideoBtn329"); if (pv329) pv329.addEventListener("click", () => pick329("video/*"));
@@ -9724,7 +9755,7 @@ $$("[data-tag-pick327]").forEach((b) => b.addEventListener("click", () => setTag
 $$("[data-div-pick]").forEach((b) => b.addEventListener("click", () => setDivPick(b.dataset.divPick)));
 // After a successful submit the form resets; re-sync the toggle and
 // the sport dropdown with the reset field values (Boys, no sport).
-window.syncQuickPicks = () => { setDivPick("boys"); setSportPick(""); if (window.syncMomentPick162) window.syncMomentPick162(); if (window.syncCategory317) window.syncCategory317(); if (window.syncTag327) window.syncTag327(); };
+window.syncQuickPicks = () => { setDivPick("boys"); setSportPick(""); if (window.syncMomentPick162) window.syncMomentPick162(); if (window.syncCategory317) window.syncCategory317(); if (window.syncTag327) window.syncTag327(); if (window.resetPicker337) window.resetPicker337(); };
 
 /* Round 331 (2026-12-06): the upload form's text opt-in row
    appears only once a guardian mobile is being entered — the
@@ -9803,7 +9834,12 @@ $("#uploadForm").addEventListener("submit", async (e) => {
      single-name path is the one Charlotte posted under. */
   const lastInitial125 = (String(form.elements.lastInitial ? form.elements.lastInitial.value : "") || "").replace(/[^A-Za-z]/g, "").slice(0, 1).toUpperCase();
   const fullName125 = lastInitial125 ? `${name} ${lastInitial125}` : name;
-  if (!String(form.elements.sport.value || "").trim()) { msg.textContent = "Tap the sport — one tap is all it takes."; $("#sportSelect")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  /* Round 337 (B9): in the Athlete Life PHOTO short form there
+     is no sport field — the server defaults a missing sport,
+     so the sport tap is not required there. Every other mode
+     keeps the standing requirement. */
+  const lifePhoto337 = form.classList.contains("lifephoto337");
+  if (!lifePhoto337 && !String(form.elements.sport.value || "").trim()) { msg.textContent = "Tap the sport — one tap is all it takes."; $("#sportSelect")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   // Guardian attestation (Round 21, 2026-11-06): the one required
   // checkbox — the poster confirms they are the athlete's
   // parent/guardian or have the guardian's permission. The server
@@ -9817,7 +9853,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
   // unsure, already overridden, or reading a different file — so
   // without the assist this submit behaves exactly as it always has.
   if (typeof window.__uaGateCheck === "function" && !window.__uaGateCheck(form)) return;
-  if (!String(form.elements.title.value || "").trim()) form.elements.title.value = `${name}'s highlight`;
+  if (!String(form.elements.title.value || "").trim()) form.elements.title.value = lifePhoto337 ? `${name}'s moment` : `${name}'s highlight`;
   const fd = new FormData(form);
   // Duplicate-name check: if this name already belongs to an athlete and
   // the uploader hasn't answered the prompt for this exact name yet, ask
@@ -9889,6 +9925,202 @@ $("#uploadForm").addEventListener("submit", async (e) => {
     showUploadSuccess121(j.athlete_tag || "", postedEmail121, j.deduped ? (j.status || "pending") : null, !j.deduped && !!j.fastLaned, j.linkLive ? (j.shareUrl || `${location.origin}/#play-${j.id}`) : "");
   } catch (err) { setUploadLock145(form, false); msg.textContent = "Error: " + err.message; }
 });
+
+/* ================= Round 337 (2026-12-06): step 1's
+   picked-file receipt, the Athlete Life PHOTO short form,
+   and the athlete PICKER =================
+   B7/B8 — syncCreateFile337 is step 1's receipt: it runs off
+   the dropzone's showFile landing point (and this block's own
+   change listener), and owns three things — the picked-file
+   block (a thumbnail for a photo, a frame chip for a video,
+   the filename, a Remove), the Continue button's visibility
+   (hidden until a usable file stands picked), and the
+   short-form resync below.
+   B9 — syncLifePhoto337: while the kind is Athlete Life AND
+   the picked file is a photo, the form wears .lifephoto337
+   and the CSS stands the standard fields down (.lp-drop337:
+   division, sport, browse tag, story block, the details
+   details, the fence tip, the contest line). What remains is
+   the athlete's name, this picker, ONE caption line (the
+   title field, relabeled), the guardian contact (email OR
+   mobile — the R331 opt-in row rides as before) and the
+   consent check. A life VIDEO keeps the full form.
+   Item 10 — the picker: the HH tag is never typed at upload.
+   A guardian email/mobile that already has athletes attached
+   offers them as tappable choices (the /api/athletes/lookup
+   read — the same one My Plays uses; it only ever returns
+   athletes with an approved post); typing the athlete's name
+   surfaces matching athletes from /api/athletes/check (public
+   name form + sport/team) to tap; "This is a new athlete"
+   mints a fresh tag. A pick writes the hidden athleteChoice /
+   athleteKey fields the R121 flow already posts, and marks
+   the name as checked so the submit-time prompt stays out of
+   the way; if the name is edited afterwards into a different
+   match, that prompt remains as the safety net. */
+let pickedUrl337 = "";
+const fmtSize337 = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " B";
+const pickedFile337 = () => { const fi = $("#fileInput"); return fi && fi.files && fi.files[0] ? fi.files[0] : null; };
+const isHeic337 = (f) => !!f && (/image\/hei[cf]/i.test(f.type || "") || /\.hei[cf]$/i.test(f.name || ""));
+window.syncCreateFile337 = () => {
+  const block = $("#pickedFile337"), cont = $("#createContinue329");
+  const f = pickedFile337();
+  const usable = !!f && !isHeic337(f);
+  if (block) {
+    if (pickedUrl337) { URL.revokeObjectURL(pickedUrl337); pickedUrl337 = ""; }
+    if (usable) {
+      const isVideo = (f.type || "").startsWith("video/");
+      const img = $("#pickedThumb337"), chip = $("#pickedFrame337"), nm = $("#pickedName337");
+      if (img) { img.hidden = isVideo; if (!isVideo) { pickedUrl337 = URL.createObjectURL(f); img.src = pickedUrl337; } else img.removeAttribute("src"); }
+      if (chip) chip.hidden = !isVideo;
+      if (nm) nm.textContent = `✓ ${isVideo ? "Your clip is in" : "Your photo is in"} — ${f.name} · ${fmtSize337(f.size)}`;
+      block.hidden = false;
+    } else block.hidden = true;
+  }
+  if (cont) cont.hidden = !usable;
+  if (typeof window.syncLifePhoto337 === "function") window.syncLifePhoto337();
+};
+{
+  const rm337 = $("#pickedRemove337");
+  if (rm337) rm337.addEventListener("click", () => { if (window.resetDropzone) window.resetDropzone(); });
+  const fi337 = $("#fileInput");
+  if (fi337) fi337.addEventListener("change", () => window.syncCreateFile337());
+}
+let titleLabelOrig337 = null;
+window.syncLifePhoto337 = () => {
+  const form = $("#uploadForm"); if (!form || !form.elements.category) return;
+  const f = pickedFile337();
+  const on = form.elements.category.value === "life" && !!f && (f.type || "").startsWith("image/") && !isHeic337(f);
+  form.classList.toggle("lifephoto337", on);
+  const tIn = form.elements.title;
+  const tLabel = tIn && typeof tIn.closest === "function" ? tIn.closest("label") : null;
+  if (tLabel && tLabel.childNodes && tLabel.childNodes[0]) {
+    if (titleLabelOrig337 === null) titleLabelOrig337 = tLabel.childNodes[0].textContent;
+    tLabel.childNodes[0].textContent = on ? "Caption (optional) " : titleLabelOrig337;
+    tIn.placeholder = on ? "Say something about this moment" : "e.g. Walk-off home run — blank is fine, we title it from the athlete's name";
+  }
+};
+/* --- the picker --- */
+let pickerPick337 = null; /* { key, label } once an athlete is picked */
+let pickerNameTimer337 = 0, pickerContactTimer337 = 0, pickerContactQuery337 = "";
+const composedName337 = (form) => {
+  const first = String(form.elements.playerName ? form.elements.playerName.value : "").trim();
+  const li = (String(form.elements.lastInitial ? form.elements.lastInitial.value : "") || "").replace(/[^A-Za-z]/g, "").slice(0, 1).toUpperCase();
+  return li ? `${first} ${li}` : first;
+};
+function renderPickerPicked337() {
+  const form = $("#uploadForm"); if (!form) return;
+  const box = $("#pickerPicked337"), hint = $("#pickerHint337");
+  if (!box) return;
+  if (pickerPick337) {
+    box.innerHTML = `<span>Posting for: <b>${esc(pickerPick337.label)}</b></span><button type="button" class="mini-btn" id="pickerChange337">Change</button>`;
+    box.hidden = false;
+    if (hint) hint.hidden = true;
+    const ch = $("#pickerChange337");
+    if (ch) ch.addEventListener("click", () => clearPick337(true));
+  } else {
+    box.innerHTML = ""; box.hidden = true;
+    if (hint) hint.hidden = false;
+  }
+}
+function clearPick337(requery) {
+  const form = $("#uploadForm"); if (!form) return;
+  pickerPick337 = null;
+  if (form.elements.athleteChoice) form.elements.athleteChoice.value = "";
+  if (form.elements.athleteKey) form.elements.athleteKey.value = "";
+  renderPickerPicked337();
+  if (requery) { runNameLookup337(); runContactLookup337(true); }
+}
+function applyPick337(key, label) {
+  const form = $("#uploadForm"); if (!form) return;
+  if (key) {
+    pickerPick337 = { key, label: label || "this athlete" };
+    form.elements.athleteChoice.value = "same";
+    form.elements.athleteKey.value = key;
+    /* The pick IS the answer to the duplicate-name question
+       for the name as it stands — mark it checked so the
+       submit-time prompt doesn't ask again. If the name is
+       edited afterwards, the check runs for the new name and
+       the prompt remains the safety net. */
+    athleteCheckDoneFor = composedName337(form).toLowerCase();
+  } else {
+    pickerPick337 = { key: "", label: label || "a new athlete" };
+    form.elements.athleteChoice.value = "new";
+    form.elements.athleteKey.value = "";
+    athleteCheckDoneFor = composedName337(form).toLowerCase();
+  }
+  const m = $("#pickerMatches337"); if (m) { m.innerHTML = ""; m.hidden = true; }
+  const c = $("#pickerContact337"); if (c) { c.innerHTML = ""; c.hidden = true; }
+  renderPickerPicked337();
+}
+window.resetPicker337 = () => {
+  pickerPick337 = null; pickerContactQuery337 = "";
+  const form = $("#uploadForm");
+  if (form) { if (form.elements.athleteChoice) form.elements.athleteChoice.value = ""; if (form.elements.athleteKey) form.elements.athleteKey.value = ""; }
+  for (const id of ["#pickerMatches337", "#pickerContact337"]) { const el = $(id); if (el) { el.innerHTML = ""; el.hidden = true; } }
+  renderPickerPicked337();
+  if (typeof window.syncCreateFile337 === "function") window.syncCreateFile337();
+};
+const pickerRowHtml337 = (a) => {
+  const sub = [a.sport ? cap(a.sport) : "", a.team || ""].filter(Boolean).join(" · ");
+  return `<button type="button" class="picker-row337" data-pick-key337="${esc(a.athleteKey || a.athlete_id || "")}"><b>${esc(a.displayName || a.name || "")}</b>${sub ? ` <span class="picker-row-sub337">${esc(sub)}</span>` : ""}${a.playCount ? ` <span class="picker-row-sub337">· ${a.playCount} post${a.playCount === 1 ? "" : "s"}</span>` : ""}</button>`;
+};
+async function runNameLookup337() {
+  const form = $("#uploadForm"); if (!form) return;
+  const box = $("#pickerMatches337"); if (!box) return;
+  const name = composedName337(form);
+  if (pickerPick337 || name.trim().length < 2) { box.innerHTML = ""; box.hidden = true; return; }
+  try {
+    const chk = await api(`/api/athletes/check?name=${encodeURIComponent(name)}`);
+    if (pickerPick337) return;
+    const matches = (chk && chk.matches) || [];
+    if (!matches.length) { box.innerHTML = ""; box.hidden = true; return; }
+    box.innerHTML = `<span class="picker-list-label337">Already on HighlightHype?</span>`
+      + matches.map(pickerRowHtml337).join("")
+      + `<button type="button" class="picker-row337" data-pick-new337="1">＋ This is a new athlete</button>`;
+    box.hidden = false;
+  } catch { /* a failed lookup just leaves the submit-time prompt as the net */ }
+}
+async function runContactLookup337(force) {
+  const form = $("#uploadForm"); if (!form) return;
+  const box = $("#pickerContact337"); if (!box) return;
+  const email = String(form.elements.notifyEmail ? form.elements.notifyEmail.value : "").trim();
+  const phone = String(form.elements.guardianPhone ? form.elements.guardianPhone.value : "").trim();
+  let q = "";
+  if (/.+@.+\..+/.test(email)) q = `email=${encodeURIComponent(email)}`;
+  else if (phone.replace(/\D/g, "").length >= 7) q = `phone=${encodeURIComponent(phone)}`;
+  if (!q) { pickerContactQuery337 = ""; box.innerHTML = ""; box.hidden = true; return; }
+  if (!force && q === pickerContactQuery337) return;
+  pickerContactQuery337 = q;
+  try {
+    const d = await api(`/api/athletes/lookup?${q}`);
+    if (pickerPick337) return;
+    const athletes = (d && d.athletes) || [];
+    if (!athletes.length) { box.innerHTML = ""; box.hidden = true; return; }
+    box.innerHTML = `<span class="picker-list-label337">Your athletes on HighlightHype</span>`
+      + athletes.map((a) => pickerRowHtml337({ athleteKey: a.athlete_id, displayName: a.name, sport: a.sport, team: a.team, playCount: a.playCount })).join("");
+    box.hidden = false;
+  } catch { /* lookup is a courtesy — the form works without it */ }
+}
+{
+  const form = $("#uploadForm");
+  if (form) {
+    const onName = () => { clearTimeout(pickerNameTimer337); pickerNameTimer337 = setTimeout(runNameLookup337, 250); };
+    if (form.elements.playerName) form.elements.playerName.addEventListener("input", onName);
+    if (form.elements.lastInitial) form.elements.lastInitial.addEventListener("input", onName);
+    const onContact = () => { clearTimeout(pickerContactTimer337); pickerContactTimer337 = setTimeout(() => runContactLookup337(false), 400); };
+    if (form.elements.notifyEmail) form.elements.notifyEmail.addEventListener("input", onContact);
+    if (form.elements.guardianPhone) form.elements.guardianPhone.addEventListener("input", onContact);
+    const pickerBox = $("#athletePicker337");
+    if (pickerBox) pickerBox.addEventListener("click", (e) => {
+      const row = e.target && typeof e.target.closest === "function" ? e.target.closest("[data-pick-key337],[data-pick-new337]") : null;
+      if (!row) return;
+      if (row.hasAttribute("data-pick-new337")) { applyPick337("", "a new athlete"); return; }
+      const key = row.getAttribute("data-pick-key337");
+      const labelEl = row.querySelector("b");
+      if (key) applyPick337(key, labelEl ? labelEl.textContent : "");
+    });
+  }
+}
 
 /* Round 121 (2026-11-12): the post-success screen. The form body
    swaps for the #uploadSuccess panel (.upload-done hides every
@@ -14691,7 +14923,7 @@ function feedVsHtml189(current) {
   if (!a || !c) return "";
   const av = a.voteCount || 0, cv = c.voteCount || 0;
   const pct = (av + cv) > 0 ? Math.round((av / (av + cv)) * 100) : 50;
-  const side = (p, v) => `<div class="feed189-vs-side${current && p.id === current.id ? " now" : ""}"><b>${esc(p.athlete_label || p.player_name || "")}</b><span>${esc(p.title)}</span><b class="feed189-vs-count" data-feed-count="${p.id}">${v}</b></div>`;
+  const side = (p, v) => `<div class="feed189-vs-side${current && p.id === current.id ? " now" : ""}"><b>${typeof athleteNameLink317 === "function" ? athleteNameLink317(p, p.athlete_label || p.player_name || "") : esc(p.athlete_label || p.player_name || "")}</b><span>${esc(p.title)}</span><b class="feed189-vs-count" data-feed-count="${p.id}">${v}</b></div>`;
   const curName = current ? (current.athlete_label || current.player_name || "") : "";
   return `<div class="feed189-vs">${side(a, av)}<div class="feed189-vs-mid">VS</div>${side(c, cv)}<div class="feed189-vs-split"><span data-feed-split189 style="width:${pct}%"></span></div><p class="feed189-vs-prompt">Vote for the play you pick${curName ? ` — you're watching ${esc(curName)}'s; swipe for the other` : ""}.</p></div>`;
 }
@@ -14709,8 +14941,15 @@ function feedSlideHtml189(h, i, showHint) {
      pure CSS (the slide's feed191-portrait / feed191-wide
      classes from feedWireShape191). */
   const title = String(h.title || "").trim();
+  /* Round 337 (A2): the caption's athlete name links to the
+     profile, like every other name on the site — the name
+     segment of line 2 (or line 1 itself when the play has
+     no title and the name takes the hook line). */
+  const nameHtml337 = h.athlete_id && name && typeof athleteNameLink317 === "function" ? athleteNameLink317(h, name) : esc(name);
   const line1 = title || name;
+  const line1Html = title ? esc(title) : nameHtml337;
   const line2 = title ? [name, h.sport ? cap(h.sport) : ""].filter(Boolean).join(" · ") : (h.sport ? cap(h.sport) : "");
+  const line2Html = title ? [nameHtml337, h.sport ? cap(h.sport) : ""].filter(Boolean).join(" · ") : esc(line2);
   /* Round 223: a board video slide carries the play's smart-
      poster moment (h.poster_time, the Round 209/213 chosen
      time the server now exposes) so the clip can START there
@@ -14725,8 +14964,8 @@ function feedSlideHtml189(h, i, showHint) {
     ${feed189.battle ? `<div class="feed189-ribbon">⚔️ Battle</div>` : ""}
     ${feed189.battle ? feedVsHtml189(h) : ""}
     <div class="feed189-caption">
-      ${line1 ? `<p class="feed189-title">${esc(line1)}</p>` : ""}
-      ${line2 ? `<p class="feed189-athlete">${esc(line2)}</p>` : ""}
+      ${line1 ? `<p class="feed189-title">${line1Html}</p>` : ""}
+      ${line2 ? `<p class="feed189-athlete">${line2Html}</p>` : ""}
       ${h.team ? `<p class="feed189-tags"><span class="feed189-team">${esc(h.team)}</span></p>` : ""}
       ${h.musicTrack ? `<p class="feed189-music">♪ ${esc(h.musicTrack)} <span>Licensed hype track</span></p>` : ""}
     </div>
@@ -14734,6 +14973,7 @@ function feedSlideHtml189(h, i, showHint) {
       ${feedHypeRail189(h)}
       <div class="feed189-railitem"><button type="button" class="feed189-share" aria-label="Share this play" onclick="feedShare189(${h.id}, this)">🔗</button><span class="feed189-raillabel">Share</span></div>
       ${h.isSample ? "" : `<div class="feed189-railitem"><button type="button" class="feed189-frame246" aria-label="Create a Hype Frame from this play" onclick="feedFrame246(${h.id})">📸</button><span class="feed189-raillabel">Frame</span></div>`}
+      ${h.athlete_id ? `<div class="feed189-railitem"><button type="button" class="feed189-profile337" aria-label="See ${esc(name)}'s profile" onclick="feedProfile337(${h.id})">👤</button><span class="feed189-raillabel">Profile</span></div>` : ""}
     </div>
     ${kind === "video" ? `<div class="feed223-flash" data-feed-flash="${h.id}" aria-hidden="true"></div><div class="feed223-scrub" data-feed-scrub="${h.id}"><div class="feed189-progress"><span data-feed-progress="${h.id}"></span></div><span class="feed223-time" data-feed-time="${h.id}">0:00 / 0:00</span></div>` : ""}
     ${showHint ? `<p class="feed189-hint" data-feed-hint189>↑ Swipe up for the next play</p>` : ""}
@@ -15087,6 +15327,15 @@ window.feedShare189 = (id, btn) => { if (typeof window.sharePlay === "function")
    goes to the board now, never back to this video. */
 window.feedFrame246 = (id) => {
   if (typeof window.openHypeFrame === "function") window.openHypeFrame(id);
+  if (typeof feed189 !== "undefined" && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();
+};
+/* Round 337 (A3, Emil): the feed rail's Profile door — the
+   swipe screen had no way to the athlete's page. Same exit
+   shape as the Frame door: open the profile first, then
+   close the feed. */
+window.feedProfile337 = (id) => {
+  const h = typeof findPlay === "function" ? findPlay(id) : null;
+  if (h && h.athlete_id && typeof openAthlete === "function") openAthlete(h.athlete_id);
   if (typeof feed189 !== "undefined" && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();
 };
 function feedSyncCounts189() {
@@ -16039,7 +16288,7 @@ function homeBattleCard230(slot, p, r) {
      cards' meta stays one line and the Vote buttons align. */
   return `<article class="hb230-card${mine ? " picked" : ""}">
     <div class="hb230-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(p))} — ${esc(p.title)}" onclick="homeOpenPlay232(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${p.id})}">${homePosterMedia230(p, ' fetchpriority="high" decoding="async"')}<span class="hb230-side">${slot}</span><span class="hb230-play"><svg width="20" height="22" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
-    <div class="hb230-info"><h4>${esc(p.title)}</h4><p>${esc(homeAthleteLabel230(p))} · ${esc(cap(p.sport))}${p.team && !homeTeamDupAthlete232(p) ? ` · ${esc(p.team)}` : ""}${r && typeof sameAthlete320 === "function" && sameAthlete320(r.a, r.b) ? ` · ${esc(shortPlayLabel320(p))}` : ""}</p></div>
+    <div class="hb230-info"><h4>${esc(p.title)}</h4><p>${typeof athleteNameLink317 === "function" ? athleteNameLink317(p, homeAthleteLabel230(p)) : esc(homeAthleteLabel230(p))} · ${esc(cap(p.sport))}${p.team && !homeTeamDupAthlete232(p) ? ` · ${esc(p.team)}` : ""}${r && typeof sameAthlete320 === "function" && sameAthlete320(r.a, r.b) ? ` · ${esc(shortPlayLabel320(p))}` : ""}</p></div>
     ${btn}
   </article>`;
 }
@@ -16239,7 +16488,15 @@ function homeBattleTeaser255(r) {
      by construction, never overlapping. The Battles view
      does not share this markup (its short label is a
      normal-flow paragraph, .btl-mshort320) and is untouched. */
-  const side = (p) => `<span class="hb255-side" data-play-id="${p.id}">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hb255-name"><span class="hb255-nm326">${esc(homeAthleteLabel230(p))}</span>${same320 ? `<span class="hb255-play320">${esc(shortPlayLabel320(p))}</span>` : ""}</span></span>`;
+  /* Round 337 (A2): the name inside the bar is a profile
+     link (Emil: anywhere a player's name shows, it taps
+     through to their page) — a real button, so the teaser
+     itself can no longer be a <button> (nested buttons are
+     invalid and the inner tap would fire the outer action):
+     the teaser becomes a div with role=button, its own
+     click/keyboard behavior unchanged, and the name button
+     stopPropagation()s its way to the profile. */
+  const side = (p) => `<span class="hb255-side" data-play-id="${p.id}">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hb255-name">${p.athlete_id ? `<button type="button" class="athlete-link name-link317 hb255-nm326" onclick="event.stopPropagation();openAthlete('${p.athlete_id}')">${esc(homeAthleteLabel230(p))}</button>` : `<span class="hb255-nm326">${esc(homeAthleteLabel230(p))}</span>`}${same320 ? `<span class="hb255-play320">${esc(shortPlayLabel320(p))}</span>` : ""}</span></span>`;
   /* Round 320: the tag states the true stakes — on an official
      day the picks decide today's winner (the battle view's own
      line); "Just for fun" undersold it. A practice teaser says
@@ -16248,12 +16505,12 @@ function homeBattleTeaser255(r) {
   const aria320 = same320
     ? `Open today's battle — ${esc(homeAthleteLabel230(r.a))}: ${esc(shortPlayLabel320(r.a))} versus ${esc(homeAthleteLabel230(r.b))}: ${esc(shortPlayLabel320(r.b))}`
     : `Open today's battle — ${esc(homeAthleteLabel230(r.a))} versus ${esc(homeAthleteLabel230(r.b))}`;
-  return `<button type="button" class="hb255-teaser" onclick="homeBattleOpen255()" aria-label="${aria320}">
+  return `<div role="button" tabindex="0" class="hb255-teaser" onclick="homeBattleOpen255()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeBattleOpen255()}" aria-label="${aria320}">
     <span class="hb255-label">Today's Battle</span>
     <span class="hb255-fun263">${tag320}</span>
     <span class="hb255-row">${side(r.a)}<span class="hb255-vs" aria-hidden="true">VS</span>${side(r.b)}</span>
     <span class="hb255-cta">${r.yourPick ? "Your pick is in — tap to view" : "Watch & Pick a Winner"} <span aria-hidden="true">→</span></span>
-  </button>`;
+  </div>`;
 }
 function homeBattleFull255(r) {
   const split = r.yourPick && r.split && typeof splitHtml100 === "function"
@@ -16419,7 +16676,7 @@ function homeFeedCard265(h, i) {
     <div class="hfeed265-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(shortTitle(h.title))}" onclick="homeLbOpenPlay243(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeLbOpenPlay243(${h.id})}">${homePosterMedia230(h, i === 0 ? ' fetchpriority="high" decoding="async"' : ' decoding="async"')}<span class="feat230-disc"><svg width="24" height="27" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>${views}</div>
     <div class="hfeed265-body">
       <div class="hfeed265-chips">${rankChip}<span class="hfeed265-chip">${esc(cap(h.sport))}</span></div>
-      <h3 class="hfeed265-title"><span class="who">${esc(label)}</span> · ${esc(shortTitle(h.title))}</h3>
+      <h3 class="hfeed265-title"><span class="who">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, label) : esc(label)}</span> · ${esc(shortTitle(h.title))}</h3>
       <div class="hfeed265-vote">${voteBtn}</div>
     </div>
   </article>`;
@@ -17092,7 +17349,7 @@ function homeHotmCard333(h, rk335) {
   const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
   return `<article class="hlb333-card">
     <button type="button" class="hlb333-media" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${media}${badge}</button>
-    <h4 class="hlb333-name">${esc(firstNameOf(h))}</h4>
+    <h4 class="hlb333-name">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, firstNameOf(h)) : esc(firstNameOf(h))}</h4>
     <p class="hlb333-title">${title}</p>
     <div class="hlb333-voterow">${homeHotmVote333(h)}</div>
   </article>`;
@@ -17167,7 +17424,7 @@ function hd333CardHtml(h, rk335) {
   const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
   return `<article class="hd333-card">
     <button type="button" class="hd333-media" onclick="hd302OpenPlay(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${media}${badge}</button>
-    <h4 class="hd333-name">${esc(firstNameOf(h))}</h4>
+    <h4 class="hd333-name">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, firstNameOf(h)) : esc(firstNameOf(h))}</h4>
     <p class="hd333-title">${title}</p>
     <div class="hd333-voterow">${hd333VoteHtml(h)}</div>
   </article>`;
@@ -17900,7 +18157,12 @@ function hd302BattleHtml() {
      only navigate to the Battles view, where the official
      daily stands as composed. */
   r = homeBattlePair329(r);
-  const side = (p, other) => `<button type="button" class="hd302-side" aria-label="Today's battle — ${esc(homeAthleteLabel230(p))} versus ${esc(homeAthleteLabel230(other))}" onclick="hd302GoBattles()">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hd302-side-play"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span><span class="hd302-side-name">${esc(homeAthleteLabel230(p))}</span></button>`;
+  /* Round 337 (A2): the side's name is a profile link — so
+     the side itself becomes a div with role=button (a real
+     link button cannot nest inside a <button>), its own
+     click/keyboard behavior unchanged; the name button
+     stopPropagation()s to the profile. */
+  const side = (p, other) => `<div role="button" tabindex="0" class="hd302-side" aria-label="Today's battle — ${esc(homeAthleteLabel230(p))} versus ${esc(homeAthleteLabel230(other))}" onclick="hd302GoBattles()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hd302GoBattles()}">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hd302-side-play"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>${p.athlete_id ? `<button type="button" class="athlete-link name-link317 hd302-side-name" onclick="event.stopPropagation();openAthlete('${p.athlete_id}')">${esc(homeAthleteLabel230(p))}</button>` : `<span class="hd302-side-name">${esc(homeAthleteLabel230(p))}</span>`}</div>`;
   return `<h3 class="hd302-battle-title">Today's Battle</h3>
     <div class="hd302-battle-row">${side(r.a, r.b)}<span class="hd302-vs" aria-hidden="true">VS</span>${side(r.b, r.a)}</div>
     <button type="button" class="hd302-battle-cta" onclick="hd302GoBattles()">Watch &amp; pick a winner <span aria-hidden="true">→</span></button>`;
@@ -18644,9 +18906,18 @@ async function loadLife327() {
   } catch (e) { /* the life surfaces stay hidden — the base site is untouched */ }
 }
 function fillLifePromptBlock327() {
+  /* Round 337 (B6): in the upload flow the prompt is ONE
+     small line under the pick buttons — "Need an idea?
+     {the prompt's line}" — no card, no thumbnail, nothing
+     that reads as the point of Athlete Life. (The card
+     surfaces elsewhere — the browse page and the homepage
+     rows — still render the full prompt from LIFE327 via
+     lifePromptCardHtml327; only the upload block changed.) */
   const t = document.getElementById("lifePromptTitle327"), l = document.getElementById("lifePromptLine327");
   if (t) t.textContent = LIFE327.prompt.title || "";
   if (l) l.textContent = LIFE327.prompt.line || "";
+  const one337 = document.getElementById("lifePromptText337");
+  if (one337) one337.textContent = LIFE327.prompt.title || LIFE327.prompt.line || "";
 }
 /* The prompt CARD — photo-less by design (it has to work
    before a single life video exists): the established card

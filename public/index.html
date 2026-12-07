@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=336" />
+<link rel="stylesheet" href="styles.css?v=337" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1585,7 +1585,7 @@
            state the ✕ is position:fixed, so it never enters the
            Round 18 desktop grid. -->
       <button type="button" class="upload-close" id="uploadClose" aria-label="Close the upload form">✕</button>
-      <h3 id="post">Create a Post</h3>
+      <h3 id="post">Share your moment</h3>
       <!-- Round 320 (2026-12-05, Emil): the youth-message banner
            that stood here (Round 125) is REMOVED — the upload
            form opens on the dropzone. The parent/guardian
@@ -1614,26 +1614,21 @@
            week's prompt block and hides the template-cut block
            (cuts are Highlight-only at launch). -->
       <div class="quick-field step1-329">
-        <span class="quick-label" id="catPickLabel317">What are you sharing?</span>
+        <span class="quick-label" id="catPickLabel317">What do you want to post?</span>
         <div class="kind-cards329" role="group" aria-labelledby="catPickLabel317">
-          <!-- Round 330 (item 9, Emil's full-size mock): the kind
-               cards carry a thumbnail on the left (cropped from
-               Emil's mock itself — the baseball swing for
-               Highlight, its play badge riding the corner as
-               drawn; the bagel photo for Athlete Life), the name
-               + description in the middle, and the radio on the
-               right — an empty circle, or the green filled check
-               when picked. -->
-          <button type="button" class="kind-card329" data-kind-pick327="plays" aria-pressed="true"><img class="kind-card-thumb330" src="/post-kind-highlight.jpg" alt=""><span class="kind-card-text330"><span class="kind-card-name329">Highlight</span><span class="kind-card-desc329">A play, a skill, or a first</span></span><span class="kind-card-check329" aria-hidden="true">✓</span></button>
-          <button type="button" class="kind-card329" data-kind-pick327="life" aria-pressed="false"><img class="kind-card-thumb330" src="/post-kind-life.jpg" alt=""><span class="kind-card-text330"><span class="kind-card-name329">Athlete Life</span><span class="kind-card-desc329">Game-day rituals, hobbies, and days off</span></span><span class="kind-card-check329" aria-hidden="true">✓</span></button>
+          <!-- Round 337 (2026-12-06): the card copy is the
+               reviewer's, adopted by Emil — each card says what
+               the kind IS, in the family's words. The R330
+               thumbnails are GONE: the baseball swing carried a
+               baked-in play badge and the life photo was a kid
+               holding a bagel — together they read as
+               "video = plays, photo = food," the exact
+               misreading the review flagged. Name + copy +
+               radio check only now. -->
+          <button type="button" class="kind-card329" data-kind-pick327="plays" aria-pressed="true"><span class="kind-card-text330"><span class="kind-card-name329">Highlight</span><span class="kind-card-desc329">Show a play you’re proud of. A game-winner, a skill you finally nailed, or your first hit.</span></span><span class="kind-card-check329" aria-hidden="true">✓</span></button>
+          <button type="button" class="kind-card329" data-kind-pick327="life" aria-pressed="false"><span class="kind-card-text330"><span class="kind-card-name329">Athlete Life</span><span class="kind-card-desc329">Show your world. Your team, your gear, your game-day rituals, or what you love on a day off.</span></span><span class="kind-card-check329" aria-hidden="true">✓</span></button>
         </div>
         <input type="hidden" name="category" value="plays">
-        <p class="cat-note317" id="catNote317" hidden>Athlete Life posts live on the Athlete Life page and the athlete's profile — they're celebrated there, not voted on or entered in Hype of the Month.</p>
-        <div class="life-prompt327" id="lifePromptBlock327" hidden>
-          <p class="life-prompt-kicker327"><svg class="life-prompt-cal330" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></svg>This week's prompt</p>
-          <p class="life-prompt-title327" id="lifePromptTitle327"></p>
-          <p class="life-prompt-line327" id="lifePromptLine327"></p>
-        </div>
       </div>
       <div class="quick-field step1-329">
         <span class="quick-label" id="addMediaLabel329">Add a photo or video</span>
@@ -1643,12 +1638,34 @@
              R329 pairing (btn-lime / btn-ghost) rendered Video
              as a tiny chip beside a large Photo pill: btn-lime
              carries no size of its own where btn-ghost does.
-             The ids and the R329 wiring are unchanged. -->
+             The ids and the R329 wiring are unchanged.
+             →337: the buttons sit DIRECTLY under the kind cards
+             and carry the review's verbs — "Add a photo" /
+             "Add a video". Under Highlight the photo button is
+             HIDDEN, not disabled (a Highlight is video-only;
+             the R329 disabled button + note are retired).
+             The destination line under the buttons says where
+             the pick lands, in one sentence per kind; the
+             weekly prompt is demoted to one small line under
+             that — no card, no thumbnail. -->
         <div class="create-file-btns329" role="group" aria-labelledby="addMediaLabel329">
-          <button type="button" class="create-media-btn330" id="uploadPhotoBtn329" disabled><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg><span>Upload Photo</span></button>
-          <button type="button" class="create-media-btn330" id="uploadVideoBtn329"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Upload Video</span></button>
+          <button type="button" class="create-media-btn330" id="uploadPhotoBtn329" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg><span>Add a photo</span></button>
+          <button type="button" class="create-media-btn330" id="uploadVideoBtn329"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Add a video</span></button>
         </div>
-        <p class="small" id="photoNote329">Photos are Athlete Life posts — Highlights are video-only.</p>
+        <p class="kind-dest337" id="kindDest337">Fans can vote for your play in Hype of the Month.</p>
+        <p class="life-prompt-line337" id="lifePromptBlock327" hidden>Need an idea? <span id="lifePromptText337"></span></p>
+        <!-- Round 337 (Emil): picking a file used to give NO
+             on-screen confirmation on step 1 — the preview
+             lived on step 2. This block is step 1's receipt:
+             a thumbnail for a photo, a frame for a video, the
+             filename, and a Remove. Continue appears only
+             once a file is in (it starts hidden). -->
+        <div class="picked-file337" id="pickedFile337" hidden>
+          <img class="picked-thumb337" id="pickedThumb337" alt="Your picked photo" hidden>
+          <span class="picked-frame337" id="pickedFrame337" hidden>▶</span>
+          <span class="picked-name337" id="pickedName337"></span>
+          <button type="button" class="mini-btn picked-remove337" id="pickedRemove337">Remove</button>
+        </div>
       </div>
       <!-- Round 330 (item 9): the dropzone leaves step 1 — the
            two Upload buttons above are step 1's only pickers.
@@ -1675,8 +1692,8 @@
            future clips, no clean-up needed.
            →330 (item 9): the tip rides with the dropzone into
            step 2 — step 1 stays to the pick itself. -->
-      <p class="small dz-fence-tip222 step2-329">📸 Filming through a fence? Rest your phone's lens right against the chain-link — the fence nearly disappears from the shot.</p>
-      <button type="button" class="btn btn-lime create-continue329 step1-329" id="createContinue329">Continue</button>
+      <p class="small dz-fence-tip222 step2-329 lp-drop337">📸 Filming through a fence? Rest your phone's lens right against the chain-link — the fence nearly disappears from the shot.</p>
+      <button type="button" class="btn btn-lime create-continue329 step1-329" id="createContinue329" hidden>Continue</button>
 
       <!-- Round 319 (2026-12-04): the template-cut block — steps
            2–4 of Upload a Hype (Pick a style → Mark the big
@@ -1758,7 +1775,27 @@
            athlete groups, HH tags, My Plays) sees exactly the
            shape it always has. -->
       <label class="step2-329">Last initial (optional) <input type="text" name="lastInitial" placeholder="e.g. B" maxlength="2" autocomplete="off"></label>
-      <div class="quick-field step2-329">
+      <!-- Round 337 (item 10, Emil: "No one will remember that
+           number when they upload"): the HH tag is never TYPED
+           at upload. This picker is how a post finds its
+           athlete: (a) a guardian email/mobile that already has
+           athletes attached offers them as tappable choices
+           here; (b) typing the athlete's name surfaces matching
+           athletes (public name + sport/team) to tap, attaching
+           the tag silently; (c) "This is a new athlete" mints a
+           fresh tag. The pick writes the hidden athleteChoice /
+           athleteKey fields at the form's end — the same fields
+           the R121 submit-time prompt used to fill. The tag
+           stays the internal routing key and the My Plays
+           credential; approval-queue behavior is unchanged. -->
+      <div class="quick-field step2-329" id="athletePicker337">
+        <span class="quick-label">Posting for</span>
+        <div class="picker-picked337" id="pickerPicked337" hidden></div>
+        <div class="picker-list337" id="pickerContact337" hidden></div>
+        <div class="picker-list337" id="pickerMatches337" hidden></div>
+        <p class="small picker-hint337" id="pickerHint337">Already on HighlightHype? Start typing the athlete's name — or add the guardian email or mobile below — and tap them here, so this post lands on their page.</p>
+      </div>
+      <div class="quick-field step2-329 lp-drop337">
         <span class="quick-label" id="divPickLabel">Boys or Girls *</span>
         <div class="seg quick-divseg" role="group" aria-labelledby="divPickLabel">
           <button type="button" data-div-pick="boys" aria-pressed="true">Boys</button>
@@ -1766,7 +1803,7 @@
         </div>
         <input type="hidden" name="division" value="boys">
       </div>
-      <div class="quick-field step2-329">
+      <div class="quick-field step2-329 lp-drop337">
         <span class="quick-label" id="sportPickLabel">Sport *</span>
         <select name="sport" id="sportSelect" class="sport-select" aria-labelledby="sportPickLabel">
           <option value="">Choose a sport</option>
@@ -1794,7 +1831,7 @@
       <!-- Round 327: the optional browse TAG — one per post,
            metadata only (it never changes what a post can do).
            Tap again to clear. -->
-      <div class="quick-field step2-329">
+      <div class="quick-field step2-329 lp-drop337">
         <span class="quick-label" id="tagPickLabel327">Tag it (optional)</span>
         <div class="tag-chips327" role="group" aria-labelledby="tagPickLabel327">
           <button type="button" data-tag-pick327="skills" aria-pressed="false">Skills &amp; Firsts</button>
@@ -1835,7 +1872,7 @@
              handler sends the state explicitly (contestOptin=1/0);
              approval enters an opted-in play automatically, and
              the guardian can withdraw anytime in My Plays. -->
-        <label class="checkline"><input type="checkbox" name="contestOptin" checked> 🏆 Enter this play in Hype of the Month — the monthly most-votes contest. It joins automatically once the play is approved; you can withdraw it anytime in My Plays.</label>
+        <label class="checkline lp-drop337"><input type="checkbox" name="contestOptin" checked> 🏆 Enter this play in Hype of the Month — the monthly most-votes contest. It joins automatically once the play is approved; you can withdraw it anytime in My Plays.</label>
       </div>
 
       <!-- Hype Stories (Round 63, 2026-11-08): Emil's one extra
@@ -1844,7 +1881,7 @@
            episode, and the checkbox under it is the SEPARATE
            public-sharing permission a story needs (the board
            consent above does not cover social). Both optional. -->
-      <div class="quick-field story-block step2-329">
+      <div class="quick-field story-block step2-329 lp-drop337">
         <!-- Round 162 (2026-11-14): the milestone question — one
              tap, skippable, none pre-selected. The chips write the
              hidden momentKind field (empty = untagged); the
@@ -1868,7 +1905,7 @@
         <label class="checkline"><input type="checkbox" name="storyConsent"> You can feature this play as a Hype Story — on HighlightHype and our social channels — and contact me about it.</label>
       </div>
 
-      <details class="quick-more step2-329">
+      <details class="quick-more step2-329 lp-drop337">
         <summary>Add more (optional)</summary>
         <div class="quick-more-body">
           <label>Play type <input type="text" name="playType" placeholder="e.g. Home run, Dunk, Goal"></label>
@@ -3791,6 +3828,6 @@
   </div>
 </div>
 
-<script src="app.js?v=336"></script>
+<script src="app.js?v=337"></script>
 </body>
 </html>

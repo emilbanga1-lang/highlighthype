@@ -6804,3 +6804,74 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
    column. --- */
 .tie-note335{margin-top:10px}
 .fame-rank-tie335{font-size:.6em;letter-spacing:.01em;white-space:nowrap}
+
+/* ================= Round 337 (2026-12-06): profile isolation,
+   name links, the feed profile icon, and the Create a Post
+   rebuild =================
+   A1: while the athlete panel is the active view
+   (body.athlete-open337, set by showPanel beside the R205
+   studio class), every .view-home homepage section stands
+   down — the profile is the whole page under the header.
+   The #deck carve-out mirrors the R205 pattern: the deck
+   itself is .view-home and must stay so the panel inside
+   it can show. */
+body.athlete-open337 .view-home{display:none}
+body.athlete-open337 #deck.view-home{display:block}
+/* The R205 supplement, mirrored: the shop / Moment Pack /
+   pair sections carry bare-ID display rules in the phone
+   media (#homeShop324{display:block}) that outrank the
+   class rule above — they get ID-level stand-downs too. */
+body.athlete-open337 #homeShop324,body.athlete-open337 #homeMp326,body.athlete-open337 #homePair311{display:none}
+
+/* A2: name links inside their new hosts. The dual-class
+   link (athlete-link name-link317) inherits the host's
+   color/type; these rules only fix the button resets the
+   span hosts used to provide. */
+button.hb255-nm326{text-align:left}
+button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
+.feed189-vsname337{white-space:nowrap}
+
+/* A3: the feed rail's Profile door — the share/frame
+   circle, one more item in the same rail. */
+.feed189-profile337{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font-size:19px;cursor:pointer}
+
+/* B4–B8: step 1 — the destination line under the pick
+   buttons (one sentence per kind), the weekly prompt
+   demoted to a single small line, the picked-file receipt,
+   and the [hidden] guards for elements whose own rules set
+   a display (an author display beats the UA [hidden]). */
+.kind-dest337{font-size:14.5px;font-weight:700;color:var(--white);margin:10px 0 0;line-height:1.4}
+.life-prompt-line337{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+.life-prompt-line337[hidden]{display:none}
+.create-media-btn330[hidden]{display:none}
+#createContinue329[hidden]{display:none}
+.picked-file337{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--card);border:2px solid var(--volt);border-radius:14px;padding:10px 12px}
+.picked-file337[hidden]{display:none}
+.picked-thumb337{width:64px;height:64px;object-fit:cover;border-radius:9px;flex:none;display:block}
+.picked-thumb337[hidden]{display:none}
+.picked-frame337{flex:none;width:64px;height:64px;border-radius:9px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.picked-frame337[hidden]{display:none}
+.picked-name337{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picked-remove337{flex:none}
+.kind-card-desc329{font-size:13.5px}
+
+/* Item 10: the athlete picker — the picked line, the
+   contact choices and the name matches are all tappable
+   rows in the house card language. */
+.picker-picked337{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--volt);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.picker-picked337[hidden]{display:none}
+.picker-picked337 b{font-weight:800}
+.picker-picked337 .mini-btn{margin-left:auto;flex:none}
+.picker-list337{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.picker-list337[hidden]{display:none}
+.picker-list-label337{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.picker-row337{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line2);border-radius:12px;padding:11px 12px;color:inherit;font:inherit;font-size:14.5px;cursor:pointer}
+.picker-row337 b{font-weight:800}
+.picker-row337 .picker-row-sub337{color:var(--muted);font-size:12.5px;font-weight:600}
+.picker-hint337{margin-top:8px}
+
+/* B9: the Athlete Life PHOTO short form — in short mode the
+   standard form's extra fields stand down (marked
+   .lp-drop337 in the markup); what remains is the name, the
+   picker, the caption, the guardian contact and consent. */
+#uploadForm.lifephoto337 .lp-drop337{display:none}
