@@ -107,7 +107,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=334") && index.includes("app.js?v=334"), "pins are v327");
+  ok(index.includes("styles.css?v=335") && index.includes("app.js?v=335"), "pins are v327");
   for (const s of ["TAGS327", "kindOf327", "mediaType327", "r327ProcessImagePost", "HEIC photos can't be posted yet", '"/api/life327"', '"/api/owner/life-state327"', '"/api/owner/life-prompt327"', '"/api/owner/life-hero327"', "life_prompt327", "life_hero327", "identity_tags", "ADD COLUMN tag"])
     ok(server.includes(s), `server carries ${s}`);
   for (const s of ["loadLife327", "lifePromptCardHtml327", "renderHomeLife327", "openLife327", "goSubmitLife327", "renderOwnerLife327", "lifeHeroPost327", "hm327LifeHeroHtml", "hd327LifeHeroHtml", "lifeDetailPromptHtml327", "setKindPick327", "setTagPick327"])

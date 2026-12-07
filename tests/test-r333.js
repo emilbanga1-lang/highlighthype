@@ -41,7 +41,23 @@
    proportions (the R329/R330 lesson: behavior-only
    asserts are not sufficient for a visual round).
    Rig mirrors test-r326's env. Run from the tree root:
-   node tests/test-r333.js */
+   node tests/test-r333.js
+   →335 REPAIRS (Round 335, Emil's HotM refinements): (1)
+   the footer link under the entries is now "View
+   December standings →" — the counted "View All {N} …
+   Entries →" label was replaced; the four label asserts
+   below were re-pointed at the new label (destination
+   and shape unchanged). (2) Badges are no longer
+   positional: they carry the vote-derived competition
+   rank (ties share it as T-n). The R333 swipe drives fed
+   the card an UNSORTED entry list (votes 2,0,3,1,2) and
+   pinned positional badges #1..#5 — data the production
+   payload never sends (/api/contest returns entries
+   vote-sorted). The swipe drives now use distinct
+   descending counts (5,4,3,2,1) in display order,
+   mirroring the payload contract, so the continuing-
+   badge asserts keep their meaning under the new rank
+   semantics. Tie patterns are asserted in test-r335. */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -92,7 +108,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=334") && index.includes("app.js?v=334"), "pins are v334");
+  ok(index.includes("styles.css?v=335") && index.includes("app.js?v=335"), "pins are v334");
   ok(appJs.includes("function homeHotmHtml333") && appJs.includes("function homeHotmCard333") && appJs.includes("function homeHotmVote333") && appJs.includes("function hd333HotmHtml") && appJs.includes("homeHotmScroll333"), "(1) app.js carries the R333 entry-card component, both mode builders and the swipe indicator");
   ok(appJs.includes("function homeWinnerLineHtml333") && appJs.includes("function homeWinnerInfo333") && appJs.includes("homeWinnerOpen333"), "(2) app.js carries the winner line, its record derivation and its door");
   ok(!appJs.includes("function homeFameLinkHtml329") && !appJs.includes("function homeFameDoor329") && !appJs.includes("homeFameDoor329()"), "(2) the R329 Hall of Fame invitation + door are removed (historical comments may still name them — no function or call survives)");
@@ -221,7 +237,7 @@ try {
     ok(pair.badges.join(",") === "#1,#2", `(1) PAIR: rank badges on the stills (${pair.badges.join(", ")})`);
     ok(pair.names.join(",") === "Charlotte,Nicholas", `(1) PAIR: athlete names under the stills (${pair.names.join(", ")})`);
     ok(pair.counts[1] === "0 votes" && /^\d+ votes?$/.test(pair.counts[0]), `(1) PAIR: counts are separate elements, visible even at zero ("${pair.counts.join('" / "')}")`);
-    ok(pair.viewAll === "View All 2 December Entries →", `(1) PAIR: the footer link carries the live count + month ("${pair.viewAll}")`);
+    ok(pair.viewAll === "View December standings →", `(1) PAIR: the footer link is the standings label, Round 335 ("${pair.viewAll}")`);
     ok(pair.voteBtnHidden === true, "(1) PAIR: the old Vote door button stands down in pair mode too");
     ok(pair.winnerHidden === false, "(2) PAIR: the winner line renders in pair mode as well (every mode)");
     ok(pair.m0.w >= 148 && pair.m0.w <= 166 && Math.abs(pair.m0.w / pair.m0.h - 16 / 9) < 0.06, `(1) PAIR geometry: each still is ~half the card at 16:9 (${pair.m0.w}x${pair.m0.h} at 390px)`);
@@ -234,7 +250,7 @@ try {
     const swipe = await page.evaluate(() => {
       const keep = CONTEST.entries[0];
       const mk = (id, vc) => { const p = ALL_PLAYS.find((x) => x.id === id); return { ...p, voteCount: vc, hasVoted: false }; };
-      CONTEST.entries = [keep, mk(71, 0), mk(66, 3), mk(51, 1), mk(50, 2)];
+      CONTEST.entries = [{ ...keep, voteCount: 5, hasVoted: false }, mk(71, 4), mk(66, 3), mk(51, 2), mk(50, 1)]; // →335 REPAIR: distinct descending counts, mirroring the payload's vote-sorted contract (see header)
       renderHomeLb230();
       const rowsHost = document.querySelector("#homeLbRows230");
       const row = rowsHost.querySelector(".hlb333-row");
@@ -255,7 +271,7 @@ try {
     });
     ok(swipe.cards === 5 && swipe.badges.join(",") === "#1,#2,#3,#4,#5", `(1) SWIPE: all five entries render as cards with continuing badges (${swipe.badges.join(", ")})`);
     ok(swipe.pos === "1–2 of 5", `(1) SWIPE: the position line reads the mock's form ("${swipe.pos}")`);
-    ok(swipe.viewAll === "View All 5 December Entries →", `(1) SWIPE: the footer link counts all five ("${swipe.viewAll}")`);
+    ok(swipe.viewAll === "View December standings →", `(1) SWIPE: the footer link is the standings label, Round 335 ("${swipe.viewAll}")`);
     ok(swipe.scrollable === true && swipe.c1in && swipe.c2in, "(1) SWIPE geometry: the row scrolls; the first two cards sit fully in view");
     ok(swipe.peek >= 12 && swipe.peek <= 48, `(1) SWIPE geometry: the third card peeks ${swipe.peek}px at the edge (the mock's tell)`);
     const swipe2 = await page.evaluate(async () => {
@@ -320,15 +336,15 @@ try {
       out.empty = hd302LbHtml();
       CONTEST.entries = [{ ...p79, voteCount: 1, hasVoted: false }, mk(71, 0)];
       out.pair = hd302LbHtml();
-      CONTEST.entries = [{ ...p79, voteCount: 1, hasVoted: false }, mk(71, 0), mk(66, 3), mk(51, 1), mk(50, 2)];
+      CONTEST.entries = [{ ...p79, voteCount: 5, hasVoted: false }, mk(71, 4), mk(66, 3), mk(51, 2), mk(50, 1)]; // →335 REPAIR: distinct descending counts (see header)
       out.swipe = hd302LbHtml();
       CONTEST.entries = keep;
       return out;
     });
     ok(desk.feat.includes("hd333-feat") && desk.feat.includes("December’s first entry") && !desk.feat.includes("hd333-badge"), "(1) desktop FEATURED: the featured mirror, no badge");
     ok(desk.empty.includes("No entries yet for December — be the first."), "(1) desktop EMPTY: the be-the-first line");
-    ok(desk.pair.includes("hd333-pair") && desk.pair.includes("View All 2 December Entries →") && !desk.pair.includes("hd324-fame") && !desk.pair.includes("hd302-vote324"), "(1) desktop PAIR: two-up cards + the View All link; no fame block, no card Vote door");
-    ok(desk.swipe.includes("hd333-row") && desk.swipe.includes("1–2 of 5") && desk.swipe.includes("View All 5 December Entries →"), "(1) desktop SWIPE: the row, the position line and the counted link");
+    ok(desk.pair.includes("hd333-pair") && desk.pair.includes("View December standings →") && !desk.pair.includes("hd324-fame") && !desk.pair.includes("hd302-vote324"), "(1) desktop PAIR: two-up cards + the View standings link (Round 335 label); no fame block, no card Vote door");
+    ok(desk.swipe.includes("hd333-row") && desk.swipe.includes("1–2 of 5") && desk.swipe.includes("View December standings →"), "(1) desktop SWIPE: the row, the position line and the standings link (Round 335 label)");
     await ctxP.close();
   } finally { await stop(A); }
 

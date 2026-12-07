@@ -55,7 +55,16 @@
    EVERY mode and opening the winning play in the feed
    (the R329 fame-tab landing is retired with the fame
    door). This suite's selectors, mode asserts and tap
-   assert follow. */
+   assert follow.
+   →335 REPAIRS (2026-12-06, annotate-only): Round 335
+   replaced the invitation line (the PURPOSE constant
+   below is Emil's verbatim text now) and the card's
+   footer link label ("View December standings →",
+   replacing the counted "View All {N} … Entries →") —
+   the desktop PAIR assert follows the label. Badges
+   also became vote-derived competition ranks in R335;
+   this suite's driven counts are distinct where it
+   asserts them, so no badge assert moved. */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -67,7 +76,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const NIGHTLY_A = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-02");
 const NIGHTLY_B = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-03");
 const OWNER = "r326-owner-token";
-const PURPOSE = "Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.";
+const PURPOSE = "Watch the plays and vote for your favorite. The play with the most votes earns a homepage feature and HighlightHype swag."; // →335 REPAIR: Emil's replacement invitation copy, verbatim (Round 335 item 4)
 const EXPLAINER = "Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.";
 const WINNER_LINK = "🏆 November Winner · Watch Kameron’s Walk-Off →"; /* →329: the line was the Hall of Fame invitation; →333: the winner line again, verbatim the R326 original */
 let pass = 0, fail = 0;
@@ -107,7 +116,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=334") && index.includes("app.js?v=334"), "pins are v326");
+  ok(index.includes("styles.css?v=335") && index.includes("app.js?v=335"), "pins are v326");
   const fnBody328 = (name) => { const i = appJs.indexOf("function " + name); if (i < 0) return ""; const j = appJs.indexOf("\nfunction ", i + 10); return appJs.slice(i, j < 0 ? undefined : j); };
   ok(!appJs.includes("heroStakes323") && !fnBody328("hm311HeroHtml").includes("hero-stakes323") && !fnBody328("hd302HeroHtml").includes("hero-stakes323") && css.includes(".hero-stakes323{"), "(1) →328: the stakes line is gone from the PLAY hero — the builder is deleted (R326) and neither play-hero builder emits the chip; the class survives ONLY as the R327 life hero's title chip (its emitters are hm327LifeHeroHtml/hd327LifeHeroHtml, and the merge restored the rules for that chip alone)");
   ok(appJs.includes("heroWatchLabel326") && css.includes(".hero-watch326"), "(1) the on-video watch label is in");
@@ -265,7 +274,7 @@ try {
     });
     ok(deskDrives.feat.includes("hd333-feat") && deskDrives.feat.includes(deskDrives.expectedMeta) && !deskDrives.feat.includes("hd324-fame") && !deskDrives.feat.includes("hd302-vote324"), "(2) desktop FEATURED: featured block, no fame block, no race Vote button (→333 classes)");
     ok(deskDrives.empty.includes("No entries yet for December — be the first."), "(2) desktop EMPTY: the be-the-first line");
-    ok(deskDrives.race.includes("hd333-pair") && deskDrives.race.includes("View All 2 December Entries →") && !deskDrives.race.includes("hd324-fame") && !deskDrives.race.includes("hd302-vote324"), "(2) desktop PAIR (2): →333 the two-up cards + the View All link; no fame block, no card Vote door");
+    ok(deskDrives.race.includes("hd333-pair") && deskDrives.race.includes("View December standings →") && !deskDrives.race.includes("hd324-fame") && !deskDrives.race.includes("hd302-vote324"), "(2) desktop PAIR (2): →333 the two-up cards + the standings link (→335 label; was the counted View All link); no fame block, no card Vote door");
 
     /* ---------- (1)+(6) the hero label and the sound button ---------- */
     console.log("— (1)(6) hero label + sound button —");

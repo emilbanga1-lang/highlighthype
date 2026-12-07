@@ -63,7 +63,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const NIGHTLY_A = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-02");
 const NIGHTLY_B = path.join(ROOT, "highlighthype-backups", "nightly", "2026-12-03");
 const OWNER = "r324-owner-token";
-const PURPOSE = "Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.";
+const PURPOSE = "Watch the plays and vote for your favorite. The play with the most votes earns a homepage feature and HighlightHype swag."; // →335 REPAIR: Emil's replacement invitation copy, verbatim (Round 335 item 4)
 const STAKES = "Last inning. 2 outs. The walk-off that sent them to the playoffs."; /* →326: retired copy — kept as the record of what the label replaced */
 let pass = 0, fail = 0;
 const ok = (cond, label) => { if (cond) { pass++; console.log("  PASS", label); } else { fail++; console.log("  FAIL", label); } };
@@ -104,7 +104,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=334") && index.includes("app.js?v=334"), "pins are v324");
+  ok(index.includes("styles.css?v=335") && index.includes("app.js?v=335"), "pins are v324");
   ok(!index.includes('id="homeLbTabMonth230"') && !index.includes('id="homeLbTabFame230"'), "(2) the homepage card's tabs are gone from the markup");
   ok(index.indexOf("vote-purpose320") > -1 && index.indexOf("vote-purpose320") < index.indexOf('id="homeLbRows230"'), "(2) the purpose line sits above the rows host in the card");
   ok(index.includes("Vote for This Month's Winner") && index.includes('onclick="homeLbVote324()"'), "(2) the Vote button carries the new label and door");

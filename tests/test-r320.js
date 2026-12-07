@@ -42,7 +42,7 @@ const PORT = 9020;
 const BASE = `http://127.0.0.1:${PORT}`;
 const OWNER = "r320-owner-token";
 const SAMPLE_IDS = [31, 32, 33, 34, 35, 48];
-const PURPOSE = "Most votes this month wins — the winner is featured on the homepage and gets free HighlightHype swag.";
+const PURPOSE = "Watch the plays and vote for your favorite. The play with the most votes earns a homepage feature and HighlightHype swag."; // →335 REPAIR: Emil's replacement invitation copy, verbatim (Round 335 item 4)
 const EXPLAINER = "Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.";
 const KAMERON = "bf76409cc549a0b2", CHARLOTTE = "89cb1508bbabd5f5";
 let pass = 0, fail = 0;
@@ -84,7 +84,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=334") && index.includes("app.js?v=334"), "pins are v320");
+  ok(index.includes("styles.css?v=335") && index.includes("app.js?v=335"), "pins are v320");
   ok(server.includes("r320RemoveSamples320"), "server carries the sample-removal migration");
   ok(server.includes("pinnedDefault320"), "server carries the most-voted default pin");
   for (const s of ["mpLandAtCards320", "stripNamePrefix320", "shortPlayLabel320", "sameAthlete320", "🏆 Enter in Hype of the Month", PURPOSE, EXPLAINER])
