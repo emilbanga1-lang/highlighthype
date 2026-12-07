@@ -15681,7 +15681,25 @@ function feedWirePosterStart223(slide) {
    poster holds across the reset, the fade and the seek,
    and lifts only over the frame the feed chose as the
    play's first impression. A slide with no poster moment
-   reveals on its first presented frame, as above. */
+   reveals on its first presented frame, as above.
+   Round 336 (2026-12-06) addendum — THE SETTLED-SHORT
+   PATH: the resting-frame rule assumed the seek lands ON
+   the moment. On iOS WebKit, fastSeek settles on the
+   keyframe at-or-BEFORE the target (the Round 332 finding:
+   sparse ~8.3s GOPs, so both December plays land at 0), and
+   the video then PLAYS under the hold while the playhead
+   walks to the target — 3.3s of covered playback on play
+   81, ~6.9s on play 79, audio fully audible. Emil, three
+   times: "I hear sound but the videos do not play." The
+   rule now has a second path: short of the target, once
+   the seek has settled (not seeking — the jump itself
+   stays covered) and playback is genuinely ADVANCING from
+   the landing point (≥ 0.25s of continuous playhead
+   movement from a stable anchor; a jump re-anchors, a
+   pause clears the anchor), the hold lifts over the moving
+   frame. A paused slide — the warmed neighbour the
+   resting-frame rule exists for — can never take this
+   path, so its cover still waits for the resting frame. */
 function feedWireHold316(slide) {
   try {
     if (!slide || typeof slide.querySelector !== "function") return;
@@ -15690,15 +15708,33 @@ function feedWireHold316(slide) {
     if (!v || !hold || typeof v.addEventListener !== "function") return;
     const t316 = (typeof slide.getAttribute === "function") ? Number(slide.getAttribute("data-feed-poster-time")) || 0 : 0;
     let shown = false;
+    /* Round 336: the settled-short anchor — the playhead
+       position where continuous playback was first observed
+       after the seek settled, and the last playhead seen, so
+       a discontinuity (a fresh seek, a warmer reset, a loop
+       wrap) re-anchors instead of counting as advance. */
+    let advBase336 = null, advLast336 = null;
     const reveal = () => {
       if (shown) return;
-      let rs = 0, seeking = true, ct = 0;
-      try { rs = v.readyState || 0; seeking = !!v.seeking; ct = Number(v.currentTime) || 0; } catch (e) {}
+      let rs = 0, seeking = true, ct = 0, paused = true, ended = false;
+      try { rs = v.readyState || 0; seeking = !!v.seeking; ct = Number(v.currentTime) || 0; paused = !!v.paused; ended = !!v.ended; } catch (e) {}
       if (rs < 2 || seeking) return;
       if (t316 > 0) {
         const d = Number(v.duration) || 0;
         const tgt = d > 0 ? Math.min(t316, Math.max(0, d - 0.15)) : t316;
-        if (ct < tgt - 0.05) return; // a frame presented, but not the resting frame yet
+        if (ct < tgt - 0.05) {
+          /* Short of the resting frame. A slide merely
+             PRESENTING a frame here keeps its cover (the
+             resting-frame rule); a slide PLAYING here has
+             settled short of the target — the iOS keyframe
+             landing — and the cover may not sit over real
+             playback. */
+          if (paused || ended) { advBase336 = null; advLast336 = null; return; }
+          if (advBase336 === null || advLast336 === null || ct < advLast336 - 0.05 || ct - advLast336 > 0.5) { advBase336 = ct; advLast336 = ct; return; }
+          advLast336 = ct;
+          if (ct - advBase336 < 0.25) return; // settled and playing, but not yet demonstrably advancing
+          // Settled short of the target and advancing: fall through and lift over the moving frame.
+        }
       }
       shown = true; hold.classList.add("feed316-out");
     };
@@ -15707,7 +15743,7 @@ function feedWireHold316(slide) {
       reveal();
     };
     ["loadeddata", "seeked", "canplay", "playing", "timeupdate"].forEach((ev) => v.addEventListener(ev, arm));
-    slide._feedHold316 = { restore: () => { shown = false; hold.classList.remove("feed316-out"); } };
+    slide._feedHold316 = { restore: () => { shown = false; advBase336 = null; advLast336 = null; hold.classList.remove("feed316-out"); } };
   } catch (e) { /* a slide without its hold behaves exactly as before */ }
 }
 /* The feed vote button's label keeper (called from
