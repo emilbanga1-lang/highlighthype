@@ -214,6 +214,13 @@ async function main() {
     const teaserNameText = (await teaserName.textContent()).trim();
     await teaserName.click();
     await page.waitForFunction(() => document.querySelector("#athlete")?.classList.contains("active"), null, { timeout: 20000 });
+    /* Round 339 repair (2026-12-07): wait for the NAME, not
+       just the view — openAthlete flips .active before the
+       profile fetch lands the name, and the bare .active
+       wait raced the fetch under load (the same wait the A1
+       step above already makes). The assert below is
+       unchanged. */
+    await page.waitForFunction((n) => (document.querySelector("#athleteName")?.textContent || "").includes(n), teaserNameText.split(" ")[0], { timeout: 20000 });
     const teaserState = await page.evaluate(() => ({ open: typeof homeBattle255 !== "undefined" ? !!homeBattle255.open : null, name: (document.querySelector("#athleteName") || {}).textContent || "" }));
     ok(teaserState.open === false && teaserState.name.includes(teaserNameText.split(" ")[0]), `A2: tapping the teaser's name opens ${teaserNameText}'s profile and does NOT open the battle`);
     await page.evaluate(() => showPanel("plays"));
@@ -352,8 +359,18 @@ async function main() {
     await page.check('input[name="guardianConsent"]');
     await page.click("#uploadForm button[type='submit']");
     await page.waitForFunction(() => { const p = document.querySelector("#uploadSuccess"); return p && !p.hidden; }, null, { timeout: 30000 });
-    const lkE = await get(`/api/athletes/lookup?email=${encodeURIComponent("r337-e2e@example.com")}`);
-    const e2ePlay = lkE.json && lkE.json.plays && lkE.json.plays[0];
+    /* Round 339 repair (2026-12-07): the photo was submitted
+       under a NEW contact (r337-e2e@example.com) for an
+       athlete who HAS guardians of record — under the
+       guardian-of-record rule the outside submitter's own
+       lookup no longer lists the post (it is the guardians'
+       to manage). The landing itself is unchanged: the play
+       sits on Charlotte's record, found here through the
+       guardian's lookup, by title. */
+    const lkSub = await get(`/api/athletes/lookup?email=${encodeURIComponent("r337-e2e@example.com")}`);
+    ok(!(lkSub.json && (lkSub.json.plays || []).some((p) => p.title === "Team dinner after the win")), "Item 10 + B9 (R339): the outside submitter's lookup does NOT list the post — Charlotte's guardians manage it");
+    const lkE = await get(`/api/athletes/lookup?email=${encodeURIComponent(CHAR_EMAIL)}`);
+    const e2ePlay = lkE.json && lkE.json.plays && lkE.json.plays.find((p) => p.title === "Team dinner after the win");
     ok(!!e2ePlay && e2ePlay.athlete_tag === CHAR_TAG && e2ePlay.athlete_id === CHAR_KEY, `Item 10 + B9: the submitted life photo lands on Charlotte's athlete record (${CHAR_TAG}), not a new one`);
     const apE = await postJson(`/api/highlights/${e2ePlay.id}/status`, { status: "approved" }, OWNER);
     const prof = await get(`/api/profile?athlete_id=${CHAR_KEY}`);

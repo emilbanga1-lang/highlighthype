@@ -221,8 +221,16 @@ async function main() {
     const attach2 = await j(`/api/owner/hype-frames/${ord2.body.id}/proof`, { method: "POST", headers: jsonOwner, body: JSON.stringify({ designImage: PNG }) });
     const send2 = await j(`/api/owner/hype-frames/${ord2.body.id}/send-proof`, { method: "POST", headers: jsonOwner, body: "{}" });
     assert(attach2.status === 200 && send2.status === 200, "no-mobile order: proof flow unchanged");
-    await sleep(700);
-    assert(smsInbox.length === textsBeforeProof + 1, "no-mobile order: no proof text");
+    /* Round 339 repair (2026-12-07): the proof-ready moment is
+       addressed to the play's athlete's guardian-of-record SET
+       (R339 spec item 4). This order carries no mobile of its
+       own, but the athlete's set holds the consented +1…5143
+       from the play itself — so the proof text now goes THERE
+       (one more text), where R331 expected none. The order's-
+       own-mobile rule survives only for athletes with no set. */
+    assert(await waitFor(() => smsInbox.length === textsBeforeProof + 2), "no-mobile order (R339): the proof text goes to the guardian set's consented mobile");
+    const tS = smsInbox[smsInbox.length - 1];
+    assert(tS && tS.fields.To === "+15165550143" && tS.fields.Body.includes("/hf-approve/"), "no-mobile order (R339): the set-addressed proof text carries the approval-page link");
 
     section("6. Moment (c): the winner text");
     const textsBeforeWin = smsInbox.length;
