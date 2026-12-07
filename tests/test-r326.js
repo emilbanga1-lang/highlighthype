@@ -116,7 +116,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=336") && index.includes("app.js?v=336"), "pins are v326");
+  ok(index.includes("styles.css?v=337") && index.includes("app.js?v=337"), "pins are v326");
   const fnBody328 = (name) => { const i = appJs.indexOf("function " + name); if (i < 0) return ""; const j = appJs.indexOf("\nfunction ", i + 10); return appJs.slice(i, j < 0 ? undefined : j); };
   ok(!appJs.includes("heroStakes323") && !fnBody328("hm311HeroHtml").includes("hero-stakes323") && !fnBody328("hd302HeroHtml").includes("hero-stakes323") && css.includes(".hero-stakes323{"), "(1) →328: the stakes line is gone from the PLAY hero — the builder is deleted (R326) and neither play-hero builder emits the chip; the class survives ONLY as the R327 life hero's title chip (its emitters are hm327LifeHeroHtml/hd327LifeHeroHtml, and the merge restored the rules for that chip alone)");
   ok(appJs.includes("heroWatchLabel326") && css.includes(".hero-watch326"), "(1) the on-video watch label is in");
@@ -361,17 +361,26 @@ try {
       const nm = side.querySelector(".hb255-nm326");
       const pl = side.querySelector(".hb255-play320");
       const R = (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
+      /* →337 REPAIR: the name is a link BUTTON now — its box
+         carries the house link hit-area (padding +11px /
+         margin −11px), so element boxes overlap by design
+         while the GLYPHS stay stacked. The R326 invariant is
+         about the text itself (Emil's screenshot showed glyph
+         on glyph), so disjointness is measured on text ranges;
+         box containment below still uses the element boxes. */
+      const TR = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
       const out = {
         short79: shortPlayLabel320(p79),
         name: nm.textContent.trim(), play: pl.textContent.trim(),
         nm: R(nm), pl: R(pl), bar: R(bar), side: R(side),
+        nmT: TR(nm), plT: TR(pl),
       };
       host.remove();
       return out;
     });
     ok(battleGeo.short79 === "Lightning-Fast Spinning Kick…", `(5) the R320 short-label rule is unchanged ("${battleGeo.short79}")`);
     ok(battleGeo.name === "Charlotte" && battleGeo.play === "Lightning-Fast Spinning Kick…", `(5) the bar carries the name line over the title line ("${battleGeo.name}" / "${battleGeo.play}")`);
-    ok(battleGeo.nm.bottom <= battleGeo.pl.top + 0.5, `(5) name and title boxes are DISJOINT — stacked, never overlapping (name bottom ${Math.round(battleGeo.nm.bottom)}, title top ${Math.round(battleGeo.pl.top)})`);
+    ok(battleGeo.nmT.bottom <= battleGeo.plT.top + 0.5, `(5) name and title TEXT are DISJOINT — stacked, never overlapping (name text bottom ${Math.round(battleGeo.nmT.bottom)}, title text top ${Math.round(battleGeo.plT.top)}; →337: measured on text ranges — the name button's hit-area box extends past its glyphs by design)`);
     ok(battleGeo.nm.top >= battleGeo.bar.top - 0.5 && battleGeo.pl.bottom <= battleGeo.bar.bottom + 0.5 && battleGeo.nm.left >= battleGeo.bar.left - 0.5 && battleGeo.pl.right <= battleGeo.bar.right + 0.5, "(5) both lines sit fully inside the name bar");
     const liveTeaser = await page.evaluate(() => {
       const t = document.querySelector("#homeBattleBody255 .hb255");
@@ -379,8 +388,14 @@ try {
       const bars = [...t.querySelectorAll(".hb255-name")].map((bar) => {
         const nm = bar.querySelector(".hb255-nm326"), pl = bar.querySelector(".hb255-play320");
         if (!nm || !pl) return { stacked: false };
-        const a = nm.getBoundingClientRect(), b = pl.getBoundingClientRect(), c = bar.getBoundingClientRect();
-        return { stacked: a.bottom <= b.top + 0.5 && a.top >= c.top - 0.5 && b.bottom <= c.bottom + 0.5 };
+        /* →337: text-range disjointness (the name is a link
+           button; its hit-area box overlaps by design) with
+           the element-box containment kept. */
+        const rgA = document.createRange(); rgA.selectNodeContents(nm);
+        const rgB = document.createRange(); rgB.selectNodeContents(pl);
+        const a = rgA.getBoundingClientRect(), b = rgB.getBoundingClientRect(), c = bar.getBoundingClientRect();
+        const nmBox = nm.getBoundingClientRect(), plBox = pl.getBoundingClientRect();
+        return { stacked: a.bottom <= b.top + 0.5 && nmBox.top >= c.top - 12 && plBox.bottom <= c.bottom + 0.5 };
       });
       return { bars };
     });

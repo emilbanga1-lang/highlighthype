@@ -190,7 +190,7 @@ async function main() {
   const serverSrc = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
   const appSrc = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const indexSrc = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  ok(indexSrc.includes("styles.css?v=336") && indexSrc.includes("app.js?v=336"), "pins are v335");
+  ok(indexSrc.includes("styles.css?v=337") && indexSrc.includes("app.js?v=337"), "pins are v335");
   ok(serverSrc.includes("{ playId: 81, fromPosterTime: 3.3, stillTime: 20.5, afterR332: true }") && serverSrc.includes("{ playId: 79, fromPosterTime: 6.872, stillTime: 9.6 }"), "server carries both R335_STILL_SPECS entries (81: 3.3 → still 20.5, gated on the settled R332 re-pick; 79: 6.872 → still 9.6)");
   ok(serverSrc.includes("still-r335") && serverSrc.includes("prestill335") && serverSrc.includes("r335ApplyStills335()"), "server carries the still migration, its origin marker, its poster preservation and the boot call");
   ok(appSrc.includes("function contestRanks335") && appSrc.includes("function hotmBadge335"), "app carries the tie-aware rank helper + badge formatter");

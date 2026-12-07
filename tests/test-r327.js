@@ -107,7 +107,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=336") && index.includes("app.js?v=336"), "pins are v327");
+  ok(index.includes("styles.css?v=337") && index.includes("app.js?v=337"), "pins are v327");
   for (const s of ["TAGS327", "kindOf327", "mediaType327", "r327ProcessImagePost", "HEIC photos can't be posted yet", '"/api/life327"', '"/api/owner/life-state327"', '"/api/owner/life-prompt327"', '"/api/owner/life-hero327"', "life_prompt327", "life_hero327", "identity_tags", "ADD COLUMN tag"])
     ok(server.includes(s), `server carries ${s}`);
   for (const s of ["loadLife327", "lifePromptCardHtml327", "renderHomeLife327", "openLife327", "goSubmitLife327", "renderOwnerLife327", "lifeHeroPost327", "hm327LifeHeroHtml", "hd327LifeHeroHtml", "lifeDetailPromptHtml327", "setKindPick327", "setTagPick327"])
@@ -421,9 +421,13 @@ try {
     await pageB.evaluate(() => goSubmitLife327());
     const upState = await pageB.evaluate(() => {
       const form = document.getElementById("uploadForm");
-      return { cat: form.elements.category.value, promptShown: !document.getElementById("lifePromptBlock327").hidden, promptTitle: document.getElementById("lifePromptTitle327").textContent, optinDisabled: !!form.elements.contestOptin.disabled };
+      /* →337 REPAIR: the upload flow's prompt block is one
+         line now ("Need an idea? {title}") — #lifePromptTitle327
+         is retired; the seeded prompt's presence is read off
+         the line itself. */
+      return { cat: form.elements.category.value, promptShown: !document.getElementById("lifePromptBlock327").hidden, promptLine: document.getElementById("lifePromptBlock327").textContent.trim(), optinDisabled: !!form.elements.contestOptin.disabled };
     });
-    ok(upState.cat === "life" && upState.promptShown && upState.promptTitle === PROMPT0.title, "(B-i) the prompt door opens the upload flow on Athlete Life with this week's prompt showing");
+    ok(upState.cat === "life" && upState.promptShown && upState.promptLine === `Need an idea? ${PROMPT0.title}`, "(B-i) the prompt door opens the upload flow on Athlete Life with this week's prompt showing");
     ok(upState.optinDisabled === true, "(A) the contest opt-in stands down while Athlete Life is picked");
     await pageB.evaluate(() => { setTagPick327("food"); });
     const tagOn = await pageB.evaluate(() => document.getElementById("uploadForm").elements.tag.value);

@@ -115,7 +115,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=336") && index.includes("app.js?v=336"), "pins are v330");
+  ok(index.includes("styles.css?v=337") && index.includes("app.js?v=337"), "pins are v330");
   ok(appJs.includes("function homeMoreOrder329") && !appJs.includes("function homeMoreOrder324"), "(1) the lead rule is homeMoreOrder329 (the R324 function is replaced, not forked)");
   ok(appJs.includes("homeMoreOrder329(pool324).slice(0, 3)") && appJs.includes("homeMoreOrder329(seq).slice(0, 4)"), "(1) both surfaces apply the rule — the phone row over its pool, the desktop grid over its candidate sequence");
   ok(appJs.includes("function homeBattlePair329") && appJs.includes("function homeBattleSub329") && appJs.includes("function homeSubPick329"), "(2) app.js carries the homepage battle composition + its local pick");
@@ -123,7 +123,10 @@ try {
   ok(css.includes(".hmp326-crown{flex:1.26}") && css.includes("radial-gradient") && css.includes(".hmp326-fan{display:flex;gap:8px;align-items:flex-end}"), "(4) styles carry the Crown scale, the glow panel and the baseline-aligned row");
   ok(!index.includes("Post a Video") && !index.includes("Post a Moment") && index.includes('id="postPlayBtn">+ Post</button>') && index.includes('id="menuPost222">+ Post</button>'), "(7) the header family reads + Post; neither 'Post a Video' nor 'Post a Moment' survives in the markup (item 7 supersedes item 5)");
   ok(!appJs.includes("Post a Video") && !appJs.includes("Post a Moment"), "(7) no retired CTA wording survives in app.js either (the prompt-card fallback is 'Post'; prompt-specific labels are data, untouched)");
-  ok(index.includes('id="post">Create a Post</h3>') && index.includes("What are you sharing?") && index.includes('class="kind-card329" data-kind-pick327="plays"') && index.includes("A play, a skill, or a first") && index.includes("Game-day rituals, hobbies, and days off") && index.includes('id="uploadPhotoBtn329"') && index.includes('id="uploadVideoBtn329"') && index.includes('id="createContinue329"'), "(14) Create a Post statics: the title, the question, both kind cards with their descriptions, the two upload buttons and Continue");
+  /* →337 REPAIR: step 1 was rebuilt (Share your moment /
+     What do you want to post? / the verbatim card copy /
+     Add a photo + Add a video) — the statics follow it. */
+  ok(index.includes('id="post">Share your moment</h3>') && index.includes("What do you want to post?") && index.includes('class="kind-card329" data-kind-pick327="plays"') && index.includes("Show a play you’re proud of. A game-winner, a skill you finally nailed, or your first hit.") && index.includes("Show your world. Your team, your gear, your game-day rituals, or what you love on a day off.") && index.includes('id="uploadPhotoBtn329"') && index.includes('id="uploadVideoBtn329"') && index.includes('id="createContinue329"'), "(14) Create a Post statics: the title, the question, both kind cards with their descriptions, the two upload buttons and Continue");
   ok(appJs.includes("function showCreateStep329") || appJs.includes("showCreateStep329 = "), "(14) app.js carries the step toggle");
   ok(index.indexOf('id="homeMore230"') < index.indexOf('id="homeLife327"') && index.indexOf('id="homeLife327"') < index.indexOf('id="homeLb230"') && index.indexOf('hd302-watch') < index.indexOf('id="hd327Life"'), "(8) the flipped row order is in the markup on both widths — Highlights, Athlete Life, then the HotM card");
   const EXPLAINER329 = "Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.";
@@ -148,7 +151,7 @@ try {
   try {
     ok(await waitUp(A), "boot A (2026-12-02 fixture) comes up");
     /* the served bytes carry no retired CTA either */
-    const servedApp = await get(A.base, "/app.js?v=336");
+    const servedApp = await get(A.base, "/app.js?v=337");
     const servedHome = await get(A.base, "/");
     ok(!servedApp.body.includes("Post a Video") && !servedHome.body.includes("Post a Video"), "(5) the SERVED page + script carry no 'Post a Video' anywhere");
     const dailyApi = JSON.parse((await get(A.base, "/api/daily-battle")).body);
@@ -325,28 +328,30 @@ try {
       title: document.querySelector("#post").textContent.trim(),
       q: document.querySelector("#catPickLabel317").textContent.trim(),
       cards: [...document.querySelectorAll(".kind-card329")].map((b) => ({ kind: b.dataset.kindPick327, name: (b.querySelector(".kind-card-name329") || {}).textContent || "", desc: (b.querySelector(".kind-card-desc329") || {}).textContent || "", pressed: b.getAttribute("aria-pressed") })),
-      photoDisabled: document.querySelector("#uploadPhotoBtn329").disabled,
-      noteHidden: document.querySelector("#photoNote329").hidden,
+      /* →337: the photo button is HIDDEN under Highlight (not
+         disabled) and its note is retired with the element. */
+      photoHidden: document.querySelector("#uploadPhotoBtn329").hidden,
       promptHidden: document.querySelector("#lifePromptBlock327").hidden,
       step2Shown: document.querySelector("#uploadForm").classList.contains("step2-329"),
       nameDisplay: getComputedStyle(document.querySelector('input[name="playerName"]').closest("label")).display,
     }));
-    ok(s1.title === "Create a Post" && s1.q === "What are you sharing?", `(14) the flow opens on "Create a Post" / "What are you sharing?" (got "${s1.title}" / "${s1.q}")`);
-    ok(s1.cards.length === 2 && s1.cards[0].kind === "plays" && s1.cards[0].name === "Highlight" && s1.cards[0].desc === "A play, a skill, or a first" && s1.cards[0].pressed === "true" && s1.cards[1].kind === "life" && s1.cards[1].name === "Athlete Life" && s1.cards[1].desc === "Game-day rituals, hobbies, and days off", `(14) the kind cards render with the exact labels + descriptions, Highlight pre-picked (got ${JSON.stringify(s1.cards)})`);
-    ok(s1.photoDisabled === true && s1.noteHidden === false && s1.promptHidden === true && s1.step2Shown === false && s1.nameDisplay === "none", "(14) under Highlight: Upload Photo is disabled with its note showing, the prompt block is hidden, and the details step is put away");
+    ok(s1.title === "Share your moment" && s1.q === "What do you want to post?", `(14) the flow opens on "Share your moment" / "What do you want to post?" (got "${s1.title}" / "${s1.q}")`);
+    ok(s1.cards.length === 2 && s1.cards[0].kind === "plays" && s1.cards[0].name === "Highlight" && s1.cards[0].desc === "Show a play you’re proud of. A game-winner, a skill you finally nailed, or your first hit." && s1.cards[0].pressed === "true" && s1.cards[1].kind === "life" && s1.cards[1].name === "Athlete Life" && s1.cards[1].desc === "Show your world. Your team, your gear, your game-day rituals, or what you love on a day off.", `(14) the kind cards render with the exact labels + descriptions, Highlight pre-picked (got ${JSON.stringify(s1.cards)})`);
+    ok(s1.photoHidden === true && s1.promptHidden === true && s1.step2Shown === false && s1.nameDisplay === "none", "(14) under Highlight: the photo button is hidden (→337 — was disabled + note), the prompt line is hidden, and the details step is put away");
     await page.click('button[data-kind-pick327="life"]');
     await sleep(400);
     const s2 = await page.evaluate(() => ({
       pressed: [...document.querySelectorAll(".kind-card329")].map((b) => b.getAttribute("aria-pressed")),
       promptHidden: document.querySelector("#lifePromptBlock327").hidden,
-      promptTitle: document.querySelector("#lifePromptTitle327").textContent.trim(),
+      /* →337: the prompt block is one line now — "Need an
+         idea? {title}" in #lifePromptText337's parent line. */
+      promptLine: document.querySelector("#lifePromptBlock327").textContent.trim(),
       seeded: (typeof LIFE327 !== "undefined" && LIFE327.prompt) ? LIFE327.prompt.title : "",
-      photoDisabled: document.querySelector("#uploadPhotoBtn329").disabled,
-      noteHidden: document.querySelector("#photoNote329").hidden,
+      photoHidden: document.querySelector("#uploadPhotoBtn329").hidden,
       cat: document.querySelector('#uploadForm [name="category"]').value,
     }));
-    ok(s2.pressed.join() === "false,true" && s2.promptHidden === false && s2.promptTitle === s2.seeded && s2.promptTitle.length > 0, `(14) Athlete Life selected: the prompt block appears with the live seeded prompt title ("${s2.promptTitle}")`);
-    ok(s2.photoDisabled === false && s2.noteHidden === true && s2.cat === "life", "(14) under Athlete Life both upload buttons are enabled and the kind posts as life");
+    ok(s2.pressed.join() === "false,true" && s2.promptHidden === false && s2.promptLine === `Need an idea? ${s2.seeded}` && s2.seeded.length > 0, `(14) Athlete Life selected: the demoted prompt line appears with the live seeded prompt ("${s2.promptLine}")`);
+    ok(s2.photoHidden === false && s2.cat === "life", "(14) under Athlete Life both upload buttons show and the kind posts as life");
     /* photo + Athlete Life through the real form */
     const posterBytes = fs.readFileSync(path.join(A.tmpRoot, "uploads", "poster-51.jpg"));
     await page.setInputFiles("#fileInput", { name: "snack.jpg", mimeType: "image/jpeg", buffer: posterBytes });
@@ -356,7 +361,9 @@ try {
     const s3 = await page.evaluate(() => ({ step2: document.querySelector("#uploadForm").classList.contains("step2-329"), nameDisplay: getComputedStyle(document.querySelector('input[name="playerName"]').closest("label")).display }));
     ok(s3.step2 === true && s3.nameDisplay !== "none", "(14) Continue proceeds to the details step");
     await page.fill('input[name="playerName"]', "Testkid");
-    await page.selectOption('select[name="sport"]', "baseball");
+    /* →337: a life photo gets the SHORT form — there is no
+       sport field to fill (the server defaults it); the
+       category/media asserts below carry the flow. */
     await page.fill('input[name="notifyEmail"]', "parent@example.com");
     await page.check('input[name="guardianConsent"]');
     await page.click('#uploadForm button[type="submit"]');

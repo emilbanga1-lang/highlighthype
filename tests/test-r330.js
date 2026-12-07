@@ -80,7 +80,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=336") && index.includes("app.js?v=336"), "pins are v330");
+  ok(index.includes("styles.css?v=337") && index.includes("app.js?v=337"), "pins are v330");
   ok(!index.includes("data-mp-mode292") && !index.includes("Hoodie, cards, or both"), "(1) the Hoodie · Cards · Both selector is out of the markup on both surfaces");
   ok(appJs.includes("function hfSelToggle330") && appJs.includes("function hfSelWrite330") && appJs.includes("function hfHoodieIn330") && appJs.includes("function hfSelMode330"), "(2) app.js carries the Round 330 selection model (toggle / writer / readers)");
   ok(index.includes('id="hfSelHoodie330"') && index.includes('id="hfSelHoodieReview330"'), "(2) both surfaces carry the Hype Frame Hoodie toggle item");
@@ -92,7 +92,11 @@ try {
   ok(css.includes("body.hf-studio-open205 #homeShop324") && css.includes("body.hf-studio-open205 #homeMp326"), "(7) styles re-assert the studio-open hide at ID specificity for the phone merch sections");
   const dzLine = (index.match(/<div class="dropzone[^>]*>/) || [""])[0];
   ok(dzLine.includes("step2-329") && !dzLine.includes("step1-329") && index.includes('class="create-media-btn330" id="uploadVideoBtn329"') && index.includes('class="create-media-btn330" id="uploadPhotoBtn329"'), "(9) step 1 carries no dropzone (it renders atop step 2) and the two media pickers share the equal-card class");
-  ok(index.includes('src="/post-kind-highlight.jpg"') && index.includes('src="/post-kind-life.jpg"'), "(9) the kind cards carry the mock's own thumbnails (Emil-supplied crops, no substitutes)");
+  /* →337 REPAIR: the kind-card thumbnails are REMOVED by
+     the round (the swing's baked-in play badge + the bagel
+     photo read as a video-vs-photo split) — the static now
+     pins their absence. */
+  ok(!index.includes("post-kind-highlight.jpg") && !index.includes("post-kind-life.jpg") && !index.includes("kind-card-thumb330"), "(9) the kind cards carry NO thumbnails (→337 — the mock crops are retired by the review's video-vs-photo finding)");
   const reviewGateBlock = appJs.slice(appJs.indexOf("wireHf222"), appJs.indexOf("wireHf222") + 4200);
   ok(!reviewGateBlock.includes("hfGatePlay281"), "(6) the Review button's wiring no longer routes through the play-choice gate");
   ok(!appJs.includes('if (hfState.browse281) { if (typeof hfGatePlay281 === "function") hfGatePlay281(); return; }'), "(6) the send's browse backstop gate is cut too — the modal cannot fire anywhere on the review path");
@@ -308,7 +312,7 @@ try {
       const vid = document.querySelector("#uploadVideoBtn329"), pho = document.querySelector("#uploadPhotoBtn329");
       const sel = cards.find((c) => c.getAttribute("aria-pressed") === "true");
       const unsel = cards.find((c) => c.getAttribute("aria-pressed") !== "true");
-      const q = document.querySelector("#catPickLabel317"), ml = document.querySelector("#addMediaLabel329"), kick = document.querySelector(".life-prompt-kicker327");
+      const q = document.querySelector("#catPickLabel317"), ml = document.querySelector("#addMediaLabel329");
       return {
         contW: R(cont).w,
         cards: cards.map(R),
@@ -317,29 +321,36 @@ try {
         unselBorder: unsel ? getComputedStyle(unsel).borderTopColor : "",
         selRadio: sel ? getComputedStyle(sel.querySelector(".kind-card-check329")).backgroundColor : "",
         unselRadio: unsel ? getComputedStyle(unsel.querySelector(".kind-card-check329")).backgroundColor : "",
-        qColor: getComputedStyle(q).color, qStyle: getComputedStyle(q).fontStyle, kickColor: getComputedStyle(kick).color,
+        qColor: getComputedStyle(q).color, qStyle: getComputedStyle(q).fontStyle,
         mlColor: getComputedStyle(ml).color, mlTransform: getComputedStyle(ml).textTransform,
-        vid: R(vid), pho: R(pho), phoDisabled: pho.disabled,
-        noteVisible: !document.querySelector("#photoNote329").hidden && getComputedStyle(document.querySelector("#photoNote329")).display !== "none",
+        vid: R(vid), pho: R(pho), phoHidden: pho.hidden,
         dzDisplay: getComputedStyle(document.querySelector("#dropzone")).display,
         tipDisplay: getComputedStyle(document.querySelector(".dz-fence-tip222")).display,
         cont2: R(document.querySelector("#createContinue329")),
+        contHidden: document.querySelector("#createContinue329").hidden,
       };
     });
     ok(lay1.cards.length === 2 && lay1.cards.every((c) => Math.abs(c.w - lay1.contW) <= 2) && lay1.cards[1].y >= lay1.cards[0].bottom - 1, "(9) the kind cards STACK full-width at 390px (widths " + lay1.cards.map((c) => Math.round(c.w)).join("/") + " of " + Math.round(lay1.contW) + ", second below the first)");
-    ok(lay1.thumbs[0] === "/post-kind-highlight.jpg" && lay1.thumbs[1] === "/post-kind-life.jpg", "(9) each kind card shows its mock thumbnail on the left (" + lay1.thumbs.join(", ") + ")");
+    ok(lay1.thumbs[0] === null && lay1.thumbs[1] === null, "(9) neither kind card carries a thumbnail (→337)");
     ok(lay1.selBorder !== lay1.unselBorder && lay1.selRadio === "rgb(200, 255, 0)" && lay1.unselRadio === "rgba(0, 0, 0, 0)", "(9) the selected card keeps the green outline with a green filled check; the other radio stands empty (sel bg " + lay1.selRadio + ", unsel bg " + lay1.unselRadio + ")");
-    ok(lay1.qColor === lay1.kickColor && lay1.qStyle === "italic", "(9) 'What are you sharing?' renders in the prompt's GOLD, italic display type (color " + lay1.qColor + ")");
+    /* →337: the prompt kicker the gold was compared against
+       is retired with the prompt card; the question keeps
+       the site gold (#d4af37) in italic display type. */
+    ok(lay1.qColor === "rgb(212, 175, 55)" && lay1.qStyle === "italic", "(9) 'What do you want to post?' renders in the site's GOLD, italic display type (color " + lay1.qColor + ")");
     ok(lay1.mlColor === "rgb(255, 255, 255)" && lay1.mlTransform === "none", "(9) 'Add a photo or video' is a plain white label, not green caps");
-    ok(Math.abs(lay1.vid.w - lay1.pho.w) <= 2 && Math.abs(lay1.vid.h - lay1.pho.h) <= 2 && lay1.vid.h >= 100 && lay1.pho.x < lay1.vid.x, "(9) the media buttons are EQUAL, tall dark cards — Photo left, Video right, as drawn (photo " + Math.round(lay1.pho.w) + "×" + Math.round(lay1.pho.h) + " vs video " + Math.round(lay1.vid.w) + "×" + Math.round(lay1.vid.h) + ")");
-    ok(lay1.phoDisabled === true && lay1.noteVisible === true, "(9) under Highlight the photo button stands disabled with its note beneath the pair");
+    ok(lay1.phoHidden === true && lay1.vid.h >= 100, "(9) under Highlight the photo button is HIDDEN (→337 — was disabled + note) and the video card stands tall (" + Math.round(lay1.vid.w) + "×" + Math.round(lay1.vid.h) + ")");
     ok(lay1.dzDisplay === "none" && lay1.tipDisplay === "none", "(9) neither the legacy dropzone nor the fence tip renders in step 1");
-    ok(Math.abs(lay1.cont2.w - lay1.contW) <= 6, "(9) Continue is a full-width CTA (width " + Math.round(lay1.cont2.w) + " vs the step's " + Math.round(lay1.contW) + ")");
+    ok(lay1.contHidden === true, "(9) Continue starts hidden — it appears only once a file is chosen (→337)");
     await click('button[data-kind-pick327="life"]');
     await sleep(400);
-    const lay2 = await ev(() => { const t = document.querySelector("#lifePromptTitle327"); const cs = getComputedStyle(t); return { phoDisabled: document.querySelector("#uploadPhotoBtn329").disabled, promptShown: !document.querySelector("#lifePromptBlock327").hidden, titleSize: parseFloat(cs.fontSize), titleTransform: cs.textTransform }; });
-    ok(lay2.phoDisabled === false, "(9) under Athlete Life the photo button enables (the pair's behavior is unchanged)");
-    ok(lay2.promptShown === true && lay2.titleSize >= 22 && lay2.titleTransform === "none", "(9) the prompt block shows under Athlete Life with its title large, white and mixed-case as drawn (" + lay2.titleSize + "px, transform " + lay2.titleTransform + ")");
+    const lay2 = await ev(() => { const line = document.querySelector("#lifePromptBlock327"); const cs = getComputedStyle(line); const R = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, w: r.width, h: r.height }; }; return { phoHidden: document.querySelector("#uploadPhotoBtn329").hidden, pho: R(document.querySelector("#uploadPhotoBtn329")), vid: R(document.querySelector("#uploadVideoBtn329")), promptShown: !line.hidden, promptText: line.textContent.trim(), promptSize: parseFloat(cs.fontSize) }; });
+    ok(lay2.phoHidden === false && Math.abs(lay2.vid.w - lay2.pho.w) <= 2 && Math.abs(lay2.vid.h - lay2.pho.h) <= 2 && lay2.pho.x < lay2.vid.x, "(9) under Athlete Life both media buttons show as the EQUAL tall pair — Photo left, Video right (photo " + Math.round(lay2.pho.w) + "×" + Math.round(lay2.pho.h) + " vs video " + Math.round(lay2.vid.w) + "×" + Math.round(lay2.vid.h) + ")");
+    ok(lay2.promptShown === true && lay2.promptText.startsWith("Need an idea? ") && lay2.promptSize <= 13.5, "(9) the prompt is demoted to one small line under Athlete Life (→337: \"" + lay2.promptText + "\", " + lay2.promptSize + "px)");
+    /* →337: Continue is gated on a picked file — pick one
+       (a fixture clip) before advancing to step 2. */
+    const clip330 = fs.readdirSync(path.join(A.tmpRoot, "uploads")).find((f) => f.endsWith("-stream.mp4"));
+    await page.setInputFiles("#fileInput", path.join(A.tmpRoot, "uploads", clip330));
+    await page.waitForFunction(() => !document.querySelector("#createContinue329").hidden, null, { timeout: 15000 });
     await click("#createContinue329");
     await sleep(500);
     const lay3 = await ev(() => ({ dz: getComputedStyle(document.querySelector("#dropzone")).display, tip: getComputedStyle(document.querySelector(".dz-fence-tip222")).display }));

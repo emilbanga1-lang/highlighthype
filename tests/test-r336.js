@@ -43,7 +43,7 @@
         pre-336 gate over the iOS trace to show what it
         would have done.
      D. Booted server on a COPY of the pinned nightly:
-        the served homepage carries the v336 pins and the
+        the served homepage carries the v337 pins and the
         served app.js carries the hold wiring.
    Rig: pipeline stages off (HH_NO_ENHANCE / POSTERCLEAN /
    REFRAME / SMARTPOSTER / STREAM / TRIM / UPSCALE), API
@@ -140,7 +140,7 @@ async function main() {
 
   /* ---------- (A) statics ---------- */
   console.log("— (A) statics: pins + the R336 reveal condition —");
-  ok(home.includes('src="app.js?v=336"') && home.includes('href="styles.css?v=336"'), "A: index.html pins app.js + styles at v336");
+  ok(home.includes('src="app.js?v=337"') && home.includes('href="styles.css?v=337"'), "A: index.html pins app.js + styles at v337");
   const holdFn = appJs.slice(appJs.indexOf("function feedWireHold316"), appJs.indexOf("function feedSyncHypeLabel223"));
   ok(holdFn.length > 500 && holdFn.includes("feed316-hold"), "A: feedWireHold316 located in app.js");
   ok(holdFn.includes("let advBase336 = null, advLast336 = null;"), "A: the settled-short anchor state (advBase336 / advLast336) is declared");
@@ -280,7 +280,7 @@ async function main() {
     try {
       await waitUp(log);
       const served = await get("/");
-      ok(served.status === 200 && served.body.includes('src="app.js?v=336"') && served.body.includes('href="styles.css?v=336"'), "D: the served homepage carries the v336 pins");
+      ok(served.status === 200 && served.body.includes('src="app.js?v=337"') && served.body.includes('href="styles.css?v=337"'), "D: the served homepage carries the v337 pins");
       const servedApp = await get("/app.js");
       ok(servedApp.status === 200 && servedApp.body.includes("feedWireHold316") && servedApp.body.includes("feed316-out"), "D: the served app.js carries the hold wiring (the R325 minifier keeps top-level names + string literals; the anchor's locals are mangled by design)");
     } finally { await killServer(srv); }
