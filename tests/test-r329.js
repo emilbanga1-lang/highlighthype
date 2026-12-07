@@ -115,7 +115,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=335") && index.includes("app.js?v=335"), "pins are v330");
+  ok(index.includes("styles.css?v=336") && index.includes("app.js?v=336"), "pins are v330");
   ok(appJs.includes("function homeMoreOrder329") && !appJs.includes("function homeMoreOrder324"), "(1) the lead rule is homeMoreOrder329 (the R324 function is replaced, not forked)");
   ok(appJs.includes("homeMoreOrder329(pool324).slice(0, 3)") && appJs.includes("homeMoreOrder329(seq).slice(0, 4)"), "(1) both surfaces apply the rule — the phone row over its pool, the desktop grid over its candidate sequence");
   ok(appJs.includes("function homeBattlePair329") && appJs.includes("function homeBattleSub329") && appJs.includes("function homeSubPick329"), "(2) app.js carries the homepage battle composition + its local pick");
@@ -148,7 +148,7 @@ try {
   try {
     ok(await waitUp(A), "boot A (2026-12-02 fixture) comes up");
     /* the served bytes carry no retired CTA either */
-    const servedApp = await get(A.base, "/app.js?v=335");
+    const servedApp = await get(A.base, "/app.js?v=336");
     const servedHome = await get(A.base, "/");
     ok(!servedApp.body.includes("Post a Video") && !servedHome.body.includes("Post a Video"), "(5) the SERVED page + script carry no 'Post a Video' anywhere");
     const dailyApi = JSON.parse((await get(A.base, "/api/daily-battle")).body);

@@ -266,7 +266,7 @@ async function main() {
   const indexSrc = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   ok(serverSrc.includes("R332_REPICK_SPEC = { playId: 81, fromTime: 20.617, toTime: 3.3 }"), "server carries the re-keyable R332_REPICK_SPEC (final key: play 81, 20.617 → 3.3)");
   ok(serverSrc.includes("r332RepickPoster332") && serverSrc.includes("repick-r332") && serverSrc.includes("prerepick332"), "server carries the r332 migration, its origin and its poster preservation");
-  ok(indexSrc.includes("styles.css?v=335") && indexSrc.includes("app.js?v=335"), "pins are v332");
+  ok(indexSrc.includes("styles.css?v=336") && indexSrc.includes("app.js?v=336"), "pins are v332");
 
   /* ---------- fixture truth ---------- */
   console.log("— fixture truth (pristine pinned nightly) —");

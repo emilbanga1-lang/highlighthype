@@ -108,7 +108,7 @@ try {
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "public", "styles.css"), "utf8");
-  ok(index.includes("styles.css?v=335") && index.includes("app.js?v=335"), "pins are v334");
+  ok(index.includes("styles.css?v=336") && index.includes("app.js?v=336"), "pins are v334");
   ok(appJs.includes("function homeHotmHtml333") && appJs.includes("function homeHotmCard333") && appJs.includes("function homeHotmVote333") && appJs.includes("function hd333HotmHtml") && appJs.includes("homeHotmScroll333"), "(1) app.js carries the R333 entry-card component, both mode builders and the swipe indicator");
   ok(appJs.includes("function homeWinnerLineHtml333") && appJs.includes("function homeWinnerInfo333") && appJs.includes("homeWinnerOpen333"), "(2) app.js carries the winner line, its record derivation and its door");
   ok(!appJs.includes("function homeFameLinkHtml329") && !appJs.includes("function homeFameDoor329") && !appJs.includes("homeFameDoor329()"), "(2) the R329 Hall of Fame invitation + door are removed (historical comments may still name them — no function or call survives)");

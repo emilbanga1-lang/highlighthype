@@ -129,7 +129,7 @@ try {
   console.log("— (0) statics —");
   const appJs = fs.readFileSync(path.join(ROOT, "public", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  ok(index.includes("styles.css?v=335") && index.includes("app.js?v=335"), "pins are v334");
+  ok(index.includes("styles.css?v=336") && index.includes("app.js?v=336"), "pins are v334");
   ok(appJs.includes("function playSrc334") && appJs.includes("function vpMobile334") && appJs.includes("function feedWarmNeedsLoad334"), "(1)(2) app.js carries the Round 334 block (resolver, viewport test, warm guard)");
   ok((appJs.match(/playSrc334\(h\)/g) || []).length >= 4, "(1) the playback builders resolve through playSrc334 (mediaHtml, both fameThumbHtml branches, the feed, the tap warmer)");
   ok((appJs.match(/playSrc334\(p\)/g) || []).length >= 4 && appJs.includes("playSrc334(play)"), "(1) Battles resolves through playSrc334 (mini slots, both big players, the warm step, the selection note)");
