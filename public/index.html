@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=337" />
+<link rel="stylesheet" href="styles.css?v=338" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -2560,6 +2560,17 @@
             <span class="hf-subtotal-label293">Subtotal</span>
             <span class="hf-subtotal-amt293" id="hfPriceTop222">$110.00</span>
           </div>
+          <!-- Round 338 (D2): the design-feedback line's home in
+               the current markup. The writers (the Review gate,
+               the avatar-busy gate, the frame-capture and photo
+               upload notes) have targeted #hfPhotoMsg215 all
+               along, but the element itself left the page in an
+               earlier studio rebuild — every message wrote into
+               the void and the gate read as a dead tap. It lives
+               in the sticky foot, directly above the Review
+               button it explains, so a held Review shows its
+               reason where the tap happened. -->
+          <p class="hf-photo-msg215" id="hfPhotoMsg215" role="alert" hidden></p>
           <button type="button" class="hf-review-btn215 hf-review-btn260" id="hfReviewBtn215">Review order ›</button>
           <p class="hf-pane-note260">No payment today — a parent or guardian confirms first</p>
         </div>
@@ -3828,6 +3839,6 @@
   </div>
 </div>
 
-<script src="app.js?v=337"></script>
+<script src="app.js?v=338"></script>
 </body>
 </html>

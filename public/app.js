@@ -2115,24 +2115,42 @@ $("#mineFind").addEventListener("submit", async (e) => {
   if (!email && !tag) { box.innerHTML = `<p class="mine-find-msg">Enter the guardian email or mobile from the upload, or the athlete's HH tag.</p>`; return; }
   box.innerHTML = `<p class="mine-find-msg">Looking…</p>`;
   try {
-    /* Round 331: the credential field takes the email OR the
-       mobile from the upload — an "@" means email, anything
-       else goes as the phone (the server normalizes it; a
-       number that isn't on file answers empty, same as an
-       unknown email). */
-    const q = tag ? `tag=${encodeURIComponent(tag)}` : (email.includes("@") ? `email=${encodeURIComponent(email)}` : `phone=${encodeURIComponent(email)}`);
-    const d = await api(`/api/athletes/lookup?${q}`);
-    if (!tag) {
+    /* Round 338 (D1): with a CONTACT filled in (with or without
+       the tag) the contact lookup governs — it is the path that
+       returns this guardian's plays and renders the manager.
+       The tag then SCOPES the manager to that athlete. (Before,
+       any tag value silently discarded the contact, and a
+       single tag match navigated away to the public profile —
+       a guardian who filled both fields was stranded outside
+       the manager they were trying to open.) Tag-only keeps
+       its standing behavior below: the public profile, as the
+       page's note describes. */
+    if (email) {
+      /* Round 331: the credential field takes the email OR the
+         mobile from the upload — an "@" means email, anything
+         else goes as the phone (the server normalizes it; a
+         number that isn't on file answers empty, same as an
+         unknown email). */
+      const q = email.includes("@") ? `email=${encodeURIComponent(email)}` : `phone=${encodeURIComponent(email)}`;
+      const d = await api(`/api/athletes/lookup?${q}`);
       const plays = d.plays || [];
       if (plays.length) {
+        let scoped338 = plays;
+        let note338 = "";
+        if (tag) {
+          const want338 = tag.toUpperCase();
+          const match338 = plays.filter((p) => String(p.athlete_tag || "").toUpperCase() === want338 || p.athlete_id === tag);
+          if (match338.length) scoped338 = match338;
+          else note338 = `<p class="mine-find-msg">No plays under the tag ${esc(tag)} for this contact — here is everything this contact manages:</p>`;
+        }
         /* Round 317: the My Profile manager cards ride above
            the play rows — one per athlete in this guardian's
            list — and their stored values load once the cards
            are in the DOM. */
         const byAthlete317 = new Map();
-        for (const p of plays) { if (p.athlete_id) { if (!byAthlete317.has(p.athlete_id)) byAthlete317.set(p.athlete_id, []); byAthlete317.get(p.athlete_id).push(p); } }
+        for (const p of scoped338) { if (p.athlete_id) { if (!byAthlete317.has(p.athlete_id)) byAthlete317.set(p.athlete_id, []); byAthlete317.get(p.athlete_id).push(p); } }
         const mgrs317 = [...byAthlete317.entries()].map(([aid, ps]) => profileManagerHtml317(aid, ps)).join("");
-        box.innerHTML = mgrs317 + guardianPlaysHtml121(plays);
+        box.innerHTML = note338 + mgrs317 + guardianPlaysHtml121(scoped338);
         if (typeof loadProfileManagers317 === "function") loadProfileManagers317(email);
         /* Round 319: if any of the family's template cuts is
            still rendering, arm the self-refresh so the finished
@@ -2140,9 +2158,12 @@ $("#mineFind").addEventListener("submit", async (e) => {
         if (typeof armCutPoll319 === "function") armCutPoll319();
         return;
       }
-      box.innerHTML = `<p class="mine-find-msg">No plays found for that email yet — or for that mobile, if that's what you typed. Double-check it's the contact used to post the play — or try the athlete's HH tag to see their public plays.</p>`;
+      box.innerHTML = tag
+        ? `<p class="mine-find-msg">No plays found for that contact yet. Double-check it's the email or mobile used to post the play. (The tag on its own opens the public profile — it never unlocks the manager.)</p>`
+        : `<p class="mine-find-msg">No plays found for that email yet — or for that mobile, if that's what you typed. Double-check it's the contact used to post the play — or try the athlete's HH tag to see their public plays.</p>`;
       return;
     }
+    const d = await api(`/api/athletes/lookup?tag=${encodeURIComponent(tag)}`);
     const list = d.athletes || [];
     if (!list.length) { box.innerHTML = `<p class="mine-find-msg">No approved plays found for that tag yet. Plays appear once the owner approves them — if you just posted, check back soon, or look the play up with the guardian email or mobile instead.</p>`; return; }
     if (list.length === 1) { box.innerHTML = ""; openAthlete(list[0].athlete_id); return; }
@@ -2798,6 +2819,32 @@ window.goToPlayCard = (id) => {
   openPlayDetail(id);
 };
 
+/* Round 338 (D3): the athlete hash gets the play hash's
+   routing discipline. highlightSharedPlay has always
+   re-routed a #play- hash naming a play that is not the one
+   on screen; #athlete- had no equivalent, so a hash-driven
+   arrival at a different athlete (a pasted or edited link, an
+   in-page anchor, a Back/Forward landing on an entry the
+   Round 139 snapshots don't cover) left the PREVIOUS athlete
+   displayed under the new athlete's URL — and that screen's
+   doors (Share, the studio) acted on the displayed athlete
+   while the URL named another. This route re-opens the named
+   athlete whenever the hash names a different one than the
+   profile last opened (openAthlete stamps hhAthleteId139
+   synchronously, so the check is exact and a repeat call for
+   the athlete already on screen is a no-op). It is called
+   from the hashchange handler and from the popstate
+   no-snapshot branch — the play route's two doors. */
+function routeAthleteHash338() {
+  const am = location.hash.match(/^#athlete-(.+)$/);
+  if (!am) return;
+  let current338 = null;
+  try { current338 = typeof hhAthleteId139 !== "undefined" ? hhAthleteId139 : null; } catch (e) { /* tracker not up — route anyway */ }
+  if (current338 && current338 === am[1]) return;
+  if (typeof showHome === "function") showHome();
+  if (typeof window.openAthlete === "function") window.openAthlete(am[1]);
+}
+
 /* Montage strips (Round 10, 2026-11-05): the homepage's three sport
    strips are real buttons — tapping one lands on All Hypes with the
    All-board sport filter set to that sport, through the same state
@@ -2868,6 +2915,23 @@ window.openProfileFrame317 = () => { if (PROFILE317 && PROFILE317.profile.pinned
 window.openAthlete = async (athleteId) => {
   showPanel("athlete");
   if (typeof hhSetAthlete139 === "function") hhSetAthlete139(athleteId);
+  /* Round 338 (F5): the profile's Back follows the entry —
+     opened from the feed (feedProfile337 sets the flag just
+     before this call) it reads "Back to the feed" and the
+     panel's Back interceptor returns there; ANY other open
+     clears a stale feed stash and restores the board label,
+     so the feed return can only ever complete the trip it
+     started. */
+  try {
+    const back338 = document.querySelector('#athlete [data-panel-btn]');
+    if (typeof feedProfileDoor338 !== "undefined" && feedProfileDoor338) {
+      feedProfileDoor338 = false;
+      if (back338) back338.textContent = "← Back to the feed";
+    } else {
+      feedReturn338 = null;
+      if (back338) back338.textContent = "← Back to the board";
+    }
+  } catch (e) { /* the label is a courtesy — the open stands */ }
   /* Round 139: the athlete page gets its own history entry,
      pushed with its #athlete- hash as the URL (the play
      detail's pattern) — browser Back returns to the view the
@@ -3036,10 +3100,16 @@ $$("[data-panel-btn]").forEach((b) => b.addEventListener("click", () => { showHo
    standing active. The homepage doors (openHfStudio281) stamp
    "home" after entry. A re-entry while the studio is already
    the active panel (a mid-session play change) keeps the
-   first origin. The feed is never an origin — it closes on
-   the way out, exactly as Round 253 left it; the board stays
-   the fallback when no origin is recorded. */
+   first origin. Round 338 (F5): the feed IS an origin now —
+   its Frame door stamps "feed" after entry (feedFrame246)
+   and hfBack246 returns there; the board stays the fallback
+   when no origin is recorded. */
 function hfCaptureOrigin330() {
+  /* Round 338 (F5): the Back label follows the origin — every
+     fresh capture starts from the board label; a feed entry
+     re-stamps it after the open (feedFrame246). */
+  const back338 = document.querySelector("#hfBackBtn246");
+  if (back338) back338.textContent = "← Back to the board";
   const activePanel = document.querySelector(".panel[data-panel].active");
   const activeName = activePanel ? activePanel.dataset.panel : "";
   if (activeName === "hypeframe" && hfState.origin330) return;
@@ -3071,6 +3141,15 @@ function hfBack246() {
     window.scrollTo(0, 0);
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => window.scrollTo(0, 0));
     return;
+  }
+  /* Round 338 (F5): a feed entry returns to the feed at the
+     slide it left (feedFrame246 stashed the session). If the
+     feed will not reopen, fall through to the board landing
+     below — never a dead Back. */
+  if (o330 && o330.kind === "feed") {
+    showHome();
+    showPanel("plays");
+    if (typeof restoreFeedReturn338 === "function" && restoreFeedReturn338()) return;
   }
   if (o330 && o330.kind === "panel" && o330.name && o330.name !== "plays" && o330.name !== "hypeframe") {
     showHome();
@@ -3344,6 +3423,24 @@ if (typeof window !== "undefined" && window && typeof window.addEventListener ==
     hhSuppressHash139 = true;
     setTimeout(() => { hhRestoring139 = false; hhSuppressHash139 = false; }, 0);
     hhRecord139();
+    /* Round 338 (D3): a snapshot-less entry's HASH is the only
+       description of the destination — route it, so Back /
+       Forward onto an athlete or play hash re-renders the
+       named athlete / play instead of leaving the previous
+       one on screen under the new URL. (Snapshot entries keep
+       the hhApply139 path above; the hashchange handler is
+       suppressed during this traversal, so these calls are the
+       route's only run.) */
+    routeAthleteHash338();
+    handledPlayHash = ""; highlightSharedPlay();
+    /* Round 338 (F4): #life rides the same door — a bare hash
+       assignment fires popstate BEFORE hashchange in the
+       browser, and this branch's suppress flag above swallows
+       that hashchange, so without this call a same-page #life
+       navigation (an anchor tap, an edited hash) never opens
+       the view even though the hashchange branch below
+       carries it. */
+    if (location.hash === "#life" && typeof window.openLife327 === "function") window.openLife327();
   });
 }
 /* ================= Round 261 (2026-11-28, Emil): a plain
@@ -3652,9 +3749,15 @@ window.addEventListener("hashchange", () => {
   if (location.hash === "#shop") showStore();
   /* Round 108: same-page #stories navigation opens the panel. */
   if (location.hash === "#stories") { showHome(); closeMenu(false); showPanel("stories"); window.scrollTo(0, 0); }
+  /* Round 338 (F4): same-page #life navigation opens the
+     Athlete Life browse view, like #stories. */
+  if (location.hash === "#life") { if (typeof window.openLife327 === "function") window.openLife327(); }
   if (location.hash === "#hype-girls" || location.hash === "#hype-boys") showStore(location.hash.slice(1));
   const hm = location.hash.match(/^#hype-frame-(\d+)$/);
   if (hm) openHypeFrame(Number(hm[1]));
+  /* Round 338 (D3): an athlete hash routes like a play hash —
+     the named athlete replaces whoever is on screen. */
+  if (/^#athlete-.+$/.test(location.hash)) routeAthleteHash338();
   const pm = location.hash.match(/^#play-(\d+)$/);
   if (pm) { showHome(); showPanel("plays"); handledPlayHash = ""; highlightSharedPlay(); }
 });
@@ -8622,7 +8725,13 @@ window.mpStorePick289 = () => { openMpStudio316(); };
     if (!hfState.frozen || !hfState.printDataUrl) {
       const m = $("#hfPhotoMsg215");
       if (m) { m.textContent = "Pick the frame for the hoodie first — tap a still, upload a photo, or pick from the video and freeze the moment."; m.hidden = false; }
-      const p = $("#hfPhotoPanel215");
+      /* Round 338 (D2): the scroll target is the message
+         itself — #hfPhotoPanel215 left the markup in an
+         earlier rebuild (the message element went with it,
+         which is why this gate read as a dead tap); the
+         message now lives in the sticky foot above this
+         button, and the scroll lands the eye on it. */
+      const p = $("#hfPhotoMsg215");
       if (p) p.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -8631,7 +8740,10 @@ window.mpStorePick289 = () => { openMpStudio316(); };
     if (hfState.avatarBusy206) {
       const m = $("#hfPhotoMsg215");
       if (m) { m.textContent = "Your avatar is still being made — give it a moment, then Review."; m.hidden = false; }
-      const card = $("#hfAvatarCard244");
+      /* Round 338 (D2): same retarget as the frame gate
+         above — #hfAvatarCard244 is gone from the markup;
+         the message element is the scroll target. */
+      const card = $("#hfPhotoMsg215");
       if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -8672,6 +8784,11 @@ window.mpStorePick289 = () => { openMpStudio316(); };
       if (sec && !np) sec.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    /* Round 338 (D2): Review is opening — any gate note the
+       foot is still carrying stands down, so coming Back from
+       Review never meets a stale warning. */
+    const m338 = $("#hfPhotoMsg215");
+    if (m338) { m338.hidden = true; m338.textContent = ""; }
     hfShowScreen215("review");
   });
   const back215 = $("#hfReviewBack215");
@@ -11257,6 +11374,14 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      old bookmarks) lands on the Stories panel now that the section
      has left the homepage flow. */
   if (location.hash === "#stories") { bootHashTarget = true; showPanel("stories"); window.scrollTo(0, 0); }
+  /* Round 338 (F4): #life is the Athlete Life browse view's
+     deep link — it resolves at boot like #stories does. (Not
+     via openLife327: boot() runs mid-script, before that
+     assignment exists. The panel opens on the early
+     primitives, and loadLife327's completion re-renders the
+     grid into the already-active panel when its data lands,
+     so the view is never stranded on its empty state.) */
+  if (location.hash === "#life") { bootHashTarget = true; showHome(); showPanel("life"); window.scrollTo(0, 0); }
   if (location.hash === "#hype-girls" || location.hash === "#hype-boys") { bootHashTarget = true; showStore(location.hash.slice(1)); }
   if (location.hash === "#owner") { bootHashTarget = true; $("#ownerPanel").classList.remove("hidden"); loadOwner(); }
   // Round 24: #post is the upload form heading's id — the target
@@ -14923,7 +15048,14 @@ function feedVsHtml189(current) {
   if (!a || !c) return "";
   const av = a.voteCount || 0, cv = c.voteCount || 0;
   const pct = (av + cv) > 0 ? Math.round((av / (av + cv)) * 100) : 50;
-  const side = (p, v) => `<div class="feed189-vs-side${current && p.id === current.id ? " now" : ""}"><b>${typeof athleteNameLink317 === "function" ? athleteNameLink317(p, p.athlete_label || p.player_name || "") : esc(p.athlete_label || p.player_name || "")}</b><span>${esc(p.title)}</span><b class="feed189-vs-count" data-feed-count="${p.id}">${v}</b></div>`;
+  /* Round 338 (C1): a same-athlete pair (the stored-pair
+     fallback the corrected selection can no longer deal, but
+     a locked one can still stand) leads each side with the
+     SHORT PLAY LABEL — the Round 320 treatment — instead of
+     the athlete's name twice; the name drops to the sub-line,
+     where the full title rides on a normal day. */
+  const same338 = typeof sameAthlete320 === "function" && sameAthlete320(a, c);
+  const side = (p, v) => `<div class="feed189-vs-side${current && p.id === current.id ? " now" : ""}"><b>${same338 && typeof shortPlayLabel320 === "function" ? esc(shortPlayLabel320(p)) : (typeof athleteNameLink317 === "function" ? athleteNameLink317(p, p.athlete_label || p.player_name || "") : esc(p.athlete_label || p.player_name || ""))}</b><span>${esc(same338 ? (p.athlete_label || p.player_name || "") : p.title)}</span><b class="feed189-vs-count" data-feed-count="${p.id}">${v}</b></div>`;
   const curName = current ? (current.athlete_label || current.player_name || "") : "";
   return `<div class="feed189-vs">${side(a, av)}<div class="feed189-vs-mid">VS</div>${side(c, cv)}<div class="feed189-vs-split"><span data-feed-split189 style="width:${pct}%"></span></div><p class="feed189-vs-prompt">Vote for the play you pick${curName ? ` — you're watching ${esc(curName)}'s; swipe for the other` : ""}.</p></div>`;
 }
@@ -15283,8 +15415,22 @@ window.feedGo189 = (view) => {
   window.closeFeed189();
   if (view === "month" && typeof homeLbLanding232 === "function") homeLbLanding232("month");
   else if (view === "month" && typeof setMonthSub === "function") setMonthSub("month");
+  else if (view === "battles") homeBattlesLanding338();
   else if (typeof switchView === "function") switchView(view);
 };
+/* Round 338 (F1): the feed's Battles tab lands ON the battles
+   content — homeLbLanding232's pattern (paint the view, then a
+   deferred scroll onto it) with the board tabs' own landing
+   (scrollBoardIntoView122). Before, the battles branch fell
+   through to a bare switchView: the view changed ~1,900px
+   below while the viewer stayed at the hero. */
+function homeBattlesLanding338() {
+  try { if (typeof switchView === "function") switchView("battles"); } catch (e) { /* the scroll below still lands the board */ }
+  try {
+    const go = () => { if (typeof scrollBoardIntoView122 === "function") scrollBoardIntoView122(); };
+    if (typeof setTimeout === "function") setTimeout(go, 60); else go();
+  } catch (e) { /* scrolling is a courtesy — the view is already switched */ }
+}
 /* Round 253 (2026-11-28, Emil): the feed's HH crest is a
    home button — "In the top level corner the HH is not
    going back to the home page." Round 191's slimming left
@@ -15325,19 +15471,84 @@ window.feedShare189 = (id, btn) => { if (typeof window.sharePlay === "function")
    Round 253 (2026-11-28, Emil): the origin recording this
    entry used to feed is gone — the studio's Back button
    goes to the board now, never back to this video. */
+/* Round 338 (F5): the feed's doors are TWO-WAY. Leaving the
+   feed for the studio (Frame) or a profile (Profile) stashes
+   the feed session — the slide list, the slide the viewer is
+   on, the battle context — and the destination's Back
+   restores it: the feed reopens at the same slide (playback
+   resumes under the feed's normal activation rules). This
+   extends Round 330's origin-aware Back to the feed as an
+   origin; Round 253's one-way close stands for every other
+   feed exit. The stash is consumed by the restore, and any
+   non-feed profile open clears it (openAthlete), so a stale
+   stash can never hijack a later Back. */
+let feedReturn338 = null;
+let feedProfileDoor338 = false;
+function stashFeedReturn338() {
+  feedReturn338 = null;
+  try {
+    if (typeof feed189 === "undefined" || !feed189 || !feed189.open) return;
+    const ids = Array.isArray(feed189.ids) ? feed189.ids.slice() : [];
+    if (!ids.length) return;
+    const idx = typeof feed189.index === "number" && feed189.index >= 0 && feed189.index < ids.length ? feed189.index : 0;
+    feedReturn338 = { ids, startId: ids[idx], battle: feed189.battle || null };
+  } catch (e) { feedReturn338 = null; }
+}
+function restoreFeedReturn338() {
+  const r = feedReturn338;
+  feedReturn338 = null;
+  if (!r || typeof window.openFeed189 !== "function") return false;
+  try { return !!window.openFeed189(r.ids, r.startId, r.battle); } catch (e) { return false; }
+}
 window.feedFrame246 = (id) => {
+  stashFeedReturn338();
   if (typeof window.openHypeFrame === "function") window.openHypeFrame(id);
   if (typeof feed189 !== "undefined" && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();
+  /* Round 338 (F5): stamp the feed origin AFTER the open —
+     hfCaptureOrigin330 ran during it, against the board
+     beneath the feed — and let the Back button say where it
+     goes. hfBack246's "feed" branch does the return. */
+  if (feedReturn338) {
+    try { hfState.origin330 = { kind: "feed" }; } catch (e) { /* the board fallback stands */ }
+    const b338 = document.querySelector("#hfBackBtn246");
+    if (b338) b338.textContent = "← Back to the feed";
+  }
 };
 /* Round 337 (A3, Emil): the feed rail's Profile door — the
    swipe screen had no way to the athlete's page. Same exit
    shape as the Frame door: open the profile first, then
-   close the feed. */
+   close the feed. Round 338 (F5): the exit is two-way — the
+   stash above + the flag below mark this open as a feed
+   entry, and openAthlete + the athlete panel's Back
+   interceptor complete the return. */
 window.feedProfile337 = (id) => {
   const h = typeof findPlay === "function" ? findPlay(id) : null;
-  if (h && h.athlete_id && typeof openAthlete === "function") openAthlete(h.athlete_id);
+  stashFeedReturn338();
+  if (h && h.athlete_id && typeof openAthlete === "function") { feedProfileDoor338 = !!feedReturn338; openAthlete(h.athlete_id); }
   if (typeof feed189 !== "undefined" && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();
 };
+/* Round 338 (F5): the profile's Back is the generic panel
+   button (its handler lands on the board). When the profile
+   was opened from the feed, this capture-phase listener on
+   the athlete panel sees that one button's click first and
+   returns to the feed instead. The stash is the gate: with
+   no feed return stashed, the click is never touched. */
+(function wireAthleteFeedBack338() {
+  const panel = document.getElementById("athlete");
+  if (!panel || typeof panel.addEventListener !== "function") return;
+  panel.addEventListener("click", (e) => {
+    if (!feedReturn338) return;
+    const t = e && e.target;
+    const btn = t && typeof t.closest === "function" ? t.closest("[data-panel-btn]") : null;
+    if (!btn || !panel.contains(btn)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof showHome === "function") showHome();
+    if (typeof closeMenu === "function") closeMenu(false);
+    if (typeof showPanel === "function") showPanel("plays");
+    if (!restoreFeedReturn338()) { const d = document.getElementById("deck"); if (d && typeof d.scrollIntoView === "function") d.scrollIntoView({ behavior: "smooth" }); }
+  }, true);
+})();
 function feedSyncCounts189() {
   const track = typeof $ === "function" ? $("#feedTrack189") : null;
   if (!track || typeof track.querySelectorAll !== "function" || typeof findPlay !== "function") return;
