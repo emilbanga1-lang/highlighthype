@@ -1107,6 +1107,14 @@ function storyLine317(row) {
    the override path, exactly as at contest enter. */
 function guardianOwnsAthlete317(req, athleteKey, email) {
   if (ownerAuthorized(req)) return true;
+  /* Round 339: the guardian-of-record rule stands in front of
+     the legacy proofs — a contact IN the athlete's set owns
+     the profile; once a set exists, a contact outside it does
+     not (even if one of their own posts is still pending).
+     While NO set exists yet (a brand-new athlete, pre-first-
+     approval), the Round 317/331 proofs below are unchanged. */
+  if (athleteKey && credInGuardianSet339(athleteKey, email)) return true;
+  if (athleteKey && guardianSet339(athleteKey).length) return false;
   const given = email ? sha(normIdentity(email)) : "";
   if (given) {
     const a = db.prepare("SELECT email_hash FROM athletes WHERE athlete_key=?").get(athleteKey);
@@ -1123,6 +1131,210 @@ function guardianOwnsAthlete317(req, athleteKey, email) {
     if (p) return true;
   }
   return false;
+}
+
+/* ================= Round 339 (2026-12-07, Emil): guardian of
+   record =================
+   Anyone may submit a post for an athlete; the parents on
+   file — the guardian-of-record SET — are notified and stay
+   the managers. The set lives on the athlete_profiles row
+   (guardian_contacts, a JSON list of { k, v, by, at }:
+   k = "email" | "phone", v = the normalized contact —
+   lowercase email or E.164 mobile —, by = the contact key
+   of whoever added it (its own key for approval-derived
+   contacts), at = when). guardian_set_at stamps when the
+   stored set became authoritative: before that, the set is
+   DERIVED as the union of the contacts on the athlete's
+   APPROVED posts (exactly what seeding at the first approval
+   + extension at every later one would have built); the
+   first approval or set edit after this round materializes
+   it, and from then on approvals extend the STORED set with
+   the newly approved post's contacts only — so a removal
+   can never be silently undone by re-derivation.
+   Connected athletes: a guardian mints a ONE-TIME invite
+   (athlete_invites339, token stored as its SHA-256 hash);
+   redeeming it issues a device token (athlete_devices339,
+   also hash-stored) that posts straight to that athlete.
+   Both are bearer credentials in the private-link family:
+   unguessable, single-purpose, revocable — and never logged
+   or returned anywhere but the one response that mints
+   them. */
+try { db.exec("ALTER TABLE athlete_profiles ADD COLUMN guardian_contacts TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE athlete_profiles ADD COLUMN guardian_set_at TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE highlights ADD COLUMN submit_source TEXT DEFAULT ''"); } catch {}
+db.exec(`CREATE TABLE IF NOT EXISTS athlete_invites339(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  athlete_key TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  created_by TEXT DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  used_at TEXT DEFAULT '',
+  device_id INTEGER
+);`);
+db.exec(`CREATE TABLE IF NOT EXISTS athlete_devices339(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  athlete_key TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  label TEXT DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_seen_at TEXT DEFAULT '',
+  revoked_at TEXT DEFAULT ''
+);`);
+const contactKey339 = (c) => (c && c.k && c.v) ? `${c.k}:${c.v}` : "";
+/* A credential as typed (the My Plays `email` field carries an
+   email OR a mobile, the Round 331 convention) → the contact
+   it names, or null when it names nothing usable. */
+function credContact339(cred) {
+  const s = String(cred || "").trim();
+  if (!s) return null;
+  if (s.includes("@")) return { k: "email", v: normIdentity(s) };
+  const ph = normalizeUsPhone331(s);
+  return ph ? { k: "phone", v: ph } : null;
+}
+/* The contacts a play row itself carries (its submission
+   contact, in both channels). */
+function playContacts339(row) {
+  const out = [];
+  if (!row) return out;
+  const em = normIdentity(row.notify_email || "");
+  if (em && em.includes("@")) out.push({ k: "email", v: em });
+  const ph = normalizeUsPhone331(row.guardian_phone || "");
+  if (ph) out.push({ k: "phone", v: ph });
+  return out;
+}
+function guardianSetStored339(athleteKey) {
+  const row = profileRow317(athleteKey);
+  if (!row || !row.guardian_set_at) return null;
+  try { const v = JSON.parse(row.guardian_contacts || "[]"); return Array.isArray(v) ? v.filter((c) => c && (c.k === "email" || c.k === "phone") && c.v) : []; } catch { return []; }
+}
+function guardianSetDerived339(athleteKey) {
+  const out = [], seen = new Set();
+  const rows = db.prepare("SELECT notify_email, guardian_phone FROM highlights WHERE athlete_id=? AND status='approved' ORDER BY id").all(athleteKey);
+  for (const r of rows) for (const c of playContacts339(r)) {
+    const key = contactKey339(c);
+    if (!seen.has(key)) { seen.add(key); out.push({ k: c.k, v: c.v, by: key, at: "" }); }
+  }
+  return out;
+}
+function guardianSet339(athleteKey) {
+  if (!athleteKey) return [];
+  const stored = guardianSetStored339(athleteKey);
+  return stored !== null ? stored : guardianSetDerived339(athleteKey);
+}
+function persistGuardianSet339(athleteKey, set) {
+  const json = JSON.stringify(set || []);
+  const row = profileRow317(athleteKey);
+  if (row) db.prepare("UPDATE athlete_profiles SET guardian_contacts=?, guardian_set_at=datetime('now'), updated_at=datetime('now') WHERE athlete_key=?").run(json, athleteKey);
+  else db.prepare("INSERT INTO athlete_profiles(athlete_key,guardian_contacts,guardian_set_at,updated_at) VALUES(?,?,datetime('now'),datetime('now'))").run(athleteKey, json);
+}
+/* Approval-time maintenance (spec item 1): the newly approved
+   post's contacts join the set (union), and the set is
+   materialized so it stands as the record from here on. */
+function extendGuardianSet339(athleteKey, row) {
+  if (!athleteKey || !row) return;
+  const set = guardianSet339(athleteKey);
+  const seen = new Set(set.map(contactKey339));
+  for (const c of playContacts339(row)) {
+    const key = contactKey339(c);
+    if (!seen.has(key)) { seen.add(key); set.push({ k: c.k, v: c.v, by: key, at: new Date().toISOString() }); }
+  }
+  persistGuardianSet339(athleteKey, set);
+}
+function credInGuardianSet339(athleteKey, cred) {
+  const c = credContact339(cred);
+  if (!c || !athleteKey) return false;
+  const key = contactKey339(c);
+  return guardianSet339(athleteKey).some((s) => contactKey339(s) === key);
+}
+/* Every athlete whose guardian set contains this contact key
+   — the My Plays lookup's cross-contact reach. */
+function athleteKeysForCred339(credKey) {
+  const out = new Set();
+  if (!credKey) return out;
+  const keys = new Set();
+  for (const r of db.prepare("SELECT DISTINCT athlete_id FROM highlights WHERE status='approved' AND athlete_id<>''").all()) keys.add(r.athlete_id);
+  for (const r of db.prepare("SELECT athlete_key FROM athlete_profiles WHERE COALESCE(guardian_set_at,'')<>''").all()) keys.add(r.athlete_key);
+  for (const k of keys) if (guardianSet339(k).some((c) => contactKey339(c) === credKey)) out.add(k);
+  return out;
+}
+/* The per-play management rule (spec item 3): a contact in
+   the athlete's set manages ALL of the athlete's posts; a
+   contact outside the set manages only posts it submitted
+   itself, and only while the athlete has no set yet (the
+   brand-new-athlete case, pre-first-approval). */
+function guardianManagesPlay339(row, cred) {
+  if (!row) return false;
+  const key = row.athlete_id || "";
+  if (key) {
+    if (credInGuardianSet339(key, cred)) return true;
+    if (guardianSet339(key).length) return false;
+  }
+  return !!((cred && row.notify_email_hash && sha(normIdentity(cred)) === row.notify_email_hash) || guardianPhoneCred331(row, cred));
+}
+/* SMS consent evidence for a set phone: the number was left
+   WITH text consent on at least one of the athlete's posts
+   (any status — consent is the guardian's, not the post's). */
+function phoneConsent339(athleteKey, phone) {
+  if (!athleteKey || !phone) return false;
+  return !!db.prepare("SELECT 1 FROM highlights WHERE athlete_id=? AND guardian_phone=? AND (COALESCE(text_consent,0)=1 OR COALESCE(sms_opt_in,0)=1) LIMIT 1").get(athleteKey, phone);
+}
+/* A text addressed to a SET (winner moment, and the text half
+   of an approval): every set phone with consent evidence gets
+   it. An empty/absent set falls back to the play's own
+   guardian text — the pre-339 behavior, kept for athletes
+   with no set (legacy plays, contact-less posts). */
+function notifySetText339(athleteKey, set, body, fallbackRow) {
+  if (athleteKey && set && set.length) {
+    for (const c of set) if (c.k === "phone" && phoneConsent339(athleteKey, c.v)) sendText(c.v, body).catch(() => {});
+    return;
+  }
+  if (fallbackRow) notifyGuardianText(fallbackRow, body);
+}
+/* The approval/live notification (spec item 4), fired by
+   every approval path with the set as it stood BEFORE this
+   approval (preSet): the pre-existing guardians hear about
+   the new post; the submitter already got the submission
+   acknowledgment at upload, and joins the set with this
+   approval for everything after. A first-ever approval has
+   no pre-set — the submitter IS the seed and is notified
+   exactly as before this round. */
+function notifyApproval339(row, preSet) {
+  if (!row) return;
+  const key = row.athlete_id || "";
+  const body = `HighlightHype: good news — your play "${row.title}" was approved and is now live! See it here: https://highlighthype.com/#play-${row.id}`;
+  if (key) extendGuardianSet339(key, row);
+  if (preSet && preSet.length) {
+    for (const c of preSet) if (c.k === "email") notifyApproved(row.title, row.id, c.v);
+    notifySetText339(key, preSet, body, null);
+  } else {
+    if (row.notify_email) notifyApproved(row.title, row.id, row.notify_email);
+    notifyGuardianText(row, body);
+  }
+}
+/* Owner-queue flag (spec item 5): a submission carrying a
+   contact that is NOT in the athlete's set, while a set
+   exists. A connected-device submission carries no contact
+   at all — it arrived through the guardian-issued channel,
+   so it is never this flag (its own chip names its source). */
+function queueNotOnFile339(row, cache) {
+  const k = row && row.athlete_id ? row.athlete_id : "";
+  if (!k) return false;
+  if (!cache.has(k)) cache.set(k, guardianSet339(k));
+  const set = cache.get(k);
+  if (!set.length) return false;
+  const mine = playContacts339(row);
+  if (!mine.length) return false;
+  return !mine.some((c) => set.some((s) => contactKey339(s) === contactKey339(c)));
+}
+/* Connected-device resolution: the raw token is hashed and
+   matched against the stored hash; a revoked device is dead
+   the moment its revoked_at lands. */
+function deviceFromToken339(token) {
+  const t = String(token || "").trim();
+  if (!/^[a-f0-9]{48}$/.test(t)) return null;
+  const row = db.prepare("SELECT * FROM athlete_devices339 WHERE token_hash=?").get(sha(t));
+  if (!row || row.revoked_at) return null;
+  return row;
 }
 /* Round 165 (2026-11-14): the Hype Reel cache record — when a
    play's branded reel was generated and WHAT it was built
@@ -8768,6 +8980,20 @@ const server = http.createServer(async (req, res) => {
         const keys331 = db.prepare("SELECT DISTINCT athlete_id FROM highlights WHERE guardian_phone=? AND guardian_phone<>'' LIMIT 25").all(phoneQ).map((r) => r.athlete_id).filter(Boolean);
         found = keys331.map((k) => db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(k)).filter(Boolean);
       }
+      /* Round 339: a guardian-of-record contact also finds the
+         athletes whose SET contains it — including a contact
+         added in My Plays who never posted (item 6). The
+         approved-play filter in the loop below still applies,
+         so the list's semantics are unchanged. */
+      if ((emailQ || phoneQ) && !tagQ) {
+        const credKey339L = emailQ ? "email:" + normIdentity(emailQ) : "phone:" + phoneQ;
+        for (const k of athleteKeysForCred339(credKey339L)) {
+          if (!found.some((a) => a.athlete_key === k)) {
+            const a = db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(k);
+            if (a) found.push(a);
+          }
+        }
+      }
       const athletes = [];
       for (const a of found) {
         const playCount = db.prepare("SELECT COUNT(*) c FROM highlights WHERE athlete_id=? AND status='approved'").get(a.athlete_key).c;
@@ -8787,9 +9013,28 @@ const server = http.createServer(async (req, res) => {
       let plays = [];
       if ((emailQ || phoneQ) && !tagQ) {
         const period = currentPeriod();
-        const rows = emailQ
+        const ownRows339 = emailQ
           ? db.prepare("SELECT * FROM highlights WHERE notify_email_hash=? AND notify_email_hash<>'' ORDER BY id DESC LIMIT 50").all(sha(normIdentity(emailQ)))
           : db.prepare("SELECT * FROM highlights WHERE guardian_phone=? AND guardian_phone<>'' ORDER BY id DESC LIMIT 50").all(phoneQ);
+        /* Round 339 (item 3): management follows the SET. The
+           list is (a) EVERY post of each athlete whose guardian
+           set contains this contact — whoever submitted it —
+           plus (b) the contact's own submitted posts for
+           athletes with no set yet. A post the contact submitted
+           for an athlete WITH a set it isn't in is NOT theirs
+           to manage and drops out — it appears under the
+           guardians of record instead. */
+        const credKey339P = emailQ ? "email:" + normIdentity(emailQ) : "phone:" + phoneQ;
+        const setKeys339 = athleteKeysForCred339(credKey339P);
+        const byId339 = new Map();
+        for (const k of setKeys339) for (const r of db.prepare("SELECT * FROM highlights WHERE athlete_id=? ORDER BY id DESC").all(k)) byId339.set(r.id, r);
+        for (const r of ownRows339) {
+          const k = r.athlete_id || "";
+          if (k && setKeys339.has(k)) continue;
+          if (k && guardianSet339(k).length) continue;
+          byId339.set(r.id, r);
+        }
+        const rows = [...byId339.values()].sort((a, b) => b.id - a.id).slice(0, 50);
         plays = rows.map((r) => ({
           id: r.id,
           title: r.title,
@@ -8969,6 +9214,147 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, profile: { athlete_id: athleteId, pin_play_id: pin, avatar_play_id: avatar, sport, identity_tags: identityTags, hidden: !!hidden } });
     }
 
+    // ---- Round 339: guardian-of-record + connected-athlete endpoints ----
+    // The set reads/writes and the invite/device lifecycle.
+    // Guardian proof is guardianOwnsAthlete317 — the Round 339
+    // rule (owner, or a set contact, or the legacy proofs while
+    // no set exists). Contacts are returned ONLY on these
+    // guardian-authorized reads: the family's own contacts, to
+    // a caller who proved one of them — never public, never on
+    // the profile payload.
+    const parseContact339 = (raw) => {
+      const s = String(raw || "").trim();
+      if (!s) return null;
+      if (s.includes("@")) { const v = normIdentity(s); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? { k: "email", v } : null; }
+      const ph = normalizeUsPhone331(s);
+      return ph ? { k: "phone", v: ph } : null;
+    };
+    const setPayload339 = (athleteKey, cred) => {
+      const credKey = contactKey339(credContact339(cred));
+      return {
+        ok: true, athlete_id: athleteKey,
+        contacts: guardianSet339(athleteKey).map((c) => ({ kind: c.k, value: c.v, by: c.by || "", at: c.at || "", you: contactKey339(c) === credKey })),
+        devices: db.prepare("SELECT id, label, created_at, last_seen_at FROM athlete_devices339 WHERE athlete_key=? AND COALESCE(revoked_at,'')='' ORDER BY id").all(athleteKey)
+          .map((d) => ({ id: d.id, label: d.label || "Connected device", created_at: d.created_at, last_seen_at: d.last_seen_at || "" })),
+      };
+    };
+    if (p === "/api/guardians339" && req.method === "GET") {
+      const athleteId = String(u.searchParams.get("athleteId") || "").trim();
+      const cred = String(u.searchParams.get("email") || "");
+      const athlete = athleteId ? db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(athleteId) : null;
+      if (!athlete) return sendJson(res, 404, { ok: false, message: "Athlete not found." });
+      if (!guardianOwnsAthlete317(req, athleteId, cred)) return sendJson(res, 403, { ok: false, message: "Only this athlete's parents/guardians of record can see who manages the page." });
+      return sendJson(res, 200, setPayload339(athleteId, cred));
+    }
+    if (p === "/api/guardians339/add" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const athleteId = String(body.athleteId || "").trim();
+      const cred = String(body.email || "");
+      const athlete = athleteId ? db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(athleteId) : null;
+      if (!athlete) return sendJson(res, 404, { ok: false, message: "Athlete not found." });
+      if (!guardianOwnsAthlete317(req, athleteId, cred)) return sendJson(res, 403, { ok: false, message: "Only this athlete's parents/guardians of record can add a guardian." });
+      const contact = parseContact339(body.contact);
+      if (!contact) return sendJson(res, 400, { ok: false, message: "Add an email address or a US mobile number." });
+      const set = guardianSet339(athleteId);
+      const key = contactKey339(contact);
+      if (set.some((c) => contactKey339(c) === key)) return sendJson(res, 200, { ...setPayload339(athleteId, cred), already: true });
+      const adder = credContact339(cred);
+      set.push({ k: contact.k, v: contact.v, by: adder ? contactKey339(adder) : "owner", at: new Date().toISOString() });
+      persistGuardianSet339(athleteId, set);
+      return sendJson(res, 200, setPayload339(athleteId, cred));
+    }
+    if (p === "/api/guardians339/remove" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const athleteId = String(body.athleteId || "").trim();
+      const cred = String(body.email || "");
+      const athlete = athleteId ? db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(athleteId) : null;
+      if (!athlete) return sendJson(res, 404, { ok: false, message: "Athlete not found." });
+      if (!guardianOwnsAthlete317(req, athleteId, cred)) return sendJson(res, 403, { ok: false, message: "Only this athlete's parents/guardians of record can change the guardian list." });
+      const target = parseContact339(body.contact);
+      if (!target) return sendJson(res, 400, { ok: false, message: "Say which contact to remove — an email address or a US mobile number." });
+      const set = guardianSet339(athleteId);
+      const tKey = contactKey339(target);
+      const idx = set.findIndex((c) => contactKey339(c) === tKey);
+      if (idx < 0) return sendJson(res, 404, { ok: false, message: "That contact isn't on file for this athlete." });
+      /* Spec item 6: you may remove your own contact, or one
+         YOU added — not another guardian's own contact. And
+         the set can never be emptied: the last guardian
+         stays, so the athlete is never left unmanaged. */
+      const credKey = contactKey339(credContact339(cred));
+      const isOwner339 = ownerAuthorized(req);
+      if (!isOwner339 && tKey !== credKey && (set[idx].by || "") !== credKey)
+        return sendJson(res, 403, { ok: false, message: "You can remove your own contact, or one you added — another guardian's contact is theirs to remove." });
+      if (set.length <= 1) return sendJson(res, 400, { ok: false, message: "An athlete always keeps at least one guardian on file — add the new contact first, then remove this one." });
+      set.splice(idx, 1);
+      persistGuardianSet339(athleteId, set);
+      return sendJson(res, 200, setPayload339(athleteId, cred));
+    }
+    if (p === "/api/guardians339/disconnect-device" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const athleteId = String(body.athleteId || "").trim();
+      const cred = String(body.email || "");
+      const athlete = athleteId ? db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(athleteId) : null;
+      if (!athlete) return sendJson(res, 404, { ok: false, message: "Athlete not found." });
+      if (!guardianOwnsAthlete317(req, athleteId, cred)) return sendJson(res, 403, { ok: false, message: "Only this athlete's parents/guardians of record can manage connected devices." });
+      const dev = db.prepare("SELECT * FROM athlete_devices339 WHERE id=? AND athlete_key=?").get(Number(body.deviceId), athleteId);
+      if (!dev) return sendJson(res, 404, { ok: false, message: "That device isn't connected to this athlete." });
+      db.prepare("UPDATE athlete_devices339 SET revoked_at=datetime('now') WHERE id=?").run(dev.id);
+      return sendJson(res, 200, setPayload339(athleteId, cred));
+    }
+    /* The invite mint (guardian-only): the raw token is
+       returned ONCE, in this response, to the guardian who
+       asked — the client renders the link + QR from it. The
+       server keeps only its hash. */
+    if (p === "/api/athlete-invite339" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const athleteId = String(body.athleteId || "").trim();
+      const cred = String(body.email || "");
+      const athlete = athleteId ? db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(athleteId) : null;
+      if (!athlete) return sendJson(res, 404, { ok: false, message: "Athlete not found." });
+      if (!guardianOwnsAthlete317(req, athleteId, cred)) return sendJson(res, 403, { ok: false, message: "Only this athlete's parents/guardians of record can invite a device to post." });
+      const token339 = crypto.randomBytes(24).toString("hex");
+      const adder = credContact339(cred);
+      db.prepare("INSERT INTO athlete_invites339(athlete_key,token_hash,created_by) VALUES(?,?,?)").run(athleteId, sha(token339), adder ? contactKey339(adder) : "owner");
+      return sendJson(res, 200, { ok: true, token: token339, url: `https://highlighthype.com/#connect-${token339}` });
+    }
+    /* Redeem: one-time. The invite dies the moment it is
+       used; the device token it issues is the device's own
+       credential from then on (hash-stored, revocable from
+       Manage access). A used or unknown invite gets one
+       plain answer either way. */
+    if (p === "/api/connect339/redeem" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const token339 = String(body.token || "").trim();
+      const invite = /^[a-f0-9]{48}$/.test(token339) ? db.prepare("SELECT * FROM athlete_invites339 WHERE token_hash=?").get(sha(token339)) : null;
+      if (!invite || invite.used_at) return sendJson(res, 400, { ok: false, message: "That invite link has already been used, or it isn't valid anymore. A parent/guardian can make a fresh one from the athlete's page." });
+      const athlete = db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(invite.athlete_key);
+      if (!athlete) return sendJson(res, 400, { ok: false, message: "That invite link isn't valid anymore. A parent/guardian can make a fresh one from the athlete's page." });
+      const deviceToken339 = crypto.randomBytes(24).toString("hex");
+      const label339 = "Connected " + new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      const info339 = db.prepare("INSERT INTO athlete_devices339(athlete_key,token_hash,label) VALUES(?,?,?)").run(invite.athlete_key, sha(deviceToken339), label339);
+      db.prepare("UPDATE athlete_invites339 SET used_at=datetime('now'), device_id=? WHERE id=?").run(Number(info339.lastInsertRowid), invite.id);
+      return sendJson(res, 200, { ok: true, deviceToken: deviceToken339, athlete: { athlete_id: athlete.athlete_key, tag: athlete.tag || "", display_name: athleteDisplayName(athlete.display_name || "") } });
+    }
+    /* The connected device's own identity read: which athlete
+       am I posting to? The full profile still comes from
+       /api/profile (public rules) — this only names the
+       connection, for the "My Athlete Page" banner. */
+    if (p === "/api/device339/me" && req.method === "GET") {
+      const dev = deviceFromToken339(req.headers["x-device-token339"] || u.searchParams.get("device") || "");
+      if (!dev) return sendJson(res, 401, { ok: false, message: "This device isn't connected to an athlete page." });
+      const athlete = db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(dev.athlete_key);
+      if (!athlete) return sendJson(res, 401, { ok: false, message: "This device isn't connected to an athlete page." });
+      try { if (!dev.last_seen_at || Date.now() - Date.parse(String(dev.last_seen_at).replace(" ", "T") + "Z") > 5 * 60 * 1000) db.prepare("UPDATE athlete_devices339 SET last_seen_at=datetime('now') WHERE id=?").run(dev.id); } catch {}
+      return sendJson(res, 200, { ok: true, athlete: { athlete_id: athlete.athlete_key, tag: athlete.tag || "", display_name: athleteDisplayName(athlete.display_name || "") } });
+    }
+    if (p === "/api/device339/disconnect" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const dev = deviceFromToken339(body.deviceToken || req.headers["x-device-token339"] || "");
+      if (!dev) return sendJson(res, 401, { ok: false, message: "This device isn't connected to an athlete page." });
+      db.prepare("UPDATE athlete_devices339 SET revoked_at=datetime('now') WHERE id=?").run(dev.id);
+      return sendJson(res, 200, { ok: true });
+    }
+
     // POST /api/highlights/:id/category { email, category } —
     // the guardian moves one of their posts between Plays /
     // Skills & Firsts / Game Day (My Plays). Moving AWAY from
@@ -8985,7 +9371,9 @@ const server = http.createServer(async (req, res) => {
       const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
       if (!row) return sendJson(res, 404, { ok: false, message: "Play not found." });
       const email = String(body.email || "");
-      const ownsPlay = ownerAuthorized(req) || (email && row.notify_email_hash && sha(normIdentity(email)) === row.notify_email_hash) || guardianPhoneCred331(row, email);
+      /* Round 339: management follows the guardian-of-record
+         set (guardianManagesPlay339 carries the rule). */
+      const ownsPlay = ownerAuthorized(req) || guardianManagesPlay339(row, email);
       if (!ownsPlay) return sendJson(res, 403, { ok: false, message: "Only the posting parent or guardian can change this post's category." });
       const next = validCategory317(body.category);
       const prev = categoryOf317(row);
@@ -9030,12 +9418,10 @@ const server = http.createServer(async (req, res) => {
       try { cutBody319 = JSON.parse((await readBody(req)).toString("utf8") || "{}"); } catch { cutBody319 = {}; }
       const cutRow319 = db.prepare("SELECT * FROM highlights WHERE id=?").get(Number(cutMatch319[1]));
       if (!cutRow319) return sendJson(res, 404, { ok: false, message: "Play not found." });
-      const givenCutHash319 = cutBody319.email ? sha(normIdentity(cutBody319.email)) : "";
-      /* Round 331: the reel rule's phone half — a guardian who
-         posted with a mobile proves it with the number instead
-         of an email hash. */
-      const cutEmailOk319 = !!givenCutHash319 && !!cutRow319.notify_email_hash && givenCutHash319 === cutRow319.notify_email_hash;
-      if (!cutEmailOk319 && !guardianPhoneCred331(cutRow319, cutBody319.email))
+      /* Round 339: the cut is a management action — the
+         guardian-of-record rule (guardianManagesPlay339)
+         decides, superseding the per-play contact match. */
+      if (!guardianManagesPlay339(cutRow319, cutBody319.email))
         return sendJson(res, 403, { ok: false, message: "That email doesn't match the one used to post this play — try the one you posted with." });
       if (cutRow319.status !== "approved")
         return sendJson(res, 400, { ok: false, message: "Only a play that's live on the board can be made into a cut." });
@@ -9074,12 +9460,10 @@ const server = http.createServer(async (req, res) => {
       try { reelBody165 = JSON.parse((await readBody(req)).toString("utf8") || "{}"); } catch { reelBody165 = {}; }
       const row165 = db.prepare("SELECT * FROM highlights WHERE id=?").get(Number(reelMatch165[1]));
       if (!row165) return sendJson(res, 404, { ok: false, message: "Play not found." });
-      const givenHash165 = reelBody165.email ? sha(normIdentity(reelBody165.email)) : "";
-      /* Round 331: the mobile credential proves the same
-         guardianship (guardianPhoneCred331) — a phone-posted
-         play can be reeled by its family too. */
-      const reelEmailOk165 = !!givenHash165 && !!row165.notify_email_hash && givenHash165 === row165.notify_email_hash;
-      if (!reelEmailOk165 && !guardianPhoneCred331(row165, reelBody165.email))
+      /* Round 339: the reel is a management action — the
+         guardian-of-record rule (guardianManagesPlay339)
+         decides, superseding the per-play contact match. */
+      if (!guardianManagesPlay339(row165, reelBody165.email))
         return sendJson(res, 403, { ok: false, message: "That email doesn't match the one used to post this play — try the one you posted with." });
       if (row165.status !== "approved")
         return sendJson(res, 400, { ok: false, message: "Only a play that's live on the board can be made into a reel." });
@@ -9374,12 +9758,21 @@ const server = http.createServer(async (req, res) => {
       } else {
         try { fields = JSON.parse(buf.toString("utf8") || "{}"); } catch { fields = {}; }
       }
+      /* Round 339: a connected device posts straight to its
+         athlete. The device token (the guardian-issued
+         credential) names the athlete and stands in for the
+         guardian attestation — the guardian consented when
+         they connected the device. A token that resolves to
+         nothing (revoked, or never real) refuses the post
+         outright: no silent fall-back to the public form. */
+      const device339 = fields.deviceToken339 ? deviceFromToken339(fields.deviceToken339) : null;
+      if (fields.deviceToken339 && !device339) return sendJson(res, 401, { ok: false, message: "This device isn't connected to an athlete page anymore — a parent/guardian can reconnect it from the athlete's page." });
       const title = String(fields.title || "").trim();
       if (!title) return sendJson(res, 400, { ok: false, message: "Title is required." });
       // Guardian attestation (Round 21): required on every new play,
       // checked BEFORE any file is written, so a rejected upload
       // leaves nothing behind — no play row, no orphan upload file.
-      if (!parseConsent(fields.guardianConsent)) return sendJson(res, 400, { ok: false, message: "Please confirm you're the parent/guardian, or have their permission, to post this video." });
+      if (!device339 && !parseConsent(fields.guardianConsent)) return sendJson(res, 400, { ok: false, message: "Please confirm you're the parent/guardian, or have their permission, to post this video." });
       const sport = String(fields.sport || "other").trim().toLowerCase();
       const division = ["girls","boys"].includes(String(fields.division || "").trim().toLowerCase()) ? String(fields.division).trim().toLowerCase() : "boys";
       let media_kind, media_url, mime = "", embed_url = "", host_label = "";
@@ -9433,13 +9826,23 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { ok: false, message: "Upload a file or paste a video link." });
       }
       const review = preReview({ title, sport, playType: fields.playType || "", playerName: fields.playerName || "", story: fields.story || "", mediaKind: media_kind, mime, fileSize: file ? file.data.length : 0 });
-      const athlete = resolveAthlete({ playerName: fields.playerName || "", team: String(fields.team || "").trim(), division, jersey: String(fields.jersey || "").trim(), notifyEmail: String(fields.notifyEmail || "").trim(), athleteChoice: String(fields.athleteChoice || ""), athleteKey: String(fields.athleteKey || "") });
+      /* Round 339: a connected device's athlete comes from
+         its token, never from form fields — and the post
+         carries the athlete's own name, not a typed one. */
+      let athlete, playerName339 = fields.playerName || "";
+      if (device339) {
+        const aRow339 = db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(device339.athlete_key);
+        athlete = aRow339 ? { athlete_id: aRow339.athlete_key, athlete_tag: aRow339.tag, athlete_group: `${aRow339.name_norm}|${aRow339.team_norm}` } : { athlete_id: "", athlete_tag: "", athlete_group: "" };
+        if (aRow339) playerName339 = aRow339.display_name || playerName339;
+      } else {
+        athlete = resolveAthlete({ playerName: fields.playerName || "", team: String(fields.team || "").trim(), division, jersey: String(fields.jersey || "").trim(), notifyEmail: String(fields.notifyEmail || "").trim(), athleteChoice: String(fields.athleteChoice || ""), athleteKey: String(fields.athleteKey || "") });
+      }
       /* Round 331: the guardian mobile is validated as a US
          number and stored E.164 (normalizeUsPhone331) — an
          unusable number is dropped exactly as cleanPhone
          dropped it, and the opt-in only records alongside a
          usable number, with its timestamp. */
-      const guardianPhone = normalizeUsPhone331(fields.guardianPhone || "");
+      const guardianPhone = device339 ? "" : normalizeUsPhone331(fields.guardianPhone || "");
       const textConsent = parseConsent(fields.textConsent);
       const smsOptIn331 = guardianPhone ? textConsent : 0;
       const smsOptInAt331 = smsOptIn331 ? new Date().toISOString() : "";
@@ -9521,14 +9924,18 @@ const server = http.createServer(async (req, res) => {
       // computed here is the very value the insert stores as
       // notify_email_hash — one expression, so panel-added and
       // upload-side spellings can never drift apart.
-      const notifyEmail155 = String(fields.notifyEmail || "").trim();
+      const notifyEmail155 = device339 ? "" : String(fields.notifyEmail || "").trim();
       const guardianHash155 = notifyEmail155 ? sha(normIdentity(notifyEmail155)) : "";
       const trusted155 = aiGateBlocksLane155(aiJson) ? null : trustedGuardianFor155(guardianHash155);
       const insertStatus155 = trusted155 ? "approved" : "pending";
       const fastLanedAt155 = trusted155 ? new Date().toISOString().replace("T", " ").slice(0, 19) : null;
-      const info = db.prepare(`INSERT INTO highlights(title,sport,division,play_type,player_name,story,media_kind,media_url,mime,embed_url,host_label,status,review,team,notify_email,notify_email_hash,athlete_id,athlete_tag,athlete_group,jersey,guardian_phone,text_consent,sms_opt_in,sms_opt_in_at,guardian_consent_at,story_consent,story_consent_at,ai_json,contest_optin,media_hash,fast_laned_at,moment_kind,category,tag,cut_status,cut_template,cut_moment,cut_beat,cut_stakes,cut_first_title,cut_full,cut_requested_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(title, sport, division, fields.playType || "", fields.playerName || "", fields.story || "", media_kind, media_url, mime, embed_url, host_label, insertStatus155, JSON.stringify(review), String(fields.team || "").trim(), notifyEmail155, guardianHash155, athlete.athlete_id, athlete.athlete_tag, athlete.athlete_group, String(fields.jersey || "").trim(), guardianPhone, textConsent, smsOptIn331, smsOptInAt331, new Date().toISOString(), storyConsent, storyConsent ? new Date().toISOString() : "", aiJson, contestOptin317, mediaHash145, fastLanedAt155, momentKind162v, category317v, tag327v,
-        cutReq319 ? "queued" : "", cutReq319 ? cutReq319.template : "", cutReq319 ? cutReq319.moment : null, cutReq319 ? cutReq319.beat : "", cutReq319 ? cutReq319.stakes : "", cutReq319 ? cutReq319.firstTitle : "", cutReq319 ? cutReq319.full : 0, cutReq319 ? new Date().toISOString().replace("T", " ").slice(0, 19) : "");
+      /* Round 339: the guardian set as it stands BEFORE this
+         insert — a fast-laned approval addresses it (see
+         notifyApproval339). */
+      const preSet339 = athlete.athlete_id ? guardianSet339(athlete.athlete_id) : null;
+      const info = db.prepare(`INSERT INTO highlights(title,sport,division,play_type,player_name,story,media_kind,media_url,mime,embed_url,host_label,status,review,team,notify_email,notify_email_hash,athlete_id,athlete_tag,athlete_group,jersey,guardian_phone,text_consent,sms_opt_in,sms_opt_in_at,guardian_consent_at,story_consent,story_consent_at,ai_json,contest_optin,media_hash,fast_laned_at,moment_kind,category,tag,cut_status,cut_template,cut_moment,cut_beat,cut_stakes,cut_first_title,cut_full,cut_requested_at,submit_source)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(title, sport, division, fields.playType || "", playerName339, fields.story || "", media_kind, media_url, mime, embed_url, host_label, insertStatus155, JSON.stringify(review), String(fields.team || "").trim(), notifyEmail155, guardianHash155, athlete.athlete_id, athlete.athlete_tag, athlete.athlete_group, String(fields.jersey || "").trim(), guardianPhone, textConsent, smsOptIn331, smsOptInAt331, new Date().toISOString(), storyConsent, storyConsent ? new Date().toISOString() : "", aiJson, contestOptin317, mediaHash145, fastLanedAt155, momentKind162v, category317v, tag327v,
+        cutReq319 ? "queued" : "", cutReq319 ? cutReq319.template : "", cutReq319 ? cutReq319.moment : null, cutReq319 ? cutReq319.beat : "", cutReq319 ? cutReq319.stakes : "", cutReq319 ? cutReq319.firstTitle : "", cutReq319 ? cutReq319.full : 0, cutReq319 ? new Date().toISOString().replace("T", " ").slice(0, 19) : "", device339 ? "connected" : "form");
       const newPlayId = Number(info.lastInsertRowid);
       // Round 124: the media pipeline runs BEFORE the response —
       // a converted file and its poster are part of the finished
@@ -9557,8 +9964,7 @@ const server = http.createServer(async (req, res) => {
         try { db.prepare("UPDATE trusted_guardians SET last_used_at=datetime('now') WHERE id=?").run(trusted155.id); } catch {}
         const laneRow155 = db.prepare("SELECT * FROM highlights WHERE id=?").get(newPlayId);
         logModeration146(newPlayId, "approve", `fast-lane:${trusted155.label}`, `"${title}" went live via the fast lane — trusted guardian, no queue wait`);
-        if (laneRow155 && laneRow155.notify_email) notifyApproved(laneRow155.title, laneRow155.id, laneRow155.notify_email);
-        if (laneRow155) notifyGuardianText(laneRow155, `HighlightHype: good news — your play "${laneRow155.title}" was approved and is now live! See it here: https://highlighthype.com/#play-${laneRow155.id}`);
+        if (laneRow155) notifyApproval339(laneRow155, preSet339);
         if (laneRow155) autoEnterOnApproval130(laneRow155);
         // Round 319: a fast-laned play is approved at insert —
         // its queued template cut (if the form carried one)
@@ -9628,9 +10034,11 @@ const server = http.createServer(async (req, res) => {
       const email = String(body.email || "").trim();
       const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
       if (!row) return sendJson(res, 404, { ok: false, message: "Play not found." });
-      /* Round 331: the appeal proof is the posting contact —
-         the email hash match, or the guardian's mobile. */
-      if (!((email && row.notify_email_hash && sha(normIdentity(email)) === row.notify_email_hash) || guardianPhoneCred331(row, email)))
+      /* Round 339: the appeal is a management action — the
+         guardian-of-record rule decides (a set guardian can
+         appeal any of the athlete's plays; the posting contact
+         keeps the right only while no set exists). */
+      if (!guardianManagesPlay339(row, email))
         return sendJson(res, 403, { ok: false, message: "That email doesn't match the one this play was posted with." });
       if (!(row.status === "hidden" && row.reject_reason)) return sendJson(res, 400, { ok: false, message: "This play isn't waiting on an appeal — it was never declined, or it's already back in review." });
       if (Number(row.appeal_count || 0) >= 1) return sendJson(res, 409, { ok: false, message: "This play already had its second look — that decision is final." });
@@ -10172,14 +10580,18 @@ const server = http.createServer(async (req, res) => {
       // only be entered by the owner — the public control for it is
       // not rendered at all.
       if (!ownerAuthorized(req)) {
-        if (!row.notify_email && !row.guardian_phone)
-          return sendJson(res, 403, { ok: false, message: "This play can't be entered online — no guardian email is on file for it. The owner can enter it for you." });
-        const given = normIdentity(body.email || "");
-        const emailOk121 = !!row.notify_email && !!given && given === normIdentity(row.notify_email);
-        /* Round 331: the mobile the play was posted with proves
-           the same guardianship (guardianPhoneCred331). */
-        if (!emailOk121 && !guardianPhoneCred331(row, body.email))
+        /* Round 339: entering is a management action — the
+           guardian-of-record rule decides (any set guardian
+           may enter any of the athlete's plays; the posting
+           contact keeps the right only while no set exists).
+           The two refusal messages keep their Round 121/130
+           shapes: no reachable guardian at all vs. a contact
+           that doesn't match. */
+        if (!guardianManagesPlay339(row, body.email)) {
+          if (!row.notify_email && !row.guardian_phone && !(row.athlete_id && guardianSet339(row.athlete_id).length))
+            return sendJson(res, 403, { ok: false, message: "This play can't be entered online — no guardian email is on file for it. The owner can enter it for you." });
           return sendJson(res, 403, { ok: false, message: "That email doesn't match the one used to post this play — try the one you posted with." });
+        }
       }
       const dup = db.prepare("SELECT 1 FROM contest_entries WHERE highlight_id=? AND period=?").get(id, period);
       if (dup) return sendJson(res, 200, { ok: false, alreadyEntered: true, message: "This play is already entered in Hype of the Month." });
@@ -10211,13 +10623,13 @@ const server = http.createServer(async (req, res) => {
       const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
       if (!row) return sendJson(res, 404, { ok: false, message: "Play not found." });
       if (!ownerAuthorized(req)) {
-        if (!row.notify_email && !row.guardian_phone)
-          return sendJson(res, 403, { ok: false, message: "This play can't be withdrawn online — no guardian email is on file for it. The owner can withdraw it for you." });
-        const given = normIdentity(body.email || "");
-        const emailOk130 = !!row.notify_email && !!given && given === normIdentity(row.notify_email);
-        /* Round 331: the posting mobile proves it too. */
-        if (!emailOk130 && !guardianPhoneCred331(row, body.email))
+        /* Round 339: withdrawing follows the same
+           guardian-of-record rule as entering (see above). */
+        if (!guardianManagesPlay339(row, body.email)) {
+          if (!row.notify_email && !row.guardian_phone && !(row.athlete_id && guardianSet339(row.athlete_id).length))
+            return sendJson(res, 403, { ok: false, message: "This play can't be withdrawn online — no guardian email is on file for it. The owner can withdraw it for you." });
           return sendJson(res, 403, { ok: false, message: "That email doesn't match the one used to post this play — try the one you posted with." });
+        }
       }
       const info = db.prepare("DELETE FROM contest_entries WHERE highlight_id=? AND period=?").run(id, period);
       if (!info.changes) return sendJson(res, 200, { ok: false, notEntered: true, message: "This play isn't entered in Hype of the Month." });
@@ -10243,7 +10655,11 @@ const server = http.createServer(async (req, res) => {
       const wrow = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
       // If the guardian opted into texts, send the claim text — inert
       // (log line only) until Emil activates Twilio; see sendText.
-      if (wrow) notifyGuardianText(wrow, `HighlightHype: your athlete's play "${wrow.title}" won Hype of the Month! Reply to this text or check your email to claim. — HighlightHype`);
+      // Round 339: the winner text goes to the athlete's
+      // guardian-of-record set (the R331 moment, re-addressed);
+      // an athlete with no set falls back to the play's own
+      // guardian text, as before.
+      if (wrow) notifySetText339(wrow.athlete_id || "", wrow.athlete_id ? guardianSet339(wrow.athlete_id) : null, `HighlightHype: your athlete's play "${wrow.title}" won Hype of the Month! Reply to this text or check your email to claim. — HighlightHype`, wrow);
       return sendJson(res, 200, { ok: true, period, highlightId: id, warning: prizeEligibleFor(wrow) ? "" : "This play has no parent/guardian email or mobile on file, so the winner's parent/guardian cannot be contacted — it can't be crowned Hype of the Month or claim the free swag until one is added." });
     }
 
@@ -10294,6 +10710,10 @@ const server = http.createServer(async (req, res) => {
       const status = action === "hide" ? "hidden" : "approved";
       const before = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
       if (!before) return sendHtml(res, 404, "<h1>Play not found</h1><p><a href=\"/\">← HighlightHype home</a></p>");
+      /* Round 339: the guardian set as it stands BEFORE this
+         decision — the approval notification addresses it (see
+         notifyApproval339). */
+      const preSet339 = before.athlete_id ? guardianSet339(before.athlete_id) : null;
       if (action === "delete") {
         // Round 147 (2026-11-13): the email link's delete is a
         // Trash move now — the same trashPlay146 semantics as the
@@ -10328,8 +10748,7 @@ const server = http.createServer(async (req, res) => {
       // status route — a re-post of the same state logs nothing).
       if (status === "approved" && before.status !== "approved") logModeration146(id, "approve", "owner", `"${before.title}" approved via the email moderation link${action === "approve_sample" ? " (as a sample play)" : ""}`);
       if (status === "hidden" && before.status !== "hidden") logModeration146(id, "reject", "owner", `"${before.title}" declined (hidden) via the email moderation link`);
-      if (status === "approved" && before.status !== "approved" && before.notify_email) notifyApproved(before.title, before.id, before.notify_email);
-      if (status === "approved" && before.status !== "approved") notifyGuardianText(before, `HighlightHype: good news — your play "${before.title}" was approved and is now live! See it here: https://highlighthype.com/#play-${before.id}`);
+      if (status === "approved" && before.status !== "approved") notifyApproval339(before, preSet339);
       const after = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
       // Round 130: on a fresh approval, an opted-in play auto-enters
       // the contest (the helper refuses samples — approve_sample
@@ -10370,6 +10789,10 @@ const server = http.createServer(async (req, res) => {
       // the post-purge Trash.
       r146PurgeExpiredTrash();
       const trashDaysLeft146 = (r) => { if (!r.trashed_at) return null; const t = Date.parse(String(r.trashed_at).replace(" ", "T") + "Z"); return isNaN(t) ? null : Math.max(0, 7 - Math.floor((Date.now() - t) / 86400000)); };
+      /* Round 339: the per-athlete guardian-set cache for the
+         not-on-file flag below — one derivation per athlete
+         per queue load, not per row. */
+      const setCache339 = new Map();
       const rows = db.prepare("SELECT * FROM highlights ORDER BY id DESC").all().map((r) => {
         let review = null; try { review = r.review ? JSON.parse(r.review) : null; } catch {}
         let ai = null; try { ai = r.ai_json ? JSON.parse(r.ai_json) : null; } catch {}
@@ -10414,7 +10837,14 @@ const server = http.createServer(async (req, res) => {
           // story/team text mentions a child's age or the team
           // field looks like a person's full name. Display
           // only: it never blocks and never edits anything.
-          text_flag227: r227TextFlag(r) };
+          text_flag227: r227TextFlag(r),
+          // Round 339: the submission's source (owner-only) —
+          // "connected" marks a connected-device post (spec
+          // item 0); everything else is the public form. And
+          // the not-on-file flag (item 5): the submission's
+          // contact isn't in the athlete's guardian set.
+          submit_source339: r.submit_source || "form",
+          not_on_file339: queueNotOnFile339(r, setCache339) };
       });
       return sendJson(res, 200, { queue: rows });
     }
@@ -10679,14 +11109,27 @@ const server = http.createServer(async (req, res) => {
       const now = new Date().toISOString();
       db.prepare("UPDATE hype_frame_orders SET proof_token=?, design_status='proof_sent', proof_sent_at=?, proof_decision_at='', proof_note='' WHERE id=?").run(token, now, o.id);
       const fresh = { ...o, proof_token: token, design_status: "proof_sent", proof_sent_at: now };
-      hfSendProofEmail258(fresh, play);
-      /* Round 331: moment (b) — the proof-ready TEXT rides the
-         same send when the order carries a mobile + opt-in. It
-         carries the same approval-page link the email does, and
-         it can never block or fail the send (sendText resolves
-         false and logs; the email above is the record). */
-      if (o.guardian_phone && o.sms_opt_in) {
-        sendText(o.guardian_phone, `HighlightHype: your Hype Frame proof is ready — see it and approve it here: https://highlighthype.com/hf-approve/${token} Nothing is printed until you approve it. Reply STOP to end.`).catch(() => {});
+      /* Round 339 (item 4): the proof-ready notification is
+         addressed to the play's athlete's guardian-of-record
+         set when the athlete has one — every set email gets
+         the proof email, every consented set phone the text.
+         No set (the pre-339 norm for most orders): the order's
+         own guardian contact, exactly as before. */
+      const proofSet339 = play.athlete_id ? guardianSet339(play.athlete_id) : [];
+      if (proofSet339.length) {
+        for (const c of proofSet339) if (c.k === "email") hfSendProofEmail258({ ...fresh, guardian_email: c.v }, play);
+        const proofText339 = `HighlightHype: your Hype Frame proof is ready — see it and approve it here: https://highlighthype.com/hf-approve/${token} Nothing is printed until you approve it. Reply STOP to end.`;
+        for (const c of proofSet339) if (c.k === "phone" && (phoneConsent339(play.athlete_id, c.v) || (o.guardian_phone === c.v && !!o.sms_opt_in))) sendText(c.v, proofText339).catch(() => {});
+      } else {
+        hfSendProofEmail258(fresh, play);
+        /* Round 331: moment (b) — the proof-ready TEXT rides the
+           same send when the order carries a mobile + opt-in. It
+           carries the same approval-page link the email does, and
+           it can never block or fail the send (sendText resolves
+           false and logs; the email above is the record). */
+        if (o.guardian_phone && o.sms_opt_in) {
+          sendText(o.guardian_phone, `HighlightHype: your Hype Frame proof is ready — see it and approve it here: https://highlighthype.com/hf-approve/${token} Nothing is printed until you approve it. Reply STOP to end.`).catch(() => {});
+        }
       }
       return sendJson(res, 200, { ok: true, id: o.id, designStatus: "proof_sent" });
     }
@@ -11055,6 +11498,10 @@ const server = http.createServer(async (req, res) => {
       const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
       if (!["approved", "hidden", "pending"].includes(body.status)) return sendJson(res, 400, { ok: false, message: "Invalid status." });
       const before = db.prepare("SELECT * FROM highlights WHERE id=?").get(Number(statusMatch[1]));
+      /* Round 339: the guardian set as it stands BEFORE this
+         transition — the approval notification addresses it
+         (see notifyApproval339). */
+      const preSet339 = before && before.athlete_id ? guardianSet339(before.athlete_id) : null;
       // Round 146: re-statuing a TRASHED play (reachable only by a
       // direct API call — the panel keeps trashed plays in the
       // Trash section) clears its trash stamps in the same step, so
@@ -11085,8 +11532,7 @@ const server = http.createServer(async (req, res) => {
       // sample-flag change, logs nothing).
       if (before && body.status === "approved" && before.status !== "approved") logModeration146(Number(statusMatch[1]), "approve", ownerActor152(req), `"${before.title}" approved${hasSample && body.sample ? " (as a sample play)" : ""}`);
       if (before && body.status === "hidden" && before.status !== "hidden") logModeration146(Number(statusMatch[1]), "reject", ownerActor152(req), `"${before.title}" declined (hidden)`);
-      if (body.status === "approved" && before && before.status !== "approved" && before.notify_email) notifyApproved(before.title, before.id, before.notify_email);
-      if (body.status === "approved" && before && before.status !== "approved") notifyGuardianText(before, `HighlightHype: good news — your play "${before.title}" was approved and is now live! See it here: https://highlighthype.com/#play-${before.id}`);
+      if (body.status === "approved" && before && before.status !== "approved") notifyApproval339(before, preSet339);
       // Round 130: on a fresh approval, an opted-in play auto-enters
       // the contest. Re-fetched AFTER the sample-flag update above,
       // so a same-call { sample: true } approval is refused by the
