@@ -89,8 +89,8 @@ try {
 
   /* ---------- A. static: pins + shipped markup / code ---------- */
   const home = await (await fetch(BASE + "/")).text();
-  assert(home.includes('src="app.js?v=336"'), "A: app.js pin is v291");
-  assert(home.includes('href="styles.css?v=336"'), "A: styles pin is v291");
+  assert(home.includes('src="app.js?v=337"'), "A: app.js pin is v291");
+  assert(home.includes('href="styles.css?v=337"'), "A: styles pin is v291");
   assert(home.includes('id="hfMpBuild291"') && home.includes('id="hfMpBuildOptions291"'), "A: the build-page Moment Pack section shipped");
   /* Round 330 repair: the section is "Your order" now and the
      pack+Crown radio is two toggles (items 1–2). */

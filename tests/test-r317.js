@@ -61,7 +61,7 @@ try {
   for (const s of ["setProfileChip317", "setPlayCategory317", "profileManagerHtml317", "loadProfileManagers317", "saveProfile317", "setKindPick327", "profile-actions317"])
     ok(appJs.includes(s) || index.includes(s), `client carries ${s}`);
   ok(index.includes('data-kind-pick327="plays"') && index.includes('name="category" value="plays"'), "upload form carries the kind pick (→327: data-kind-pick327), Highlight pre-picked");
-  ok(index.includes("styles.css?v=336") && index.includes("app.js?v=336"), "pins are v318");
+  ok(index.includes("styles.css?v=337") && index.includes("app.js?v=337"), "pins are v318");
   ok(css.includes(".pchip317") && css.includes(".profile-mgr317"), "styles carry the 317 profile classes");
   const athleteSection = index.slice(index.indexOf('id="athlete"'), index.indexOf('id="athlete"') + 6000);
   ok(!/>Follow</.test(athleteSection), "NO Follow button in the athlete panel (Phase 2 is out of scope)");
@@ -314,13 +314,16 @@ try {
     const form = document.querySelector("#uploadForm");
     const before = { val: form.elements.category.value, pressed: document.querySelector('[data-kind-pick327="plays"]').getAttribute("aria-pressed"), boxDisabled: form.elements.contestOptin.disabled };
     document.querySelector('[data-kind-pick327="life"]').click();
-    const after = { val: form.elements.category.value, boxDisabled: form.elements.contestOptin.disabled, boxChecked: form.elements.contestOptin.checked, noteShown: !document.querySelector("#catNote317").hidden };
+    /* →337 REPAIR: the R317 cat note is retired — the kind's
+       consequence now reads as the destination line under
+       the pick buttons (life wording under Athlete Life). */
+    const after = { val: form.elements.category.value, boxDisabled: form.elements.contestOptin.disabled, boxChecked: form.elements.contestOptin.checked, destLife: document.querySelector("#kindDest337").textContent.includes("Athlete Life") };
     document.querySelector('[data-kind-pick327="plays"]').click();
     const back = { val: form.elements.category.value, boxDisabled: form.elements.contestOptin.disabled };
     return { before, after, back };
   });
   ok(cat.before.val === "plays" && cat.before.pressed === "true" && cat.before.boxDisabled === false, "the upload kind starts on Highlight (Plays), contest box live");
-  ok(cat.after.val === "life" && cat.after.boxDisabled === true && cat.after.boxChecked === false && cat.after.noteShown, "picking Athlete Life unchecks + disables the contest box and shows the life note (→327: the kind pick replaces the R317 category pick; Skills & Firsts survives as a tag)");
+  ok(cat.after.val === "life" && cat.after.boxDisabled === true && cat.after.boxChecked === false && cat.after.destLife, "picking Athlete Life unchecks + disables the contest box and the destination line names Athlete Life (→327: the kind pick replaces the R317 category pick; Skills & Firsts survives as a tag; →337: the cat note became the destination line)");
   ok(cat.back.val === "plays" && cat.back.boxDisabled === false, "picking Highlight again re-enables the contest box");
   /* My Plays manager */
   await page.evaluate(() => showPanel("mine"));
