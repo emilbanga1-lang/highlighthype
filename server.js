@@ -2869,13 +2869,36 @@ function finalizeDailyBattles() {
 // paired in the last 14 days; (2) any two approved non-sample
 // plays; (3) any two samples (a PRACTICE matchup). Returns the row
 // or null when fewer than two approved plays exist at all.
+// Round 338 (C1): every rung prefers two DIFFERENT athletes
+// (see diffAth338 below), and a stored same-athlete row with
+// no picks is superseded by the corrected pick (see the row
+// check below).
 function ensureTodayDaily() {
   finalizeDailyBattles();
   const today = etToday();
   let row = db.prepare("SELECT * FROM daily_battles WHERE date=?").get(today);
   if (row) {
     // A play under today's row was deleted — retire the row and re-pick.
-    if (getPlayRow(row.play_a_id) && getPlayRow(row.play_b_id)) return row;
+    if (getPlayRow(row.play_a_id) && getPlayRow(row.play_b_id)) {
+      /* Round 338 (C1): a stored SAME-ATHLETE pair is superseded
+         by the corrected selection below — but only while it is
+         still safe to change: unfinalized and pick-free (the
+         same lock rule the owner setter honors; a crowd result
+         is never rewritten) AND a different-athlete pair is
+         actually available. This is what replaces a self-pair
+         on deploy day: the first daily read after the fix
+         lands retires it and re-picks. A locked self-pair
+         stands, and the Battles view labels its sides by play
+         title instead (the Round 320 treatment). */
+      const ra338 = getPlayRow(row.play_a_id), rb338 = getPlayRow(row.play_b_id);
+      let supersede338 = false;
+      if (!row.finalized && ra338.athlete_id && ra338.athlete_id === rb338.athlete_id
+        && !db.prepare("SELECT COUNT(*) c FROM daily_battle_picks WHERE daily_id=?").get(row.id).c) {
+        const pool338 = db.prepare("SELECT * FROM highlights WHERE status='approved'").all().filter((r) => !r.is_sample && categoryOf317(r) === "plays");
+        supersede338 = new Set(pool338.map((r) => r.athlete_id).filter(Boolean)).size >= 2;
+      }
+      if (!supersede338) return row;
+    }
     db.prepare("DELETE FROM daily_battle_picks WHERE daily_id=?").run(row.id);
     db.prepare("DELETE FROM daily_battles WHERE id=?").run(row.id);
     row = null;
@@ -2896,7 +2919,15 @@ function ensureTodayDaily() {
   let sameSport = [];
   bySport.forEach((list) => { sameSport = sameSport.concat(pairsOf(list)); });
   const notRecent = (pairs) => pairs.filter(([a, b]) => !recent.has([Math.min(a.id, b.id), Math.max(a.id, b.id)].join("_")));
-  const pick = notRecent(sameSport)[0] || sameSport[0] || notRecent(pairsOf(real))[0] || pairsOf(real)[0] || pairsOf(approved.filter((r) => r.is_sample))[0] || pairsOf(approved.filter((r) => categoryOf317(r) === "plays"))[0];
+  /* Round 338 (C1): two DIFFERENT athletes whenever at least
+     two athletes have eligible plays — the homepage's rule,
+     applied at every rung of the ladder. A same-athlete pair
+     (one athlete's two plays — Charlotte vs Charlotte) is
+     dealt only when no different-athlete pair exists at all;
+     the original ladder then stands as the fallback. */
+  const diffAth338 = (pairs) => pairs.filter(([a, b]) => !!a.athlete_id && !!b.athlete_id && a.athlete_id !== b.athlete_id);
+  const pick = notRecent(diffAth338(sameSport))[0] || diffAth338(sameSport)[0] || notRecent(diffAth338(pairsOf(real)))[0] || diffAth338(pairsOf(real))[0]
+    || notRecent(sameSport)[0] || sameSport[0] || notRecent(pairsOf(real))[0] || pairsOf(real)[0] || pairsOf(approved.filter((r) => r.is_sample))[0] || pairsOf(approved.filter((r) => categoryOf317(r) === "plays"))[0];
   if (!pick) return null;
   const practice = (pick[0].is_sample || pick[1].is_sample) ? 1 : 0;
   try {
@@ -8651,7 +8682,24 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/athletes/check" && req.method === "GET") {
       const nameNorm = normIdentity(u.searchParams.get("name") || "");
       if (!nameNorm) return sendJson(res, 200, { matches: [] });
-      const rows = db.prepare("SELECT * FROM athletes WHERE name_norm=? ORDER BY created_at").all(nameNorm);
+      let rows = db.prepare("SELECT * FROM athletes WHERE name_norm=? ORDER BY created_at").all(nameNorm);
+      /* Round 338 (F3): a FIRST NAME alone also offers the
+         athletes it could be — the exact match used to demand
+         the last initial too, so "Kameron" found nobody until
+         "Kameron A" was typed, and the picker read as broken.
+         A single-token query now adds every athlete whose
+         stored name starts with that token (the exact matches
+         keep first place); the row's displayName + sport carry
+         the disambiguation. A query WITH an initial stays
+         exact-only — that is the narrowing behavior — and the
+         submit-time same-athlete prompt remains the safety
+         net either way. */
+      if (!nameNorm.includes(" ")) {
+        const like338 = nameNorm.replace(/[\\%_]/g, "\\$&") + " %";
+        const extra338 = db.prepare("SELECT * FROM athletes WHERE name_norm LIKE ? ESCAPE '\\' ORDER BY created_at").all(like338);
+        const seen338 = new Set(rows.map((a) => a.athlete_key));
+        rows = rows.concat(extra338.filter((a) => !seen338.has(a.athlete_key)));
+      }
       const matches = rows.map((a) => ({
         athleteKey: a.athlete_key, tag: a.tag, displayName: a.display_name,
         team: db.prepare("SELECT team FROM highlights WHERE athlete_id=? AND team<>'' LIMIT 1").get(a.athlete_key)?.team || "",
