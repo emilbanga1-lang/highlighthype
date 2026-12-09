@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=339" />
+<link rel="stylesheet" href="styles.css?v=340" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -583,7 +583,12 @@
       <a href="/?view=all">Watch Highlights</a>
       <a href="/battles">Battles</a>
       <a href="/?view=fame">Leaderboard</a>
-      <button type="button" class="desk-nav-hf302" onclick="openHfStudio281()">Hype Frame</button>
+      <!-- Round 340 (2026-12-08, Emil): the Hype Frame door is
+           renamed and goes lime — "Hype Frame - Rep the Hype"
+           in the site's volt green (.nav-hf340 in styles.css),
+           on both nav surfaces (this desktop bar button and
+           the menu's #menuHf125 below). -->
+      <button type="button" class="desk-nav-hf302 nav-hf340" onclick="openHfStudio281()">Hype Frame - Rep the Hype</button>
     </div>
     <!-- Round 107 (2026-11-12): the hybrid header carries the
          Post a Play pill — the upload entry rides in the bar at
@@ -646,8 +651,14 @@
       <!-- Round 265: the phone-width home of the Brand film
            replay (the header bar carries it on wider screens). -->
       <button type="button" id="menuBrandFilm265">▶ Brand film</button>
-      <button type="button" id="menuHf125">📸 Hype Frame</button>
-      <a class="nav-swag" href="/store">Swag Shop — Rep The Hype</a>
+      <!-- Round 340 (2026-12-08, Emil): the menu's Hype Frame
+           door takes the new name + lime (.nav-hf340), and the
+           Swag Shop link LEAVES the menu — the Store view
+           itself stays live at /store, only its nav links are
+           hidden for now (the footer carries no Store link
+           since Round 60, so the menu anchor was the last
+           one). -->
+      <button type="button" id="menuHf125" class="nav-hf340">📸 Hype Frame - Rep the Hype</button>
     </nav>
   </div>
 </header>
@@ -1669,7 +1680,15 @@
              once a file is in (it starts hidden). -->
         <div class="picked-file337" id="pickedFile337" hidden>
           <img class="picked-thumb337" id="pickedThumb337" alt="Your picked photo" hidden>
-          <span class="picked-frame337" id="pickedFrame337" hidden>▶</span>
+          <!-- Round 340 (2026-12-08, Emil): a picked VIDEO's
+               receipt shows a still frame of the actual clip —
+               this muted metadata-only video element replaces
+               the R337 black box with the play triangle, which
+               told the family nothing about what they picked.
+               syncCreateFile337 binds it to the pick's object
+               URL and seeks a beat in so the frame is a real
+               frame of their clip. -->
+          <video class="picked-video340" id="pickedVideo340" muted playsinline preload="metadata" aria-label="Your picked clip" hidden></video>
           <span class="picked-name337" id="pickedName337"></span>
           <button type="button" class="mini-btn picked-remove337" id="pickedRemove337">Remove</button>
         </div>
@@ -1686,7 +1705,7 @@
         <p class="dz-big">Tap to pick a clip from your camera roll</p>
         <p class="dz-sub">…or drag &amp; drop a video or photo here</p>
         <div class="dz-preview" id="dzPreview" hidden>
-          <video id="dzVideo" muted loop playsinline autoplay></video>
+          <video id="dzVideo" muted loop playsinline autoplay aria-label="Your picked clip"></video>
           <img id="dzImg" alt="Your picked photo" hidden>
         </div>
         <p class="dz-file" id="dzFile" hidden></p>
@@ -1720,13 +1739,22 @@
           <button type="button" data-cut-style319="runitback" aria-pressed="false">⏪ Run It Back</button>
           <button type="button" data-cut-style319="myfirst" aria-pressed="false">🌟 My First</button>
         </div>
+        <!-- Round 340: one plain line under the style row saying
+             what the picked style DOES (wireCutControls319 keeps
+             it in sync on every switch — the R319 buttons flipped
+             state silently and read as dead). -->
+        <p class="small cut-desc340" aria-live="polite">Tight cut around your big moment, with your stakes line over the opening.</p>
+        <!-- Round 340, item 4 (Emil, 2026-12-08): the sound
+             choice is GONE from the flow — the "Keep original
+             sound" chip and the beat picker row that hid
+             behind it are removed. Every cut now uses the
+             template's standard audio plan (the clip's own
+             sound); wireCutControls319 pins the state and
+             the server's sanitizer defaults any beat field
+             to none. The full-clip chip stays — it is a
+             length choice, not a sound choice. -->
         <div class="cut-esc319">
-          <button type="button" class="mini-btn cut-chip319 cut-orig319" aria-pressed="true">🔊 Keep original sound</button>
           <button type="button" class="mini-btn cut-chip319 cut-full319" aria-pressed="false">🎞️ Use full clip</button>
-        </div>
-        <div class="cut-beat-row319" hidden>
-          <label>HighlightHype beat <select class="cut-beat-sel319"></select></label>
-          <p class="small cut-beat-note319" hidden>HighlightHype beats are on the way — for now every cut uses your clip's own sound.</p>
         </div>
         <label class="cut-stakes-row319">Stakes line — shows over the opening
           <input type="text" class="cut-stakes-in319" maxlength="42" placeholder="GAME ON THE LINE" autocomplete="off"></label>
@@ -1738,8 +1766,13 @@
         <div class="cut-mark319">
           <p class="small cut-mark-help319">Drag the slider to the big moment — where the shot drops, the bat cracks, or the routine lands. The edit is built around it.</p>
           <div class="cut-video-wrap319">
-            <video class="cut-video319" playsinline preload="metadata"></video>
+            <video class="cut-video319" playsinline preload="metadata" aria-label="Your picked clip"></video>
             <div class="cut-overlay319" hidden></div>
+            <!-- Round 340: the tap-to-pause/play glyph flash —
+                 the marker video gains a tap toggle (it had no
+                 controls at all, so it sat on frame 0 looking
+                 like a photo and could never be paused). -->
+            <div class="cut-tapflash340" hidden></div>
           </div>
           <input type="range" class="cut-scrub319" min="0" max="0" step="0.1" value="0" aria-label="The big moment">
           <div class="cut-mark-row319">
@@ -3862,6 +3895,6 @@
   </div>
 </div>
 
-<script src="app.js?v=339"></script>
+<script src="app.js?v=340"></script>
 </body>
 </html>
