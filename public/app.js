@@ -3016,6 +3016,22 @@ $("#menuHf125")?.addEventListener("click", () => { closeMenu(false); openHfStudi
    stands down while the studio is open, so the upload entry
    rides in the menu (same goSubmit as the pill + the FAB). */
 $("#menuPost222")?.addEventListener("click", () => { closeMenu(false); goSubmit(); });
+/* Round 340: the merch pair's two homes. A placeholder
+   comment node marks the pair's homepage spot (directly
+   ahead of the deck); merchRelocate340 moves the pair to
+   just after the deck while My Plays or How It Works is the
+   active panel, and restores them on any other panel. The
+   render pass (renderHome230) finds them by id either way,
+   so the homepage's own flow is byte-identical when they
+   are home. */
+let merchAnchor340 = null;
+function merchRelocate340(name) {
+  const shop = document.getElementById("homeShop324"), mp = document.getElementById("homeMp326"), deck = document.getElementById("deck");
+  if (!shop || !mp || !deck || !shop.parentNode) return;
+  if (!merchAnchor340) { merchAnchor340 = document.createComment("merch340-home"); shop.parentNode.insertBefore(merchAnchor340, shop); }
+  if (name === "mine" || name === "how") { if (deck.nextElementSibling !== shop) deck.after(shop, mp); }
+  else if (merchAnchor340.parentNode) { merchAnchor340.parentNode.insertBefore(shop, merchAnchor340); merchAnchor340.parentNode.insertBefore(mp, merchAnchor340); }
+}
 function showPanel(name) {
   // Any panel navigation leaves the play detail behind (Round 8):
   // the overlay belongs to the boards, and panels (athlete, studio,
@@ -3040,6 +3056,19 @@ function showPanel(name) {
      brand pillars, so a profile trailed off into the
      homepage. */
   if (document.body && document.body.classList && typeof document.body.classList.toggle === "function") document.body.classList.toggle("athlete-open337", name === "athlete");
+  /* Round 340 (2026-12-08, Emil): on the My Plays and How It
+     Works views the merch pair — the Hype Frame card
+     (#homeShop324) and the Moment Pack block (#homeMp326) —
+     sits BELOW the view's main content. In the markup they
+     are homepage sections ahead of the deck, so on those two
+     panels they stacked above the panel's own header (his
+     screenshot: both cards, then "MY PLAYS · PRIVATE").
+     While mine/how is the active panel the pair moves to
+     just after the deck; any other panel restores them to
+     their homepage spot. The Store view and the page-sub
+     routes are untouched (page-sub hides the pair there
+     regardless of position). */
+  if (typeof merchRelocate340 === "function") merchRelocate340(name);
   /* Round 236 (2026-11-27, Emil): the floating Post a Play pill
      stands down while the homepage view (the plays panel) is
      active — the header carries the same button there, and the
@@ -9719,6 +9748,13 @@ window.closeIntro265 = closeIntro265;
       previewUrl = URL.createObjectURL(f);
       const isVideo = (f.type || "").startsWith("video/");
       if (!isVideo && typeof setKindPick327 === "function") setKindPick327("life");
+      /* Round 340: the preview labels follow the pick's kind —
+         the img's alt reads "Your picked photo" only for a
+         photo (for a video it says "Your picked clip"; the
+         styles.css R340 rule also keeps the hidden element
+         from rendering at all, which is what put the photo
+         label under Emil's video pick). */
+      if (pImg) pImg.alt = isVideo ? "Your picked clip" : "Your picked photo";
       pVideo.hidden = !isVideo; pImg.hidden = isVideo;
       if (isVideo) { pVideo.src = previewUrl; const p = pVideo.play(); if (p && p.catch) p.catch(() => {}); }
       else pImg.src = previewUrl;
@@ -10114,9 +10150,15 @@ window.syncCreateFile337 = () => {
     if (pickedUrl337) { URL.revokeObjectURL(pickedUrl337); pickedUrl337 = ""; }
     if (usable) {
       const isVideo = (f.type || "").startsWith("video/");
-      const img = $("#pickedThumb337"), chip = $("#pickedFrame337"), nm = $("#pickedName337");
-      if (img) { img.hidden = isVideo; if (!isVideo) { pickedUrl337 = URL.createObjectURL(f); img.src = pickedUrl337; } else img.removeAttribute("src"); }
-      if (chip) chip.hidden = !isVideo;
+      const img = $("#pickedThumb337"), vid = $("#pickedVideo340"), nm = $("#pickedName337");
+      /* Round 340: one object URL per pick, bound to whichever
+         receipt element the kind uses — the photo <img>, or the
+         still-frame <video> that replaces the R337 black ▶ box
+         (a real frame of the family's clip, sought a beat in
+         by the loadedmetadata hook in the wiring below). */
+      pickedUrl337 = URL.createObjectURL(f);
+      if (img) { img.hidden = isVideo; if (!isVideo) { img.alt = "Your picked photo"; img.src = pickedUrl337; } else img.removeAttribute("src"); }
+      if (vid) { vid.hidden = !isVideo; if (isVideo) vid.src = pickedUrl337; else { vid.removeAttribute("src"); try { vid.load(); } catch {} } }
       if (nm) nm.textContent = `✓ ${isVideo ? "Your clip is in" : "Your photo is in"} — ${f.name} · ${fmtSize337(f.size)}`;
       block.hidden = false;
     } else block.hidden = true;
@@ -10129,6 +10171,14 @@ window.syncCreateFile337 = () => {
   if (rm337) rm337.addEventListener("click", () => { if (window.resetDropzone) window.resetDropzone(); });
   const fi337 = $("#fileInput");
   if (fi337) fi337.addEventListener("change", () => window.syncCreateFile337());
+  /* Round 340: the receipt's video still — once the pick's
+     metadata lands, seek a beat in (a quarter of the clip,
+     capped at 0.6s) so the frame shown is a real frame of
+     the clip, not the black first frame most cameras start
+     on. The element is muted + metadata-only; it never
+     plays. */
+  const pv340 = $("#pickedVideo340");
+  if (pv340) pv340.addEventListener("loadedmetadata", () => { const d = pv340.duration; if (Number.isFinite(d) && d > 0 && pv340.currentTime === 0) { try { pv340.currentTime = Math.min(0.6, d * 0.25); } catch {} } });
 }
 let titleLabelOrig337 = null;
 window.syncLifePhoto337 = () => {
@@ -18744,13 +18794,9 @@ function cutPlanClient319(st, D) {
   return plan;
 }
 const fmtCutT319 = (s) => { if (s == null || !Number.isFinite(Number(s))) return "—"; const t = Math.max(0, Number(s)); const m = Math.floor(t / 60), r = (t - m * 60).toFixed(1); return `${m}:${String(r).padStart(4, "0")}`; };
-let cutBeats319Cache = null;
-async function loadCutBeats319() {
-  if (cutBeats319Cache) return cutBeats319Cache;
-  try { const d = await api("/api/cuts/beats"); cutBeats319Cache = Array.isArray(d.beats) ? d.beats : []; }
-  catch { cutBeats319Cache = []; }
-  return cutBeats319Cache;
-}
+/* Round 340, item 4: the beats loader is gone with the sound
+   choice it fed — nothing in the client reads /api/cuts/beats
+   anymore. The endpoint itself is untouched server-side. */
 /* One wiring for both surfaces. opts: { initial, onSync,
    stakesSuggestion(), firstSuggestions(), onSave (editor only —
    its presence adds the Save row's behavior) }. Returns the
@@ -18759,29 +18805,34 @@ function wireCutControls319(root, opts) {
   if (!root) return null;
   const q = (s) => root.querySelector(s);
   const st = Object.assign({ template: "clutch", beat: "", original: true, full: false, moment: null, stakes: "", firstTitle: "" }, opts.initial || {});
-  st.original = !st.beat;
+  /* Round 340, item 4 (Emil): no user sound choice anymore —
+     the state is PINNED to the standard audio plan (original
+     sound, no beat) whatever a saved cut or a caller passes
+     in, so the synced form fields and the My Plays save both
+     send beat "" and the server's sanitizer lands on the
+     same default. */
+  st.beat = ""; st.original = true;
   const video = q(".cut-video319"), scrub = q(".cut-scrub319"), label = q(".cut-moment-label319");
   const overlay = q(".cut-overlay319"), msg = q(".cut-preview-msg319");
+  /* Round 340: the one-line style description under the style
+     row (Emil: the buttons were "very confusing on what they
+     are supposed to do"). paint() keeps it in sync. */
+  const desc340 = q(".cut-desc340");
+  const CUT_DESC340 = {
+    clutch: "Tight cut around your big moment, with your stakes line over the opening.",
+    runitback: "The full play, then the big moment again in slow motion.",
+    myfirst: "A title card first — like 'My First Home Run' — then the play, ending on the reaction.",
+  };
   let previewToken = 0;
   function paint() {
     root.querySelectorAll("[data-cut-style319]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cutStyle319 === st.template)));
-    const orig = q(".cut-orig319"), full = q(".cut-full319");
-    if (orig) orig.setAttribute("aria-pressed", String(!!st.original));
+    if (desc340) desc340.textContent = CUT_DESC340[st.template] || CUT_DESC340.clutch;
+    const full = q(".cut-full319");
     if (full) full.setAttribute("aria-pressed", String(!!st.full));
-    const beatRow = q(".cut-beat-row319"); if (beatRow) beatRow.hidden = !!st.original;
     const stakesRow = q(".cut-stakes-row319"); if (stakesRow) stakesRow.hidden = st.template !== "clutch";
     const firstRow = q(".cut-first-row319"); if (firstRow) firstRow.hidden = st.template !== "myfirst";
     if (label) label.textContent = `Big moment: ${fmtCutT319(st.moment)}`;
     if (typeof opts.onSync === "function") opts.onSync({ ...st });
-  }
-  async function fillBeats() {
-    const sel = q(".cut-beat-sel319"); if (!sel) return;
-    const beats = await loadCutBeats319();
-    sel.innerHTML = beats.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("");
-    const note = q(".cut-beat-note319"); if (note) note.hidden = beats.length > 0;
-    if (beats.length && !st.beat) { st.beat = beats[0].id; sel.value = st.beat; }
-    if (st.beat) sel.value = st.beat;
-    paint();
   }
   function fillFirstChips() {
     const box = q(".cut-first-chips319"); if (!box) return;
@@ -18793,13 +18844,16 @@ function wireCutControls319(root, opts) {
       paint();
     }));
   }
-  root.querySelectorAll("[data-cut-style319]").forEach((b) => b.addEventListener("click", () => { st.template = b.dataset.cutStyle319; fillFirstChips(); paint(); }));
-  const origBtn = q(".cut-orig319");
-  if (origBtn) origBtn.addEventListener("click", () => { st.original = !st.original; if (!st.original) fillBeats(); paint(); });
+  /* Round 340: a style switch REPLAYS the preview under the
+     new template's plan. Before this round the tap only
+     flipped aria-pressed and swapped the conditional rows —
+     the preview sat paused on frame 0 either way, so the
+     buttons read as doing nothing (Emil's report). When the
+     clip's metadata isn't in yet the switch just paints;
+     the Preview button still runs the simulation on demand. */
+  root.querySelectorAll("[data-cut-style319]").forEach((b) => b.addEventListener("click", () => { st.template = b.dataset.cutStyle319; fillFirstChips(); paint(); if (video && (video.currentSrc || video.getAttribute("src")) && Number.isFinite(video.duration) && video.duration > 0) runPreview(); }));
   const fullBtn = q(".cut-full319");
   if (fullBtn) fullBtn.addEventListener("click", () => { st.full = !st.full; paint(); });
-  const beatSel = q(".cut-beat-sel319");
-  if (beatSel) beatSel.addEventListener("change", () => { st.beat = beatSel.value; paint(); });
   const stakesIn = q(".cut-stakes-in319");
   if (stakesIn) { stakesIn.value = st.stakes || ""; stakesIn.addEventListener("input", () => { st.stakes = stakesIn.value; if (typeof opts.onSync === "function") opts.onSync({ ...st }); }); }
   const firstIn = q(".cut-first-in319");
@@ -18819,6 +18873,33 @@ function wireCutControls319(root, opts) {
     if (scrub && Number.isFinite(video.duration)) scrub.max = String(video.duration);
     if (st.moment == null && Number.isFinite(video.duration)) setMoment(video.duration * 0.4, false);
     else paint();
+  });
+  /* Round 340 (Emil): tap the marker video to pause / play.
+     The R319 surface had NO transport control at all — the
+     video sat paused on frame 0 (looking like a photo, in
+     his test a Hype Frame sample frame from his own promo
+     clip) and even the Preview simulation couldn't be
+     paused. A tap now toggles: mid-preview it stops the
+     simulation dead (stopPreview bumps the token and
+     pauses), then the tap's own state rules — paused plays
+     the raw clip from here at normal rate, playing pauses.
+     The scrub slider is a separate element below the video,
+     so the toggle never fights the big-moment scrub. A
+     glyph flash over the frame confirms the tap landed. */
+  const tapFlash340 = q(".cut-tapflash340");
+  let tapTimer340 = 0;
+  function flashTap340(glyph) {
+    if (!tapFlash340) return;
+    tapFlash340.textContent = glyph;
+    tapFlash340.hidden = false;
+    tapFlash340.classList.remove("fade340");
+    clearTimeout(tapTimer340);
+    requestAnimationFrame(() => { if (tapFlash340) tapFlash340.classList.add("fade340"); });
+    tapTimer340 = setTimeout(() => { if (tapFlash340) { tapFlash340.hidden = true; tapFlash340.classList.remove("fade340"); } }, 480);
+  }
+  if (video) video.addEventListener("click", () => {
+    if (video.paused || video.ended) { stopPreview(); const p = video.play(); if (p && p.catch) p.catch(() => {}); flashTap340("▶"); }
+    else { stopPreview(); try { video.pause(); } catch {} flashTap340("⏸"); }
   });
   /* The preview simulation: the template's plan played back on
      the surface's own <video> — title card and stakes line as
@@ -18889,7 +18970,6 @@ function wireCutControls319(root, opts) {
   const saveBtn = q(".cut-save-btn319");
   if (saveBtn && typeof opts.onSave === "function") saveBtn.addEventListener("click", () => opts.onSave({ ...st }, saveBtn));
   fillFirstChips();
-  if (!st.original) fillBeats();
   paint();
   return {
     state: st,
@@ -18913,13 +18993,9 @@ function cutControlsHtml319() {
           <button type="button" data-cut-style319="runitback" aria-pressed="false">⏪ Run It Back</button>
           <button type="button" data-cut-style319="myfirst" aria-pressed="false">🌟 My First</button>
         </div>
+        <p class="small cut-desc340" aria-live="polite">Tight cut around your big moment, with your stakes line over the opening.</p>
         <div class="cut-esc319">
-          <button type="button" class="mini-btn cut-chip319 cut-orig319" aria-pressed="true">🔊 Keep original sound</button>
           <button type="button" class="mini-btn cut-chip319 cut-full319" aria-pressed="false">🎞️ Use full clip</button>
-        </div>
-        <div class="cut-beat-row319" hidden>
-          <label>HighlightHype beat <select class="cut-beat-sel319"></select></label>
-          <p class="small cut-beat-note319" hidden>HighlightHype beats are on the way — for now every cut uses your clip's own sound.</p>
         </div>
         <label class="cut-stakes-row319">Stakes line — shows over the opening
           <input type="text" class="cut-stakes-in319" maxlength="42" placeholder="GAME ON THE LINE" autocomplete="off"></label>
@@ -18931,8 +19007,9 @@ function cutControlsHtml319() {
         <div class="cut-mark319">
           <p class="small cut-mark-help319">Drag the slider to the big moment — the edit is built around it.</p>
           <div class="cut-video-wrap319">
-            <video class="cut-video319" playsinline preload="metadata"></video>
+            <video class="cut-video319" playsinline preload="metadata" aria-label="Your clip"></video>
             <div class="cut-overlay319" hidden></div>
+            <div class="cut-tapflash340" hidden></div>
           </div>
           <input type="range" class="cut-scrub319" min="0" max="0" step="0.1" value="0" aria-label="The big moment">
           <div class="cut-mark-row319">
