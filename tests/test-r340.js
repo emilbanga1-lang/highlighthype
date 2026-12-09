@@ -80,7 +80,11 @@ async function main() {
   ok(css.includes(".picked-video340") && css.includes(".cut-desc340") && css.includes(".cut-tapflash340"), "A: the receipt still, the template description line and the tap-flash styles ship");
   ok(appJs.includes("function merchRelocate340(") && appJs.includes('deck.after(shop, mp)'), "A: showPanel relocates the merch pair below the deck on mine/how");
   ok(appJs.includes(`clutch: "${DESC_CLUTCH}"`) && appJs.includes(`runitback: "${DESC_RIB}"`) && appJs.includes(`myfirst: "${DESC_FIRST}"`), "A: the three template descriptions ship word-for-word");
-  ok(appJs.includes("flashTap340") && appJs.includes('pImg.alt = isVideo ? "Your picked clip" : "Your picked photo"'), "A: the tap toggle + media-aware preview labels ship");
+  /* R341 repair (spec-driven, the R340 precedent): the preview
+     alt now reads off R341's ONE shared label source
+     (pickedLabel341) instead of the inline ternary — same
+     assertion, new shape. */
+  ok(appJs.includes("flashTap340") && appJs.includes("pImg.alt = pickedLabel341(isVideo)"), "A: the tap toggle + media-aware preview labels ship (R341: via the shared pickedLabel341 source)");
   ok(appJs.includes('class="small cut-desc340"') && appJs.includes('class="cut-tapflash340"') && index.includes('class="small cut-desc340"') && index.includes('class="cut-tapflash340"'), "A: both cut surfaces (static upload block + generated My Plays editor markup) carry the description line + tap flash");
   ok(!index.includes("cut-orig319") && !index.includes("Keep original sound") && !index.includes("cut-beat-sel319"), "A (item 4): the sound choice ships nowhere in the upload markup — no Keep-original-sound chip, no beat picker");
   ok(!appJs.includes("cut-orig319") && !appJs.includes("cut-beat-sel319") && !appJs.includes("loadCutBeats319"), "A (item 4): the generated editor markup and the wiring carry no sound control either (beats loader gone)");
@@ -151,10 +155,14 @@ async function main() {
     await page.waitForSelector("#shop");
     const storeOrd = await page.evaluate(() => {
       const pos = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      /* R341 repair (spec-driven): R341 removed the Drop 001
+         grid from the Store (Emil, 2026-12-09) — the R340
+         order assert now reads: no grid at all, and the Hype
+         Frame feature + Moment Pack are the store's content. */
       const grid = document.getElementById("hsGridSection"), hf = document.querySelector("#shop .hs-hf"), mp = document.getElementById("hsMpSection289");
-      return { grid: !!grid, hf: !!hf, mp: !!mp, hfAfterGrid: pos(grid, hf), mpAfterHf: pos(hf, mp) };
+      return { grid: !!grid, hf: !!hf, mp: !!mp, mpAfterHf: hf && mp ? pos(hf, mp) : false };
     });
-    ok(storeOrd.grid && storeOrd.hf && storeOrd.mp && storeOrd.hfAfterGrid && storeOrd.mpAfterHf, "C: the Store view itself still renders, Hype Frame feature + Moment Pack below the Drop 001 grid (unchanged)");
+    ok(!storeOrd.grid && storeOrd.hf && storeOrd.mp && storeOrd.mpAfterHf, "C: the Store view itself still renders — Drop 001 grid gone (R341), Hype Frame feature + Moment Pack remain, pack after frame");
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#deck");
 
