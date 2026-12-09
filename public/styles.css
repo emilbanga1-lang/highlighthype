@@ -6937,3 +6937,18 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
 .cut-tapflash340{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:54px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.65);opacity:1;transition:opacity .45s ease}
 .cut-tapflash340[hidden]{display:none}
 .cut-tapflash340.fade340{opacity:0}
+
+/* ================= Round 341 (2026-12-09) =================
+   1) The dropzone preview is a stage now: it anchors the tap
+      glyph flash (the .cut-tapflash340 overlay rides inside
+      #dzPreview) while the video takes the tap itself. */
+.dz-preview{position:relative}
+/* 2) The explicit re-pick button under the step-2 receipt —
+      the pane no longer doubles as the picker. */
+.dz-change341{margin-top:9px}
+/* 3) [hidden] must win where R341 toggles by attribute: the
+      contest opt-in row is a .checkline (author display:flex,
+      which — the R340 lesson — beats the UA [hidden] rule),
+      and the guardian notes swap the same way. */
+#uploadForm label.checkline[hidden]{display:none}
+#uploadForm .guardian-block p[hidden]{display:none}
