@@ -330,11 +330,11 @@ try {
     return {
       template: form.elements.cutTemplate.value,
       pressed: document.querySelector('[data-cut-style319="clutch"]').getAttribute("aria-pressed"),
-      orig: document.querySelector(".cut-orig319").getAttribute("aria-pressed"),
+      orig: document.querySelector(".cut-orig319"),
       beat: form.elements.cutBeat.value,
     };
   });
-  ok(defaults.template === "clutch" && defaults.pressed === "true" && defaults.orig === "true" && defaults.beat === "", "the block stands on the silent defaults (Clutch + original sound)");
+  ok(defaults.template === "clutch" && defaults.pressed === "true" && defaults.orig === null && defaults.beat === "", "the block stands on the silent defaults (Clutch; R340: the sound choice is removed — no .cut-orig319 control — and the beat field stands empty = the standard audio plan)");
   await page.click("#createContinue329"); /* →329: the details fields live on step 2 of Create a Post */
   await page.fill("#uploadForm input[name=playerName]", "Cutkid Ui");
   await page.evaluate(() => {

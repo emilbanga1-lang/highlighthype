@@ -119,7 +119,7 @@ async function main() {
   ok(index.includes("<span>Add a photo</span>") && index.includes("<span>Add a video</span>") && !index.includes("<span>Upload Photo</span>") && !index.includes("<span>Upload Video</span>"), "B5: the pick buttons read Add a photo / Add a video");
   ok(index.includes('id="kindDest337"') && index.includes("Fans can vote for your play in Hype of the Month.") && appJs.includes("Share it on your athlete profile and in Athlete Life."), "B5: the destination line stands in the markup (Highlight) and in the kind wiring (Athlete Life)");
   ok(index.includes('id="lifePromptBlock327" hidden>Need an idea? <span id="lifePromptText337">') && !index.includes('id="photoNote329"') && !index.includes('id="catNote317"'), "B6: the prompt is one small line; the R329 photo note and the R317 cat note are retired");
-  ok(index.includes('id="pickedFile337"') && index.includes('id="pickedThumb337"') && index.includes('id="pickedFrame337"') && index.includes('id="pickedRemove337"') && index.includes('id="createContinue329" hidden'), "B7/B8: the picked-file receipt stands in step 1 and Continue starts hidden");
+  ok(index.includes('id="pickedFile337"') && index.includes('id="pickedThumb337"') && index.includes('id="pickedVideo340"') && index.includes('id="pickedRemove337"') && index.includes('id="createContinue329" hidden'), "B7/B8: the picked-file receipt stands in step 1 and Continue starts hidden (R340: the receipt's frame chip is the picked-video still element)");
   ok(index.includes('id="athletePicker337"') && index.includes('id="pickerPicked337"') && index.includes('id="pickerContact337"') && index.includes('id="pickerMatches337"'), "Item 10: the picker block stands in step 2");
   const formSlice = index.slice(index.indexOf('id="uploadForm"'), index.indexOf('id="uploadSuccess"'));
   ok(!/name="athleteTag"|HH-####|placeholder="[^"]*HH-/i.test(formSlice), "Item 10: no typed HH-tag field anywhere in the upload form");
@@ -298,7 +298,7 @@ async function main() {
     await page.setInputFiles("#fileInput", { name: "dinner.jpg", mimeType: "image/jpeg", buffer: jpg71 });
     await page.waitForFunction(() => { const b = document.querySelector("#pickedFile337"); return b && !b.hidden; }, null, { timeout: 10000 });
     const pickedPhoto = await page.evaluate(() => {
-      const img = document.querySelector("#pickedThumb337"), chip = document.querySelector("#pickedFrame337");
+      const img = document.querySelector("#pickedThumb337"), chip = document.querySelector("#pickedVideo340");
       return { imgVis: !img.hidden && img.getBoundingClientRect().width > 0, src: img.getAttribute("src") || "", chipVis: !chip.hidden, name: document.querySelector("#pickedName337").textContent, contVis: !document.querySelector("#createContinue329").hidden };
     });
     ok(pickedPhoto.imgVis && pickedPhoto.src.startsWith("blob:") && !pickedPhoto.chipVis && pickedPhoto.name.includes("dinner.jpg") && pickedPhoto.contVis, `B8: a picked photo shows its thumbnail + filename ("${pickedPhoto.name}") and Continue appears`);
@@ -309,10 +309,10 @@ async function main() {
     await page.setInputFiles("#fileInput", path.join(NIGHTLY, "uploads", mp4s[0].f));
     await page.waitForFunction(() => { const b = document.querySelector("#pickedFile337"); return b && !b.hidden; }, null, { timeout: 10000 });
     const pickedVideo = await page.evaluate(() => {
-      const img = document.querySelector("#pickedThumb337"), chip = document.querySelector("#pickedFrame337");
+      const img = document.querySelector("#pickedThumb337"), chip = document.querySelector("#pickedVideo340");
       return { imgVis: !img.hidden, chipVis: !chip.hidden && chip.getBoundingClientRect().width > 0, name: document.querySelector("#pickedName337").textContent, contVis: !document.querySelector("#createContinue329").hidden, lifePhoto: document.querySelector("#uploadForm").classList.contains("lifephoto337") };
     });
-    ok(pickedVideo.chipVis && !pickedVideo.imgVis && pickedVideo.name.includes(".mp4") && pickedVideo.contVis && !pickedVideo.lifePhoto, "B8/B9: a picked video shows the frame chip + filename; a life VIDEO does not trigger the short form");
+    ok(pickedVideo.chipVis && !pickedVideo.imgVis && pickedVideo.name.includes(".mp4") && pickedVideo.contVis && !pickedVideo.lifePhoto, "B8/B9: a picked video shows the still-frame element + filename (R340: a real frame of the clip, not the black ▶ box); a life VIDEO does not trigger the short form");
     await page.click("#pickedRemove337");
 
     /* the short form's exact field set */
