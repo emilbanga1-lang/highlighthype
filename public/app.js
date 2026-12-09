@@ -9714,6 +9714,15 @@ window.closeIntro265 = closeIntro265;
   tick();
 })();
 
+/* Round 341: ONE media-aware receipt label, shared by the
+   step-1 receipt (syncCreateFile337) and the step-2 dropzone
+   receipt (showFile below) — a video pick reads "Your picked
+   clip", a photo pick "Your picked photo", on both steps and
+   both post kinds. (R340 shipped "Your clip is in" on the
+   step-2 receipt regardless of kind, so an Athlete Life
+   PHOTO was receipted there as a clip.) */
+function pickedLabel341(isVideo) { return isVideo ? "Your picked clip" : "Your picked photo"; }
+
 /* ---------------- upload dropzone ---------------- */
 // Front end for the SAME file input the form has always submitted
 // (name="file"): tap/click/keyboard opens the native picker, drag &
@@ -9721,10 +9730,27 @@ window.closeIntro265 = closeIntro265;
 // playing right in the dropzone with a clear "✓ Your clip is in" state
 // (Quick Upload, 2026-11-04). Uploads are file-only — the old
 // paste-a-link option was removed earlier (Emil, 2026-11-04).
+// Round 341: the picked preview is a STAGE, not a button —
+// tapping the video toggles pause/play (glyph flash, like the
+// cut preview), the pane never opens the chooser, and
+// re-picking rides the explicit #dzChange341 button in the
+// receipt row. Clicks elsewhere in the zone still pick (the
+// empty-state affordance), as do keyboard Enter/Space.
 (function () {
   const dz = $("#dropzone"), input = $("#fileInput"), fileLine = $("#dzFile");
   if (!dz || !input) return;
   const preview = $("#dzPreview"), pVideo = $("#dzVideo"), pImg = $("#dzImg");
+  const dzBig = dz.querySelector(".dz-big"), changeBtn = $("#dzChange341"), tapFlash = $("#dzTapFlash341");
+  let dzTapTimer341 = 0;
+  function flashDz341(glyph) {
+    if (!tapFlash) return;
+    tapFlash.textContent = glyph;
+    tapFlash.hidden = false;
+    tapFlash.classList.remove("fade340");
+    clearTimeout(dzTapTimer341);
+    requestAnimationFrame(() => { if (tapFlash) tapFlash.classList.add("fade340"); });
+    dzTapTimer341 = setTimeout(() => { if (tapFlash) { tapFlash.hidden = true; tapFlash.classList.remove("fade340"); } }, 480);
+  }
   let previewUrl = "";
   const fmtSize = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " B";
   function showFile() {
@@ -9732,6 +9758,13 @@ window.closeIntro265 = closeIntro265;
     dz.classList.toggle("has-file", !!f);
     if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ""; }
     if (f) {
+      const isVideo = (f.type || "").startsWith("video/");
+      /* Round 341: the pane header + the re-pick button follow
+         the picked media (a photo post no longer reads "pick
+         a CLIP"), and both stand ready even on the HEIC path
+         below, where changing the pick is the way out. */
+      if (dzBig) dzBig.textContent = isVideo ? "Tap to pick a clip from your camera roll" : "Tap to pick a photo from your camera roll";
+      if (changeBtn) { changeBtn.hidden = false; changeBtn.textContent = isVideo ? "Change clip" : "Change photo"; }
       /* Round 327 (item I): a HEIC pick gets the plain message
          right here (the server refuses it with the same words —
          the bundled pipeline can't convert HEIC); a photo pick
@@ -9743,18 +9776,22 @@ window.closeIntro265 = closeIntro265;
         preview.hidden = true;
         return;
       }
-      fileLine.textContent = `✓ Your clip is in — ${f.name} · ${fmtSize(f.size)}. Tap the clip to change it.`;
+      /* Round 341: the receipt is the shared media-aware label
+         (pickedLabel341) + filename/size — the old line's
+         "Tap the clip to change it" tail is gone with the
+         tap-to-change pane; the Change button says it now. */
+      fileLine.textContent = `✓ ${pickedLabel341(isVideo)} — ${f.name} · ${fmtSize(f.size)}`;
       fileLine.hidden = false;
       previewUrl = URL.createObjectURL(f);
-      const isVideo = (f.type || "").startsWith("video/");
       if (!isVideo && typeof setKindPick327 === "function") setKindPick327("life");
       /* Round 340: the preview labels follow the pick's kind —
          the img's alt reads "Your picked photo" only for a
          photo (for a video it says "Your picked clip"; the
          styles.css R340 rule also keeps the hidden element
          from rendering at all, which is what put the photo
-         label under Emil's video pick). */
-      if (pImg) pImg.alt = isVideo ? "Your picked clip" : "Your picked photo";
+         label under Emil's video pick). Round 341: the alt
+         reads off the same shared label as the receipts. */
+      if (pImg) pImg.alt = pickedLabel341(isVideo);
       pVideo.hidden = !isVideo; pImg.hidden = isVideo;
       if (isVideo) { pVideo.src = previewUrl; const p = pVideo.play(); if (p && p.catch) p.catch(() => {}); }
       else pImg.src = previewUrl;
@@ -9763,6 +9800,10 @@ window.closeIntro265 = closeIntro265;
       fileLine.textContent = ""; fileLine.hidden = true;
       preview.hidden = true;
       pVideo.removeAttribute("src"); pVideo.load(); pImg.removeAttribute("src");
+      /* Round 341: no pick — the header returns to its default
+         and the re-pick button stands down. */
+      if (dzBig) dzBig.textContent = "Tap to pick a clip from your camera roll";
+      if (changeBtn) changeBtn.hidden = true;
     }
     /* Round 337: step 1's picked-file receipt + Continue
        visibility + the life-photo short form all resync off
@@ -9771,7 +9812,33 @@ window.closeIntro265 = closeIntro265;
     if (typeof window.syncCreateFile337 === "function") window.syncCreateFile337();
   }
   window.resetDropzone = () => { input.value = ""; showFile(); };
-  dz.addEventListener("click", (e) => { if (window.__hhUploadLock145) return; if (e.target !== input) input.click(); });
+  /* Round 341: the preview tap is transport, not picking —
+     the same tap-to-pause/play the R340 round gave the cut
+     preview, glyph flash included. stopPropagation keeps the
+     zone's own handler out of it entirely. */
+  if (pVideo) pVideo.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (window.__hhUploadLock145) return;
+    if (pVideo.paused || pVideo.ended) { const p = pVideo.play(); if (p && p.catch) p.catch(() => {}); flashDz341("▶"); }
+    else { try { pVideo.pause(); } catch {} flashDz341("⏸"); }
+  });
+  /* Round 341: the explicit re-pick — the ONLY step-2 surface
+     (besides the zone's empty area) that opens the chooser. */
+  if (changeBtn) changeBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (window.__hhUploadLock145) return;
+    input.click();
+  });
+  dz.addEventListener("click", (e) => {
+    if (window.__hhUploadLock145) return;
+    /* Round 341: clicks that land on the preview pane or the
+       Change button never reach the picker from here — the
+       pane toggles pause/play (handler above) and Change
+       opens the chooser itself. */
+    if (e.target.closest && e.target.closest("#dzPreview")) return;
+    if (e.target.closest && e.target.closest("#dzChange341")) return;
+    if (e.target !== input) input.click();
+  });
   dz.addEventListener("keydown", (e) => { if (window.__hhUploadLock145) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
   input.addEventListener("change", showFile);
   ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("drag"); }));
@@ -9853,6 +9920,30 @@ function setKindPick327(cat) {
     if (next !== "plays") { box.checked = false; box.disabled = true; }
     else { box.disabled = false; }
   }
+  /* Round 341: Athlete Life speaks Life in the guardian block
+     and on the submit button. The contest framing — the
+     "needed to win 🏆" heading, the winner paragraph and the
+     contest opt-in row — stands down for a Life post (Life
+     posts are never contest entries); the heading shortens
+     to "Parent or guardian" and the Life note takes the
+     paragraph's place. The contact fields, the text opt-in
+     and the REQUIRED guardian consent all stay: approval
+     notices ride the contact (R339) and the server requires
+     the consent for every post. The submit button reads
+     "Post to Athlete Life"; the R145 lock's cached label is
+     kept in step so an unlock never restores a stale one. */
+  const gLabel341 = $("#guardianPickLabel");
+  if (gLabel341) gLabel341.textContent = next === "life" ? "Parent or guardian" : "Parent or guardian — needed to win 🏆";
+  const gWin341 = $("#guardianWinNote341"); if (gWin341) gWin341.hidden = next === "life";
+  const gLife341 = $("#guardianLifeNote341"); if (gLife341) gLife341.hidden = next !== "life";
+  if (box) { const row341 = box.closest ? box.closest("label") : null; if (row341) row341.hidden = next !== "plays"; }
+  const sb341 = form.querySelector('button[type="submit"]');
+  if (sb341) { const lbl341 = next === "life" ? "Post to Athlete Life" : "Post a Play"; sb341.textContent = lbl341; if (sb341.dataset.label145) sb341.dataset.label145 = lbl341; }
+  /* Round 341: a visible AI play-gate verdict belongs to the
+     Highlight kind — the assist's sync hook stands the scold
+     box down when the kind is Life (and restores it if the
+     kind comes back with the verdict still standing). */
+  if (typeof window.__uaGateSync341 === "function") window.__uaGateSync341();
   /* Round 337 (B5): the destination line under the pick
      buttons — one sentence per kind, saying where the post
      lands. It replaces the R317 cat note (retired with the
@@ -10157,9 +10248,12 @@ window.syncCreateFile337 = () => {
          (a real frame of the family's clip, sought a beat in
          by the loadedmetadata hook in the wiring below). */
       pickedUrl337 = URL.createObjectURL(f);
-      if (img) { img.hidden = isVideo; if (!isVideo) { img.alt = "Your picked photo"; img.src = pickedUrl337; } else img.removeAttribute("src"); }
+      if (img) { img.hidden = isVideo; if (!isVideo) { img.alt = pickedLabel341(false); img.src = pickedUrl337; } else img.removeAttribute("src"); }
       if (vid) { vid.hidden = !isVideo; if (isVideo) vid.src = pickedUrl337; else { vid.removeAttribute("src"); try { vid.load(); } catch {} } }
-      if (nm) nm.textContent = `✓ ${isVideo ? "Your clip is in" : "Your photo is in"} — ${f.name} · ${fmtSize337(f.size)}`;
+      /* Round 341: the step-1 receipt reads off the same
+         shared media-aware label as step 2 (pickedLabel341) —
+         "Your picked clip" / "Your picked photo". */
+      if (nm) nm.textContent = `✓ ${pickedLabel341(isVideo)} — ${f.name} · ${fmtSize337(f.size)}`;
       block.hidden = false;
     } else block.hidden = true;
   }
@@ -12316,8 +12410,18 @@ function initBattles() {
     if (res.gate === "not_a_play" && Number(res.confidence) >= 0.85) {
       state.blocked = true;
       gateReason.textContent = res.reason || "";
-      gateBox.hidden = false;
-      showNote("🤖 AI suggestion — check it" + (bits ? ": " + bits : ""));
+      /* Round 341: an Athlete Life post is never judged by
+         play rules — the verdict is still recorded (it guards
+         a later switch back to Highlight at submit), but the
+         scold box never shows for a Life post; the family
+         just gets the plain suggestion note. */
+      if (form.elements.category && form.elements.category.value !== "plays") {
+        gateBox.hidden = true;
+        showNote("🤖 AI suggestion — check it" + (bits ? ": " + bits : "") + ". You can change anything before posting.");
+      } else {
+        gateBox.hidden = false;
+        showNote("🤖 AI suggestion — check it" + (bits ? ": " + bits : ""));
+      }
     } else {
       showNote("🤖 AI suggestion — check it" + (bits ? ": " + bits : "") + ". You can change anything before posting.");
     }
@@ -12344,6 +12448,9 @@ function initBattles() {
   // guard on its existence): true = let the submit through.
   window.__uaGateCheck = function (f) {
     if (!state.blocked || state.override) return true;
+    /* Round 341: a Life post is never held by the play gate —
+       the verdict only bites while the post kind is Highlight. */
+    if (f && f.elements && f.elements.category && f.elements.category.value !== "plays") { gateBox.hidden = true; return true; }
     const file = f && f.elements && f.elements.file && f.elements.file.files && f.elements.file.files[0];
     if (!file || fileKeyOf(file) !== state.fileKey) return true;
     wrap.hidden = false;
@@ -12352,6 +12459,16 @@ function initBattles() {
     const msg = document.getElementById("uploadMsg");
     if (msg) msg.textContent = "Our helper doesn't think this is a sports play — check the note above, or send it for owner review anyway.";
     return false;
+  };
+
+  /* Round 341: setKindPick327 calls this on every kind
+     change — the scold box stands down while the kind is
+     Athlete Life and comes back if the kind returns to
+     Highlight with the verdict still standing. */
+  window.__uaGateSync341 = function () {
+    const c = form.elements.category;
+    if (c && c.value !== "plays") gateBox.hidden = true;
+    else if (state.blocked && !state.override) gateBox.hidden = false;
   };
 
   if (overrideBtn) overrideBtn.addEventListener("click", () => {
