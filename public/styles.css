@@ -6908,3 +6908,32 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
    device token carries the athlete and the attestation. */
 #uploadForm.device339 .guardian-block{display:none}
 #uploadForm.device339 #athletePicker337{display:none}
+
+/* ================= Round 340 (2026-12-08, Emil) =================
+   1) The Hype Frame nav doors go lime: --volt is the site's
+      action green (the + Post pill). Both surfaces carry
+      .nav-hf340; the rules below outrank the white nav-button
+      colors (.nav-menu button / .desk-nav-hf302). */
+.nav-menu button.nav-hf340{color:var(--volt)}
+.desk-nav-hf302.nav-hf340{color:var(--volt)}
+/* 2) THE PREVIEW BUG: .dz-preview video,.dz-preview img carry
+      display:block (line ~730), which beats the UA [hidden]
+      rule — so the element the flow had hidden still rendered.
+      For a video pick that was the src-less #dzImg, showing
+      its alt text "Your picked photo" as a black bar under
+      the clip (and the mirror image for photo picks). The
+      hidden attribute wins again inside the dropzone preview. */
+.dz-preview video[hidden],.dz-preview img[hidden]{display:none}
+/* 3) The step-1 receipt's picked-video still: the same 64px
+      slot the photo thumbnail uses (.picked-thumb337), a real
+      frame of the family's own clip. */
+.picked-video340{width:64px;height:64px;object-fit:cover;border-radius:9px;flex:none;display:block;background:#000}
+.picked-video340[hidden]{display:none}
+/* 4) The template-cut description line under the style row. */
+.cut-desc340{margin:8px 0 2px;color:var(--muted);font-weight:600}
+/* 5) The tap-to-pause/play glyph flash over the marker video:
+      a centered glyph that fades out; pointer-events none so
+      the tap itself always lands on the video. */
+.cut-tapflash340{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:54px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.65);opacity:1;transition:opacity .45s ease}
+.cut-tapflash340[hidden]{display:none}
+.cut-tapflash340.fade340{opacity:0}
