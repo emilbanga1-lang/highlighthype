@@ -7137,3 +7137,34 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
 @media (min-width:1024px){
   body.desk-home302 .hd342-count{font-size:17px;font-weight:800}
 }
+
+/* ================================================================
+   Round 346 (2026-12-10, Emil): the DESKTOP standings card
+   becomes a compact list. After R345 the desktop homepage
+   still presented the December contest twice — the hero's
+   contender cards and the standings card's own entry cards
+   (media stills, Vote buttons and all). Emil picked the
+   compact list: under the desk gate, renderHomeLb230 paints
+   hd346CompactRowsHtml into #homeLbRows230 — one row per
+   entry (rank badge, name, title, count), the whole row the
+   watch door. These rules style that list: a quiet table
+   under the "December Standings" heading, visually distinct
+   from the hero's cards above it. The count keeps the Round
+   345 treatment — 17px/800 — re-declared here for the
+   compact row's own element (.hlb346-count); the phone
+   card's .hlb333-count rule above is untouched, as is
+   everything below 1024px: NOTHING in this block matches
+   off the desk gate, and the compact rows are never
+   rendered there (the renderer's branch is gate-checked
+   in app.js, and hd344PlaceStandings repaints across the
+   breakpoint).
+   ================================================================ */
+@media (min-width:1024px){
+  body.desk-home302 #homeLb230 .hlb346-list{display:flex;flex-direction:column;gap:8px}
+  body.desk-home302 #homeLb230 .hlb346-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:11px 14px;color:#fff;font:inherit;cursor:pointer}
+  body.desk-home302 #homeLb230 .hlb346-row:hover{border-color:rgba(240,180,0,.55);background:rgba(240,180,0,.06)}
+  body.desk-home302 #homeLb230 .hlb346-badge{flex:0 0 auto;background:rgba(8,8,10,.85);color:var(--gold);font-size:13px;font-weight:900;font-style:italic;line-height:1;padding:4px 8px;border-radius:6px;border:1px solid rgba(240,180,0,.55)}
+  body.desk-home302 #homeLb230 .hlb346-name{flex:0 0 auto;font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap}
+  body.desk-home302 #homeLb230 .hlb346-title{flex:1 1 auto;min-width:0;font-size:14px;font-weight:600;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.desk-home302 #homeLb230 .hlb346-count{flex:0 0 auto;font-size:17px;font-weight:800;white-space:nowrap}
+}

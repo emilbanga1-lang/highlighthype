@@ -17659,6 +17659,16 @@ function hd344PlaceStandings() {
     hd344LbOrigin.parent.insertBefore(sec, hd344LbOrigin.next);
   }
   try { hd345CardHead(); } catch (e) { /* the heading swap is a courtesy — the standing title stands */ }
+  /* Round 346: the rows' presentation follows the gate
+     too (the compact list on desktop, the Round 333 entry
+     cards on the phone — renderHomeLb230 branches on it).
+     When a desk paint or a breakpoint crossing finds the
+     rows painted for the other side, repaint them through
+     the standing renderer so the two never strand. */
+  try {
+    const want346 = hd344DeskOn() ? "desk" : "phone";
+    if (homeLbMode346 && homeLbMode346 !== want346 && typeof renderHomeLb230 === "function") renderHomeLb230();
+  } catch (e) { /* the rows repaint on the next standing render */ }
 }
 /* ---------------- Round 345 (2026-12-10, Emil): the
    desktop standings card's heading. R344 stood the card
@@ -17959,9 +17969,57 @@ function hd333HotmHtml(entries) {
   }
   return `<div class="hd333-row" onscroll="homeHotmScroll333(this)">${cards}</div><div class="hd333-swipefoot"><span class="hd333-pos">1–2 of ${entries.length}</span><span class="hd333-bar"><span class="hd333-fill"></span></span><button type="button" class="hd333-viewall" onclick="hd344StandingsDoor()">${allLabel}</button></div>`;
 }
+/* ---------------- Round 346 (2026-12-10, Emil): the
+   DESKTOP standings card is a compact LIST. A live
+   inventory after R345 showed the December contest
+   presented TWICE on the desktop homepage: the R342
+   hero's contender cards AND the standings card's own
+   entry cards (the phone's homeHotmHtml333 cards, media
+   stills and Vote buttons included) — the same two
+   plays, two Vote buttons apiece. Emil picked the
+   compact-list fix: under the desk gate the card's rows
+   are one line per entry — the tie-aware rank badge
+   (contestRanks335 / hotmBadge335, the same helpers the
+   cards use), the athlete's name, the play's title and
+   the vote count at the Round 345 treatment (17px/800,
+   the .hlb346-count rule in styles.css) — with NO media
+   cards, NO Vote buttons and NO View-All footer (that
+   footer pointed at the standings from inside the
+   standings). The whole row is the watch door, riding
+   homeLbOpenPlay243 exactly as the card's media did.
+   The branch lives INSIDE renderHomeLb230, so the rows
+   are the live render — every repaint (a vote landing,
+   a contest reload) rebuilds them from CONTEST.entries,
+   never a transform of stale DOM. hd344PlaceStandings
+   re-runs the renderer when a breakpoint crossing finds
+   the rows painted for the other side (homeLbMode346
+   records the side each paint served). The winner line
+   under the card stands down on desktop for the same
+   reason (see the winEl326 paint in renderHomeLb230):
+   the hero's winner strip already shows the champion.
+   The phone path is untouched — same entry cards, same
+   Vote buttons, same winner line, byte-for-byte. ------ */
+let homeLbMode346 = null;
+function hd346CompactRowHtml(h, rk335) {
+  const n = Number(h.voteCount) || 0;
+  const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
+  const badge = rk335 ? `<span class="hlb346-badge" aria-hidden="true">${hotmBadge335(rk335)}</span>` : "";
+  return `<button type="button" class="hlb346-row" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${badge}<span class="hlb346-name">${esc(typeof firstNameOf === "function" ? firstNameOf(h) : "")}</span><span class="hlb346-title">${title}</span><span class="hlb346-count">${n} vote${n === 1 ? "" : "s"}</span></button>`;
+}
+function hd346CompactRowsHtml(entries) {
+  const ranks335 = contestRanks335(entries);
+  return `<div class="hlb346-list">${entries.map((h, i) => hd346CompactRowHtml(h, ranks335[i])).join("")}</div>`;
+}
 function renderHomeLb230() {
   const rows = document.getElementById("homeLbRows230");
   if (!rows) return false;
+  /* Round 346: the presentation side this paint serves —
+     the compact list under the desk gate, the Round 333
+     entry cards off it. Recorded on every paint so
+     hd344PlaceStandings can spot a breakpoint crossing
+     that stranded the other side's rows. */
+  const desk346 = typeof hd344DeskOn === "function" ? hd344DeskOn() : false;
+  homeLbMode346 = desk346 ? "desk" : "phone";
   /* Round 240: short (top 3 of each list + the View-full
      link) until a full-board landing expands the section —
      homeLbLanding232 and homeLbMore240 set homeLbFull240.
@@ -18046,8 +18104,16 @@ function renderHomeLb230() {
   if (voteBtn311) voteBtn311.hidden = true;
   const winEl326 = document.getElementById("homeLbWinner326");
   if (winEl326) {
-    winEl326.innerHTML = champ333 ? homeWinnerLineHtml333() : "";
-    winEl326.hidden = !champ333;
+    /* Round 346: on desktop the winner line stands down —
+       the R342 hero carries its own winner strip, and
+       R344's relocation carried this line into the desk
+       flow directly under the card, so the champion's win
+       showed twice on the desktop homepage. The phone
+       keeps the line in every mode, exactly as R333
+       left it. */
+    const showWin346 = champ333 && !desk346;
+    winEl326.innerHTML = showWin346 ? homeWinnerLineHtml333() : "";
+    winEl326.hidden = !showWin346;
   }
   if (mode333 === "empty") {
     const mName333 = homeMonthName326();
@@ -18055,12 +18121,20 @@ function renderHomeLb230() {
     homeLbSyncSection255(champ333);
     return champ333;
   }
-  rows.innerHTML = homeHotmHtml333(entries);
-  if (typeof hydrateDurPills === "function") hydrateDurPills();
-  if (mode333 === "swipe") {
-    const row333 = rows.querySelector(".hlb333-row");
-    if (row333) homeHotmScroll333(row333);
+  /* Round 346: under the desk gate the rows are the
+     compact list (hd346CompactRowsHtml — no entry media
+     cards, no Vote buttons, no View-All footer); off the
+     gate the Round 333 entry cards stand untouched. */
+  if (desk346) {
+    rows.innerHTML = hd346CompactRowsHtml(entries);
+  } else {
+    rows.innerHTML = homeHotmHtml333(entries);
+    if (mode333 === "swipe") {
+      const row333 = rows.querySelector(".hlb333-row");
+      if (row333) homeHotmScroll333(row333);
+    }
   }
+  if (typeof hydrateDurPills === "function") hydrateDurPills();
   homeLbSyncSection255(true);
   return true;
 }
