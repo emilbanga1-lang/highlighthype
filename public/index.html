@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=346" />
+<link rel="stylesheet" href="styles.css?v=347" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -800,6 +800,24 @@
      direct-entry studio door (openHfStudio281). -->
 <section class="home-desk302 view-home" id="homeDesk302" hidden>
   <div class="wrap">
+    <!-- Round 347 (2026-12-10, Emil's desktop mockup): the
+         INTRODUCTION BAND — the mobile intro's headline
+         carried to the top of the desktop homepage,
+         directly under the header: the gold left bar,
+         "YOUR MOMENT. YOUR HYPE." in the brand's Anton
+         italic (white, then gold — the .hd302-hero-title
+         treatment the phone hero wears), and Emil's line
+         under it. The copy is the mockup's, verbatim.
+         Desk-only, like everything in this section, and
+         kept SHORT: the hero's spacing is compacted in
+         the Round 347 styles so the hero's two contender
+         cards and both Vote buttons stay on the first
+         screen at 1440×900. Static markup — the band
+         never changes. -->
+    <div class="hd347-intro">
+      <h2 class="hd347-intro-title">Your Moment. <span class="gold">Your Hype.</span></h2>
+      <p class="hd347-intro-sub">Watch youth sports highlights, vote for your favorite, or upload a play of your own.</p>
+    </div>
     <!-- Round 342 (2026-12-10, Emil's approved desktop
          mapping): the desk top is rebuilt — the carousel
          hero and the sidebar contest card are replaced by
@@ -821,8 +839,14 @@
         <h2 class="hd302-watch-title">Watch Highlights</h2>
         <span class="hd302-rule" aria-hidden="true"></span>
         <!-- Round 342: See all highlights opens the new
-             dedicated gallery page (/highlights). -->
-        <a class="hd302-seeall" href="/highlights">See all highlights <span aria-hidden="true">→</span></a>
+             dedicated gallery page (/highlights).
+             →347 (2026-12-10, Emil): the link is GONE —
+             the section itself now shows all the videos
+             (renderHomeDesk302 paints the full approved
+             set into the grid below), so there is nothing
+             left to "see all" of. The /highlights gallery
+             page itself is unchanged and keeps its own
+             doors (the header's Highlights link). -->
       </div>
       <div class="hd302-grid" id="hd302WatchGrid"></div>
     </div>
@@ -859,17 +883,68 @@
          the Hype Frame STUDIO (the order page), not the
          store — the same studio door as the header's Shop
          link and every other Hype Frame entry
-         (data-hf-start → openHfStudio281). -->
-    <div class="hd342-hfstrip" id="hd342HfStrip">
-      <div class="hd342-hf-media">
-        <img class="hd342-hf-hoodie" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie" loading="lazy" decoding="async">
-        <img class="hd342-hf-card" src="/mp-sample-crown.jpg" alt="Kameron Crown Edition card — 1 of 1" loading="lazy" decoding="async">
+         (data-hf-start → openHfStudio281).
+         →347 (2026-12-10, Emil — REVISED scope, from his
+         desktop mockup): the strip is REPLACED by a
+         two-product shop section. Eyebrow "HYPE FRAME",
+         the heading "Your highlight. Two ways to keep
+         it.", and two panels side by side:
+         LEFT — Kameron's hoodie from the BACK (the
+         standing sample asset, /hf-hoodie-kameron272.jpg,
+         large enough that his walk-off artwork reads),
+         "Hype Frame Hoodie", Emil's line, and the gold
+         "Design my hoodie →" door — the strip's own door
+         (data-hf-start → openHfStudio281), relabeled.
+         RIGHT — the Moment Pack: the four named design
+         samples fanned large (the site's own composition
+         for these assets — the hd307 fan / the phone
+         section's figures), "Moment Pack", Emil's line,
+         the gold "Create my Moment Pack →" door riding
+         the standing pick-a-play flow (mpStorePick289 +
+         mpLandAtCards320 — the phone section's own
+         pairing), and the Crown kept PRESENT, per Emil's
+         explicit word: the Crown slab stands in the fan
+         and the standing one-of-one line stands in the
+         panel copy; the flow the door opens still offers
+         the Crown as it always has. NOTE: the mockup
+         shows a sealed pack WRAPPER beside the cards —
+         no wrapper product asset exists among the site's
+         assets, so none is substituted; the four designs
+         and the Crown carry the panel, as they do
+         everywhere else on the site. One shop section on
+         the homepage, as the strip was. -->
+    <div class="hd347-shop" id="hd347Shop">
+      <p class="hd347-shop-kicker">Hype Frame</p>
+      <h2 class="hd347-shop-title">Your highlight. <span class="gold">Two ways to keep it.</span></h2>
+      <div class="hd347-shop-grid">
+        <div class="hd347-panel">
+          <div class="hd347-panel-media">
+            <img class="hd347-hoodie-img" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie — his walk-off as custom artwork on the back" loading="lazy" decoding="async">
+          </div>
+          <div class="hd347-panel-body">
+            <h3 class="hd347-panel-label">Hype Frame Hoodie</h3>
+            <p class="hd347-panel-line">Wear your play as custom artwork on the back.</p>
+            <a class="hd347-panel-btn" href="#deck" data-hf-start onclick="openHfStudio281();return false">Design my hoodie <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="hd347-panel">
+          <div class="hd347-panel-media">
+            <div class="hd347-fan" aria-hidden="true">
+              <figure class="hd347-fig hd347-fig-1"><img src="/mp-sample-original.jpg" alt="" loading="lazy" decoding="async"></figure>
+              <figure class="hd347-fig hd347-fig-2"><img src="/mp-sample-chrome.jpg" alt="" loading="lazy" decoding="async"></figure>
+              <figure class="hd347-fig hd347-fig-3"><img src="/mp-sample-aftershock.jpg" alt="" loading="lazy" decoding="async"></figure>
+              <figure class="hd347-fig hd347-fig-4"><img src="/mp-sample-golden.jpg" alt="" loading="lazy" decoding="async"></figure>
+              <figure class="hd347-fig hd347-fig-crown"><img src="/mp-sample-crown.jpg" alt="" loading="lazy" decoding="async"></figure>
+            </div>
+          </div>
+          <div class="hd347-panel-body">
+            <h3 class="hd347-panel-label">Moment Pack</h3>
+            <p class="hd347-panel-line">Your play, four trading card designs, one sealed pack.</p>
+            <p class="hd347-crown-line">Plus the one-of-one Crown Edition — only one will ever be made for your play.</p>
+            <button type="button" class="hd347-panel-btn" onclick="mpStorePick289();mpLandAtCards320()">Create my Moment Pack <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
       </div>
-      <div class="hd342-hf-copy">
-        <p class="hd342-hf-kicker">Hype Frame</p>
-        <p class="hd342-hf-title">Your Play. On a Hoodie or a Card.</p>
-      </div>
-      <a class="hd342-hf-btn" href="#deck" data-hf-start onclick="openHfStudio281();return false">Shop Hype Frame <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -3799,6 +3874,6 @@
   </div>
 </div>
 
-<script src="app.js?v=346"></script>
+<script src="app.js?v=347"></script>
 </body>
 </html>

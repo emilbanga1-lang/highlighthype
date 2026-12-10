@@ -7168,3 +7168,82 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
   body.desk-home302 #homeLb230 .hlb346-title{flex:1 1 auto;min-width:0;font-size:14px;font-weight:600;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.desk-home302 #homeLb230 .hlb346-count{flex:0 0 auto;font-size:17px;font-weight:800;white-space:nowrap}
 }
+
+/* ================================================================
+   Round 347 (2026-12-10, Emil — revised scope, from his
+   desktop mockup; three desktop changes):
+   (1) THE INTRO BAND + THE FOLD. The band (#hd347-intro
+       markup: .hd347-intro in the desk wrap) wears the
+       mobile intro's headline treatment — Anton italic,
+       white then gold — with the mockup's gold left bar.
+       It is kept SHORT, and the hero's spacing is
+       compacted below (section top padding, the eyebrow
+       and sub margins, the title's cap, the card body's
+       padding — nothing structural, no media crop) so
+       the hero's two contender cards and both Vote
+       buttons stay on the first screen at 1440×900.
+   (2) STANDINGS ON DEMAND. No rules: the standings
+       section keeps its Round 344–346 desk treatment
+       and simply stands hidden under the gate until
+       the hero's door toggles it open (app.js —
+       hd347StandingsOpen, applied through
+       renderHomeLb230's section sync).
+   (3) WATCH HIGHLIGHTS SHOWS ALL THE VIDEOS. No rules:
+       the standing .hd302-grid (four columns) takes
+       more rows now that the desk render paints the
+       full approved set, and the "See all highlights"
+       link left the markup — its .hd302-seeall rule
+       above goes dormant, like the other retired
+       rounds' rules in this file.
+   (4) THE TWO-PRODUCT SHOP SECTION (#hd347Shop,
+       replacing the R342 strip — its rules above go
+       dormant with its markup): the mockup's
+       composition — eyebrow + heading, two panels side
+       by side, each a large media area over its label,
+       line and gold door. The right panel's fan mirrors
+       the site's standing composition for the Moment
+       Pack assets (the hd307 fan: the four designs in
+       two rows, the Crown at full height in its gold
+       border). The imagery is the site's own product
+       assets at panel scale — the hoodie back and the
+       card designs LARGE, per Emil's "really pop".
+   Below 1024px NOTHING here matches, and the phone
+   homepage — its intro hero, its contest card, its
+   highlights rail, its shop section — is exactly as
+   R346 left it.
+   ================================================================ */
+@media (min-width:1024px){
+  body.desk-home302 .hd347-intro{border-left:4px solid var(--gold);padding:1px 0 1px 16px;margin:0 0 16px}
+  body.desk-home302 .hd347-intro-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:32px;line-height:1.04;margin:0;color:#fff}
+  body.desk-home302 .hd347-intro-title .gold{color:var(--gold)}
+  body.desk-home302 .hd347-intro-sub{color:rgba(255,255,255,.85);font-size:16px;font-weight:600;margin:6px 0 0}
+  body.desk-home302 .home-desk302{padding-top:16px}
+  body.desk-home302 .hd342-eyebrow{margin-bottom:6px}
+  body.desk-home302 .hd342-title{font-size:clamp(40px,4vw,54px)}
+  body.desk-home302 .hd342-sub{margin:8px 0 14px}
+  body.desk-home302 .hd342-card-body{padding:12px 16px 14px}
+  body.desk-home302 .hd347-shop{margin-top:38px}
+  body.desk-home302 .hd347-shop-kicker{color:var(--gold);font-weight:800;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 7px}
+  body.desk-home302 .hd347-shop-title{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:clamp(26px,2.6vw,36px);line-height:1.05;margin:0;color:#fff}
+  body.desk-home302 .hd347-shop-title .gold{color:var(--gold)}
+  body.desk-home302 .hd347-shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+  body.desk-home302 .hd347-panel{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+  body.desk-home302 .hd347-panel-media{height:340px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#17171a,#101013);padding:18px;overflow:hidden}
+  body.desk-home302 .hd347-hoodie-img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:10px}
+  body.desk-home302 .hd347-fan{height:100%;display:flex;flex-direction:column;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center}
+  body.desk-home302 .hd347-fan figure{height:calc(50% - 6px);margin:0;flex:none}
+  body.desk-home302 .hd347-fan img{display:block;height:100%;width:auto;border-radius:10px;border:1px solid #3a3b41;box-shadow:0 18px 42px rgba(0,0,0,.6);background:#151517}
+  body.desk-home302 .hd347-fan .hd347-fig-1 img{transform:rotate(-3deg)}
+  body.desk-home302 .hd347-fan .hd347-fig-2 img{transform:rotate(2deg)}
+  body.desk-home302 .hd347-fan .hd347-fig-3 img{transform:rotate(-2deg)}
+  body.desk-home302 .hd347-fan .hd347-fig-4 img{transform:rotate(3deg)}
+  body.desk-home302 .hd347-fan figure.hd347-fig-crown{height:100%}
+  body.desk-home302 .hd347-fan .hd347-fig-crown img{transform:none;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(240,180,0,.18),0 22px 48px rgba(0,0,0,.65)}
+  body.desk-home302 .hd347-panel-body{padding:18px 20px 20px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+  body.desk-home302 .hd347-panel-label{font-size:20px;font-weight:800;margin:0;color:#fff}
+  body.desk-home302 .hd347-panel-line{color:var(--muted);font-size:14.5px;font-weight:600;margin:6px 0 0}
+  body.desk-home302 .hd347-crown-line{color:#e8d5a3;font-size:14.5px;font-weight:700;margin:8px 0 0}
+  body.desk-home302 .hd347-panel-body>p:last-of-type{margin-bottom:16px}
+  body.desk-home302 .hd347-panel-btn{margin-top:auto;background:var(--gold);color:#171200;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;display:inline-block}
+  body.desk-home302 .hd347-panel-btn:hover{background:#ffd94d}
+}

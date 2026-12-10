@@ -17640,8 +17640,23 @@ window.homeLbVote324 = () => {
        section is stood down) it falls back to
        homeLbVote324, unchanged. homeLbVote324 itself and
        every phone caller (the phone card's .hlb333-viewall
-       included) keep their exact behavior. ---------------- */
+       included) keep their exact behavior.
+       →347 (2026-12-10, Emil — revised scope): the
+       placement half stands (the section still takes
+       its desk place under the hero), but it stands
+       HIDDEN there — the door half is superseded: the
+       door now TOGGLES the section open/closed in
+       place (see hd347StandingsOpen and the door's own
+       Round 347 note below). ---------------- */
 const hd344LbOrigin = { parent: null, next: null };
+/* Round 347 (2026-12-10, Emil — revised scope): the
+   desktop standings toggle state. Default CLOSED. The
+   hero's standings door (hd344StandingsDoor) flips it;
+   renderHomeLb230 reads it on every paint under the
+   desk gate, so the expanded list is the standing live
+   render — never a static copy — and re-renders hold
+   the visitor's open/closed choice. */
+let hd347StandingsOpen = false;
 function hd344DeskOn() {
   try { return document.body.classList.contains("desk-home302") && window.matchMedia("(min-width:1024px)").matches; } catch (e) { return false; }
 }
@@ -17712,10 +17727,30 @@ function hd345CardHead() {
     if (monthLine) monthLine.style.display = "";
   }
 }
+/* Round 347 (2026-12-10, Emil — revised scope): on
+   desktop the door TOGGLES the standings open/closed in
+   place — it no longer scrolls to a standing card,
+   because the card no longer stands in the flow. The
+   flip re-runs the standing renderer (which applies
+   the toggle through the section sync) and re-asserts
+   the placement, then, when opening, brings the
+   expanded list into view under the hero. The door's
+   aria-expanded follows the state here and on every
+   hero repaint (renderHomeDesk342 reads the same
+   state). Off the desk gate the door keeps its Round
+   344 fallback — homeLbVote324, unchanged; the phone
+   card's own View-All keeps that door too. */
 window.hd344StandingsDoor = () => {
   const sec = document.getElementById("homeLb230");
-  if (hd344DeskOn() && sec && !sec.hidden) {
-    try { sec.scrollIntoView({ behavior: "smooth", block: "start" }); return; } catch (e) { /* scrolling is a courtesy — the standing door below still lands the visitor */ }
+  if (hd344DeskOn() && sec) {
+    hd347StandingsOpen = !hd347StandingsOpen;
+    try { hd344PlaceStandings(); } catch (e) { /* placement is a courtesy — the section keeps its standing home */ }
+    try { renderHomeLb230(); } catch (e) { /* the list repaints on the next standing render */ }
+    try { document.querySelectorAll(".hd342-standings").forEach((b) => b.setAttribute("aria-expanded", hd347StandingsOpen ? "true" : "false")); } catch (e) { /* the attribute is a courtesy */ }
+    if (hd347StandingsOpen && !sec.hidden) {
+      try { sec.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { /* scrolling is a courtesy */ }
+    }
+    return;
   }
   homeLbVote324();
 };
@@ -18071,6 +18106,24 @@ function renderHomeLb230() {
      with this round; homeLbTab230 survives only as the
      landings' record and homeLbIds243's default. */
   const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
+  /* Round 347 (2026-12-10, Emil — revised scope): on
+     DESKTOP the standings are ON DEMAND. There is no
+     standings card standing in the desk flow anymore:
+     the section stays hidden under the gate until the
+     hero's standings door toggles it open
+     (hd347StandingsOpen, flipped by hd344StandingsDoor),
+     expanding directly beneath the hero with this same
+     render — the R346 compact list, the R345 heading,
+     the tie note, the enter line — and closes on the
+     next toggle. The condition is evaluated here on
+     every paint and applied through the section sync
+     below, so a re-render (a vote landing, a contest
+     reload) keeps an open list open and in sync, and
+     never opens a closed one. Default: closed, at any
+     entry count — no auto-return threshold. Off the
+     desk gate nothing changes: on the phone the card
+     IS the contest, in every mode, with no toggle. */
+  const hideDeskLb347 = desk346 && !hd347StandingsOpen;
   /* Round 326: the thin modes branch BEFORE the race
      render. Exactly one entry → the featured block (the
      race's Vote door button and the tail control stand
@@ -18118,7 +18171,7 @@ function renderHomeLb230() {
   if (mode333 === "empty") {
     const mName333 = homeMonthName326();
     rows.innerHTML = `<p class="hlb230-empty">No entries yet for ${esc(mName333 || "this month")} — be the first.</p>`;
-    homeLbSyncSection255(champ333);
+    homeLbSyncSection255(champ333 && !hideDeskLb347);
     return champ333;
   }
   /* Round 346: under the desk gate the rows are the
@@ -18135,7 +18188,7 @@ function renderHomeLb230() {
     }
   }
   if (typeof hydrateDurPills === "function") hydrateDurPills();
-  homeLbSyncSection255(true);
+  homeLbSyncSection255(!hideDeskLb347);
   return true;
 }
 /* ---------------- Round 245 (2026-11-27): the homepage
@@ -18731,7 +18784,20 @@ function hd302TileHtml(h) {
    sequence — the same sequence the picks below were drawn
    from, uncapped — so Marco's play 77 leads and Juliana's
    51 follows on both widths; the rest keep this standing
-   order, and the grid still shows four. */
+   order, and the grid still shows four.
+   →347 (2026-12-10, Emil): the grid shows ALL the videos
+   now — the four-cap is retired and the caller passes no
+   exclusion, so the sequence below IS the full approved
+   set (the same set the /highlights gallery lists),
+   still in this standing order: the contest leader, the
+   all-time ranking, then every remaining play, with the
+   Round 329 lead rule over the whole sequence. The
+   featured-exclusion parameter stands for the record —
+   it served the retired carousel hero (the champion
+   "owned the hero"); since Round 342 the desk top is the
+   HotM hero, and the champion's tile belongs in the
+   grid like any other play (his winner strip above
+   still gives him his own moment). */
 function hd302WatchPlays(featured) {
   const seq = [];
   const seen = new Set();
@@ -18741,7 +18807,7 @@ function hd302WatchPlays(featured) {
   for (const h of homeLbFameRanked243()) { if (featured && h.id === featured.id) continue; push(h); }
   const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
   for (const h of plays) { if (featured && h.id === featured.id) continue; push(h); }
-  return homeMoreOrder329(seq).slice(0, 4);
+  return homeMoreOrder329(seq);
 }
 function hd302BattleHtml() {
   let r = null;
@@ -18810,7 +18876,11 @@ function renderHomeDesk302() {
     winEl326d.innerHTML = showWin333d ? homeWinnerLineHtml333() : "";
     winEl326d.hidden = !showWin333d;
   }
-  const tiles = hd302WatchPlays(lifeHero302 ? null : featured);
+  /* Round 347: no exclusion — the Watch grid carries the
+     full approved set now (see the →347 note on
+     hd302WatchPlays); the Round 327 life-hero pass already
+     rode this same no-exclusion call. */
+  const tiles = hd302WatchPlays(null);
   const gridEl = document.getElementById("hd302WatchGrid");
   if (gridEl) gridEl.innerHTML = tiles.map(hd302TileHtml).join("");
   const watchSec = sec.querySelector(".hd302-watch");
@@ -18899,11 +18969,23 @@ function renderHomeDesk342() {
   const monthName = pp[0] && pp[1] && typeof MONTHS !== "undefined" ? MONTHS[pp[1] - 1] : "";
   const eyebrow = monthName ? `${monthName} ${pp[0]}` : "This month";
   const standingsLabel = entries.length > 2 ? `View all ${entries.length} contenders` : `${esc(monthName || "This month")} standings →`;
+  /* Round 347 (revised scope): the standings door
+     stands beside the contest title at EVERY entry
+     count — it no longer scrolls to a standing card
+     (there is none in the flow); it toggles the
+     standings list open/closed beneath the hero
+     (hd344StandingsDoor + hd347StandingsOpen), and its
+     aria-expanded is painted from that state here so
+     every hero repaint keeps it honest. The label is
+     the standing one: "{Month} standings →" in the
+     thin modes, "View all N contenders" at 3+ — both
+     now name the same toggle. */
+  const standingsBtn347 = `<button type="button" class="hd342-standings" aria-expanded="${hd347StandingsOpen ? "true" : "false"}" onclick="hd344StandingsDoor()">${standingsLabel}</button>`;
   const head = `<div class="hd342-head">
       <p class="hd342-eyebrow"><span class="hd342-eyebrow-rule" aria-hidden="true"></span>${esc(eyebrow.toUpperCase())}</p>
       <div class="hd342-head-row">
         <h2 class="hd342-title">Hype of the <span class="gold">Month</span></h2>
-        <button type="button" class="hd342-standings" onclick="hd344StandingsDoor()">${standingsLabel}</button>
+        ${standingsBtn347}
       </div>
       <p class="hd342-sub">Vote for your favorite play. ${esc(monthName || "This month")}’s winner earns a homepage feature and HighlightHype swag.</p>
     </div>`;
