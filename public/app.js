@@ -18763,12 +18763,54 @@ function hd302LbHtml() {
   }
   return head326 + hd333HotmHtml(entries);
 }
+/* ---------------- Round 348 (2026-12-10, Emil): hover-to-play
+   reaches the desktop tiles that render only a poster still.
+   The treatment is the hero contender cards' own (Round 342:
+   muted, loop, playsinline — play on mouseenter, pause on
+   mouseleave), carried to the Watch Highlights tiles here
+   and to the /highlights gallery tiles (that page carries
+   its own copy of the wiring). The video rides OVER the
+   poster still, transparent until its first frame actually
+   renders (the Round 316 tile fade), and leaving fades it
+   back out — the poster is what returns. Lazy by
+   construction: the file's URL waits in data-src348 and is
+   only assigned on the first hover, with preload="none"
+   until then, so a page of tiles downloads no video bytes.
+   Fine pointers only — a coarse pointer never starts a
+   preview — and click behavior is exactly as it was. */
+window.hd348HoverIn = function (el) {
+  try {
+    if (!el || !window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const v = el.tagName === "VIDEO" ? el : el.querySelector("video.hd348-vid");
+    if (!v) return;
+    if (!v.getAttribute("src") && v.getAttribute("data-src348")) v.src = v.getAttribute("data-src348");
+    const p = v.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  } catch (e) { /* a preview is decoration — it never breaks the tile */ }
+};
+window.hd348HoverOut = function (el) {
+  try {
+    const v = !el ? null : (el.tagName === "VIDEO" ? el : el.querySelector("video.hd348-vid"));
+    if (!v) return;
+    v.pause();
+    v.classList.remove("hd348-on");
+  } catch (e) { /* leaving is best-effort */ }
+};
+window.hd348VidOn = function (v) { try { v.classList.add("hd348-on"); } catch (e) {} };
+
 function hd302TileHtml(h) {
   const pill = h.isSample
     ? `<span class="hd302-votebtn is-static">Vote</span>`
     : `<button type="button" class="hd302-votebtn${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "✓ Voted" : "Vote"}</button>`;
+  /* Round 348: the hover preview layer — a video fed from
+     the play's own source (playSrc192, the hero's
+     resolver), present only for plays that carry one. */
+  const src348 = typeof playSrc192 === "function" ? playSrc192(h) : "";
+  const vid348 = src348 && (h.media_kind === "file" || h.media_kind === "link_video")
+    ? `<video class="hd348-vid" data-src348="${esc(src348)}" muted loop playsinline preload="none" aria-hidden="true" onplaying="hd348VidOn(this)"></video>`
+    : "";
   return `<article class="hd302-tile">
-    <div class="hd302-tile-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${homePosterMedia230(h, ' loading="lazy" decoding="async"')}<span class="hd302-tile-play"><svg width="11" height="12" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
+    <div class="hd302-tile-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}" onmouseenter="hd348HoverIn(this)" onmouseleave="hd348HoverOut(this)">${homePosterMedia230(h, ' loading="lazy" decoding="async"')}${vid348}<span class="hd302-tile-play"><svg width="11" height="12" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
     <div class="hd302-tile-body"><h4 class="hd302-tile-title">${esc(shortTitle(h.title))}</h4>
     <div class="hd302-tile-row"><p class="hd302-tile-sub">${typeof bylineHtml317 === "function" ? bylineHtml317(h, homeAthleteLabel230(h)) : esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>${pill}</div>
     ${typeof storyLineHtml317 === "function" ? storyLineHtml317(h, "hd302-story317") : ""}</div>
@@ -18981,13 +19023,22 @@ function renderHomeDesk342() {
      thin modes, "View all N contenders" at 3+ — both
      now name the same toggle. */
   const standingsBtn347 = `<button type="button" class="hd342-standings" aria-expanded="${hd347StandingsOpen ? "true" : "false"}" onclick="hd344StandingsDoor()">${standingsLabel}</button>`;
+  /* Round 348 (2026-12-10, Emil): the contest heading
+     takes the FULL gold — the white/gold split is gone
+     (the title is one run of text now; the Round 348
+     styles paint it gold) so HYPE OF THE MONTH is the
+     page's one display headline. The subline is cut to
+     the prize alone: the "Vote for your favorite play."
+     instruction leaves (it repeats the welcome line
+     above the contest), and the month stays dynamic
+     from the live period. */
   const head = `<div class="hd342-head">
       <p class="hd342-eyebrow"><span class="hd342-eyebrow-rule" aria-hidden="true"></span>${esc(eyebrow.toUpperCase())}</p>
       <div class="hd342-head-row">
-        <h2 class="hd342-title">Hype of the <span class="gold">Month</span></h2>
+        <h2 class="hd342-title">Hype of the Month</h2>
         ${standingsBtn347}
       </div>
-      <p class="hd342-sub">Vote for your favorite play. ${esc(monthName || "This month")}’s winner earns a homepage feature and HighlightHype swag.</p>
+      <p class="hd342-sub">${esc(monthName || "This month")}’s winner earns a homepage feature and HighlightHype swag.</p>
     </div>`;
   let cards = "";
   if (!entries.length) {
