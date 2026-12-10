@@ -18634,7 +18634,130 @@ function renderHomeDesk302() {
   if (battleEl) { battleEl.innerHTML = battleHtml; battleEl.hidden = !battleHtml; }
   const bottom = sec.querySelector(".hd302-bottom");
   if (bottom) bottom.classList.toggle("solo", !battleHtml);
+  /* Round 342: the desk hero / winner strip / Next
+     contenders paint (their hosts replaced the carousel
+     hero + sidebar card in the markup; the old paints
+     above stand down on the missing elements). */
+  try { renderHomeDesk342(); } catch (e) { /* the R342 hero is decoration — a hiccup here never breaks the desk home */ }
   sec.hidden = !(featured || tiles.length);
+}
+
+/* ================================================================
+   Round 342 (2026-12-10, Emil's approved desktop mapping):
+   the desktop homepage's top is the HYPE OF THE MONTH hero —
+   the current race, big, across the top of the page, where
+   the carousel hero + sidebar card used to sit. Structure:
+   the section header (month eyebrow, display title, the
+   prize subline, the standings door), the contenders as
+   EQUAL-SIZE large video cards (top 2 by votes; a single
+   entry features alone), the previous month's winner strip
+   under the hero, and — at 3+ entries — a "Next contenders"
+   row of smaller cards between the hero and Watch
+   Highlights, with the standings door relabeled "View all
+   {N} contenders". Every card carries the tie-aware rank
+   badge (contestRanks335 — a shared lead reads "Tied for
+   1st"), the athlete · sport line, the play's REAL title
+   (Emil: titles stay exactly as uploaded — no shortTitle,
+   no name-prefix strip on this surface), the vote count,
+   and a gold named vote button riding the standing
+   toggleVote flow. The media is the play's own video
+   (poster-first, hover plays it on desktop) and its tap
+   rides the standing desk door (hd302OpenPlay). Desktop
+   only: the hosts live inside #homeDesk302, which never
+   displays below 1024px, and the phone homepage's own
+   HotM card (renderHomeLb230) is untouched.
+   ================================================================ */
+function hd342Ordinal(n) {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+function hd342BadgeHtml(rk) {
+  if (!rk) return "";
+  const label = rk.tied ? `🏆 Tied for ${hd342Ordinal(rk.rank)}` : `#${rk.rank}`;
+  return `<span class="hd342-badge" aria-hidden="true">${label}</span>`;
+}
+function hd342VoteHtml(h) {
+  const n = Number(h.voteCount) || 0;
+  const count = `<span class="hd342-count">${n} vote${n === 1 ? "" : "s"}</span>`;
+  if (h.isSample) return `<span class="hd342-votebtn is-static">Vote</span>${count}`;
+  const name = esc(firstNameOf(h));
+  return `<button type="button" class="hd342-votebtn${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? `You voted for ${name} — tap to remove your vote` : `Vote for ${name}`}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "✓ Voted" : `Vote for ${name}`}</button>${count}`;
+}
+function hd342CardHtml(h, rk, small342) {
+  const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
+  const src = typeof playSrc192 === "function" ? playSrc192(h) : "";
+  const playable = !!(src && h.media_kind === "file");
+  const media = playable
+    ? `<video class="hd342-video" src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted loop playsinline preload="metadata" onmouseenter="this.play().catch(()=>{})" onmouseleave="this.pause()" aria-label="${esc(homeAthleteLabel230(h))} — ${esc(h.title)}"></video><span class="hd342-play" aria-hidden="true"><svg width="13" height="15" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
+    : (poster
+      ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async"><span class="hd342-play" aria-hidden="true"><svg width="13" height="15" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
+      : `<span class="home-poster-fallback232">${esc(cap(h.sport || "Hype"))}</span>`);
+  return `<article class="hd342-card${small342 ? " hd342-card-small" : ""}">
+    <div class="hd342-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(h.title)}" onclick="hd302OpenPlay(${h.id},'month')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hd302OpenPlay(${h.id},'month')}">${media}${hd342BadgeHtml(rk)}</div>
+    <div class="hd342-card-body">
+      <p class="hd342-byline">${esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>
+      <h3 class="hd342-card-title">${esc(h.title)}</h3>
+      <div class="hd342-voterow">${hd342VoteHtml(h)}</div>
+    </div>
+  </article>`;
+}
+function renderHomeDesk342() {
+  const heroEl = document.getElementById("hd342Hero");
+  if (!heroEl) return;
+  const entries = (typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || [];
+  const pp = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
+  const monthName = pp[0] && pp[1] && typeof MONTHS !== "undefined" ? MONTHS[pp[1] - 1] : "";
+  const eyebrow = monthName ? `${monthName} ${pp[0]}` : "This month";
+  const standingsLabel = entries.length > 2 ? `View all ${entries.length} contenders` : `${esc(monthName || "This month")} standings →`;
+  const head = `<div class="hd342-head">
+      <p class="hd342-eyebrow"><span class="hd342-eyebrow-rule" aria-hidden="true"></span>${esc(eyebrow.toUpperCase())}</p>
+      <div class="hd342-head-row">
+        <h2 class="hd342-title">Hype of the <span class="gold">Month</span></h2>
+        <button type="button" class="hd342-standings" onclick="homeLbVote324()">${standingsLabel}</button>
+      </div>
+      <p class="hd342-sub">Vote for your favorite play. ${esc(monthName || "This month")}’s winner earns a homepage feature and HighlightHype swag.</p>
+    </div>`;
+  let cards = "";
+  if (!entries.length) {
+    cards = `<p class="hd342-empty">No entries yet for ${esc(monthName || "this month")} — be the first.</p>`;
+  } else {
+    const ranks = contestRanks335(entries);
+    const top = entries.slice(0, 2);
+    cards = `<div class="hd342-cards${top.length === 1 ? " solo" : ""}">${top.map((h, i) => hd342CardHtml(h, ranks[i], false)).join("")}</div>`;
+  }
+  heroEl.innerHTML = head + cards;
+  /* Next contenders: entries past the hero's two, smaller
+     cards, same vote buttons — only at 3+ entries. */
+  const nextEl = document.getElementById("hd342Next");
+  if (nextEl) {
+    if (entries.length > 2) {
+      const ranks = contestRanks335(entries);
+      nextEl.innerHTML = `<div class="hd302-watch-head"><h2 class="hd302-watch-title">Next contenders</h2><span class="hd302-rule" aria-hidden="true"></span></div><div class="hd342-next-grid">${entries.slice(2).map((h, i) => hd342CardHtml(h, ranks[i + 2], true)).join("")}</div>`;
+      nextEl.hidden = false;
+    } else {
+      nextEl.innerHTML = "";
+      nextEl.hidden = true;
+    }
+  }
+  /* The winner strip: last month's crowned champion, from
+     the standing winner record (homeWinnerInfo333 — the
+     same derivation the winner line uses). The title is
+     the play's REAL title; the door is the winner line's
+     own (homeWinnerOpen333). */
+  const winEl = document.getElementById("hd342Winner");
+  if (winEl) {
+    const info = typeof homeWinnerInfo333 === "function" ? homeWinnerInfo333() : null;
+    if (info && info.play) {
+      const h = info.play;
+      const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
+      const thumb = poster ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async">` : `<span class="home-poster-fallback232">${esc(cap(h.sport || "Hype"))}</span>`;
+      winEl.innerHTML = `<span class="hd342-winner-tag">🏆 ${esc(info.month)} winner</span><span class="hd342-winner-thumb">${thumb}</span><span class="hd342-winner-title">${esc(h.title)}</span><button type="button" class="hd342-winner-watch" onclick="homeWinnerOpen333(${h.id})">Watch the play <span aria-hidden="true">▸</span></button>`;
+      winEl.hidden = false;
+    } else {
+      winEl.innerHTML = "";
+      winEl.hidden = true;
+    }
+  }
 }
 
 /* ================================================================

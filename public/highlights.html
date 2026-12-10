@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0a0a0a" />
+<!-- Round 342 (2026-12-10, Emil's approved desktop mapping):
+     the dedicated ALL HIGHLIGHTS gallery — the door the
+     homepage's "See all highlights" and the desktop header's
+     Highlights link open. Standalone page on the /about
+     pattern: it does NOT load the app's stylesheet or the
+     SPA script; its one job is a clean, scannable grid.
+     Tiles carry the moment, the athlete, the sport and the
+     play's REAL title (exactly as uploaded); search filters
+     by athlete/title, the dropdown filters by sport, sort
+     is Featured (the board's own order) / Most votes /
+     Newest, and six tiles show before "Load more plays"
+     reveals the rest. Badges, sharing and voting live in
+     the player, not on the tiles — a tile tap rides the
+     standing play link (/#play-<id>) into the app's player
+     experience, exactly like a shared play link. Its only
+     data call is the public highlights list. -->
+<title>All Highlights — HighlightHype</title>
+<meta name="description" content="All Highlights — every play on HighlightHype. Search by athlete, filter by sport, tap a play to watch it." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="HighlightHype" />
+<meta property="og:title" content="All Highlights — HighlightHype" />
+<meta property="og:description" content="Every play on HighlightHype — search by athlete, filter by sport, tap to watch." />
+<meta property="og:url" content="https://highlighthype.com/highlights" />
+<meta property="og:image" content="https://highlighthype.com/hf-hoodie-kameron272.jpg" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#0a0a0a; --card:#141414;
+  --white:#ffffff; --muted:#a8a8a0; --muted2:#7c7c74;
+  --volt:#c8ff00; --volt-ink:#131a00;
+  --gold:#D4AF37;
+  --line:#262622; --line2:#33332c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:"Archivo",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;overflow-x:hidden}
+img{max-width:100%;display:block}
+::selection{background:var(--volt);color:var(--volt-ink)}
+.gal-wrap342{max-width:1240px;margin:0 auto;padding:0 20px 48px}
+
+/* ---------- top chrome (mirrors the /about top bar) ---------- */
+.gal-topbar342{display:flex;align-items:center;gap:9px;padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.gal-brand342{display:flex;align-items:center;text-decoration:none;color:inherit}
+.gal-brand342 img{height:30px;width:auto}
+.gal-topnav342{margin-left:auto;display:flex;gap:26px;align-items:center}
+.gal-topnav342 a{color:#fff;text-decoration:none;font-weight:700;font-size:14.5px}
+.gal-topnav342 a:hover{color:var(--volt)}
+
+/* ---------- header ---------- */
+.gal-crumb342{color:var(--muted2);font-size:13.5px;font-weight:600;margin:26px 0 10px}
+.gal-crumb342 a{color:var(--muted);text-decoration:none}
+.gal-crumb342 a:hover{color:var(--gold)}
+.gal-headrow342{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.gal-title342{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:clamp(40px,5vw,58px);line-height:.98;margin:0;color:#fff}
+.gal-title342 .gold{color:var(--gold)}
+.gal-search342{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:11px 15px;min-width:min(340px,100%)}
+.gal-search342 svg{flex:none;color:var(--muted)}
+.gal-search342 input{background:none;border:0;outline:0;color:#fff;font:inherit;font-size:15px;width:100%}
+.gal-search342 input::placeholder{color:var(--muted2)}
+
+/* ---------- controls ---------- */
+.gal-controls342{display:flex;align-items:center;gap:14px;margin:24px 0 20px;flex-wrap:wrap}
+.gal-select342{background:var(--card);border:1px solid var(--line2);color:#fff;border-radius:9px;padding:9px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.gal-count342{color:var(--muted);font-size:14px;font-weight:600}
+.gal-sort342{margin-left:auto;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px;font-weight:600}
+
+/* ---------- grid ---------- */
+.gal-grid342{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 18px}
+@media (max-width:900px){ .gal-grid342{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:560px){ .gal-grid342{grid-template-columns:1fr} }
+.gal-tile342{display:block;text-decoration:none;color:inherit}
+.gal-media342{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.gal-media342 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gal-fallback342{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.gal-play342{position:absolute;left:12px;bottom:12px;width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,.55);display:grid;place-items:center}
+.gal-byline342{color:var(--muted);font-size:13.5px;font-weight:600;margin:11px 0 3px}
+.gal-tiletitle342{font-weight:800;font-size:18px;line-height:1.25;margin:0;color:#fff}
+.gal-tile342:hover .gal-tiletitle342{color:var(--gold)}
+.gal-empty342{color:var(--muted);font-size:15px;padding:26px 0}
+.gal-more342{display:block;margin:30px auto 0;background:transparent;border:1.5px solid var(--line2);color:#fff;border-radius:10px;padding:12px 22px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.gal-more342:hover{border-color:var(--gold);color:var(--gold)}
+.gal-more342[hidden]{display:none}
+
+/* ---------- footer ---------- */
+.gal-foot342{margin-top:52px;border-top:1px solid var(--line);padding-top:22px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.gal-signoff342{font-family:"Anton",sans-serif;font-style:italic;font-size:18px;letter-spacing:.03em;text-transform:uppercase;color:#fff;margin:0}
+.gal-signoff342 .gold{color:var(--gold)}
+.gal-foot342 nav{display:flex;gap:8px;color:var(--muted2);font-size:13.5px;font-weight:600}
+.gal-foot342 nav a{color:var(--muted);text-decoration:none}
+.gal-foot342 nav a:hover{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="gal-wrap342">
+
+  <div class="gal-topbar342">
+    <a class="gal-brand342" href="/" aria-label="HighlightHype home"><img src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" /></a>
+    <nav class="gal-topnav342" aria-label="Sections">
+      <a href="/?view=month">Hype of the Month</a>
+      <a href="/our-story">Our Story</a>
+      <a href="/store">Shop</a>
+    </nav>
+  </div>
+
+  <p class="gal-crumb342"><a href="/">Home</a> &nbsp;/&nbsp; Highlights</p>
+  <div class="gal-headrow342">
+    <h1 class="gal-title342">All <span class="gold">Highlights</span></h1>
+    <label class="gal-search342">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <input type="search" id="galSearch342" placeholder="Search plays or athletes" aria-label="Search plays or athletes" />
+    </label>
+  </div>
+
+  <div class="gal-controls342">
+    <select class="gal-select342" id="galSport342" aria-label="Filter plays by sport"><option value="">All sports</option></select>
+    <span class="gal-count342" id="galCount342"></span>
+    <span class="gal-sort342">Sort by
+      <select class="gal-select342" id="galSort342" aria-label="Sort plays">
+        <option value="featured">Featured</option>
+        <option value="votes">Most votes</option>
+        <option value="newest">Newest</option>
+      </select>
+    </span>
+  </div>
+
+  <div class="gal-grid342" id="galGrid342"></div>
+  <p class="gal-empty342" id="galEmpty342" hidden>No plays match — try a different search or sport.</p>
+  <button type="button" class="gal-more342" id="galMore342" hidden>Load more plays <span aria-hidden="true">↓</span></button>
+
+  <div class="gal-foot342">
+    <p class="gal-signoff342">Your Moment. <span class="gold">Your Hype.</span></p>
+    <nav aria-label="Footer">
+      <a href="/battles">Today's Battle</a> · <a href="/our-story">Our Story</a> · <a href="/how-it-works">Help</a>
+    </nav>
+  </div>
+
+</div>
+<script>
+/* Round 342: the gallery's only script — fetch the public
+   highlights list once, then search / filter / sort /
+   load-more entirely client-side. No storage, no tracking.
+   Titles render exactly as the API carries them (the plays'
+   real titles, as uploaded). */
+(function () {
+  var PAGE = 6;
+  var grid = document.getElementById("galGrid342");
+  var emptyEl = document.getElementById("galEmpty342");
+  var moreBtn = document.getElementById("galMore342");
+  var countEl = document.getElementById("galCount342");
+  var searchEl = document.getElementById("galSearch342");
+  var sportEl = document.getElementById("galSport342");
+  var sortEl = document.getElementById("galSort342");
+  var plays = [];
+  var shown = PAGE;
+
+  function cap(s) {
+    if (s === "fieldhockey") return "Field Hockey";
+    if (s === "hockey") return "Ice Hockey";
+    if (s === "martialarts") return "Martial Arts";
+    if (s === "track") return "Track & Field";
+    var t = String(s || "");
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function athleteOf(h) { return h.athlete_label || h.player_name || ""; }
+
+  function filtered() {
+    var q = searchEl.value.trim().toLowerCase();
+    var sport = sportEl.value;
+    var out = plays.filter(function (h) {
+      if (sport && h.sport !== sport) return false;
+      if (q && (athleteOf(h) + " " + (h.title || "")).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    if (sortEl.value === "votes") out = out.slice().sort(function (a, b) { return (b.voteCount || 0) - (a.voteCount || 0); });
+    else if (sortEl.value === "newest") out = out.slice().sort(function (a, b) { return String(b.created_at || "").localeCompare(String(a.created_at || "")); });
+    return out;
+  }
+
+  function tileHtml(h) {
+    var poster = h.poster_url || "";
+    var media = poster
+      ? '<img src="' + esc(poster) + '" alt="" loading="lazy" decoding="async">'
+      : '<span class="gal-fallback342">' + esc(cap(h.sport || "Hype")) + "</span>";
+    return '<a class="gal-tile342" href="/#play-' + h.id + '" aria-label="Watch ' + esc(athleteOf(h)) + " — " + esc(h.title) + '">'
+      + '<div class="gal-media342">' + media + '<span class="gal-play342" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>'
+      + '<p class="gal-byline342">' + esc(athleteOf(h)) + " · " + esc(cap(h.sport)) + "</p>"
+      + '<h2 class="gal-tiletitle342">' + esc(h.title) + "</h2></a>";
+  }
+
+  function render() {
+    var list = filtered();
+    countEl.textContent = list.length + (list.length === 1 ? " play" : " plays");
+    grid.innerHTML = list.slice(0, shown).map(tileHtml).join("");
+    emptyEl.hidden = list.length !== 0;
+    moreBtn.hidden = !(list.length > shown);
+  }
+
+  searchEl.addEventListener("input", function () { shown = PAGE; render(); });
+  sportEl.addEventListener("change", function () { shown = PAGE; render(); });
+  sortEl.addEventListener("change", function () { shown = PAGE; render(); });
+  moreBtn.addEventListener("click", function () { shown += PAGE; render(); });
+
+  fetch("/api/highlights?division=all&sort=top")
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      plays = (j && j.highlights) || [];
+      var seen = {};
+      plays.forEach(function (h) { if (h.sport && !seen[h.sport]) { seen[h.sport] = 1; var o = document.createElement("option"); o.value = h.sport; o.textContent = cap(h.sport); sportEl.appendChild(o); } });
+      render();
+    })
+    .catch(function () { countEl.textContent = ""; emptyEl.hidden = false; emptyEl.textContent = "Plays couldn't load just now — try refreshing."; });
+})();
+</script>
+</body>
+</html>

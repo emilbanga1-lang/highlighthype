@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=341" />
+<link rel="stylesheet" href="styles.css?v=342" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -580,15 +580,29 @@
          direct-entry studio door as every homepage Hype Frame
          entry (openHfStudio281). -->
     <div class="desk-nav" role="navigation" aria-label="Primary">
-      <a href="/?view=all">Watch Highlights</a>
-      <a href="/battles">Battles</a>
-      <a href="/?view=fame">Leaderboard</a>
-      <!-- Round 340 (2026-12-08, Emil): the Hype Frame door is
-           renamed and goes lime — "Hype Frame - Rep the Hype"
-           in the site's volt green (.nav-hf340 in styles.css),
-           on both nav surfaces (this desktop bar button and
-           the menu's #menuHf125 below). -->
-      <button type="button" class="desk-nav-hf302 nav-hf340" onclick="openHfStudio281()">Hype Frame - Rep the Hype</button>
+      <!-- Round 342 (2026-12-10, Emil's approved desktop
+           mapping): the desktop bar carries the mock's four
+           doors — Hype of the Month, Highlights, Our Story,
+           Shop — plus an Upload button riding the standing
+           upload door (it clicks the header's own Post pill,
+           so there is exactly one upload flow). "Hype of the
+           Month" rides the standing contest view
+           (/?view=month, the standings the hero's own button
+           opens in place); Highlights opens the new gallery
+           page (/highlights); Our Story rides the new
+           /our-story route (the same page as /about); Shop
+           restores the store door on DESKTOP only (hidden
+           since Round 340 — the phone menu keeps it hidden,
+           and the phone "+ Post" pill is untouched). The
+           Round 302/340 doors (Watch Highlights, Battles,
+           Leaderboard, the lime Hype Frame button) leave the
+           desktop bar; Battles and Hype Frame keep their
+           other doors (footer, menu, homepage). -->
+      <a href="/?view=month">Hype of the Month</a>
+      <a href="/highlights">Highlights</a>
+      <a href="/our-story">Our Story</a>
+      <a href="/store">Shop</a>
+      <button type="button" class="desk-upload342" onclick="document.getElementById('postPlayBtn').click()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg> Upload</button>
     </div>
     <!-- Round 107 (2026-11-12): the hybrid header carries the
          Post a Play pill — the upload entry rides in the bar at
@@ -764,27 +778,29 @@
      direct-entry studio door (openHfStudio281). -->
 <section class="home-desk302 view-home" id="homeDesk302" hidden>
   <div class="wrap">
-    <div class="hd302-top">
-      <div class="hd302-hero" id="hd302Hero"></div>
-      <div class="hd302-lbcol326">
-        <div class="hd302-lb" id="hd302Lb"></div>
-        <!-- Round 326 (2026-12-05, Emil): the winner link
-             under the desk card — renderHomeDesk302 paints
-             it in the card's thin modes only, the desktop
-             copy of the phone card's #homeLbWinner326. The
-             column wrapper exists so the link sits directly
-             under the card inside the top row's grid cell.
-             →333: the paint is the winner line
-             (homeWinnerLineHtml333) in EVERY mode, exactly
-             as the phone card's. -->
-        <div class="hd302-winner326" id="hd302Winner326" hidden></div>
-      </div>
-    </div>
+    <!-- Round 342 (2026-12-10, Emil's approved desktop
+         mapping): the desk top is rebuilt — the carousel
+         hero and the sidebar contest card are replaced by
+         the HYPE OF THE MONTH hero (the current race, big,
+         across the top), the previous winner's strip, and
+         (at 3+ entries) the Next contenders row. All three
+         hosts are painted by renderHomeDesk342 in app.js
+         from the same CONTEST / winner state every surface
+         reads. The old hosts (#hd302Hero / #hd302Lb /
+         #hd302Winner326) leave the markup; their painters
+         stand down on the missing elements, and the phone
+         homepage is untouched (this section never displays
+         below 1024px). -->
+    <div class="hd342-hero" id="hd342Hero"></div>
+    <div class="hd342-winner" id="hd342Winner" hidden></div>
+    <div class="hd342-next" id="hd342Next" hidden></div>
     <div class="hd302-watch">
       <div class="hd302-watch-head">
         <h2 class="hd302-watch-title">Watch Highlights</h2>
         <span class="hd302-rule" aria-hidden="true"></span>
-        <a class="hd302-seeall" href="/?view=all">See all highlights <span aria-hidden="true">→</span></a>
+        <!-- Round 342: See all highlights opens the new
+             dedicated gallery page (/highlights). -->
+        <a class="hd302-seeall" href="/highlights">See all highlights <span aria-hidden="true">→</span></a>
       </div>
       <div class="hd302-grid" id="hd302WatchGrid"></div>
     </div>
@@ -804,37 +820,29 @@
       <p class="hd327-life-line">Athletes are bigger than sports. Beach days, pizza with friends, what you're into lately — we want to see that side of you, too.</p>
       <div class="hd327-life-row" id="hd327LifeRow"></div>
     </div>
-    <div class="hd302-bottom">
-      <div class="hd302-battle" id="hd302Battle"></div>
-      <div class="hd302-hf" id="hd302Hf">
-        <h3 class="hd302-hf-title">Hype Frame™</h3>
-        <div class="hd302-hf-body">
-          <img class="hd302-hf-hoodie" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie" loading="lazy" decoding="async">
-          <img class="hd302-hf-card" src="/mp-sample-crown.jpg" alt="Kameron Crown Edition card — 1 of 1" loading="lazy" decoding="async">
-          <div class="hd302-hf-side">
-            <p class="hd302-hf-text">Turn your play into custom cards or a hoodie.</p>
-            <p class="hd302-hf-price324">Hype Frame hoodie — $110 · Made to order</p>
-            <button type="button" class="hd302-hf-btn" onclick="openHfStudio281()">Create Your Hype Frame <span aria-hidden="true">→</span></button>
-          </div>
-        </div>
+    <!-- Round 342 (2026-12-10, Emil's approved desktop
+         mapping): the desk bottom row (Today's Battle card
+         beside the Hype Frame card) and the desktop Moment
+         Pack block leave the homepage — selling gets ONE
+         home here, the Hype Frame strip below, and Battles
+         keeps its own page (the footer links it). The strip
+         is static markup like the card it replaces: hoodie
+         + card imagery, the mock's headline, and one door
+         into the store, where families explore the Moment
+         Pack and the hoodie builder. Play cards, boards
+         and the build/store pages keep their own Moment
+         Pack / Hype Frame entry points — this removal is
+         homepage-only. -->
+    <div class="hd342-hfstrip" id="hd342HfStrip">
+      <div class="hd342-hf-media">
+        <img class="hd342-hf-hoodie" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie" loading="lazy" decoding="async">
+        <img class="hd342-hf-card" src="/mp-sample-crown.jpg" alt="Kameron Crown Edition card — 1 of 1" loading="lazy" decoding="async">
       </div>
-    </div>
-    <!-- Round 326 (2026-12-05, Emil): the desktop copy of
-         the Moment Pack block — below the Hype Frame card's
-         row, the four designs plus the Crown (black-backdrop
-         slab) under the established explainer line, on the
-         standing Pack door. The phone copy is #homeMp326. -->
-    <div class="hd302-mp326" id="hd302Mp326">
-      <p class="hmp326-kicker">Moment Pack</p>
-      <p class="hmp326-line">Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.</p>
-      <div class="hmp326-fan">
-        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — The Original sample design"><img src="/mp-sample-original.jpg" alt="The Original — sample design" loading="lazy" decoding="async"></button><figcaption>The Original</figcaption></figure>
-        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Chrome Hype sample design"><img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design" loading="lazy" decoding="async"></button><figcaption>Chrome Hype</figcaption></figure>
-        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Aftershock sample design"><img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design" loading="lazy" decoding="async"></button><figcaption>Aftershock</figcaption></figure>
-        <figure class="hmp326-fig"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Golden Hour sample design"><img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design" loading="lazy" decoding="async"></button><figcaption>Golden Hour</figcaption></figure>
-        <figure class="hmp326-fig hmp326-crown"><button type="button" class="hmp326-figbtn" onclick="mpStorePick289();mpLandAtCards320()" aria-label="Get the Moment Pack — Crown Edition sample, 1 of 1"><img src="/mp-sample-crown-black.jpg" alt="Crown Edition 1/1 — sample, in its slab case" loading="lazy" decoding="async"></button><figcaption>Crown Edition</figcaption></figure>
+      <div class="hd342-hf-copy">
+        <p class="hd342-hf-kicker">Hype Frame</p>
+        <p class="hd342-hf-title">Your Play. On a Hoodie or a Card.</p>
       </div>
-      <button type="button" class="hmp326-btn" onclick="mpStorePick289();mpLandAtCards320()">Get the Moment Pack</button>
+      <a class="hd342-hf-btn" href="/store">Shop Hype Frame <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -3512,7 +3520,12 @@
            the footer row — its old home (the board-under strip)
            was deleted as the duplicate see-all door; the button
            opens the same guidelines modal it always has. -->
-      <div class="foot-links263" style="margin-top:4px"><a href="mailto:hello@highlighthype.com">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <button type="button" class="foot-guidelines263" onclick="openGuidelines()">Posting guidelines</button> · <a href="/about">Our Story</a></div>
+      <!-- Round 342 (2026-12-10, Emil's approved desktop
+           mapping): the footer row gains the mock's doors —
+           Today's Battle (its own page, /battles) and Help
+           (the standing How It Works page) join the row;
+           every existing link keeps its target. -->
+      <div class="foot-links263" style="margin-top:4px"><a href="mailto:hello@highlighthype.com">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <button type="button" class="foot-guidelines263" onclick="openGuidelines()">Posting guidelines</button> · <a href="/about">Our Story</a> · <a href="/battles">Today's Battle</a> · <a href="/how-it-works">Help</a></div>
     </div>
   </div>
 </footer>
@@ -3736,6 +3749,6 @@
   </div>
 </div>
 
-<script src="app.js?v=341"></script>
+<script src="app.js?v=342"></script>
 </body>
 </html>
