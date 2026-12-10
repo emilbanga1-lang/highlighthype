@@ -1365,13 +1365,18 @@ function renderMonth() {
      ranks (contestRanks335 over the list being rendered —
      the unfiltered standings are the payload's own list,
      so the rows and the homepage card's badges agree
-     exactly), and the view's tie note stands whenever the
+     exactly), and the tie note stands whenever the
      month has entries: ties share the rank, and the
      winner is crowned from the top plays at month end —
      no invented tiebreaker. (#monthRows is retired from
      the shipped markup, so the row write stays a guarded
-     no-op there, as Round 232 left it; the note's host is
-     live in the view.) */
+     no-op there, as Round 232 left it.)
+     →343 (2026-12-10, Emil): the note's host MOVED — it
+     renders under the homepage leaderboard's standings
+     rows now (see the Round 343 note in renderHomeLb230,
+     which syncs it on that section's paints). The write
+     below still finds it by id and applies the identical
+     condition from the same CONTEST entries. */
   const ranks335 = typeof contestRanks335 === "function" ? contestRanks335(filtered) : [];
   const mrEl232 = $("#monthRows"); if (mrEl232) mrEl232.innerHTML = filtered.map((h, i) => fameRowHtml134(h, i, { feed189: true, rank335: ranks335[i] })).join("");
   const tieEl335 = $("#monthTieNote335"); if (tieEl335) tieEl335.hidden = entries.length === 0;
@@ -9690,7 +9695,11 @@ window.closeIntro265 = closeIntro265;
       introSyncSound265();
       const p = v.play(); if (p && p.catch) p.catch(() => {});
     });
-    const bf = document.getElementById("brandFilmBtn265"); if (bf) bf.addEventListener("click", () => openIntro265());
+    /* Round 343 (2026-12-10, Emil): the header's Brand film
+       button (#brandFilmBtn265) leaves the bar — its door
+       moves to the footer link row, wired here to the same
+       openIntro265 replay it always fired. */
+    const bf = document.getElementById("footBrandFilm343"); if (bf) bf.addEventListener("click", () => openIntro265());
     const mf = document.getElementById("menuBrandFilm265"); if (mf) mf.addEventListener("click", () => { if (typeof closeMenu === "function") closeMenu(false); openIntro265(); });
     /* Round 307: no arrival open — the homepage (and its
        carousel) is the arrival now. The Brand film doors
@@ -17928,6 +17937,12 @@ function renderHomeLb230() {
      as the View All link's target; the line under the
      card is the winner line (homeWinnerLineHtml333),
      rendering in EVERY mode while a champion stands. */
+  /* Round 343 (2026-12-10, Emil): the Round 335 tie note
+     lives under this section's standings rows now (it sat
+     orphaned in the stripped-down Month view after Round
+     232). Same condition renderMonth has always applied:
+     the note stands whenever the current month has entries. */
+  const tieEl343 = document.getElementById("monthTieNote335"); if (tieEl343) tieEl343.hidden = entries.length === 0;
   const champ333 = homeChampStands329();
   const mode333 = entries.length === 1 ? "featured" : entries.length === 0 ? "empty" : entries.length === 2 ? "pair" : "swipe";
   const voteBtn311 = document.getElementById("homeLbVote311");

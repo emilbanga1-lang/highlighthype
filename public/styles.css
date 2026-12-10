@@ -7027,3 +7027,25 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
   body.desk-home302 .hd342-hf-btn{flex:none;background:transparent;border:1.5px solid var(--line2);color:#fff;border-radius:10px;padding:12px 18px;font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap}
   body.desk-home302 .hd342-hf-btn:hover{border-color:var(--gold);color:var(--gold)}
 }
+
+/* ================================================================
+   Round 343 (2026-12-10, Emil's header/footer cleanup):
+   1) The desktop header drops the "+ Post" pill — since
+      Round 342 the desk bar carries its own Upload button
+      (which clicks this same pill), so at ≥1024px the pill
+      itself stands down and Upload is the one desktop door.
+      Below 1024px nothing changes: the phone bar keeps the
+      pill exactly as it was. (The pill's element stays in
+      the markup at every width — the Upload button's
+      click-through and the phone bar both ride it.)
+   2) The Brand film button leaves the header (its door is
+      the footer link row now — #footBrandFilm343, wired in
+      app.js); its .brand-film265 rules above go dormant,
+      like the other retired rounds' rules in this file.
+   3) The Round 335 tie note's new home under the homepage
+      leaderboard's standings rows needs no new rules — it
+      keeps .board-note + .tie-note335 exactly.
+   ================================================================ */
+@media (min-width:1024px){
+  .post-play-btn{display:none}
+}

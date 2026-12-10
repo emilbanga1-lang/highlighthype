@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=342" />
+<link rel="stylesheet" href="styles.css?v=343" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -597,17 +597,35 @@
            Round 302/340 doors (Watch Highlights, Battles,
            Leaderboard, the lime Hype Frame button) leave the
            desktop bar; Battles and Hype Frame keep their
-           other doors (footer, menu, homepage). -->
-      <a href="/?view=month">Hype of the Month</a>
+           other doors (footer, menu, homepage).
+           →343 (2026-12-10, Emil): "Hype of the Month"
+           LEAVES the desktop bar — the homepage hero IS the
+           contest now, and the hero's own December standings
+           button covers the standings, so the nav link was
+           redundant. The bar is Highlights · Our Story ·
+           Shop + Upload. The phone menu is untouched.
+           →343 (2026-12-10, Emil): "Shop" no longer opens
+           the store page — it opens the Hype Frame STUDIO
+           (the order page families use to build a hoodie
+           from a play), riding the standing studio door
+           (data-hf-start → openHfStudio281, the same door
+           as every other Hype Frame entry). The /store page
+           itself stays live and keeps its other doors. -->
       <a href="/highlights">Highlights</a>
       <a href="/our-story">Our Story</a>
-      <a href="/store">Shop</a>
+      <a href="#deck" data-hf-start onclick="openHfStudio281();return false">Shop</a>
       <button type="button" class="desk-upload342" onclick="document.getElementById('postPlayBtn').click()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg> Upload</button>
     </div>
     <!-- Round 107 (2026-11-12): the hybrid header carries the
          Post a Play pill — the upload entry rides in the bar at
          every width now (wired at the end of app.js to the same
-         goSubmit the FAB uses). -->
+         goSubmit the FAB uses).
+         →343 (2026-12-10, Emil): on DESKTOP the pill stands
+         down — the desk bar's Upload button (Round 342) is the
+         one desktop upload door, and it still clicks THIS pill,
+         so there is exactly one upload flow; styles.css hides
+         the pill at ≥1024px only. The phone bar keeps the pill
+         exactly as it was (Emil's Round 333-era call). -->
     <button type="button" class="post-play-btn" id="postPlayBtn">+ Post</button>
     <!-- Round 265 (2026-11-29, Emil's C3 concept): the brand
          film now lives in the intro overlay (Round 267: it
@@ -615,8 +633,12 @@
          header control replays it on demand at any time. On
          phone widths the bar has no room for it, so the menu
          carries the same control instead (styles.css gates
-         each by width). -->
-    <button type="button" class="brand-film265" id="brandFilmBtn265"><span aria-hidden="true">▶</span> Brand film</button>
+         each by width).
+         →343 (2026-12-10, Emil): the header control LEAVES
+         the bar — the Brand film door moves to the footer
+         link row (#footBrandFilm343, wired in app.js to the
+         same openIntro265 replay). The menu's own Brand film
+         entry (below) is untouched. -->
     <!-- Round 12 (2026-11-05): the header store control (Round 9's
          button, Round 10's muted pill, Round 11's plain "Swag"
          link) is GONE — the owner found it weirdly floating in
@@ -832,7 +854,12 @@
          Pack and the hoodie builder. Play cards, boards
          and the build/store pages keep their own Moment
          Pack / Hype Frame entry points — this removal is
-         homepage-only. -->
+         homepage-only.
+         →343 (2026-12-10, Emil): the strip's button opens
+         the Hype Frame STUDIO (the order page), not the
+         store — the same studio door as the header's Shop
+         link and every other Hype Frame entry
+         (data-hf-start → openHfStudio281). -->
     <div class="hd342-hfstrip" id="hd342HfStrip">
       <div class="hd342-hf-media">
         <img class="hd342-hf-hoodie" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie" loading="lazy" decoding="async">
@@ -842,7 +869,7 @@
         <p class="hd342-hf-kicker">Hype Frame</p>
         <p class="hd342-hf-title">Your Play. On a Hoodie or a Card.</p>
       </div>
-      <a class="hd342-hf-btn" href="/store">Shop Hype Frame <span aria-hidden="true">→</span></a>
+      <a class="hd342-hf-btn" href="#deck" data-hf-start onclick="openHfStudio281();return false">Shop Hype Frame <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -1073,6 +1100,16 @@
       </div>
       <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes earns a homepage feature and HighlightHype swag.</p>
       <div id="homeLbRows230"></div>
+      <!-- Round 343 (2026-12-10, Emil): the Round 335 tie
+           note relocates HERE, directly beneath the standings
+           rows — its old home, the board's Month view, was
+           stripped down in Round 232 and left it orphaned in
+           a mostly-empty view. Same element, same wording,
+           same condition: it stands whenever the current
+           month has entries (renderHomeLb230 syncs it on
+           every paint of this section; renderMonth's guarded
+           write applies the identical rule). -->
+      <p class="board-note tie-note335" id="monthTieNote335" hidden>Tied entries share the rank. The month's winner is crowned from the top plays when the month ends.</p>
       <button type="button" class="hlb311-vote" id="homeLbVote311" onclick="homeLbVote324()">Vote for This Month's Winner</button>
       <p class="hlb311-enter">Have a play of your own? <button type="button" class="hlb311-enter-btn" onclick="goSubmit()">Post your play to enter →</button></p>
     </div>
@@ -1356,14 +1393,20 @@
            the homepage Hype of the Month card (app.js homeWinner326);
            see the Round 326 note in renderMonth. -->
       <div class="empty" id="emptyState">No plays here yet — be the first to post one.</div>
-      <!-- Round 335 (2026-12-06): the standings' tie note —
-           renderMonth stands it up whenever the month has
-           entries. Ties share the rank (the T- badges on the
-           homepage card and the standings rows agree), and
-           there is no tiebreaker to explain beyond the
-           crowning itself: the winner is crowned from the
-           top plays when the month ends. -->
-      <p class="board-note tie-note335" id="monthTieNote335" hidden>Tied entries share the rank. The month's winner is crowned from the top plays when the month ends.</p>
+      <!-- Round 335 (2026-12-06): the standings' tie note
+           lived here — renderMonth stood it up whenever the
+           month had entries.
+           →343 (2026-12-10, Emil): the note MOVES out of
+           this view. Round 232 stripped the Month view down
+           (featured card + leaderboard left for the homepage),
+           so the note sat orphaned in a mostly-empty view,
+           detached from the standings it explains. It now
+           renders under the last standings row of the
+           homepage leaderboard section (#homeLb230, directly
+           beneath #homeLbRows230), same wording, same
+           show/hide condition — renderHomeLb230 syncs it
+           there, and renderMonth's guarded write still
+           applies the identical rule. -->
       <!-- Round 9 (2026-11-05): Nicholas worried a play "deletes"
            when the month ends — it never does. This line shows
            whenever the current month has no entries (renderMonth). -->
@@ -3525,7 +3568,14 @@
            Today's Battle (its own page, /battles) and Help
            (the standing How It Works page) join the row;
            every existing link keeps its target. -->
-      <div class="foot-links263" style="margin-top:4px"><a href="mailto:hello@highlighthype.com">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <button type="button" class="foot-guidelines263" onclick="openGuidelines()">Posting guidelines</button> · <a href="/about">Our Story</a> · <a href="/battles">Today's Battle</a> · <a href="/how-it-works">Help</a></div>
+      <!-- Round 343 (2026-12-10, Emil): Brand film joins
+           the row — the header's Brand film button leaves
+           the bar in this round, and this entry is its new
+           home, wired in app.js to the same openIntro265
+           replay the header button fired. A button in the
+           Round 263 guidelines pattern (it opens the film
+           overlay, it isn't a page). -->
+      <div class="foot-links263" style="margin-top:4px"><a href="mailto:hello@highlighthype.com">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <button type="button" class="foot-guidelines263" onclick="openGuidelines()">Posting guidelines</button> · <a href="/about">Our Story</a> · <a href="/battles">Today's Battle</a> · <a href="/how-it-works">Help</a> · <button type="button" class="foot-guidelines263" id="footBrandFilm343">Brand film</button></div>
     </div>
   </div>
 </footer>
@@ -3749,6 +3799,6 @@
   </div>
 </div>
 
-<script src="app.js?v=342"></script>
+<script src="app.js?v=343"></script>
 </body>
 </html>
