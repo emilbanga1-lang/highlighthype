@@ -27,6 +27,24 @@
      this page, and Search Console rejected his request
      for exactly that tag. The demo/gamechanger pages
      keep their deliberate no-index tags. -->
+<!-- Round 349 (2026-12-10, Emil): the page is REBUILT to
+     his approved long-form design — a cream editorial hero
+     (Nicholas's illustrated portrait + founder caption),
+     the gold-bar quote band, the family section with the
+     illustrated dogs, the driveway-grows section with
+     Juliana's home-plate still, the full-bleed gold band,
+     and the closing with both CTAs, the core words and
+     the credo. Three review edits stand: the design's
+     mechanics paragraph (the how-a-post-works block, with
+     its extra product name and its surveillance-phrased
+     sentence) is OUT entirely — the short safety
+     paragraph is the only safety copy on the page.
+     The top bar gains the desktop topnav in the R342
+     gallery pattern (Highlights · Our Story · Shop +
+     Upload — no HotM link, R343 stands)
+     and keeps the R343 "← Back to home" link and the
+     R177 ☰ menu (the small-screen chrome). The footer
+     takes the gallery's signoff bar. -->
 <title>Our Story — HighlightHype</title>
 <!-- Round 226 (2026-11-27): link previews — site-level meta
      description + Open Graph + Twitter card, so a shared link
@@ -80,15 +98,14 @@
 <link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<!-- Round 173/173b: STANDALONE page, the /demo pattern — it
-     deliberately does NOT load the app's stylesheet or
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700;1,800&display=swap" rel="stylesheet" />
+<!-- Standalone page (the /demo pattern since Round 173):
+     it deliberately does NOT load the app's stylesheet or
      script. Isolation is the point: no API calls, no visit
      beacons, no tracking, no worker registration; the story
      below is baked into the markup. Its ONLY script is the
      tiny inline Round 177 menu toggle at the end of the
-     body. The copy is Emil-approved verbatim (the story
-     he and Dyanna signed off 2026-11-14, heart-first). -->
+     body. The copy is Emil-approved verbatim. -->
 <style>
 :root{
   --bg:#0a0a0a; --bg2:#101010; --card:#141414; --card2:#1a1a1a;
@@ -96,23 +113,37 @@
   --volt:#c8ff00; --volt-ink:#131a00;
   --gold:#D4AF37;
   --line:#262622; --line2:#33332c;
+  --cream:#f7f1df; --ink:#171510; --ink2:#2a2718; --cream-mut:#6f695b; --cream-cap:#5d584c;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--white);font-family:"Archivo",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;overflow-x:hidden}
 img{max-width:100%;display:block}
-.about-wrap173{max-width:640px;margin:0 auto;padding:0 16px 34px}
 ::selection{background:var(--volt);color:var(--volt-ink)}
+.story-in349{max-width:1180px;margin:0 auto;padding:0 20px}
 
-/* ---------- top chrome (mirrors the /demo top bar) ---------- */
+/* ---------- top chrome (the R173 bar + the R342 gallery topnav) ---------- */
 .about-topbar173{display:flex;align-items:center;gap:9px;padding:12px 0 10px;border-bottom:1px solid var(--line);position:relative}
-.about-brand173{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit}
+.about-brand173{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;flex:none}
 .about-brand173 img{height:30px;width:auto}
+.about-home343{margin-left:14px;color:var(--white);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.about-home343:hover{color:var(--gold)}
+.story-topnav349{margin-left:auto;display:none;gap:26px;align-items:center}
+.story-topnav349 a{color:#fff;text-decoration:none;font-weight:700;font-size:14.5px}
+.story-topnav349 a:hover{color:var(--gold)}
+.story-topnav349 a[aria-current="page"]{color:var(--gold)}
+.story-upload349{margin-left:26px;display:none;background:var(--card2);border:1px solid var(--line2);color:#fff;font-weight:800;font-size:14px;padding:9px 16px;border-radius:10px;text-decoration:none;white-space:nowrap}
+.story-upload349:hover{border-color:var(--gold);color:var(--gold)}
+@media (min-width:1024px){
+  .story-topnav349{display:flex}
+  .story-upload349{display:inline-block}
+}
 
-/* ---------- Round 177: ☰ menu (mirrors the homepage .menu-btn / .nav-menu) ---------- */
+/* ---------- Round 177: ☰ menu (the small-screen chrome) ---------- */
 .about-menu-btn177{margin-left:auto;flex:none;width:44px;height:44px;border-radius:10px;border:1px solid transparent;background:transparent;color:#fff;font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;text-shadow:0 1px 5px rgba(0,0,0,.55)}
 .about-menu-btn177:hover{background:rgba(255,255,255,.09)}
 .about-menu-btn177:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+@media (min-width:1024px){ .about-menu-btn177{display:none} }
 .about-nav-menu177{position:absolute;top:calc(100% + 8px);right:0;z-index:80;min-width:248px;background:#141414;border:1px solid var(--line2);border-radius:14px;padding:8px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
 .about-nav-menu177[hidden]{display:none}
 .about-nav-menu177 a{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;color:#fff;font:inherit;font-weight:700;font-size:15px;text-align:left;padding:12px 14px;border-radius:9px;text-decoration:none}
@@ -123,162 +154,206 @@ img{max-width:100%;display:block}
 .about-nav-menu177 a.about-nav-swag177:hover{background:#d9ff4d;color:var(--volt-ink)}
 @media (max-width:480px){ .about-nav-menu177{left:0;right:0;min-width:0} }
 
-/* ---------- hero ---------- */
-.about-hero173{padding:26px 0 4px}
-.about-eyebrow173{display:block;font-size:12px;font-weight:800;font-style:italic;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
-.about-hero173 h1{font-family:"Anton",sans-serif;font-style:italic;font-size:42px;line-height:1.0;margin:0;text-transform:uppercase;letter-spacing:.005em}
-.about-portrait173{margin:20px 0 0}
-.about-portrait173 img{width:100%;height:auto;border-radius:18px;border:1px solid rgba(212,175,55,.55);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 14px 44px rgba(212,175,55,.16),0 22px 50px rgba(0,0,0,.55)}
-.about-portrait173 figcaption{margin-top:10px;color:var(--muted);font-size:13px;font-weight:600;line-height:1.45;text-align:center}
-
-/* ---------- the story (Round 173b: flowing prose) ---------- */
-.about-story173b{margin-top:40px} /* →247: section standard 40px */
-.about-story173b p{margin:0 0 19px;color:#dcdcd4;font-size:17px;font-weight:500;line-height:1.72}
-.about-story173b p.about-thought173b{font-style:italic;color:#f2f2ec;font-size:18.5px;line-height:1.6;margin-left:20px;padding-left:16px;border-left:2px solid rgba(212,175,55,.55)}
-.about-pull173b{font-family:"Anton",sans-serif;font-style:italic;font-size:30px;line-height:1.18;color:var(--gold);text-align:center;margin:32px 0;padding:0 4px}
-.about-signoff173b{font-family:"Anton",sans-serif;font-style:italic;font-size:25px;letter-spacing:.03em;text-transform:uppercase;color:var(--volt);margin:32px 0 0}
-
-/* ---------- mission band ---------- */
-.about-mission173{margin:36px -16px 30px;background:var(--gold);color:#171300;padding:28px 16px 24px;text-align:center}
-.about-mission173 h2{font-family:"Anton",sans-serif;font-style:italic;font-size:31px;line-height:1.04;margin:0;text-transform:uppercase;color:#171300}
-
-/* ---------- CTAs ---------- */
-.about-ctas173{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.about-cta-lime173{display:inline-flex;background:var(--volt);color:var(--volt-ink);font-weight:800;font-size:15px;padding:13px 24px;border-radius:999px;text-decoration:none}
-.about-cta-lime173:active{transform:scale(.97)}
-.about-cta-ghost173{display:inline-flex;background:transparent;color:#fff;border:1px solid var(--line2);font-weight:800;font-size:15px;padding:13px 24px;border-radius:999px;text-decoration:none}
-.about-cta-ghost173:active{transform:scale(.97)}
-
-/* ---------- closing credo (Round 184, 2026-11-20) ---------- */
-.about-credo184{font-family:"Anton",sans-serif;font-style:italic;font-size:29px;line-height:1.22;color:var(--gold);text-align:center;margin:40px 0 4px;padding:0 4px}
-
-/* ---------- the dogs (Round 185, 2026-11-21) ---------- */
-.about-dogs185{margin:26px 0 28px}
-
-/* ---------- Round 342: the core words (the brand-film
-   slot added in the same round is REMOVED in Round 343 —
-   its rules leave with the panel) ---------- */
-.about-words342{font-family:"Anton",sans-serif;font-style:italic;font-size:19px;letter-spacing:.05em;text-transform:uppercase;color:#fff;text-align:center;margin:38px 0 0}
-.about-words342 .gold{color:var(--gold)}
-
-/* ---------- Round 343: the way home + the smaller portrait ---------- */
-.about-home343{margin-left:14px;color:var(--white);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
-.about-home343:hover{color:var(--gold)}
-/* Nicholas's portrait is capped (Emil: it took a large
-   block and forced scrolling). Scoped to the HERO figure —
-   the dogs portrait further down keeps the full-width
-   treatment. Phones: a capped, centered block. Desktop:
-   floated beside the headline so the story's first lines
-   wrap it and the page reads with far less scrolling. */
-.about-hero173 .about-portrait173{max-width:300px;margin-left:auto;margin-right:auto}
-@media (min-width:641px){
-  .about-hero173 .about-portrait173{float:right;width:250px;max-width:none;margin:4px 0 12px 22px}
+/* ---------- Round 349: the cream hero ---------- */
+.story-hero349{background:var(--cream);color:var(--ink)}
+.story-hero-grid349{display:grid;grid-template-areas:"head" "fig" "body";gap:6px 52px;padding-top:42px;padding-bottom:50px}
+@media (min-width:900px){
+  .story-hero-grid349{grid-template-columns:minmax(0,1fr) 350px;grid-template-areas:"head fig" "body fig";padding-top:52px;padding-bottom:60px}
 }
+.story-hero-head349{grid-area:head}
+.story-eyebrow349{display:block;font-size:11.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#8b8371;margin-bottom:12px}
+.story-hero349 h1{font-family:"Anton",sans-serif;font-size:clamp(36px,4.4vw,52px);line-height:1.02;margin:0;color:var(--ink);letter-spacing:.002em}
+.story-hero-body349{grid-area:body}
+.story-hero-body349 p{margin:0 0 17px;color:var(--ink2);font-size:16.5px;font-weight:500;line-height:1.66}
+.story-hero-body349 p:last-child{margin-bottom:0}
+.story-hero-body349 p.story-thought349{font-style:italic;font-weight:800;color:var(--ink);font-size:18px}
+.story-hero-fig349{grid-area:fig;margin:14px 0 8px}
+@media (min-width:900px){ .story-hero-fig349{margin:0} }
+.story-hero-fig349 img{width:100%;height:auto;border-radius:8px}
+.story-cap-name349{font-weight:800;font-size:20px;color:var(--ink);margin:14px 0 2px}
+.story-cap-role349{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#8b8371;margin:0 0 8px}
+.story-cap-text349{font-size:12.5px;font-weight:500;line-height:1.5;color:var(--cream-cap);margin:0}
 
-/* ---------- footer ---------- */
-.about-foot173{margin-top:40px;text-align:center}
-.about-foot173 img{height:46px;width:auto;margin:0 auto 12px}
-.about-wordmark-line173{font-family:"Anton",sans-serif;font-size:19px;letter-spacing:.04em;text-transform:uppercase;color:var(--volt);margin:0}
-.about-foot173 p{margin-top:12px;color:var(--muted2);font-size:12px;font-weight:600}
+/* ---------- Round 349: the quote band ---------- */
+.story-quote349{background:#181713}
+.story-quote-in349{padding-top:34px;padding-bottom:34px}
+.story-quote-line349{border-left:4px solid var(--gold);padding-left:18px;font-family:"Anton",sans-serif;font-style:italic;font-size:clamp(24px,3vw,34px);line-height:1.28;color:#fff}
+.story-quote-line349 .gold{display:block;color:var(--gold)}
+
+/* ---------- Round 349: the dark story sections ---------- */
+.story-main349{padding:46px 0 4px}
+.story-main349 p{margin:0 0 19px;color:#dcdcd4;font-size:17px;font-weight:500;line-height:1.72}
+.story-main349 h2{font-family:"Anton",sans-serif;font-size:clamp(28px,3.4vw,38px);line-height:1.08;margin:0 0 18px;color:#fff;letter-spacing:.002em}
+.story-lead349{max-width:780px}
+.story-narrow349{max-width:820px}
+.story-row349{display:grid;gap:8px 52px;margin:6px 0 10px}
+@media (min-width:900px){
+  .story-row349{grid-template-columns:minmax(0,1fr) 320px}
+  .story-row-wide349{grid-template-columns:minmax(0,1fr) 360px}
+}
+.story-row349 figure{margin:6px 0 14px}
+@media (min-width:900px){ .story-row349 figure{margin:0} }
+.story-row349 figure img{width:100%;height:auto;border-radius:12px}
+.story-row349 figcaption{margin-top:9px;color:var(--muted);font-size:12.5px;font-weight:500;line-height:1.5}
+.story-rule349{border:0;border-top:1px solid var(--line);margin:30px 0 28px}
+
+/* ---------- Round 349: the gold band ---------- */
+.story-band349{background:var(--gold);margin-top:44px}
+.story-band-in349{padding-top:25px;padding-bottom:22px}
+.story-band349 p{font-family:"Anton",sans-serif;font-style:italic;font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0;color:#171300}
+
+/* ---------- Round 349: the closing ---------- */
+.story-close349{padding:42px 0 0}
+.story-close349 p{margin:0 0 19px;color:#dcdcd4;font-size:17px;font-weight:500;line-height:1.72}
+.story-close-narrow349{max-width:800px}
+.story-sign349{font-family:"Anton",sans-serif;font-style:italic;font-size:22px;letter-spacing:.02em;color:var(--gold);margin:26px 0 0}
+.story-ctas349{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.story-cta-gold349{display:inline-flex;background:var(--gold);color:#171300;font-weight:800;font-size:15px;padding:12px 22px;border-radius:10px;text-decoration:none}
+.story-cta-gold349:active{transform:scale(.97)}
+.story-cta-ghost349{display:inline-flex;background:transparent;color:#fff;border:1px solid var(--line2);font-weight:800;font-size:15px;padding:12px 22px;border-radius:10px;text-decoration:none}
+.story-cta-ghost349:active{transform:scale(.97)}
+.story-words349{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted2);margin:0}
+.story-credo349{font-family:"Anton",sans-serif;font-style:italic;font-size:clamp(22px,2.6vw,28px);line-height:1.22;color:var(--gold);margin:10px 0 0}
+
+/* ---------- footer (the R342 gallery signoff bar) ---------- */
+.story-foot349{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 30px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.story-foot-sign349{font-family:"Anton",sans-serif;font-style:italic;font-size:18px;letter-spacing:.03em;text-transform:uppercase;color:#fff;margin:0}
+.story-foot-sign349 .gold{color:var(--gold)}
+.story-foot349 nav{display:flex;gap:8px;color:var(--muted2);font-size:13.5px;font-weight:600}
+.story-foot349 nav a{color:var(--muted);text-decoration:none}
+.story-foot349 nav a:hover{color:var(--gold)}
 </style>
 </head>
 <body>
-<div class="about-wrap173">
 
   <!-- top chrome -->
-  <div class="about-topbar173">
-    <!-- Round 176 (2026-11-14): the top bar carries the REAL header logo — the metallic gold crest + wordmark lockup (/logo-header-gold.png?v=119, the same art and pin as the main header) — replacing the R173 stand-in (plain crest + typed wordmark) Emil flagged on his phone. The footer crest below is unchanged. -->
-    <a class="about-brand173" href="/" aria-label="HighlightHype home"><img src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" /></a>
-    <!-- Round 343 (2026-12-10, Emil): an explicit way home
-         in the bar itself — the logo + ☰ chrome wasn't
-         enough; this link stands visible without opening
-         the menu. -->
-    <a class="about-home343" href="/">← Back to home</a>
-    <!-- Round 177 (2026-11-14, Emil): the ☰ menu — the same seven doors as the homepage menu, same order, plain anchors to the real pages. Hype Frame points home: the studio lives on the homepage. -->
-    <button type="button" class="about-menu-btn177" id="aboutMenuBtn" aria-label="Menu" aria-expanded="false" aria-haspopup="true" aria-controls="aboutNavMenu">☰</button>
-    <nav class="about-nav-menu177" id="aboutNavMenu" aria-label="Sections" hidden>
-      <a href="/?view=all">All Hypes</a>
-      <a href="/my-highlights">My Plays</a>
-      <a href="/how-it-works">How it works</a>
-      <a href="/stories">Hype Stories</a>
-      <a href="/about" aria-current="page">Our Story</a>
-      <a href="/">📸 Hype Frame</a>
-      <a class="about-nav-swag177" href="/store">Swag Shop — Rep The Hype</a>
-    </nav>
-  </div>
-
-  <!-- hero -->
-  <header class="about-hero173">
-    <span class="about-eyebrow173">Our Story</span>
-    <h1>It started in the driveway</h1>
-    <figure class="about-portrait173">
-      <!-- Round 173b: portrait replaced with Emil's new photo-144 art — pin bumped ?v=173 → ?v=174 so returning phones pick up the new image past the 24h static cache. -->
-      <img src="/about-nicholas.jpg?v=174" alt="Illustrated portrait of Nicholas, the 9-year-old founder of HighlightHype, in a black HighlightHype hoodie with a bat over his shoulder" />
-      <figcaption>Nicholas — illustrated the same way HighlightHype turns any athlete's best frame into art.</figcaption>
-    </figure>
-  </header>
-
-  <!-- Round 342 (2026-12-10) added a brand-film slot panel
-       here.
-       →343 (2026-12-10, Emil): the panel is REMOVED — the
-       placeholder comes off the page. (The film itself
-       still lives behind the Brand film doors — the intro
-       overlay replay, openIntro265 — which never pointed
-       at this panel.) -->
-
-  <!-- the story (Round 173b: Emil-approved verbatim, flowing prose) -->
-  <div class="about-story173b">
-    <p>It happened in the driveway. Just Nicholas, a basketball, and a hoop he'd been attacking all afternoon.</p>
-    <p>Then — finally — he did it. His first dunk.</p>
-    <p>And the second his feet hit the pavement, he had the thought every kid who's ever made a great play has had:</p>
-    <p class="about-thought173b">There was nobody here to see it.</p>
-    <p>Not "that was cool." Not even "I did it." The play of his life — and its only witness was the driveway. But Nicholas took it one step further, the step that became all of this:</p>
-    <div class="about-pull173b">What if everyone could have seen that… and voted on how cool it was?</div>
-    <p>Post the play. Everybody watches. Everybody votes. That wasn't a business plan — it was a 9-year-old in a driveway, wishing his moment had an audience.</p>
-    <p>So his family built it. His dad stayed up late, writing it line by line. His mom became the creative eye — if it shines gold, she approved it. His sister Juliette made sure the girls got a board of their own. His cousin Nicole dreamed up turning a kid's best frame into illustrated art.</p>
-    <p>And Benny and Fatuzzi, the family's Boston Terriers, held down the couch through all of it — the original audience for every driveway session, and still the toughest critics in the house.</p>
-    <!-- Round 185 (2026-11-21, Emil): Benny and Fatuzzi join the story — Emil's own illustrated render of the two dogs in HighlightHype hoodies, placed with the family paragraph in the portrait treatment. -->
-    <figure class="about-portrait173 about-dogs185">
-      <img src="/about-dogs.jpg?v=185" alt="Illustrated portrait of Benny and Fatuzzi, the family's two Boston Terriers, sitting on the couch in matching black HighlightHype hoodies with the gold HH crest" />
-      <figcaption>Benny and Fatuzzi — illustrated the same way, because in this house, everybody gets celebrated.</figcaption>
-    </figure>
-    <p>And not just the wins — all of it. The loss that stings for a week. The strikeout that teaches you more than the home run ever could. The comeback nobody saw coming. The underdog who refused to quit. Sports are emotional — that's exactly why they matter. Around here, the tears and the lessons count right alongside the trophies.</p>
-    <p>And then the driveway got bigger. A martial artist's montage. A softball catcher tagging out a runner sliding in at home. Plays from kids they'd never met — each one somebody's dunk in the driveway, except this time, people saw it. And voted on how cool it was. Exactly like he pictured.</p>
-    <p>Because every kid has that play. The diving catch, caught on one parent's phone and seen by almost no one. The buzzer-beater, buried in a camera roll by Monday morning. Those moments don't need a stadium. They just need somebody to see them — and say that was cool.</p>
-
-    <!-- mission band -->
-    <div class="about-mission173">
-      <h2>Every athlete deserves the hype.</h2>
-    </div>
-
-    <p>HighlightHype is where young athletes post their best plays for the world to watch, cheer, and vote on — with one athlete crowned every month. And because a play is never just a play, you can mark what it was: a first ever, a personal best, a comeback — even a great effort in a game you lost. Around here, the moment matters as much as the highlight.</p>
-    <p>Every play is reviewed by a real person before it goes live, and a parent or guardian is always in control. We built it that way because these are our kids too.</p>
-    <p>Moments That Last — a safe, parent-managed place to preserve big plays and memories. Here is exactly how a post works: the moment a play is posted, its family gets a private share link that works right away for anyone they send it to — grandparents, the team chat. The play itself joins the public board only after that human safety check, at the very same link. Nothing is public before it's reviewed; nothing a family shares privately is a secret from us — a person sees every play, and the report button works from the first minute.</p>
-    <!-- Round 274 (2026-11-29): one spaced-name line at the story's close, so the page itself carries "Highlight Hype" once in its own voice. -->
-    <p>However you search for us — HighlightHype or Highlight Hype — this is home.</p>
-    <p>Your kid's driveway moment is coming.</p>
-    <p class="about-signoff173b">Your moment. Your hype.</p>
-    <div class="about-ctas173">
-      <a class="about-cta-lime173" href="https://highlighthype.com/#upload">Post a Play</a>
-      <a class="about-cta-ghost173" href="/">Watch Highlights</a>
+  <div class="story-in349">
+    <div class="about-topbar173">
+      <!-- Round 176 (2026-11-14): the top bar carries the REAL header logo — the metallic gold crest + wordmark lockup (/logo-header-gold.png?v=119, the same art and pin as the main header). -->
+      <a class="about-brand173" href="/" aria-label="HighlightHype home"><img src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" /></a>
+      <!-- Round 343 (2026-12-10, Emil): an explicit way home in the bar itself — the logo + ☰ chrome wasn't enough; this link stands visible without opening the menu. Round 349 keeps it. -->
+      <a class="about-home343" href="/">← Back to home</a>
+      <!-- Round 349: the desktop topnav, the R342 gallery pattern — Highlights · Our Story · Shop + Upload. No HotM link (R343 stands; the design mockup's extra door is overridden). Shop rides the standing /store page, as on the gallery. -->
+      <nav class="story-topnav349" aria-label="Sections">
+        <a href="/highlights">Highlights</a>
+        <a href="/our-story" aria-current="page">Our Story</a>
+        <a href="/store">Shop</a>
+      </nav>
+      <a class="story-upload349" href="/#upload">Upload</a>
+      <!-- Round 177 (2026-11-14, Emil): the ☰ menu — the same seven doors as the homepage menu, same order, plain anchors to the real pages. Round 349: it is the small-screen chrome now (the desktop topnav stands at ≥1024px). -->
+      <button type="button" class="about-menu-btn177" id="aboutMenuBtn" aria-label="Menu" aria-expanded="false" aria-haspopup="true" aria-controls="aboutNavMenu">☰</button>
+      <nav class="about-nav-menu177" id="aboutNavMenu" aria-label="Sections" hidden>
+        <a href="/?view=all">All Hypes</a>
+        <a href="/my-highlights">My Plays</a>
+        <a href="/how-it-works">How it works</a>
+        <a href="/stories">Hype Stories</a>
+        <a href="/about" aria-current="page">Our Story</a>
+        <a href="/">📸 Hype Frame</a>
+        <a class="about-nav-swag177" href="/store">Swag Shop — Rep The Hype</a>
+      </nav>
     </div>
   </div>
 
-  <!-- Round 342 (2026-12-10): the brand's four core words
-       (Emil, 2026-11-15) join the close, above the credo. -->
-  <p class="about-words342">Athletes <span class="gold">—</span> Strength <span class="gold">—</span> Memories <span class="gold">—</span> Motivation</p>
+  <!-- Round 349: the cream hero -->
+  <section class="story-hero349">
+    <div class="story-in349 story-hero-grid349">
+      <div class="story-hero-head349">
+        <span class="story-eyebrow349">Our Story</span>
+        <h1>It started in the driveway.</h1>
+      </div>
+      <figure class="story-hero-fig349">
+        <img src="/about-nicholas.jpg?v=174" alt="Illustrated portrait of Nicholas, the 9-year-old founder of HighlightHype, in a black HighlightHype hoodie with a bat over his shoulder" />
+        <p class="story-cap-name349">Nicholas</p>
+        <p class="story-cap-role349">Founder of HighlightHype</p>
+        <p class="story-cap-text349">Nicholas — illustrated the same way HighlightHype turns any athlete's best frame into illustrated art.</p>
+      </figure>
+      <div class="story-hero-body349">
+        <p>It happened in the driveway. Just Nicholas, a basketball, and a hoop he'd been attacking all afternoon.</p>
+        <p>Then — finally — he did it. His first dunk.</p>
+        <p>And the second his feet hit the pavement, he had the thought every kid who's ever made a great play has had:</p>
+        <p class="story-thought349">There was nobody here to see it.</p>
+        <p>Not "that was cool." Not even "I did it." The play of his life — and its only witness was the driveway. But Nicholas took it one step further, the step that became all of this:</p>
+      </div>
+    </div>
+  </section>
 
-  <!-- Round 184 (2026-11-20, Emil): the brand credo as the page's closing line — his draft "We Believe Every Youth Should be Celebrated," settled together as "young athlete." Sits after the story + CTAs, before the footer, in the pull-quote treatment. -->
-  <p class="about-credo184">We believe every young athlete should be celebrated.</p>
-
-  <!-- footer -->
-  <div class="about-foot173">
-    <img src="/crest-watermark.png?v=169" alt="HighlightHype crest" />
-    <p class="about-wordmark-line173">Your moment. Your hype.</p>
-    <p>HighlightHype — built by a baseball family in Plainview, NY.</p>
+  <!-- Round 349: the quote band -->
+  <div class="story-quote349">
+    <div class="story-in349 story-quote-in349">
+      <div class="story-quote-line349">What if everyone could have seen that...<span class="gold">and voted on how cool it was?</span></div>
+    </div>
   </div>
 
-</div>
+  <!-- Round 349: the dark story -->
+  <div class="story-in349">
+    <div class="story-main349">
+      <p class="story-lead349">Post the play. Everybody watches. Everybody votes. That wasn't a business plan — it was a 9-year-old in a driveway, wishing his moment had an audience.</p>
+
+      <div class="story-row349">
+        <div>
+          <h2>So his family built it.</h2>
+          <p>His dad stayed up late, writing it line by line. His mom became the creative eye — if it shines gold, she approved it. His sister Juliette made sure the girls got a board of their own. His cousin Nicole dreamed up turning a kid's best frame into illustrated art.</p>
+          <p>And Benny and Fatuzzi, the family's Boston Terriers, held down the couch through all of it — the original audience for every driveway session, and still the toughest critics in the house.</p>
+        </div>
+        <figure>
+          <img src="/about-dogs.jpg?v=185" alt="Illustrated portrait of Benny and Fatuzzi, the family's two Boston Terriers, sitting on the couch in matching black HighlightHype hoodies with the gold HH crest" />
+          <figcaption>Benny and Fatuzzi — illustrated the same way, because in this house, everybody gets celebrated.</figcaption>
+        </figure>
+      </div>
+
+      <hr class="story-rule349" />
+
+      <p class="story-narrow349">And not just the wins — all of it. The loss that stings for a week. The strikeout that teaches you more than the home run ever could. The comeback nobody saw coming. The underdog who refused to quit. Sports are emotional — that's exactly why they matter. Around here, the tears and the lessons count right alongside the trophies.</p>
+
+      <div class="story-row349 story-row-wide349">
+        <div>
+          <h2>And then the driveway got bigger.</h2>
+          <p>A martial artist's montage. A softball catcher tagging out a runner sliding in at home. Plays from kids they'd never met — each one somebody's dunk in the driveway, except this time, people saw it. And voted on how cool it was. Exactly like he pictured.</p>
+          <p>Because every kid has that play. The diving catch, caught on one parent's phone and seen by almost no one. The buzzer-beater, buried in a camera roll by Monday morning. Those moments don't need a stadium. They just need somebody to see them — and say that was cool.</p>
+        </div>
+        <figure>
+          <img src="/uploads/poster-51.jpg" alt="Juliana tagging out a runner at home plate" />
+          <figcaption>Juliana at home plate</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round 349: the gold band -->
+  <div class="story-band349">
+    <div class="story-in349 story-band-in349">
+      <p>Every athlete deserves the hype.</p>
+    </div>
+  </div>
+
+  <!-- Round 349: the closing -->
+  <div class="story-in349">
+    <div class="story-close349">
+      <div class="story-close-narrow349">
+        <p>HighlightHype is where young athletes post their best plays for the world to watch, cheer, and vote on — with one athlete crowned every month. And because a play is never just a play, you can mark what it was: a first-ever, a personal best, a comeback — even a great effort in a game you lost. Around here, the moment matters as much as the highlight.</p>
+        <p>Every play is reviewed by a real person before it goes live, and a parent or guardian is always in control. We built it that way because these are our kids too.</p>
+        <p>However you search for us — HighlightHype or Highlight Hype — this is home.</p>
+        <p>Your kid's driveway moment is coming.</p>
+      </div>
+      <p class="story-sign349">Your moment. Your hype.</p>
+      <div class="story-ctas349">
+        <a class="story-cta-gold349" href="https://highlighthype.com/#upload">Post a Play</a>
+        <a class="story-cta-ghost349" href="/highlights"><span aria-hidden="true">▶</span>&nbsp;Watch Highlights</a>
+      </div>
+      <hr class="story-rule349" />
+      <p class="story-words349">Athletes — Strength — Memories — Motivation</p>
+      <p class="story-credo349">We believe every young athlete should be celebrated.</p>
+    </div>
+
+    <!-- footer (the R342 gallery signoff bar) -->
+    <div class="story-foot349">
+      <p class="story-foot-sign349">Your Moment. <span class="gold">Your Hype.</span></p>
+      <nav aria-label="Footer">
+        <a href="/battles">Today's Battle</a> · <a href="/our-story">Our Story</a> · <a href="/how-it-works">Help</a>
+      </nav>
+    </div>
+  </div>
+
 <script>
 /* Round 177 (2026-11-14): the About page's ONLY script — the ☰
    menu toggle. No network, no storage, no tracking: it flips the
