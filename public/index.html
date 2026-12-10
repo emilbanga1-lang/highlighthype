@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=347" />
+<link rel="stylesheet" href="styles.css?v=348" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -566,6 +566,15 @@
            recomposed horizontally at the old lockup's aspect), so the
            top of the screen matches the bottom. -->
       <img class="brand-logo" src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" fetchpriority="high" />
+      <!-- Round 348 (2026-12-10, Emil): the tagline joins
+           the lockup — "Your moment. Your hype." in small
+           sentence case directly beneath the wordmark,
+           part of the brand, not a headline. Desktop only:
+           styles.css stands .brand-tag348 up at ≥1024px
+           (the standing width gate for header chrome, as
+           R343's pill stand-down); the phone header is
+           untouched and the phone keeps its own intro. -->
+      <span class="brand-tag348">Your moment. Your hype.</span>
     </a>
     <!-- Round 76 (2026-11-09, Emil's desktop mockup): on desktop the
          four main links sit across the header; the hamburger stays
@@ -801,23 +810,18 @@
 <section class="home-desk302 view-home" id="homeDesk302" hidden>
   <div class="wrap">
     <!-- Round 347 (2026-12-10, Emil's desktop mockup): the
-         INTRODUCTION BAND — the mobile intro's headline
-         carried to the top of the desktop homepage,
-         directly under the header: the gold left bar,
-         "YOUR MOMENT. YOUR HYPE." in the brand's Anton
-         italic (white, then gold — the .hd302-hero-title
-         treatment the phone hero wears), and Emil's line
-         under it. The copy is the mockup's, verbatim.
-         Desk-only, like everything in this section, and
-         kept SHORT: the hero's spacing is compacted in
-         the Round 347 styles so the hero's two contender
-         cards and both Vote buttons stay on the first
-         screen at 1440×900. Static markup — the band
-         never changes. -->
-    <div class="hd347-intro">
-      <h2 class="hd347-intro-title">Your Moment. <span class="gold">Your Hype.</span></h2>
-      <p class="hd347-intro-sub">Watch youth sports highlights, vote for your favorite, or upload a play of your own.</p>
-    </div>
+         INTRODUCTION BAND stood here — the gold left bar,
+         "YOUR MOMENT. YOUR HYPE." in Anton italic, and the
+         watch/vote/upload line under it.
+         →348 (2026-12-10, Emil): the band is GONE — it
+         read as a second headline next to HYPE OF THE
+         MONTH. The tagline moves into the header lockup
+         (small, under the wordmark — see .brand-tag348),
+         and the first-visit instruction survives as ONE
+         plain line directly above the contest, below.
+         Note the verb: "share", not "upload". Static
+         markup — the line never changes. -->
+    <p class="hd348-welcome">Watch youth sports highlights, vote for your favorite, or share a play of your own.</p>
     <!-- Round 342 (2026-12-10, Emil's approved desktop
          mapping): the desk top is rebuilt — the carousel
          hero and the sidebar contest card are replaced by
@@ -3874,6 +3878,6 @@
   </div>
 </div>
 
-<script src="app.js?v=347"></script>
+<script src="app.js?v=348"></script>
 </body>
 </html>
