@@ -11682,7 +11682,11 @@ const server = http.createServer(async (req, res) => {
     // for Emil's review: noindex, not linked from the nav,
     // homepage or footer yet. Same isolation posture as /demo:
     // fully static, no app.js, no API, no tracking, no script.
-    let filePath = path.join(__dirname, "public", p === "/" ? "index.html" : p === "/terms" ? "terms.html" : p === "/privacy" ? "privacy.html" : p === "/demo" ? "demo.html" : p === "/about" ? "about.html" : p);
+    /* Round 342 (2026-12-10): /our-story serves the same
+       standalone About page as /about (the desktop header's
+       Our Story door), and /highlights serves the new
+       standalone gallery page (public/highlights.html). */
+    let filePath = path.join(__dirname, "public", p === "/" ? "index.html" : p === "/terms" ? "terms.html" : p === "/privacy" ? "privacy.html" : p === "/demo" ? "demo.html" : p === "/about" ? "about.html" : p === "/our-story" ? "about.html" : p === "/highlights" ? "highlights.html" : p);
     if (!filePath.startsWith(path.join(__dirname, "public")) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory())
       filePath = path.join(__dirname, "public", "index.html");
     const type = MIME[path.extname(filePath)] || "text/plain";
