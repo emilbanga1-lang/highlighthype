@@ -11686,7 +11686,16 @@ const server = http.createServer(async (req, res) => {
        standalone About page as /about (the desktop header's
        Our Story door), and /highlights serves the new
        standalone gallery page (public/highlights.html). */
-    let filePath = path.join(__dirname, "public", p === "/" ? "index.html" : p === "/terms" ? "terms.html" : p === "/privacy" ? "privacy.html" : p === "/demo" ? "demo.html" : p === "/about" ? "about.html" : p === "/our-story" ? "about.html" : p === "/highlights" ? "highlights.html" : p);
+    /* Round 350 (2026-12-10, Emil): Shop becomes its own
+       page — /shop serves the new standalone shop page
+       (public/shop.html, the /about pattern), and /studio
+       serves the app shell (public/index.html) explicitly:
+       the Hype Frame Studio is a full page at that URL now,
+       seeded from its query string by the boot router in
+       app.js (the Round 350 block). The old /store view is
+       untouched — it still boots from this same shell via
+       its standing bootPath branch. */
+    let filePath = path.join(__dirname, "public", p === "/" ? "index.html" : p === "/terms" ? "terms.html" : p === "/privacy" ? "privacy.html" : p === "/demo" ? "demo.html" : p === "/about" ? "about.html" : p === "/our-story" ? "about.html" : p === "/highlights" ? "highlights.html" : p === "/shop" ? "shop.html" : p === "/studio" ? "index.html" : p);
     if (!filePath.startsWith(path.join(__dirname, "public")) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory())
       filePath = path.join(__dirname, "public", "index.html");
     const type = MIME[path.extname(filePath)] || "text/plain";
