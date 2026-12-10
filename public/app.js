@@ -17613,6 +17613,60 @@ window.homeLbVote324 = () => {
   try { if (typeof setMonthSub === "function") setMonthSub("month"); else if (typeof switchView === "function") switchView("month"); } catch (e) { /* the view stands */ }
   try { if (typeof scrollBoardIntoView122 === "function") scrollBoardIntoView122(); } catch (e) { /* scrolling is a courtesy */ }
 };
+/* ---------------- Round 344 (2026-12-10): the DESKTOP
+   standings door + placement. R343 put the Round 335 tie
+   note under the homepage leaderboard's rows, but on
+   desktop the section itself (#homeLb230) never rendered —
+   the Round 302 desk gate's hide list stood it down — so
+   the R342 hero's standings button, riding homeLbVote324
+   into the Round 232-emptied Month board, landed on an
+   empty shell: no standings, no note, anywhere on desktop.
+   The fix has two halves:
+   (1) PLACEMENT — hd344PlaceStandings: while the desk
+       gate holds (body.desk-home302 at ≥1024px), the
+       section moves into the desk wrap, directly before
+       Watch Highlights (after the hero, the winner strip
+       and Next contenders — the standings beside the
+       contest); when the gate does not hold, the section
+       returns to its recorded home and the phone flow is
+       byte-for-byte the one R343 left. renderHomeDesk302
+       calls it on every desk paint; a resize listener
+       re-runs it across the breakpoint.
+   (2) THE DOOR — hd344StandingsDoor: the desk hero's
+       standings doors (the .hd342-standings button and
+       the desk card mirror's .hd333-viewall) ride it.
+       On desktop it smooth-scrolls the standings section
+       into view — no view switch. Off desktop (or if the
+       section is stood down) it falls back to
+       homeLbVote324, unchanged. homeLbVote324 itself and
+       every phone caller (the phone card's .hlb333-viewall
+       included) keep their exact behavior. ---------------- */
+const hd344LbOrigin = { parent: null, next: null };
+function hd344DeskOn() {
+  try { return document.body.classList.contains("desk-home302") && window.matchMedia("(min-width:1024px)").matches; } catch (e) { return false; }
+}
+function hd344PlaceStandings() {
+  const sec = document.getElementById("homeLb230");
+  if (!sec) return;
+  if (hd344DeskOn()) {
+    const wrap = document.querySelector("#homeDesk302 .wrap");
+    const watch = wrap ? wrap.querySelector(".hd302-watch") : null;
+    if (wrap && watch && sec.parentElement !== wrap) {
+      if (!hd344LbOrigin.parent) { hd344LbOrigin.parent = sec.parentElement; hd344LbOrigin.next = sec.nextSibling; }
+      wrap.insertBefore(sec, watch);
+    }
+  } else if (hd344LbOrigin.parent && sec.parentElement !== hd344LbOrigin.parent) {
+    hd344LbOrigin.parent.insertBefore(sec, hd344LbOrigin.next);
+  }
+}
+window.hd344StandingsDoor = () => {
+  const sec = document.getElementById("homeLb230");
+  if (hd344DeskOn() && sec && !sec.hidden) {
+    try { sec.scrollIntoView({ behavior: "smooth", block: "start" }); return; } catch (e) { /* scrolling is a courtesy — the standing door below still lands the visitor */ }
+  }
+  homeLbVote324();
+};
+try { window.addEventListener("resize", () => { try { hd344PlaceStandings(); } catch (e) { /* placement is a courtesy — the section keeps its standing home */ } }); } catch (e) { /* no window in this slice */ }
 /* ---------------- Round 326 (2026-12-05, Emil): the
    homepage card's THIN modes. The Round 324 race shape
    stands whenever the month holds two or more entries;
@@ -17858,9 +17912,9 @@ function hd333HotmHtml(entries) {
   const cards = entries.map((h, i) => hd333CardHtml(h, ranks335[i])).join("");
   const allLabel = `View ${esc(homeMonthName326())} standings →`;
   if (entries.length === 2) {
-    return `<div class="hd333-pair">${cards}</div><div class="hd333-allrow"><button type="button" class="hd333-viewall" onclick="homeLbVote324()">${allLabel}</button></div>`;
+    return `<div class="hd333-pair">${cards}</div><div class="hd333-allrow"><button type="button" class="hd333-viewall" onclick="hd344StandingsDoor()">${allLabel}</button></div>`;
   }
-  return `<div class="hd333-row" onscroll="homeHotmScroll333(this)">${cards}</div><div class="hd333-swipefoot"><span class="hd333-pos">1–2 of ${entries.length}</span><span class="hd333-bar"><span class="hd333-fill"></span></span><button type="button" class="hd333-viewall" onclick="homeLbVote324()">${allLabel}</button></div>`;
+  return `<div class="hd333-row" onscroll="homeHotmScroll333(this)">${cards}</div><div class="hd333-swipefoot"><span class="hd333-pos">1–2 of ${entries.length}</span><span class="hd333-bar"><span class="hd333-fill"></span></span><button type="button" class="hd333-viewall" onclick="hd344StandingsDoor()">${allLabel}</button></div>`;
 }
 function renderHomeLb230() {
   const rows = document.getElementById("homeLbRows230");
@@ -18654,6 +18708,10 @@ function renderHomeDesk302() {
      hero + sidebar card in the markup; the old paints
      above stand down on the missing elements). */
   try { renderHomeDesk342(); } catch (e) { /* the R342 hero is decoration — a hiccup here never breaks the desk home */ }
+  /* Round 344: the standings section takes its desk place
+     (into the wrap, before Watch Highlights) on every desk
+     paint — hd344PlaceStandings restores it off-gate. */
+  try { hd344PlaceStandings(); } catch (e) { /* placement is a courtesy — the section keeps its standing home */ }
   sec.hidden = !(featured || tiles.length);
 }
 
@@ -18728,7 +18786,7 @@ function renderHomeDesk342() {
       <p class="hd342-eyebrow"><span class="hd342-eyebrow-rule" aria-hidden="true"></span>${esc(eyebrow.toUpperCase())}</p>
       <div class="hd342-head-row">
         <h2 class="hd342-title">Hype of the <span class="gold">Month</span></h2>
-        <button type="button" class="hd342-standings" onclick="homeLbVote324()">${standingsLabel}</button>
+        <button type="button" class="hd342-standings" onclick="hd344StandingsDoor()">${standingsLabel}</button>
       </div>
       <p class="hd342-sub">Vote for your favorite play. ${esc(monthName || "This month")}’s winner earns a homepage feature and HighlightHype swag.</p>
     </div>`;

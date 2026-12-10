@@ -5639,7 +5639,6 @@ body.hf-mp-zoom-open293{overflow:hidden}
 .desk-nav-hf302:hover{color:var(--volt)}
 @media (min-width:1024px){
   body.desk-home302 #homeFeed265,
-  body.desk-home302 #homeLb230,
   body.desk-home302 #homeMore230,
   body.desk-home302 #homeLife327,
   body.desk-home302 #homeBattle230,
@@ -7048,4 +7047,53 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
    ================================================================ */
 @media (min-width:1024px){
   .post-play-btn{display:none}
+}
+
+/* ================================================================
+   Round 344 (2026-12-10): the DESKTOP standings. R343 moved
+   the Round 335 tie note under the homepage leaderboard's
+   rows, but on desktop the whole section (#homeLb230) was
+   still display:none — it sat in the Round 302 desk gate's
+   hide list — so the note, the standings rows and the card
+   were unreachable on desktop, and the R342 hero's standings
+   door rode homeLbVote324 into the Round 232-emptied Month
+   board: a dead end. This round:
+   (1) #homeLb230 LEAVES the desk hide list (above, in the
+       Round 302 block) — the section's own hidden flag (the
+       renderHomeLb230 sync) governs it at every width again.
+   (2) Under the desk gate, app.js (hd344PlaceStandings)
+       relocates the section into the desk wrap, directly
+       after the winner strip / Next contenders and before
+       Watch Highlights — the standings beside the contest.
+       The rules below style it THERE: its own .wrap stands
+       down (the desk wrap already carries the width), the
+       section takes the desk rhythm's spacing, and the
+       featured entry's media is capped so a lone entry does
+       not stretch the full wrap width. The card's own
+       treatment (the gold hairline, the warm gradient, the
+       month line's letterspaced caps, the gold entry link)
+       lives in the ≤1023px Round 311 block, so the desk
+       rules below re-declare that same treatment under the
+       gate — the card reads as the same component, at desk
+       padding.
+   (3) The card's own Vote door button (#homeLbVote311)
+       stands down under the desk gate: its door was the
+       broken Month-board path, and the hero cards directly
+       above carry the named vote buttons. (The renderer
+       already stands the button down in every mode since
+       Round 333; this rule makes the desktop hide explicit
+       and independent of that.) Below 1024px NOTHING here
+       matches — the phone card, its button state and its
+       doors are exactly as R343 left them.
+   ================================================================ */
+@media (min-width:1024px){
+  body.desk-home302 #homeLb230{margin:30px 0 0;padding:0;scroll-margin-top:24px}
+  body.desk-home302 #homeLb230 .wrap{max-width:none;margin:0;padding:0}
+  body.desk-home302 #homeLb230 .hlb311-card{border:1px solid rgba(240,180,0,.5);border-radius:18px;background:linear-gradient(180deg,#161206 0%,#0e0e10 78%);padding:20px 22px 22px}
+  body.desk-home302 #homeLb230 .hlb311-title{color:var(--gold);font-size:26px;line-height:1.05}
+  body.desk-home302 #homeLb230 .hlb311-month{margin:4px 0 0;font-size:12px;font-weight:800;letter-spacing:.22em;color:rgba(255,255,255,.78);text-transform:uppercase}
+  body.desk-home302 #homeLb230 .hlb311-enter{text-align:center;margin:12px 0 0;color:var(--muted);font-size:13.5px;font-weight:600}
+  body.desk-home302 #homeLb230 .hlb311-enter-btn{background:none;border:0;color:var(--gold);font:inherit;font-weight:800;cursor:pointer;padding:0}
+  body.desk-home302 #homeLb230 .hlb333-feat{max-width:720px}
+  body.desk-home302 #homeLbVote311{display:none}
 }
