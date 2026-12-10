@@ -7247,3 +7247,52 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
   body.desk-home302 .hd347-panel-btn{margin-top:auto;background:var(--gold);color:#171200;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;display:inline-block}
   body.desk-home302 .hd347-panel-btn:hover{background:#ffd94d}
 }
+
+/* ================================================================
+   Round 348 (2026-12-10, Emil): the desktop header/intro
+   refinement. The R347 intro band read as a SECOND
+   headline beside HYPE OF THE MONTH — same Anton italic,
+   same white/gold split — so the band is GONE (its
+   markup left index.html; the .hd347-intro rules in the
+   Round 347 block above are dormant). Three moves:
+   (1) THE TAGLINE JOINS THE LOCKUP: "Your moment. Your
+       hype." stands directly beneath the wordmark in the
+       header, 15px sentence case, soft white, regular
+       weight — part of the brand, not a headline. No
+       gold, no stripe, no Anton. The header rules ride
+       the standing ≥1024px width gate for header chrome
+       (as R343's pill stand-down); below it the span
+       never displays and the phone header is
+       byte-standing — the phone keeps its own intro.
+   (2) THE WELCOME LINE: the first-visit instruction
+       survives as ONE plain line above the contest —
+       regular body type, soft white, no band, no stripe.
+   (3) THE CONTEST OWNS THE GOLD: .hd342-title is one
+       run of text now (the white/gold split left the
+       markup in renderHomeDesk342) and takes the full
+       gold here, so HYPE OF THE MONTH is the page's one
+       display headline. The eyebrow stands as it was.
+   Net: the cards and Vote buttons sit higher on the
+   first screen than R347's 768px mark at 1440×900.
+   ================================================================ */
+.brand-tag348{display:none}
+@media (min-width:1024px){
+  header.nav .brand{flex-direction:column;align-items:flex-start;justify-content:center}
+  .brand-tag348{display:block;font-size:15px;font-weight:400;line-height:1.3;margin-top:4px;color:rgba(255,255,255,.74);letter-spacing:.01em;white-space:nowrap}
+}
+body.desk-home302 .hd348-welcome{color:rgba(255,255,255,.78);font-size:16px;font-weight:400;line-height:1.45;margin:0 0 16px}
+body.desk-home302 .hd342-title{color:var(--gold)}
+
+/* ================================================================
+   Round 348 (hover-to-play): the Watch Highlights tile
+   preview layer. The video covers the tile exactly as
+   the poster still does (same box, same cover fit — no
+   size, layout or title changes), starts transparent,
+   and fades in over .25s only once it is actually
+   playing (the Round 316 tile fade); on mouseleave the
+   helper pauses it and drops the class, so the poster
+   is what the visitor sees again. Desk-gated like the
+   tiles themselves.
+   ================================================================ */
+body.desk-home302 .hd302-tile-media video.hd348-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s ease}
+body.desk-home302 .hd302-tile-media video.hd348-vid.hd348-on{opacity:1}
