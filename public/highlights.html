@@ -81,6 +81,17 @@ img{max-width:100%;display:block}
 .gal-tile342{display:block;text-decoration:none;color:inherit}
 .gal-media342{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .gal-media342 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Round 348 (2026-12-10, Emil): the hover preview layer —
+   the hero cards' treatment (muted, loop, playsinline;
+   play on mouseenter, pause on mouseleave) on the
+   gallery tiles. The video covers the tile exactly as
+   the poster does, starts transparent, and fades in only
+   once it is actually playing; leaving pauses it and
+   fades it back to the poster. Lazy: the URL waits in
+   data-src348 with preload="none" until the first hover,
+   and the wiring below is gated to fine pointers. */
+.gal-media342 video.gal-vid348{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s ease}
+.gal-media342 video.gal-vid348.gal-on348{opacity:1}
 .gal-fallback342{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .gal-play342{position:absolute;left:12px;bottom:12px;width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,.55);display:grid;place-items:center}
 .gal-byline342{color:var(--muted);font-size:13.5px;font-weight:600;margin:11px 0 3px}
@@ -196,8 +207,16 @@ img{max-width:100%;display:block}
     var media = poster
       ? '<img src="' + esc(poster) + '" alt="" loading="lazy" decoding="async">'
       : '<span class="gal-fallback342">' + esc(cap(h.sport || "Hype")) + "</span>";
+    /* Round 348: the hover preview layer — a video fed
+       from the play's own media source, present only for
+       plays that carry one; it waits in data-src348 with
+       preload="none" until the first hover (see the
+       delegated wiring below). */
+    var vid = (h.media_kind === "file" || h.media_kind === "link_video") && h.media_url
+      ? '<video class="gal-vid348" data-src348="' + esc(h.media_url) + '" muted loop playsinline preload="none" aria-hidden="true" onplaying="this.classList.add(\'gal-on348\')"></video>'
+      : "";
     return '<a class="gal-tile342" href="/#play-' + h.id + '" aria-label="Watch ' + esc(athleteOf(h)) + " — " + esc(h.title) + '">'
-      + '<div class="gal-media342">' + media + '<span class="gal-play342" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>'
+      + '<div class="gal-media342">' + media + vid + '<span class="gal-play342" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>'
       + '<p class="gal-byline342">' + esc(athleteOf(h)) + " · " + esc(cap(h.sport)) + "</p>"
       + '<h2 class="gal-tiletitle342">' + esc(h.title) + "</h2></a>";
   }
@@ -209,6 +228,31 @@ img{max-width:100%;display:block}
     emptyEl.hidden = list.length !== 0;
     moreBtn.hidden = !(list.length > shown);
   }
+
+  /* Round 348: hover-to-play, delegated at the grid so
+     re-renders (search / filter / sort / load more) keep
+     it without re-wiring. Fine pointers only — a touch
+     tap still just follows the tile link, as before.
+     Entering a tile assigns the waiting data-src348 URL
+     (the first hover is what downloads any video bytes)
+     and plays; leaving pauses and fades back to the
+     poster. */
+  function finePointer348() { return !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches); }
+  function tileOf348(e) { var t = e.target; while (t && t !== grid) { if (t.classList && t.classList.contains("gal-tile342")) return t; t = t.parentNode; } return null; }
+  grid.addEventListener("mouseover", function (e) {
+    var tile = tileOf348(e); if (!tile) return;
+    if (e.relatedTarget && tile.contains(e.relatedTarget)) return;
+    if (!finePointer348()) return;
+    var v = tile.querySelector("video.gal-vid348"); if (!v) return;
+    if (!v.getAttribute("src") && v.getAttribute("data-src348")) v.src = v.getAttribute("data-src348");
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+  });
+  grid.addEventListener("mouseout", function (e) {
+    var tile = tileOf348(e); if (!tile) return;
+    if (e.relatedTarget && tile.contains(e.relatedTarget)) return;
+    var v = tile.querySelector("video.gal-vid348"); if (!v) return;
+    v.pause(); v.classList.remove("gal-on348");
+  });
 
   searchEl.addEventListener("input", function () { shown = PAGE; render(); });
   sportEl.addEventListener("change", function () { shown = PAGE; render(); });
