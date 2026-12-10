@@ -7296,3 +7296,94 @@ body.desk-home302 .hd342-title{color:var(--gold)}
    ================================================================ */
 body.desk-home302 .hd302-tile-media video.hd348-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s ease}
 body.desk-home302 .hd302-tile-media video.hd348-vid.hd348-on{opacity:1}
+
+/* ================================================================
+   Round 350 (2026-12-10, Emil): the studio PAGE mode. On
+   /studio the boot adds body.studio-page350 — the studio is
+   the page, so the home flow never paints around it: every
+   .view-home section stands down (the deck is the carve-out,
+   as under hf-studio-open205 — it WRAPS the panels, the
+   studio panel among them), the merch pair and the floating
+   Post pill stand down with it. The rules mirror the R205
+   studio-open set; they hold for the page's whole life, not
+   just while the studio panel is active, so no home render
+   pass can surface a homepage section around the studio.
+   ================================================================ */
+body.studio-page350 .view-home{display:none}
+body.studio-page350 #deck.view-home{display:block}
+body.studio-page350 #homeShop324,body.studio-page350 #homeMp326,body.studio-page350 #homePair311{display:none}
+body.studio-page350 .float-submit{display:none}
+body.studio-page350 #postPlayBtn{display:none}
+/* Round 350 (addition 4): the browse session's SAMPLE label
+   — one note style for the build screen (in the studio
+   head) and the Review, painted by hhSampleNote350. */
+.hf-sample-note350{margin:10px auto 0;max-width:520px;font-size:13.5px;line-height:1.45;color:#e8d5a3;background:rgba(212,175,55,.10);border:1px solid rgba(212,175,55,.45);border-radius:10px;padding:8px 12px}
+#hfSampleNoteReview350{margin:10px 0 0}
+
+/* ================================================================
+   Round 350 — THE ADDITION (2026-12-10, Emil; DESKTOP only —
+   every rule rides the ≥1024px gate, the phone is untouched):
+   (1) TAGLINE ALIGNMENT: .brand-tag348 shifts right so its
+       left edge starts where the HIGHLIGHTHYPE wordmark
+       text starts. The header logo (logo-header-gold.png,
+       1280×238) renders 76px tall in the bar (the standing
+       R17 rule), i.e. ~409px wide; the wordmark's first
+       letter begins at x=264 of 1280 in the art —
+       264/1280 × 409 ≈ 84px in from the lockup's left
+       edge. Sentence case, soft white and the 15px size
+       stand as R348 set them.
+   (2) HERO CARDS — SHORTER MEDIA + ONE-ROW FOOTER: the
+       contender media runs ~20% shorter (aspect 16/9 →
+       16/7.2; object-fit cover stands) and the card body
+       becomes ONE row — byline over title on the left
+       (.hd342-who), the named Vote button with the count
+       beneath it, right-aligned (.hd342-votecol). The
+       count's word rides .hd342-count-word at the old
+       quiet size; the digits keep R345's 17px/800.
+   ================================================================ */
+@media (min-width:1024px){
+  body.desk-home302 .brand-tag348{margin-left:84px}
+  body.desk-home302 .hd342-cards .hd342-media{aspect-ratio:16/7.2}
+  body.desk-home302 .hd342-card-body{flex-direction:row;align-items:flex-start;gap:16px}
+  body.desk-home302 .hd342-who{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+  body.desk-home302 .hd342-votecol{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;text-align:right}
+  body.desk-home302 .hd342-countline{white-space:nowrap}
+  body.desk-home302 .hd342-count-word{color:var(--muted);font-size:13.5px;font-weight:700}
+}
+
+/* ================================================================
+   Round 350 — ADDITION 2 (2026-12-10, Emil; DESKTOP shop
+   panels — the homepage section here, /shop in its own
+   page styles): the panels run ~20% SHORTER without
+   shrinking the product art. Measured before (1440px):
+   panel 556px = media 340 + body 214; the hoodie art
+   renders 304px tall and the hoodie panel carried a 69px
+   stretched gap between its line and its button (the
+   margin-top:auto absorbing the pack panel's extra Crown
+   line). The cuts, in Emil's order — space AROUND the
+   products first:
+   (1) the media box's padding 18px → 8px and its height
+       340 → 320: the art inside is height-driven off the
+       content box (304px), so the hoodie and the fan
+       render at EXACTLY their before sizes in a shorter
+       box;
+   (2) the body padding and type tighten (label/line
+       line-heights, the line's top margin, the last
+       paragraph's bottom margin 16 → 12);
+   (3) with the Crown line gone from the homepage pack
+       panel (index.html), the two bodies' natural heights
+       are EQUAL — the stretched gap is gone, each button
+       sits directly under its one sentence, and the two
+       buttons share a baseline across the row.
+   Net at 1440px: 556 → ~446px (−20%), art unchanged.
+   Desk-gated like the section itself; the phone section
+   (the base hd347 rules) is untouched.
+   ================================================================ */
+@media (min-width:1024px){
+  body.desk-home302 .hd347-panel-media{height:320px;padding:8px}
+  body.desk-home302 .hd347-panel-body{padding:12px 20px 14px}
+  body.desk-home302 .hd347-panel-label{line-height:1.15}
+  body.desk-home302 .hd347-panel-line{line-height:1.35;margin-top:4px}
+  body.desk-home302 .hd347-panel-body>p:last-of-type{margin-bottom:12px}
+  body.desk-home302 .hd347-panel-btn{padding:11px 20px;line-height:1.2}
+}

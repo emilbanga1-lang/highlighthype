@@ -122,6 +122,79 @@ function trackVisitSource159() {
     }
   } catch { /* stats are best-effort only */ }
 }
+/* ---------------- Round 350 (2026-12-10, Emil): the
+   Hype Frame Studio is its OWN PAGE. Until this round every
+   studio door opened the studio as a panel inside the
+   homepage (the #hype-frame-<id> hash on /) — Emil, on the
+   live site: "When clicking on shop. It's not its own page."
+   The studio now lives at /studio (the server serves this
+   same shell there), seeded from the query string:
+     /studio                  the browse session (play 75),
+                              exactly what openHfStudio281
+                              has always opened
+     /studio?item=pack       the same browse session with
+                              the Moment Pack pre-picked —
+                              the R347 shop door's landing
+                              (mpStorePick289 + the cards
+                              landing, as the door runs them)
+     /studio?play=<id>       the studio on that play — the
+                              per-play Frame doors' landing
+     /studio?play=<id>&item=pack
+                              that play with the pack
+                              pre-picked — the per-play
+                              Moment Pack doors' landing
+     /studio?item=crown (with or without ?play=)
+                              the Crown alone ($64.99) —
+                              the Crown door's landing; each
+                              seed lands on the ONE item its
+                              door names (addition 4, item 1)
+   The three door functions (openHfStudio281 /
+   openHypeFrame / openMpStudio316) NAVIGATE to that URL
+   from anywhere else in the app and run their standing
+   in-page body only on the studio page itself, where the
+   boot router replays the matching door from the query
+   (hhStudioSeed350) — one seeding implementation, ridden
+   by every door. The studio's internals are untouched:
+   same screens, same selection model, same order flow.
+   The #hype-frame-<id> deep links keep working — a hash
+   landing on the homepage now forwards to /studio?play=
+   through openHypeFrame's gate, and on the studio page
+   the hash is the studio's own history state, as before. */
+const HH_STUDIO_PAGE350 = (() => { try { return typeof location !== "undefined" && (location.pathname || "").replace(/\/+$/, "") === "/studio"; } catch (e) { return false; } })();
+function hhStudioUrl350(play, item) {
+  const q = [];
+  if (play != null && Number(play) > 0) q.push("play=" + encodeURIComponent(Number(play)));
+  if (item) q.push("item=" + encodeURIComponent(item));
+  return "/studio" + (q.length ? "?" + q.join("&") : "");
+}
+function hhGoStudio350(play, item) { location.href = hhStudioUrl350(play, item); }
+/* The studio page's boot seed: replay the door the URL
+   names, through the standing door functions themselves
+   (they run in-page here — HH_STUDIO_PAGE350 is true).
+   Returns true when a seed ran, so the boot's hash branch
+   can stand down behind it. */
+function hhStudioSeed350() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const play = Number(q.get("play")) || null;
+    const item = q.get("item");
+    if (play && item === "pack") { openMpStudio316(play); return true; }
+    if (play && item === "crown") { openHypeFrame(play); if (typeof hfSelSet330 === "function") hfSelSet330({ hoodie: false, pack: false, crown: true }); return true; }
+    if (play) { openHypeFrame(play); return true; }
+    if (item === "pack") {
+      if (typeof mpStorePick289 === "function") mpStorePick289();
+      if (typeof mpLandAtCards320 === "function") mpLandAtCards320();
+      return true;
+    }
+    if (item === "crown") {
+      openHfStudio281();
+      if (typeof hfSelSet330 === "function") hfSelSet330({ hoodie: false, pack: false, crown: true });
+      return true;
+    }
+    openHfStudio281();
+    return true;
+  } catch (e) { return false; }
+}
 /* Round 6 (2026-11-05): Dance, Golf, Swimming, Tennis, Track & Field
    and Wrestling join the list (youth rerun v3: kids in those sports
    had to pick "Other"). Alphabetical, with "other" keeping its
@@ -3164,6 +3237,14 @@ function hfCaptureOrigin330() {
   if (activeName && activeName !== "hypeframe") hfState.origin330 = { kind: "panel", name: activeName };
 }
 function hfBack246() {
+  /* Round 350: on the studio PAGE, Back is a navigation —
+     the homepage board is a document away. /?view=all is
+     the board landing the in-page branches below build
+     (home view, All Hypes preselected, at the top — the
+     Round 82 boot applies it). Both studio exits ride
+     this function (the panel's Back button and the Thank
+     You screen's), so this one gate covers them. */
+  if (HH_STUDIO_PAGE350) { location.href = "/?view=all"; return; }
   closeMenu(false);
   if (location.hash.startsWith("#hype-frame")) history.replaceState(history.state, "", "#top");
   if (typeof feed189 !== "undefined" && feed189 && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();
@@ -3838,8 +3919,20 @@ function goSubmit() {
    not cloned — field state survives), and restored to its exact
    original spot on close. No ancestor can trap it at body level. */
 let uploadHomeSpot = null;
+/* Round 350 (addition 3, bug 2): the control that opened
+   the form, remembered so focus can return to it on close
+   — the audit's focus rule for all three posting doors
+   (header Upload, the standings entry, Our Story's Post a
+   Play). A cross-page arrival (the Our Story door lands on
+   /#post) has no in-page opener; the slot stays empty and
+   the close simply leaves focus to the page. */
+let hhUploadOpener350 = null;
 function openUploadOverlay() {
   const f = document.getElementById("uploadForm");
+  try {
+    const ae = document.activeElement;
+    if (ae && ae !== document.body && typeof ae.focus === "function") hhUploadOpener350 = ae;
+  } catch (_) { /* focus bookkeeping must never break the open */ }
   try {
     if (f && f.parentNode !== document.body) {
       uploadHomeSpot = document.createComment("upload-form-home");
@@ -3852,6 +3945,11 @@ function openUploadOverlay() {
   /* Round 329 (item 14): the form always opens on the Create
      a Post first step. */
   if (typeof window.showCreateStep329 === "function") window.showCreateStep329(1);
+  /* Round 350: keyboard focus lands on the form's own
+     heading — "Share your moment" — whichever door opened
+     it, so a keyboard visitor starts inside the form. */
+  const postHead350 = document.getElementById("post");
+  if (postHead350 && typeof postHead350.focus === "function") { try { postHead350.focus({ preventScroll: true }); } catch (_) { try { postHead350.focus(); } catch (__) {} } }
 }
 function closeUploadOverlay() {
   document.body.classList.remove("upload-open");
@@ -3867,6 +3965,13 @@ function closeUploadOverlay() {
     }
   } catch (_) { /* same guard as open */ }
   uploadHomeSpot = null;
+  /* Round 350: focus returns to the control that opened
+     the form (see hhUploadOpener350 above). */
+  if (hhUploadOpener350) {
+    const op350 = hhUploadOpener350;
+    hhUploadOpener350 = null;
+    if (op350.isConnected && typeof op350.focus === "function") { try { op350.focus({ preventScroll: true }); } catch (_) {} }
+  }
 }
 $("#floatSubmit").addEventListener("click", goSubmit);
 /* Round 11 (2026-11-05) hid the pill while the in-page form was
@@ -4619,6 +4724,13 @@ const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", im
 // image loader is gone.)
 
 window.openHypeFrame = (id) => {
+  /* Round 350: off the studio page this door NAVIGATES to
+     /studio?play=<id> (the boot seed there replays this
+     very function in-page). The studio's own internal
+     callers — the picker's pick, the attach restore, the
+     Round 139 history restore — only ever run ON the
+     studio page now, so they keep the in-page body. */
+  if (!HH_STUDIO_PAGE350) { hhGoStudio350(id); return; }
   /* Round 249: the link page's 📸 entry seeds from the
      private-link cache — a link-live play designs exactly
      like a public one (the server gates the order itself). */
@@ -4649,6 +4761,20 @@ window.openHypeFrame = (id) => {
   const pushed139 = typeof hhNavPush139 === "function" && hhNavPush139(typeof hhPlace139 === "function" ? hhPlace139({ hf: id }) : null, `#hype-frame-${id}`);
   if (!pushed139) history.replaceState(history.state, "", `#hype-frame-${id}`);
   initHfStudio(play);
+  /* Round 350 (addition 4, audit item 1): a Frame door —
+     this function IS the Frame door's in-page body, and on
+     the studio page every external Frame entry replays
+     through it (the boot seed, the picker pick, the profile
+     door, the #hype-frame- deep links) — selects the HOODIE
+     ALONE. initHfStudio's Round 330 default (the full
+     $209.99 bundle pre-checked) no longer greets a fresh
+     session: the subtotal opens at $110.00 and the pack /
+     Crown are offered below as priced add-ons. Callers
+     that mean something else say so AFTER this returns —
+     the pack door re-selects the pack alone (openMpStudio316),
+     and the attach restore re-applies its snapshot
+     (hfAttachPlay281) — so their outcomes are unchanged. */
+  if (typeof hfSelSet330 === "function") hfSelSet330({ hoodie: true, pack: false, crown: false });
   // Round 127: the studio film that used to be restarted here is
   // gone with the payoff stack — the studio opens at the tool.
   // →248 (Fix 5): the landing scroll is hfScrollStudioTop248's —
@@ -6946,6 +7072,7 @@ function hfShowScreen215(name, instant) {
   // build page's section on the way back. One state, painted
   // on every landing, whichever surface changed it.
   if (!review && !thanks && typeof hfMpSync287 === "function") hfMpSync287();
+  if (typeof hhSampleNote350 === "function") hhSampleNote350();
   const studio = $("#hfStudio");
   if (studio && !instant) studio.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -8036,6 +8163,20 @@ function hfMpValidate287() {
   if (!$("#hfGuardianEmail").value.trim()) return "A parent/guardian email is required so we can confirm the order.";
   return "";
 }
+/* Round 350 (addition 4, audit item 4): a browse session
+   (the generic doors — the homepage's and /shop's studio
+   buttons) designs on the Kameron SAMPLE. The build screen
+   and the Review both carry the sample label while
+   browse281 stands, so the sample is never mistaken for
+   the family's own play and can never silently become an
+   order. Any play-seeded entry stands the notes down —
+   initHfStudio resets browse281, and hfShowScreen215
+   repaints on every landing. */
+function hhSampleNote350() {
+  const on = !!(typeof hfState !== "undefined" && hfState.browse281);
+  const a = $("#hfSampleNote350"); if (a) a.hidden = !on;
+  const b = $("#hfSampleNoteReview350"); if (b) b.hidden = !on;
+}
 function hfMpSync287() {
   const card = $("#hfMpCard287");
   if (!card) return;
@@ -8183,6 +8324,33 @@ function hfMpSync287() {
   if (sizeSec330) sizeSec330.style.display = hfHoodieIn330() ? "" : "none";
   const none330 = $("#hfSelNone330");
   if (none330) none330.hidden = mode330 !== "none";
+  /* Round 350 (addition 3, bug 1): the hoodie DESIGN UI
+     follows the same toggle as the size step — with no
+     hoodie in the order, the style / lettering /
+     personalization / hoodie-color steps and the garment
+     preview stand down, so a cards-only session (the pack
+     door's landing) opens on the pack configuration and
+     never meets a clothing question. Toggling the hoodie
+     back in restores every step exactly as it was. */
+  const hoodieUi350 = hfHoodieIn330();
+  $$('[data-hf-step256="style"], [data-hf-step256="letter"], [data-hf-step256="pers"], [data-hf-step256="hoodie"]').forEach((sec350) => { sec350.style.display = hoodieUi350 ? "" : "none"; });
+  const prev350 = document.querySelector(".hf-v2-prev256");
+  if (prev350) prev350.style.display = hoodieUi350 ? "" : "none";
+  /* Round 350 (addition 3, bug 1): the Review heading names
+     what is actually being reviewed — a pack-only order is
+     "Review your Moment Pack" (never "Review your hoodie"
+     over a "no hoodie in this order" line), a mixed order
+     is "Review your order", the hoodie alone keeps its
+     standing heading. */
+  const title350 = $("#hfReviewTitle350");
+  if (title350) title350.textContent = mode330 === "cards" ? "Review your Moment Pack" : mode330 === "hoodie" ? "Review your hoodie" : "Review your order";
+  /* Round 350 (addition 3): the Review's pack card names
+     the play the pack is made from. */
+  const mpTitle350 = $("#hfMpCard287 .hf-mp-title287");
+  if (mpTitle350 && hfState.play) {
+    const who350 = (hfState.play.athlete_label || hfState.play.player_name || "").trim();
+    if (who350) mpTitle350.textContent = `🎴 Your order — ${who350}'s play`;
+  }
 }
 (function wireHf287() {
   const add = $("#hfMpAdd287");
@@ -8705,6 +8873,12 @@ function mpLandAtCards320() {
   [300, 800, 1600].forEach((ms) => setTimeout(leap320, ms));
 }
 function openMpStudio316(id) {
+  /* Round 350: off the studio page this door NAVIGATES —
+     the pack rides the URL (?item=pack, with ?play= when
+     the door names a play) and the boot seed on /studio
+     replays this function in-page, resolver and all, so
+     the pack pre-pick is never lost to the navigation. */
+  if (!HH_STUDIO_PAGE350) { hhGoStudio350(id != null && Number(id) > 0 ? Number(id) : null, "pack"); return; }
   if (id != null && Number(id) > 0) {
     const pid316 = Number(id);
     /* The board doors always name a play the page already
@@ -11529,6 +11703,14 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      post-data moment the Round 91 /?view=battles deep link
      makes its switch, so the first deal has a pool. */
   else if (bootPath === "/battles") { document.body.classList.add("page-battles304"); bootPathTarget = true; }
+  /* Round 350: /studio is the Hype Frame Studio's own
+     page — body.studio-page350 stands the page-mode CSS
+     (styles.css: the home flow never paints around the
+     studio), the route counts as an explicit target (the
+     default landing and the intro leave it alone), and
+     the seed itself rides loadData's completion below,
+     the same post-data moment the hash deep link uses. */
+  else if (bootPath === "/studio") { document.body.classList.add("studio-page350"); bootPathTarget = true; }
   if (bootPathTarget) bootHashTarget = true;
   if (bootPath === "/" && new URLSearchParams(location.search).get("view") === "all") { switchView("all"); bootHashTarget = true; /* Round 82 (2026-11-09, Emil's pick): Watch Highlights opens at the TOP like the homepage — hero playing as normal, All Hypes preselected below. The Round 77 board jump and Round 80 hero pause are retired at his direction. */ }
   const am = location.hash.match(/^#athlete-(.+)$/);
@@ -11543,7 +11725,7 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      storm; every explicit target above disqualifies the load. */
   if (typeof hhPlainHomeLoad261 === "function" && hhPlainHomeLoad261(bootPath, bootPathTarget)) hhArmTopGuard261();
   syncFilterUI();
-  loadData().then(() => { if (typeof loadLife327 === "function") loadLife327(); /* Round 327: the Athlete Life read rides the boot load; its completion re-renders the home pass with the life state settled. */ if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); if (hm) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); /* Round 310: no arrival surface hangs off this load — the Round 309 arrival swipe page was removed the same morning it shipped (Emil, on his phone: it doesn't look good; take them directly to the homepage). A plain load lands on the homepage itself, the R307 state. */ });
+  loadData().then(() => { if (typeof loadLife327 === "function") loadLife327(); /* Round 327: the Athlete Life read rides the boot load; its completion re-renders the home pass with the life state settled. */ if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); /* Round 350: on the studio page the query seed is authoritative — it replays the door the URL names; the hash branch stands down behind it (a seedless /studio#hype-frame-<id> still lands through hm, in-page). */ const seeded350 = HH_STUDIO_PAGE350 ? hhStudioSeed350() : false; if (hm && !seeded350) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); /* Round 310: no arrival surface hangs off this load — the Round 309 arrival swipe page was removed the same morning it shipped (Emil, on his phone: it doesn't look good; take them directly to the homepage). A plain load lands on the homepage itself, the R307 state. */ });
   /* Round 322: the paint gate's fallback — loadData lifts
      .booted322 itself when its first render lands; if that
      load ever hangs or dies before rendering, this timer
@@ -11949,11 +12131,16 @@ window.hfPickerPick202 = (id) => { const attach281 = typeof hfState !== "undefin
    non-order entries (the studio's Change play), dormant on
    this path. */
 window.openHfStudio281 = () => {
+  /* Round 350: off the studio page this door NAVIGATES to
+     /studio (the bare URL is this door's seed — the browse
+     session below, replayed by the boot seed there). */
+  if (!HH_STUDIO_PAGE350) { hhGoStudio350(); return; }
   const seed = (ALL_PLAYS || []).find((p) => p.id === 75) || ((CONTEST && CONTEST.entries) || []).find((p) => p.id === 75) || (typeof hfPickerEligible202 === "function" ? hfPickerEligible202()[0] : null);
   if (!seed) { if (typeof openHfChoice === "function") openHfChoice(); return; }
   openHypeFrame(seed.id);
   hfState.browse281 = true; // set after entry — initHfStudio resets it false
   hfState.origin330 = { kind: "home" }; // Round 330: a homepage-door entry — Back returns to the homepage (set after entry, like browse281)
+  if (typeof hhSampleNote350 === "function") hhSampleNote350(); // Round 350: the browse flag just landed — the sample label paints now, not on the next screen switch
 };
 window.hfGatePlay281 = () => {
   const seedPlay = hfState.play;
@@ -18968,6 +19155,12 @@ function renderHomeDesk302() {
    only: the hosts live inside #homeDesk302, which never
    displays below 1024px, and the phone homepage's own
    HotM card (renderHomeLb230) is untouched.
+   →350 (the addition, 2026-12-10, Emil): the card body
+   is ONE ROW — the byline/title stack on the left
+   (.hd342-who), the named Vote button with the count
+   beneath it, right-aligned, on the right
+   (.hd342-votecol) — and the media runs ~20% shorter
+   (styles.css). Hover-play and click-to-open unchanged.
    ================================================================ */
 function hd342Ordinal(n) {
   const s = ["th", "st", "nd", "rd"], v = n % 100;
@@ -18980,7 +19173,12 @@ function hd342BadgeHtml(rk) {
 }
 function hd342VoteHtml(h) {
   const n = Number(h.voteCount) || 0;
-  const count = `<span class="hd342-count">${n} vote${n === 1 ? "" : "s"}</span>`;
+  /* Round 350 (the addition): the count's WORD rides its
+     own span inside one count line — the digits keep the
+     R345 size/weight (17px/800, the .hd342-count rule),
+     the word sits quieter beside them, and the line still
+     reads "2 votes" in the card's right column. */
+  const count = `<span class="hd342-countline"><span class="hd342-count">${n}</span> <span class="hd342-count-word">vote${n === 1 ? "" : "s"}</span></span>`;
   if (h.isSample) return `<span class="hd342-votebtn is-static">Vote</span>${count}`;
   const name = esc(firstNameOf(h));
   return `<button type="button" class="hd342-votebtn${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? `You voted for ${name} — tap to remove your vote` : `Vote for ${name}`}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "✓ Voted" : `Vote for ${name}`}</button>${count}`;
@@ -18997,9 +19195,11 @@ function hd342CardHtml(h, rk, small342) {
   return `<article class="hd342-card${small342 ? " hd342-card-small" : ""}">
     <div class="hd342-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(h.title)}" onclick="hd302OpenPlay(${h.id},'month')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hd302OpenPlay(${h.id},'month')}">${media}${hd342BadgeHtml(rk)}</div>
     <div class="hd342-card-body">
-      <p class="hd342-byline">${esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>
-      <h3 class="hd342-card-title">${esc(h.title)}</h3>
-      <div class="hd342-voterow">${hd342VoteHtml(h)}</div>
+      <div class="hd342-who">
+        <p class="hd342-byline">${esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>
+        <h3 class="hd342-card-title">${esc(h.title)}</h3>
+      </div>
+      <div class="hd342-votecol">${hd342VoteHtml(h)}</div>
     </div>
   </article>`;
 }

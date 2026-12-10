@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=348" />
+<link rel="stylesheet" href="styles.css?v=350" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -619,10 +619,15 @@
            from a play), riding the standing studio door
            (data-hf-start → openHfStudio281, the same door
            as every other Hype Frame entry). The /store page
-           itself stays live and keeps its other doors. -->
+           itself stays live and keeps its other doors.
+           →350 (2026-12-10, Emil): "Shop" is a real PAGE
+           now — the link leaves for /shop (the standalone
+           two-product shop page, public/shop.html), whose
+           own doors carry on to the studio page (/studio).
+           The studio door itself no longer lives here. -->
       <a href="/highlights">Highlights</a>
       <a href="/our-story">Our Story</a>
-      <a href="#deck" data-hf-start onclick="openHfStudio281();return false">Shop</a>
+      <a href="/shop">Shop</a>
       <button type="button" class="desk-upload342" onclick="document.getElementById('postPlayBtn').click()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg> Upload</button>
     </div>
     <!-- Round 107 (2026-11-12): the hybrid header carries the
@@ -821,7 +826,12 @@
          plain line directly above the contest, below.
          Note the verb: "share", not "upload". Static
          markup — the line never changes. -->
-    <p class="hd348-welcome">Watch youth sports highlights, vote for your favorite, or share a play of your own.</p>
+    <!-- Round 350 (the addition): the welcome copy's tail
+         changes — "post your own play" replaces "share a
+         play of your own" (Emil's words). The line's place
+         (below the header divider, above the contest) and
+         its regular weight stand as R348 set them. -->
+    <p class="hd348-welcome">Watch youth sports highlights, vote for your favorite, or post your own play.</p>
     <!-- Round 342 (2026-12-10, Emil's approved desktop
          mapping): the desk top is rebuilt — the carousel
          hero and the sidebar contest card are replaced by
@@ -916,7 +926,16 @@
          assets, so none is substituted; the four designs
          and the Crown carry the panel, as they do
          everywhere else on the site. One shop section on
-         the homepage, as the strip was. -->
+         the homepage, as the strip was.
+         →350 (addition 2, 2026-12-10, Emil — SUPERSEDES
+         the Crown part of →347 above): the Crown slab and
+         its one-of-one line LEAVE this homepage panel (the
+         slab read as included in the pack); the four
+         designs stand on their own, and the panels run
+         ~20% shorter with the buttons directly under the
+         one-sentence lines (styles.css). The Crown's
+         homepage absence is deliberate; it is featured,
+         labeled sold separately, on /shop. -->
     <div class="hd347-shop" id="hd347Shop">
       <p class="hd347-shop-kicker">Hype Frame</p>
       <h2 class="hd347-shop-title">Your highlight. <span class="gold">Two ways to keep it.</span></h2>
@@ -938,13 +957,29 @@
               <figure class="hd347-fig hd347-fig-2"><img src="/mp-sample-chrome.jpg" alt="" loading="lazy" decoding="async"></figure>
               <figure class="hd347-fig hd347-fig-3"><img src="/mp-sample-aftershock.jpg" alt="" loading="lazy" decoding="async"></figure>
               <figure class="hd347-fig hd347-fig-4"><img src="/mp-sample-golden.jpg" alt="" loading="lazy" decoding="async"></figure>
-              <figure class="hd347-fig hd347-fig-crown"><img src="/mp-sample-crown.jpg" alt="" loading="lazy" decoding="async"></figure>
+              <!-- Round 350 (addition 2, Emil): the Crown slab
+                   LEAVES the homepage panel, with its line —
+                   the oversized slab plus "Plus the
+                   one-of-one…" made the Crown sound included
+                   in the pack. The homepage visual is the
+                   four included designs on their own; the
+                   fan's wrap layout leaves room beside them
+                   for a sealed-wrapper image later, when a
+                   real one exists (none does — R347 verified
+                   no wrapper asset in any tree; nothing is
+                   generated or substituted). The Crown lives
+                   on the /shop page, labeled sold separately,
+                   and in the studio flow itself. -->
             </div>
           </div>
           <div class="hd347-panel-body">
             <h3 class="hd347-panel-label">Moment Pack</h3>
-            <p class="hd347-panel-line">Your play, four trading card designs, one sealed pack.</p>
-            <p class="hd347-crown-line">Plus the one-of-one Crown Edition — only one will ever be made for your play.</p>
+            <p class="hd347-panel-line">Four cards in one sealed pack. Crown Edition sold separately.</p>
+            <!-- Round 350 (addition 2): the "Plus the
+                 one-of-one Crown Edition…" line is DELETED
+                 with the slab (see the fan note above) —
+                 the homepage panel carries NO Crown mention
+                 at all. One sentence, then the button. -->
             <button type="button" class="hd347-panel-btn" onclick="mpStorePick289();mpLandAtCards320()">Create my Moment Pack <span aria-hidden="true">→</span></button>
           </div>
         </div>
@@ -1726,7 +1761,7 @@
            state the ✕ is position:fixed, so it never enters the
            Round 18 desktop grid. -->
       <button type="button" class="upload-close" id="uploadClose" aria-label="Close the upload form">✕</button>
-      <h3 id="post">Share your moment</h3>
+      <h3 id="post" tabindex="-1">Share your moment</h3>
       <!-- Round 339: the connected-device banner — visible
            only while the upload form is armed for a connected
            athlete (the guardian-issued device flow); it names
@@ -2458,6 +2493,11 @@
           <h3 class="hf-title260">Hype Frame Studio</h3>
           <p class="hf-tag260"><span class="hf-rule260" aria-hidden="true"></span><span class="hf-tag-text260">Your moment. Your hoodie.</span><span class="hf-rule260" aria-hidden="true"></span></p>
           <p class="hf-price320" id="hfPriceLine320">Hype Frame hoodie — $110 · Made to order</p>
+          <!-- Round 350 (addition 4): the generic doors
+               (homepage / /shop) open the studio on the
+               Kameron SAMPLE design — the build screen says
+               so, up front. Painted by hhSampleNote350. -->
+          <p class="hf-sample-note350" id="hfSampleNote350" hidden>⭐ <b>Sample design</b> — Kameron&rsquo;s walk-off, shown as an example. Your own design is built from your play after you order.</p>
         </div>
         <div class="hf-v2-256">
         <div class="hf-v2-prev256 hf-prev260">
@@ -2791,7 +2831,12 @@
            the product page now; the summary below names them. -->
       <div id="hfReview215" hidden>
         <p class="hf-review-backrow215"><button type="button" class="mini-btn" id="hfReviewBack215">← Back</button></p>
-        <h3 class="hf-step-title211">Review your hoodie</h3>
+        <h3 class="hf-step-title211" id="hfReviewTitle350">Review your hoodie</h3>
+        <!-- Round 350 (addition 4): a browse session's design
+             is the Kameron SAMPLE — the review names it as one,
+             so a sample can never silently become an order.
+             Painted by hhSampleNote350 (app.js) off browse281. -->
+        <p class="hf-sample-note350" id="hfSampleNoteReview350" hidden>⭐ <b>Sample design</b> — Kameron&rsquo;s walk-off, shown as an example. Your own design is built from your play after you order.</p>
         <div class="hf-review-head211">
                   <!-- Round 256: TWO proofs — the garment as
                        ordered and its other face (the chest
@@ -3878,6 +3923,6 @@
   </div>
 </div>
 
-<script src="app.js?v=348"></script>
+<script src="app.js?v=350"></script>
 </body>
 </html>

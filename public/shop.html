@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0a0a0a" />
+<!-- Round 350 (2026-12-10, Emil): Shop is its OWN page.
+     Until this round the header's Shop door opened the
+     Hype Frame Studio as a panel inside the homepage —
+     Emil, on the live site: "When clicking on shop. It's
+     not its own page." This standalone page (the /about
+     pattern: no app stylesheet, no SPA script, no API
+     calls) presents the two products exactly as the
+     Round 347 homepage shop section does — the same
+     heading, panels, assets and copy — and its two doors
+     carry on to the studio page (/studio), which is a
+     full page of its own now too. The old /store view
+     stays live and keeps its own doors (the ☰ menu's
+     Swag entry below is one).
+     Addition 2 (same round, Emil): the panels run ~20%
+     shorter on desktop (space around the products, not
+     the art), one sentence then the button, buttons on a
+     shared baseline — and the Crown treatment SPLITS by
+     page: the homepage panel drops the Crown entirely,
+     while THIS page features it subordinate to the four
+     included designs, captioned "sold separately". -->
+<title>Shop — HighlightHype</title>
+<meta name="description" content="Shop HighlightHype — your highlight, two ways to keep it: the Hype Frame hoodie and the Moment Pack, made from your play." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="HighlightHype" />
+<meta property="og:title" content="Shop — HighlightHype" />
+<meta property="og:description" content="Your highlight. Two ways to keep it. The Hype Frame hoodie and the Moment Pack, made from your play." />
+<meta property="og:url" content="https://highlighthype.com/shop" />
+<meta property="og:image" content="https://highlighthype.com/hf-hoodie-kameron272.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700;1,800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#0a0a0a; --card:#141414; --card2:#1a1a1a;
+  --white:#ffffff; --muted:#a8a8a0; --muted2:#7c7c74;
+  --volt:#c8ff00; --volt-ink:#131a00;
+  --gold:#D4AF37;
+  --line:#262622; --line2:#33332c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--white);font-family:"Archivo",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;overflow-x:hidden}
+img{max-width:100%;display:block}
+::selection{background:var(--volt);color:var(--volt-ink)}
+.shop-in350{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* ---------- top chrome (the /about bar + the R342 gallery topnav) ---------- */
+.shop-topbar350{display:flex;align-items:center;gap:9px;padding:12px 0 10px;border-bottom:1px solid var(--line);position:relative}
+.shop-brand350{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;flex:none}
+.shop-brand350 img{height:30px;width:auto}
+.shop-home350{margin-left:14px;color:var(--white);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.shop-home350:hover{color:var(--gold)}
+.shop-topnav350{margin-left:auto;display:none;gap:26px;align-items:center}
+.shop-topnav350 a{color:#fff;text-decoration:none;font-weight:700;font-size:14.5px}
+.shop-topnav350 a:hover{color:var(--gold)}
+.shop-topnav350 a[aria-current="page"]{color:var(--gold)}
+.shop-upload350{margin-left:26px;display:none;background:var(--card2);border:1px solid var(--line2);color:#fff;font-weight:800;font-size:14px;padding:9px 16px;border-radius:10px;text-decoration:none;white-space:nowrap}
+.shop-upload350:hover{border-color:var(--gold);color:var(--gold)}
+@media (min-width:1024px){
+  .shop-topnav350{display:flex}
+  .shop-upload350{display:inline-block}
+}
+
+/* ---------- ☰ menu (the small-screen chrome, the R177 pattern) ---------- */
+.shop-menu-btn350{margin-left:auto;flex:none;width:44px;height:44px;border-radius:10px;border:1px solid transparent;background:transparent;color:#fff;font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;text-shadow:0 1px 5px rgba(0,0,0,.55)}
+.shop-menu-btn350:hover{background:rgba(255,255,255,.09)}
+.shop-menu-btn350:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+@media (min-width:1024px){ .shop-menu-btn350{display:none} }
+.shop-nav-menu350{position:absolute;top:calc(100% + 8px);right:0;z-index:80;min-width:248px;background:#141414;border:1px solid var(--line2);border-radius:14px;padding:8px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.shop-nav-menu350[hidden]{display:none}
+.shop-nav-menu350 a{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;color:#fff;font:inherit;font-weight:700;font-size:15px;text-align:left;padding:12px 14px;border-radius:9px;text-decoration:none}
+.shop-nav-menu350 a:hover{background:rgba(255,255,255,.07)}
+.shop-nav-menu350 a:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+.shop-nav-menu350 a.shop-nav-swag350{color:var(--volt-ink);background:var(--volt);font-weight:800;margin-top:6px}
+.shop-nav-menu350 a.shop-nav-swag350:hover{background:#d9ff4d;color:var(--volt-ink)}
+@media (max-width:480px){ .shop-nav-menu350{left:0;right:0;min-width:0} }
+
+/* ---------- the two products (the R347 section, standing on its own page) ---------- */
+.shop-crumb350{color:var(--muted2);font-size:13.5px;font-weight:600;margin:26px 0 10px}
+.shop-crumb350 a{color:var(--muted);text-decoration:none}
+.shop-crumb350 a:hover{color:var(--gold)}
+.shop-sec350{margin-top:6px}
+.shop-kicker350{color:var(--gold);font-weight:800;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 7px}
+.shop-title350{font-family:"Anton",sans-serif;font-style:italic;text-transform:uppercase;font-size:clamp(26px,2.6vw,36px);line-height:1.05;margin:0;color:#fff}
+.shop-title350 .gold{color:var(--gold)}
+.shop-grid350{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+.shop-panel350{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.shop-panel-media350{height:340px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#17171a,#101013);padding:18px;overflow:hidden}
+.shop-hoodie-img350{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:10px}
+.shop-fan350{height:100%;display:flex;flex-direction:column;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center}
+.shop-fan350 figure{height:calc(50% - 6px);margin:0;flex:none}
+.shop-fan350 img{display:block;height:100%;width:auto;border-radius:10px;border:1px solid #3a3b41;box-shadow:0 18px 42px rgba(0,0,0,.6);background:#151517}
+.shop-fan350 .shop-fig-1 img{transform:rotate(-3deg)}
+.shop-fan350 .shop-fig-2 img{transform:rotate(2deg)}
+.shop-fan350 .shop-fig-3 img{transform:rotate(-2deg)}
+.shop-fan350 .shop-fig-4 img{transform:rotate(3deg)}
+/* Addition 2: on THIS page the Crown is featured but
+   SUBORDINATE — a smaller slab beside the four included
+   designs, captioned as sold separately (the homepage
+   panel carries no Crown at all). */
+.shop-fan350 figure.shop-fig-crown{height:auto;align-self:center;text-align:center}
+.shop-fan350 .shop-fig-crown img{transform:none;height:132px;width:auto;margin:0 auto;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(240,180,0,.18),0 22px 48px rgba(0,0,0,.65)}
+.shop-crown-cap350{color:#e8d5a3;font-size:12.5px;font-weight:700;line-height:1.35;margin:8px auto 0;max-width:175px}
+.shop-panel-body350{padding:18px 20px 20px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.shop-panel-label350{font-size:20px;font-weight:800;margin:0;color:#fff}
+.shop-panel-line350{color:var(--muted);font-size:14.5px;font-weight:600;margin:6px 0 0}
+.shop-panel-body350>p:last-of-type{margin-bottom:16px}
+.shop-panel-btn350{margin-top:auto;background:var(--gold);color:#171200;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;display:inline-block}
+.shop-panel-btn350:hover{background:#ffd94d}
+@media (max-width:720px){
+  .shop-grid350{grid-template-columns:1fr}
+  .shop-panel-media350{height:300px}
+}
+/* Addition 2 (desktop panels): ~20% shorter, taken from
+   the space AROUND the products — the media box's
+   padding/height (the art is height-driven off the
+   content box and renders at its before size), the body
+   padding and type — so each button sits directly under
+   its one sentence, on a shared baseline across the row.
+   556px → ~446px at desktop widths; the phone stacking
+   above is untouched. */
+@media (min-width:721px){
+  .shop-panel-media350{height:320px;padding:8px}
+  .shop-panel-body350{padding:12px 20px 14px}
+  .shop-panel-label350{line-height:1.15}
+  .shop-panel-line350{line-height:1.35;margin-top:4px}
+  .shop-panel-body350>p:last-of-type{margin-bottom:12px}
+  .shop-panel-btn350{padding:11px 20px;line-height:1.2}
+}
+
+/* ---------- footer (the R342 gallery signoff bar) ---------- */
+.shop-foot350{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 30px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.shop-foot-sign350{font-family:"Anton",sans-serif;font-style:italic;font-size:18px;letter-spacing:.03em;text-transform:uppercase;color:#fff;margin:0}
+.shop-foot-sign350 .gold{color:var(--gold)}
+.shop-foot350 nav{display:flex;gap:8px;color:var(--muted2);font-size:13.5px;font-weight:600}
+.shop-foot350 nav a{color:var(--muted);text-decoration:none}
+.shop-foot350 nav a:hover{color:var(--gold)}
+</style>
+</head>
+<body>
+
+  <!-- top chrome -->
+  <div class="shop-in350">
+    <div class="shop-topbar350">
+      <a class="shop-brand350" href="/" aria-label="HighlightHype home"><img src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" /></a>
+      <a class="shop-home350" href="/">← Back to home</a>
+      <!-- the desktop topnav, the R342 gallery pattern — Highlights · Our Story · Shop + Upload. No HotM link (R343 stands). -->
+      <nav class="shop-topnav350" aria-label="Sections">
+        <a href="/highlights">Highlights</a>
+        <a href="/our-story">Our Story</a>
+        <a href="/shop" aria-current="page">Shop</a>
+      </nav>
+      <a class="shop-upload350" href="/#post">Upload</a>
+      <button type="button" class="shop-menu-btn350" id="shopMenuBtn" aria-label="Menu" aria-expanded="false" aria-haspopup="true" aria-controls="shopNavMenu">☰</button>
+      <nav class="shop-nav-menu350" id="shopNavMenu" aria-label="Sections" hidden>
+        <a href="/?view=all">All Hypes</a>
+        <a href="/my-highlights">My Plays</a>
+        <a href="/how-it-works">How it works</a>
+        <a href="/stories">Hype Stories</a>
+        <a href="/about">Our Story</a>
+        <a href="/studio">📸 Hype Frame</a>
+        <a class="shop-nav-swag350" href="/store">Swag Shop — Rep The Hype</a>
+      </nav>
+    </div>
+
+    <p class="shop-crumb350"><a href="/">HighlightHype</a> <span aria-hidden="true">/</span> <b>Shop</b></p>
+
+    <!-- Round 350: the two products — the Round 347 homepage
+         shop section standing on its own page. Same heading,
+         same panels, same assets, same copy; the doors are
+         plain anchors to the studio page now (the hoodie
+         door lands on the bare /studio, the browse seed;
+         the pack door lands on /studio?item=pack, the pack
+         pre-picked — the same seedings the in-page doors
+         have always run, carried in the URL). -->
+    <div class="shop-sec350" id="shopSec350">
+      <p class="shop-kicker350">Hype Frame</p>
+      <h1 class="shop-title350">Your highlight. <span class="gold">Two ways to keep it.</span></h1>
+      <div class="shop-grid350">
+        <div class="shop-panel350">
+          <div class="shop-panel-media350">
+            <img class="shop-hoodie-img350" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie — his walk-off as custom artwork on the back" loading="lazy" decoding="async">
+          </div>
+          <div class="shop-panel-body350">
+            <h2 class="shop-panel-label350">Hype Frame Hoodie</h2>
+            <p class="shop-panel-line350">Wear your play as custom artwork on the back.</p>
+            <a class="shop-panel-btn350" href="/studio">Design my hoodie <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="shop-panel350">
+          <div class="shop-panel-media350">
+            <div class="shop-fan350" aria-hidden="true">
+              <figure class="shop-fig-1"><img src="/mp-sample-original.jpg" alt="" loading="lazy" decoding="async"></figure>
+              <figure class="shop-fig-2"><img src="/mp-sample-chrome.jpg" alt="" loading="lazy" decoding="async"></figure>
+              <figure class="shop-fig-3"><img src="/mp-sample-aftershock.jpg" alt="" loading="lazy" decoding="async"></figure>
+              <figure class="shop-fig-4"><img src="/mp-sample-golden.jpg" alt="" loading="lazy" decoding="async"></figure>
+              <figure class="shop-fig-crown"><img src="/mp-sample-crown.jpg" alt="" loading="lazy" decoding="async"><figcaption class="shop-crown-cap350">Crown Edition — $64.99, sold separately. Only one will ever be made for your play.</figcaption></figure>
+            </div>
+          </div>
+          <div class="shop-panel-body350">
+            <h2 class="shop-panel-label350">Moment Pack</h2>
+            <p class="shop-panel-line350">Four cards in one sealed pack. Crown Edition sold separately.</p>
+            <!-- Addition 2: one sentence, then the button —
+                 the Crown's mention lives under its slab in
+                 the media above, labeled sold separately;
+                 no Crown line stands in this panel's copy. -->
+            <a class="shop-panel-btn350" href="/studio?item=pack">Create my Moment Pack <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- footer (the R342 gallery signoff bar) -->
+    <div class="shop-foot350">
+      <p class="shop-foot-sign350">Your Moment. <span class="gold">Your Hype.</span></p>
+      <nav aria-label="Footer">
+        <a href="/battles">Today's Battle</a> · <a href="/our-story">Our Story</a> · <a href="/how-it-works">Help</a>
+      </nav>
+    </div>
+  </div>
+
+<script>
+/* Round 350: the Shop page's ONLY script — the ☰ menu
+   toggle, on the Round 177 pattern. No network, no
+   storage, no tracking: it flips the panel's hidden
+   state, keeps aria-expanded honest, and closes on an
+   outside tap or Escape. The links are plain anchors. */
+(function () {
+  var btn = document.getElementById("shopMenuBtn");
+  var panel = document.getElementById("shopNavMenu");
+  if (!btn || !panel) return;
+  function close350() { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+  btn.addEventListener("click", function () {
+    if (panel.hidden) { panel.hidden = false; btn.setAttribute("aria-expanded", "true"); }
+    else close350();
+  });
+  document.addEventListener("click", function (e) {
+    if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) close350();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close350(); });
+})();
+</script>
+</body>
+</html>
