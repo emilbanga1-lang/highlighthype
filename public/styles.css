@@ -7097,3 +7097,43 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
   body.desk-home302 #homeLb230 .hlb333-feat{max-width:720px}
   body.desk-home302 #homeLbVote311{display:none}
 }
+
+/* ================================================================
+   Round 345 (2026-12-10, Emil): the vote counts BIGGER and
+   BOLDER, and the desktop standings card stops reading as a
+   second Hype of the Month section.
+   (1) THE COUNTS. Emil, reviewing the live homepage: "the
+       vote count should be bigger and bolder" — approved for
+       BOTH surfaces. The counts are their own elements beside
+       the Vote buttons: .hlb333-count on the homepage card's
+       entry cards (homeHotmHtml333 — the card's standings
+       entries at every width, and the phone's HotM cards,
+       one and the same component) and .hd342-count on the
+       desktop hero's contender cards. Both go 13.5px/700 →
+       17px/800. The card rule is scoped to #homeLb230 (the
+       only host those cards ever render in) so the
+       standalone Leaderboard / Month view, the gallery, the
+       board tiles and the play pages are untouched — the
+       Month view's .fame-votes-pill134 keeps its standing
+       12.5px/800 base rule, unscoped and unchanged. The
+       hero rule re-declares the Round 342 desk rule's size
+       and weight only; its color stands.
+   (2) THE DESKTOP HEADING. R344 stood the standings card
+       up in the desktop flow under the hero — and the card
+       still titled itself "Hype of the Month", so the
+       desktop homepage read as TWO Hype of the Month
+       sections (Emil flagged it). The hero is the one HotM
+       section; under the desk gate app.js (hd345CardHead,
+       riding hd344PlaceStandings) retitles the card
+       "{Month} Standings" from the live contest period and
+       stands the month line down (the month now rides the
+       heading). No CSS is needed for the swap itself; the
+       title keeps its standing desk treatment (gold, 26px)
+       via the Round 344 rule. Below 1024px NOTHING here
+       matches and the phone card's heading is byte-for-byte
+       the one R344 left.
+   ================================================================ */
+#homeLb230 .hlb333-count{font-size:17px;font-weight:800}
+@media (min-width:1024px){
+  body.desk-home302 .hd342-count{font-size:17px;font-weight:800}
+}

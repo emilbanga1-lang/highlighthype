@@ -17658,6 +17658,49 @@ function hd344PlaceStandings() {
   } else if (hd344LbOrigin.parent && sec.parentElement !== hd344LbOrigin.parent) {
     hd344LbOrigin.parent.insertBefore(sec, hd344LbOrigin.next);
   }
+  try { hd345CardHead(); } catch (e) { /* the heading swap is a courtesy — the standing title stands */ }
+}
+/* ---------------- Round 345 (2026-12-10, Emil): the
+   desktop standings card's heading. R344 stood the card
+   up in the desktop flow, but it still titled itself
+   "Hype of the Month" — the desktop homepage read as TWO
+   Hype of the Month sections (the R342 hero is the one
+   HotM section). Under the desk gate the card's heading
+   becomes "{Month} Standings": the month is taken from
+   the live contest period exactly as renderHomeLb230
+   fills the card's month line (CONTEST.period + MONTHS),
+   never hard-coded, and the month line itself stands
+   down — the month now rides the heading, and a second
+   "DECEMBER" line under "December Standings" would be
+   the duplication this round removes. Everything else
+   in the card is untouched (the vote-purpose line, the
+   standings rows, the tie note, the entry line, the
+   winner line). Off the gate the standing head is
+   restored byte-for-byte: the trophy title and the
+   month line, exactly as the phone has always shown
+   them — there is no duplication on the phone, where
+   the card IS the HotM section. Runs wherever
+   hd344PlaceStandings runs (every desk paint + the
+   resize listener), so crossing the breakpoint in
+   either direction settles the heading. ---------------- */
+const hd345HeadOrig = { html: null };
+function hd345CardHead() {
+  const sec = document.getElementById("homeLb230");
+  if (!sec) return;
+  const title = sec.querySelector(".hlb311-title");
+  const monthLine = document.getElementById("homeLbMonth311");
+  if (!title) return;
+  if (hd345HeadOrig.html === null) hd345HeadOrig.html = title.innerHTML;
+  if (hd344DeskOn()) {
+    const pp345 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
+    let mName345 = pp345[0] && pp345[1] && typeof MONTHS !== "undefined" ? MONTHS[pp345[1] - 1] : "";
+    if (!mName345 && monthLine && monthLine.textContent.trim()) mName345 = monthLine.textContent.trim();
+    title.textContent = mName345 ? `${mName345} Standings` : "Standings";
+    if (monthLine) monthLine.style.display = "none";
+  } else {
+    if (title.innerHTML !== hd345HeadOrig.html) title.innerHTML = hd345HeadOrig.html;
+    if (monthLine) monthLine.style.display = "";
+  }
 }
 window.hd344StandingsDoor = () => {
   const sec = document.getElementById("homeLb230");
