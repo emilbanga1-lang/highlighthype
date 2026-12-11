@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=355" />
+<link rel="stylesheet" href="styles.css?v=356" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -2343,10 +2343,21 @@
 <!-- ============ ATHLETE COLLECTION ============ -->
 <section class="panel" id="athlete" data-panel="athlete">
   <div class="wrap">
-    <p><button type="button" class="mini-btn" data-panel-btn="plays">← Back to the board</button></p>
+    <p class="athlete-backrow356"><button type="button" class="mini-btn" data-panel-btn="plays">← Back to the board</button></p>
+    <!-- Round 356 (2026-12-11, Emil — "less scrolling"): the
+         header compresses into one tight row — avatar, the
+         name block (name / sport line / guardian line), then
+         a right-side group carrying the plays count INLINE
+         (number + label on one line, no tall stacked block),
+         the Share button, and the Hype Frame door as a
+         regular-size button (Round 317's full-width gold bar
+         below the header is retired; the button itself, its
+         label logic and its studio destination are unchanged,
+         and openAthlete now toggles the button's own hidden
+         flag instead of the old actions row's). -->
     <div class="athlete-head">
       <div class="athlete-avatar" id="athleteAvatar" aria-hidden="true">?</div>
-      <div>
+      <div class="athlete-id356">
         <h2 id="athleteName" style="font-family:Anton,sans-serif;text-transform:uppercase;margin:0;font-size:clamp(30px,5vw,46px)">Athlete</h2>
         <p id="athleteMeta" style="margin:4px 0 0;color:var(--muted);font-weight:600"></p>
         <!-- Round 317: the profile's guardian line — profiles are
@@ -2355,10 +2366,13 @@
              on the counsel look). Wording set by the profile
              renderer ("his"/"her" from the athlete's division). -->
         <p id="athleteGuardian317" class="athlete-guardian317" style="margin:2px 0 0"></p>
-        <!-- Round 172: share this athlete's page — data-athlete-id is (re)stamped by openAthlete on every render; shareAthlete (app.js) runs the share/clipboard chain. -->
-        <p style="margin:10px 0 0"><button type="button" class="mini-btn" id="athleteShareBtn" data-athlete-id="" onclick="shareAthlete(this.dataset.athleteId, this)">🔗 Share this athlete's page</button></p>
       </div>
-      <div class="mine-count"><b id="athleteCount">0</b><span>Public plays</span></div>
+      <div class="athlete-side356">
+        <div class="mine-count"><b id="athleteCount">0</b><span>Public plays</span></div>
+        <!-- Round 172: share this athlete's page — data-athlete-id is (re)stamped by openAthlete on every render; shareAthlete (app.js) runs the share/clipboard chain. -->
+        <button type="button" class="mini-btn" id="athleteShareBtn" data-athlete-id="" onclick="shareAthlete(this.dataset.athleteId, this)">🔗 Share this athlete's page</button>
+        <button type="button" class="btn gold profile-frame-btn317" id="profileFrameBtn317" hidden>Get the Hype Frame</button>
+      </div>
     </div>
     <!-- Round 339: guardian + connected-device access. The
          block renders ONLY for a guardian of record (Add a
@@ -2376,14 +2390,11 @@
       </p>
       <div class="access-panel339" id="accessPanel339" hidden></div>
     </div>
-    <!-- Round 317: the profile's commerce door + pinned moment,
-         per the Phase 1 mock. The Hype Frame button opens the
-         studio with the athlete's pinned play attached (the same
-         openHypeFrame door the play cards use). The pinned block
-         hides itself when the athlete has no approved posts. -->
-    <div class="profile-actions317" id="profileActions317" hidden>
-      <button type="button" class="btn gold profile-frame-btn317" id="profileFrameBtn317">Get the Hype Frame</button>
-    </div>
+    <!-- Round 317: the profile's pinned moment, per the Phase 1
+         mock. (Round 356: the Hype Frame button moved up into
+         the header row — see .athlete-side356 above; the pinned
+         block hides itself when the athlete has no approved
+         posts.) -->
     <div class="profile-pinned317" id="profilePinned317" hidden></div>
     <!-- Round 317: the category chips — All / Plays / Skills &
          Firsts / Game Day. They filter the athlete's own posts
@@ -4056,6 +4067,6 @@
   </div>
 </div>
 
-<script src="app.js?v=355"></script>
+<script src="app.js?v=356"></script>
 </body>
 </html>
