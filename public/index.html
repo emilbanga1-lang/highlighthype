@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=359" />
+<link rel="stylesheet" href="styles.css?v=360" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -3069,6 +3069,13 @@
             <div class="hf-crown-stage357">
               <p class="hf-designs-head357" id="hfCrownDesignHead357" hidden>Sample design</p>
               <span class="hf-crown-frame357" data-mp-zoom293="crown"><img src="/mp-sample-crown-bare330.jpg" alt="Crown Edition 1/1 — sample design"></span>
+              <!-- Round 360 (Phase 2, Emil's Crown mockup):
+                   the sample caption sits directly under the
+                   card — "Sample design · Kameron's walk-off"
+                   (Kameron is the sample athlete; the card is
+                   his walk-off play, shown bare out of the
+                   slab per the standing studio treatment). -->
+              <p class="hf-crown-caption360">Sample design · Kameron's walk-off</p>
             </div>
             <aside class="hf-order357" aria-label="Your Crown Edition">
               <h4 class="hf-order-title357">Your Crown Edition</h4>
@@ -3098,215 +3105,156 @@
         </div>
       </div>
 
-      <!-- REVIEW: the same final screen as the Round 211 Step 3 /
-           Round 206 review — the hoodie AS ORDERED, the summary,
-           then the send over the exact same order path
-           (hfSubmitOrder206). Size and personalization live on
-           the product page now; the summary below names them. -->
+      <!-- REVIEW — Round 360 (2026-12-11, Emil's unified
+           mockup): ONE black review layout for every product
+           and combination, replacing the per-product review
+           screens (the Round 211/256 hoodie proofs + rows,
+           the Round 287 Moment Pack card with its review-side
+           toggles, and the Round 288 totals block). The
+           heading is always "REVIEW YOUR ORDER"; the left
+           column carries one block per SELECTED item — an
+           unselected item never appears, not even as a
+           "not included" line (his live complaints: a Crown
+           picked on the Crown screen still reviewed under
+           "Review your Moment Pack", and the page listed a
+           hoodie that wasn't in the order; the R359 gating
+           fix is superseded by this redesign). Each block
+           names the play, shows the item's SAMPLE ARTWORK
+           panel, and captions the sample with the family's
+           own athlete. The price lines and subtotal follow
+           the blocks. The right column is the parent /
+           guardian approval panel. Selections are edited
+           ONLY on the build screen ("← Edit selection" —
+           the standing #hfReviewBack215 wiring); there are
+           no toggles, steppers or Edit links here anymore.
+           The send is the exact same order path as always:
+           #hfOrderForm submits hfSubmitOrder206 with the
+           same field ids, so the placed order, the owner
+           queue, the order emails and the Crown's atomic
+           claim are untouched. The blocks and prices are
+           painted by hfReviewSync360 (app.js), which runs
+           at the end of hfReviewSync206; the hoodie block's
+           garment stage keeps the Round 206 proof ids, so
+           the standing proof painters fill it exactly as
+           before (the second, other-side proof is retired
+           with the old layout — the mockup shows one panel
+           per item). -->
       <div id="hfReview215" hidden>
-        <p class="hf-review-backrow215"><button type="button" class="mini-btn" id="hfReviewBack215">← Back</button></p>
-        <h3 class="hf-step-title211" id="hfReviewTitle350">Review your hoodie</h3>
-        <!-- Round 350 (addition 4): a browse session's design
-             is the Kameron SAMPLE — the review names it as one,
-             so a sample can never silently become an order.
-             Painted by hhSampleNote350 (app.js) off browse281. -->
-        <p class="hf-sample-note350" id="hfSampleNoteReview350" hidden>⭐ <b>Sample design</b> — Kameron&rsquo;s walk-off, shown as an example. Your own design is built from your play after you order.</p>
-        <div class="hf-review-head211">
-                  <!-- Round 256: TWO proofs — the garment as
-                       ordered and its other face (the chest
-                       crest when the print rides the back) — so
-                       the parent approves both sides. -->
-                  <div class="hf-proofs256">
-                    <figure class="hf-proof256">
-                      <div class="hf-garment-stage206 hf-review-stage206">
-                        <img class="hf-garment-img206" id="hfReviewImg206" alt="Your hoodie, as ordered">
-                        <div class="hf-garment-printarea206" id="hfReviewPrintArea206">
-                          <img id="hfReviewPrint206" alt="">
-                          <div class="hf-layers256" id="hfLayersReview256" hidden></div>
-                        </div>
-                        <img class="hf-garment-shade211" id="hfReviewShade211" alt="" aria-hidden="true" hidden>
-                        <img class="hf-garment-crest211" id="hfReviewCrest211" src="/crest-watermark.png" alt="" aria-hidden="true" hidden>
-                      </div>
-                      <figcaption class="hf-proof-cap256" id="hfProofCapA256">Back — as ordered</figcaption>
-                    </figure>
-                    <figure class="hf-proof256">
-                      <div class="hf-garment-stage206 hf-review-stage206">
-                        <img class="hf-garment-img206" id="hfReviewImgB256" alt="The other side of your hoodie">
-                        <div class="hf-garment-printarea206" id="hfReviewPrintAreaB256">
-                          <img id="hfReviewPrintB256" alt="">
-                          <div class="hf-layers256" id="hfLayersReviewB256" hidden></div>
-                        </div>
-                        <img class="hf-garment-shade211" id="hfReviewShadeB256" alt="" aria-hidden="true" hidden>
-                        <img class="hf-garment-crest211" id="hfReviewCrestB256" src="/crest-watermark.png" alt="" aria-hidden="true" hidden>
-                      </div>
-                      <figcaption class="hf-proof-cap256" id="hfProofCapB256">Front</figcaption>
-                    </figure>
+        <p class="hf-review-backrow360"><button type="button" class="hf-editlink360" id="hfReviewBack215">← Edit selection</button></p>
+        <p class="hf-eyebrow360">Hype Frame Studio</p>
+        <h3 class="hf-review-title360" id="hfReviewTitle350">Review your order</h3>
+        <div class="hf-review-grid360">
+          <div class="hf-review-left360">
+            <!-- HOODIE block — the garment stage is the
+                 Round 206 as-ordered proof (same ids, same
+                 painters); the option rows keep the standing
+                 review-row ids hfReviewSync206 paints, minus
+                 their Edit links and the quantity stepper
+                 (quantity is a fact here; it is picked on
+                 the build screen's Step 5 stepper). -->
+            <section class="hf-item360" id="hfBlockHoodie360" hidden>
+              <h4 class="hf-item-title360">Hype Frame Hoodie</h4>
+              <p class="hf-item-play360" id="hfPlayHoodie360"></p>
+              <div class="hf-artpanel360">
+                <p class="hf-artlabel360">Sample artwork</p>
+                <div class="hf-garment-stage206 hf-review-stage360">
+                  <img class="hf-garment-img206" id="hfReviewImg206" alt="Your hoodie, as ordered">
+                  <div class="hf-garment-printarea206" id="hfReviewPrintArea206">
+                    <img id="hfReviewPrint206" alt="">
+                    <div class="hf-layers256" id="hfLayersReview256" hidden></div>
                   </div>
-                  <div class="hf-review-side211">
-                    <!-- Round 250 (2026-11-28, Emil): the title +
-                         line that repeated the rows ("Black hoodie"
-                         over "Back print · Hype Frame") are GONE —
-                         the rows below carry every fact once. -->
-                    <!-- Round 256: every selection is listed —
-                         style, artwork, personalization, lettering
-                         color, hoodie color, size, placement —
-                         each with an Edit link back to its step,
-                         then quantity and the actual price. -->
-                    <dl class="hf-review-rows206">
-                      <div><dt>Style</dt><dd id="hfReviewStyle256"></dd><button type="button" class="hf-edit256" data-hf-edit256="style">Edit</button></div>
-                      <div><dt>Design</dt><dd id="hfReviewArt206"></dd><button type="button" class="hf-edit256" data-hf-edit256="art">Edit</button></div>
-                      <div><dt>Lettering color</dt><dd id="hfReviewLetter256"></dd><button type="button" class="hf-edit256" data-hf-edit256="letter">Edit</button></div>
-                      <div><dt>Personalization</dt><dd id="hfReviewBack206"></dd><button type="button" class="hf-edit256" data-hf-edit256="pers">Edit</button></div>
-                      <div><dt>Hoodie color</dt><dd id="hfReviewHoodie256"></dd><button type="button" class="hf-edit256" data-hf-edit256="hoodie">Edit</button></div>
-                      <div><dt>Size</dt><dd id="hfReviewSize206"></dd><button type="button" class="hf-edit256" data-hf-edit256="size">Edit</button></div>
-                      <div><dt>Print placement</dt><dd id="hfReviewPlacement206"></dd><button type="button" class="hf-edit256" data-hf-edit256="placement">Edit</button></div>
-                      <div><dt>Quantity</dt><dd><span class="hf-qty256"><button type="button" class="hf-qty-btn256" id="hfQtyMinus256" aria-label="One fewer hoodie">−</button><span class="hf-qty-val256" id="hfQtyVal256">1</span><button type="button" class="hf-qty-btn256" id="hfQtyPlus256" aria-label="One more hoodie">+</button></span></dd></div>
-                      <div><dt>Price</dt><dd id="hfReviewPrice256">$110</dd></div>
-                    </dl>
-                  </div>
+                  <img class="hf-garment-shade211" id="hfReviewShade211" alt="" aria-hidden="true" hidden>
+                  <img class="hf-garment-crest211" id="hfReviewCrest211" src="/crest-watermark.png" alt="" aria-hidden="true" hidden>
                 </div>
-        <!-- Round 287 (2026-12-01, Emil): the Moment Pack
-             add-on — between the hoodie summary and the totals.
-             Collapsed it is one button; tapping expands the card
-             in place: the four sample designs, the three card
-             options (pack / pack + Crown / Crown only), and the
-             fulfillment choice (ride with the hoodie, or cards
-             only — no hoodie). The card is live only with a
-             real play attached (hfMpSync287 paints every
-             state); in a browse session it waits for the play
-             pick. The designs shown are the site SAMPLES —
-             a family's own pack is made from their play after
-             the order. Round 288: expanding is not adding —
-             the ADDED chip (#hfMpAddedChip288) shows only
-             once an option is picked. -->
-        <p class="hf-nohoodie287" id="hfNoHoodie287" hidden>Hoodie — not included in this order</p>
-        <div class="hf-mp-card287" id="hfMpCard287">
-          <p class="hf-mp-off287" id="hfMpOff287" hidden>🎴 <b>Moment Pack</b> — Pick your play first — every pack is made from one play.</p>
-          <!-- Round 330 (2026-12-06): the Add / Remove expand
-               machinery is retired with the selector — the card
-               body stands open whenever a play is attached, and
-               the three items below are toggles, the same
-               selection state as the build section's. -->
-          <div class="hf-mp-body287" id="hfMpBody287" hidden>
-            <div class="hf-mp-head287"><span class="hf-mp-title287">🎴 Your order — this play</span><span class="hf-mp-added287" id="hfMpAddedChip288" hidden>ADDED ✓</span></div>
-            <!-- Round 359 (Emil, 2026-12-11): the fan, the
-                 "Four cards" sentence and the Crown showcase
-                 below are ORDER CONTENTS, not decoration —
-                 hfMpSync287 shows each only while its item is
-                 in the order (the same selection that paints
-                 the totals rows). An unselected Crown no
-                 longer renders its 1/1 slab on the pack
-                 Review, and a Crown-only Review no longer
-                 renders the pack designs. -->
-            <div class="hf-mp-fan287">
-              <img src="/mp-sample-original.jpg" alt="The Original — sample design">
-              <img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design">
-              <img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design">
-              <img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design">
+              </div>
+              <p class="hf-item-cap360" id="hfCapHoodie360"></p>
+              <dl class="hf-review-rows206 hf-item-opts360">
+                <div><dt>Style</dt><dd id="hfReviewStyle256"></dd></div>
+                <div><dt>Design</dt><dd id="hfReviewArt206"></dd></div>
+                <div><dt>Lettering color</dt><dd id="hfReviewLetter256"></dd></div>
+                <div><dt>Personalization</dt><dd id="hfReviewBack206"></dd></div>
+                <div><dt>Hoodie color</dt><dd id="hfReviewHoodie256"></dd></div>
+                <div><dt>Size</dt><dd id="hfReviewSize206"></dd></div>
+                <div><dt>Print placement</dt><dd id="hfReviewPlacement206"></dd></div>
+                <div><dt>Quantity</dt><dd id="hfQtyVal256">1</dd></div>
+                <div><dt>Price</dt><dd id="hfReviewPrice256">$110</dd></div>
+              </dl>
+            </section>
+            <!-- MOMENT PACK block — the four sample designs. -->
+            <section class="hf-item360" id="hfBlockPack360" hidden>
+              <h4 class="hf-item-title360">Moment Pack</h4>
+              <p class="hf-item-play360" id="hfPlayPack360"></p>
+              <div class="hf-artpanel360">
+                <p class="hf-artlabel360">Sample artwork</p>
+                <div class="hf-art-fan360">
+                  <img src="/mp-sample-original.jpg" alt="The Original — sample design">
+                  <img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design">
+                  <img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design">
+                  <img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design">
+                </div>
+              </div>
+              <p class="hf-item-cap360" id="hfCapPack360"></p>
+            </section>
+            <!-- CROWN block — the slabbed gold card. -->
+            <section class="hf-item360" id="hfBlockCrown360" hidden>
+              <h4 class="hf-item-title360">Crown Edition 1/1</h4>
+              <p class="hf-item-play360" id="hfPlayCrown360"></p>
+              <div class="hf-artpanel360">
+                <p class="hf-artlabel360">Sample artwork</p>
+                <div class="hf-art-crown360">
+                  <img src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
+                </div>
+              </div>
+              <p class="hf-item-cap360" id="hfCapCrown360"></p>
+            </section>
+            <!-- The money — one line per selected item, the
+                 shipping line, the subtotal. Painted by
+                 hfReviewSync360 off the one selection state. -->
+            <div class="hf-prices360" id="hfReviewPrices360">
+              <div class="hf-price-row360" id="hfPriceHoodieRow360" hidden><span>Hype Frame hoodie</span><span id="hfPriceHoodie360">$110.00</span></div>
+              <div class="hf-price-row360" id="hfPricePackRow360" hidden><span>Moment Pack · 4 cards</span><span>$49.99</span></div>
+              <div class="hf-price-row360" id="hfPriceCrownRow360" hidden><span id="hfPriceCrownLabel360">Crown Edition · 1 slabbed card</span><span id="hfPriceCrown360">$64.99</span></div>
+              <div class="hf-price-row360" id="hfPriceShipRow360"><span>Shipping</span><span id="hfPriceShip360">Calculated at checkout</span></div>
+              <div class="hf-price-row360 hf-price-sub360"><span>Subtotal</span><span id="hfPriceSubtotal360">$0.00</span></div>
             </div>
-            <!-- Round 292: the Crown showcase — the slab at
-                 fan-comparable size, directly under the fan,
-                 not only the option row's thumbnail. -->
-            <figure class="hf-mp-crown292">
-              <img src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
-              <figcaption>Crown Edition 1/1 — sample, in its slab case</figcaption>
-            </figure>
-            <p class="hf-mp-copy287"><span id="hfMpPackCopy359">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. </span><span id="hfMpShipNote287">Ships in the same box as the hoodie.</span></p>
-            <p class="hf-mp-sample287">Sample designs</p>
-            <!-- Round 330: the same three toggles as the build
-                 section — hoodie · pack · Crown — one shared
-                 selection state (hfSelToggle330 /
-                 hfSelWrite330), painted by hfMpSync287. The
-                 Crown's price follows the pack: $50 with it,
-                 $64.99 on its own (painted live). -->
-            <div class="hf-mp-options287" id="hfMpOptions287" role="group" aria-label="Your order — tap an item to add or remove it">
-              <button type="button" class="hf-mp-opt287 hf-mp-opt-hoodie330" id="hfSelHoodieReview330" data-sel330="hoodie" role="checkbox" aria-checked="true">
-                <img class="hf-mp-hoodie-thumb330" src="/hf-hoodie-kameron272.jpg" alt="Hype Frame hoodie — sample">
-                <span class="hf-mp-opt-main287"><b>Hype Frame Hoodie</b><span>This play's design on a hoodie — made to order.</span></span>
-                <span class="hf-mp-opt-price287">$110.00</span>
-              </button>
-              <button type="button" class="hf-mp-opt287" id="hfMpOptPack287" data-mp-opt287="pack" data-sel330="pack" role="checkbox" aria-checked="true">
-                <span class="hf-mp-opt-main287"><b>Moment Pack</b><span>Four cards of this play, sealed in a foil pack.</span></span>
-                <span class="hf-mp-opt-price287">$49.99</span>
-              </button>
-              <button type="button" class="hf-mp-opt287" id="hfMpOptCrown287" data-mp-opt287="crown" data-sel330="crown" role="checkbox" aria-checked="true">
-                <img class="hf-mp-slab287" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
-                <span class="hf-mp-opt-main287"><b>Crown Edition 1/1</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
-                <span class="hf-mp-opt-price287 hf-crown-price330">$50.00</span><span class="hf-crown-addon351">add-on with the pack</span>
-              </button>
-            </div>
-            <p class="hf-mp-claimed287" id="hfMpClaimed287" hidden>The Crown for this play has already been claimed.</p>
           </div>
+          <aside class="hf-approve360" aria-label="Parent or guardian approval">
+            <h4 class="hf-approve-title360">Parent or guardian approval</h4>
+            <p class="hf-approve-copy360">We&rsquo;ll email the design to the parent or guardian for approval before we print.</p>
+            <form id="hfOrderForm">
+              <label class="hf-email-label360">Parent or guardian email (required) <input type="email" id="hfGuardianEmail" required placeholder="Email address" autocomplete="email"></label>
+              <p class="small hf-private360">This email stays private.</p>
+              <!-- The optional contact fields ride in a
+                   collapsed section, per the mockup — the
+                   same ids the order path has always read
+                   (name, mobile, and the Round 331 SMS
+                   opt-in, whose row still appears once a
+                   mobile is entered: wireHfSms331). -->
+              <div class="hf-optional360">
+                <button type="button" class="hf-optional-head360" id="hfOptionalHead360" aria-expanded="false">
+                  <span class="hf-optional-name360"><b>Name, mobile &amp; text updates</b><span class="hf-optional-sub360">Optional</span></span>
+                  <span class="hf-optional-chev360" aria-hidden="true">▾</span>
+                </button>
+                <div class="hf-optional-body360" id="hfOptionalBody360" hidden>
+                  <label>Parent/guardian name <input type="text" id="hfGuardianName" maxlength="80" autocomplete="name"></label>
+                  <label>Parent/guardian mobile <input type="tel" id="hfGuardianPhone" placeholder="e.g. 516-555-0123" autocomplete="tel"></label>
+                  <label class="checkline" id="hfSmsOptInRow331" hidden><input type="checkbox" id="hfSmsOptIn"> Text me about my child&rsquo;s posts (approvals, proofs, contest news). Message &amp; data rates may apply. Reply STOP to end.</label>
+                </div>
+              </div>
+              <!-- Round 256: the REQUIRED confirmation — the
+                   parent's own check of the words and numbers
+                   on the design before the send
+                   (hfSubmitOrder206 gates on it whenever a
+                   hoodie is in the order, and hfMpSync287
+                   stands the row down when none is). -->
+              <label class="hf-confirm256"><input type="checkbox" id="hfConfirm256"> I&rsquo;ve checked the spelling, number, design, and size.</label>
+              <p class="hf-confirm-msg256" id="hfConfirmMsg256" role="alert" hidden></p>
+              <button type="submit" class="hf-send360">Send order request <span aria-hidden="true">→</span></button>
+              <p class="small hf-nopay360">No payment is collected today.</p>
+              <p id="hfMsg"></p>
+            </form>
+          </aside>
         </div>
-        <!-- Round 287: the totals — painted by hfMpSync287 on
-             every sync as a pure function of (fulfillment mode,
-             picked option); the values below are pre-JS defaults
-             only. Round 288: the block shows while the card is
-             open (with nothing picked it reads as the hoodie
-             alone); each row shows only when its item
-             is in the order. The shipping line shows once an
-             option is in: with the hoodie the cards ride in the
-             hoodie box (always Free); cards-only is Free for
-             pack + Crown and calculated at checkout otherwise.
-             Visibility is driven inline by the sync — the
-             block's grid / the rows' flex display rules would
-             otherwise override the hidden attribute. -->
-        <div class="hf-totals287" id="hfTotals287" hidden>
-          <div class="hf-total-row287" id="hfTotalHoodieRow287"><span>Hype Frame hoodie</span><span id="hfTotalHoodie287">$110.00</span></div>
-          <div class="hf-total-row287" id="hfTotalPackRow287"><span>Moment Pack (4 cards)</span><span>$49.99</span></div>
-          <div class="hf-total-row287" id="hfTotalCrownRow287" hidden><span id="hfTotalCrownLabel351">Crown Edition 1/1</span><span id="hfTotalCrown287">$50.00</span></div>
-          <div class="hf-total-row287" id="hfTotalShipRow287" hidden><span>Shipping</span><span id="hfTotalShip287">Free</span></div>
-          <div class="hf-total-row287 hf-total-grand287"><span>Total</span><span id="hfTotalGrand287">$110.00</span></div>
-        </div>
-        <h4 class="form-sec-title" style="margin-top:22px">Parent/guardian approval</h4>
-        <form id="hfOrderForm">
-                  <label>Parent/guardian name (optional) <input type="text" id="hfGuardianName" maxlength="80" autocomplete="name"></label>
-                  <!-- Round 250 (2026-11-28, Emil): the Round 205
-                       config summary line that sat here ("Black
-                       hoodie · Youth M · Back print · Hype Frame")
-                       is GONE — the Review rows above carry the
-                       facts, and the Thank You screen + the order
-                       summary email carry them after the send. -->
-                  <label>Parent/guardian email * <input type="email" id="hfGuardianEmail" required placeholder="parent/guardian email" autocomplete="email"></label>
-                  <p class="small">Private — never shown on the site.</p>
-                  <!-- Round 331: the order carries the same mobile +
-                       opt-in pair as an upload — the proof-ready
-                       moment texts it when both are present. The
-                       opt-in row appears once a mobile is entered
-                       (wiring in app.js: wireHfSms331). -->
-                  <label>Parent/guardian mobile (optional) <input type="tel" id="hfGuardianPhone" placeholder="e.g. 516-555-0123" autocomplete="tel"></label>
-                  <label class="checkline" id="hfSmsOptInRow331" hidden><input type="checkbox" id="hfSmsOptIn"> Text me about my child's posts (approvals, proofs, contest news). Message &amp; data rates may apply. Reply STOP to end.</label>
-                  <!-- Round 205 (Emil, verbatim): what happens — and
-                       doesn't — when the request is sent, while the
-                       Round 200 Shopify handoff stays dark. -->
-                  <p class="small" id="hfNoPay205">No payment is collected today. We'll email your parent or guardian to confirm the design before we print.</p>
-                  <!-- Round 351 (2026-12-10, audit item 14): one short
-                       what-happens-next sentence at the decision point. -->
-                  <p class="hf-review-next351" id="hfReviewNext351">We'll email your parent or guardian to confirm the design before we print — no payment is taken today. Use “← Back to highlights” any time to return to the homepage.</p>
-                  <!-- Round 258 (Studio v3): the honest next step —
-                       the proofs above show the style sample with
-                       the family's words; their own custom design
-                       is built from their highlight after the
-                       order and approved by email before print. -->
-                  <p class="small hf-approve-next258" id="hfApproveNext258">After you order, we create your custom design from this highlight and email it to you for approval — nothing is printed until you approve it.</p>
-                  <!-- Round 211: the form lives ON the Review step now, so
-                       its submit IS the send (hfSubmitOrder206 — the exact
-                       pre-R206 order path) under the Round 205 label. -->
-                  <!-- Round 222 (2026-11-26, Emil): the send is an
-                       order REQUEST — the CTA says so, and the line
-                       directly below it is his verbatim no-payment
-                       line (supersedes the Round 205 label). -->
-                  <!-- Round 256: the REQUIRED confirmation —
-                       the parent's own check of the words and
-                       numbers on the design before the send
-                       (hfSubmitOrder206 gates on it, and the
-                       send button follows it). -->
-                  <label class="hf-confirm256"><input type="checkbox" id="hfConfirm256"> I've checked the spelling, number, design, and size.</label>
-                  <p class="hf-confirm-msg256" id="hfConfirmMsg256" role="alert" hidden></p>
-                  <button type="submit" class="btn btn-lime submit-btn">Send order request</button>
-                  <p class="small hf-review-sub206">No payment today. A parent or guardian confirms first.</p>
-                  <p id="hfMsg"></p>
-                </form>
       </div>
 
       <!-- THANK YOU: Round 250 (2026-11-28, Emil) — a successful
@@ -4222,6 +4170,6 @@
   </div>
 </div>
 
-<script src="app.js?v=359"></script>
+<script src="app.js?v=360"></script>
 </body>
 </html>

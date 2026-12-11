@@ -7891,3 +7891,272 @@ body.studio-page350 .brand-tag348{display:none}
 .hf-choice-cardmeta358 span{font-size:12px;font-weight:700;color:var(--gold)}
 .hf-choice-empty358{font-size:14px;color:var(--muted);font-weight:600;margin:10px 0 0}
 .hf-sec-choice358 .hf-choice-toggle358{margin-top:10px}
+
+/* ================================================================
+   Round 360 (2026-12-11, Emil's unified mockup): the ONE review
+   layout. The review leaves its 560px column for the mockup's
+   two columns on black — item blocks at the left, the parent /
+   guardian approval panel at the right — and the columns stack
+   on small screens. The artwork panels are the mockup's dark
+   panels with the small gold SAMPLE ARTWORK label; the send
+   button wears the same gold as the R357 build screens' Review
+   buttons. ================================================================ */
+#hfStudio #hfReview215{max-width:none;margin:0}
+.hf-review-backrow360{margin:0 0 26px}
+.hf-editlink360{background:none;border:0;padding:0;color:#fff;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+.hf-editlink360:hover{color:var(--gold)}
+.hf-eyebrow360{font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.hf-review-title360{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(36px,4.4vw,54px);line-height:1.02;color:#fff;margin:0 0 34px}
+.hf-review-grid360{display:grid;grid-template-columns:minmax(0,1fr);gap:34px;align-items:start}
+@media (min-width:1024px){
+  .hf-review-grid360{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px}
+}
+.hf-item360{margin:0 0 36px}
+.hf-item-title360{font-size:25px;font-weight:800;color:#fff;margin:0 0 5px}
+.hf-item-play360{font-size:15px;color:#c9c9c9;margin:0 0 14px}
+.hf-artpanel360{background:#101010;border:1px solid #26262a;border-radius:14px;padding:16px 18px 18px}
+.hf-artlabel360{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:0 0 14px}
+.hf-art-fan360{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hf-art-fan360 img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:7px;display:block}
+.hf-art-crown360{text-align:center}
+.hf-art-crown360 img{height:236px;max-width:100%;border-radius:8px;display:inline-block}
+.hf-review-stage360{position:relative;max-width:300px;margin:0 auto}
+.hf-item-cap360{font-size:13.5px;color:var(--muted2,#a7a7a7);margin:10px 0 0}
+.hf-item-opts360{margin:16px 0 0}
+.hf-prices360{border-top:1px solid #26262a;padding-top:16px;display:grid;gap:9px}
+.hf-price-row360{display:flex;justify-content:space-between;gap:14px;font-size:15px;color:#e8e8e8}
+.hf-price-row360[hidden]{display:none}
+.hf-price-sub360{border-top:1px solid #26262a;padding-top:12px;font-size:17.5px;font-weight:800;color:#fff}
+.hf-approve360{background:#161616;border:1px solid #2b2b2b;border-radius:16px;padding:26px 28px}
+.hf-approve-title360{font-size:25px;font-weight:800;color:#fff;margin:0 0 8px}
+.hf-approve-copy360{font-size:15px;line-height:1.5;color:#c9c9c9;margin:0 0 22px}
+.hf-approve360 .hf-email-label360{margin-bottom:6px}
+.hf-private360{margin:0 0 18px}
+.hf-optional360{border-top:1px solid #2b2b2b;border-bottom:1px solid #2b2b2b;padding:14px 0;margin:0 0 6px}
+.hf-optional-head360{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;color:#fff;font:inherit;cursor:pointer;text-align:left}
+.hf-optional-name360{display:flex;flex-direction:column;gap:2px}
+.hf-optional-name360 b{font-size:15.5px;font-weight:800}
+.hf-optional-sub360{font-size:13px;color:var(--muted2,#a7a7a7);font-weight:600}
+.hf-optional-chev360{color:#c9c9c9;font-size:15px;transition:transform .15s ease}
+.hf-optional-head360.open .hf-optional-chev360{transform:rotate(180deg)}
+.hf-optional-body360{padding-top:14px}
+.hf-optional-body360 label:last-child{margin-bottom:2px}
+.hf-approve360 .hf-confirm256{margin-top:16px}
+.hf-send360{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:16px;padding:15px 18px;background:var(--gold);border:0;border-radius:10px;color:#141414;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer}
+.hf-send360:disabled{opacity:.45;cursor:not-allowed}
+.hf-nopay360{margin:10px 0 0}
+
+/* Round 360 (feed rail): the Page button carries the
+   athlete's avatar image (the profile pages' avatar) or
+   their initials — never the generic silhouette. */
+.feed189-profile337{overflow:hidden;padding:0}
+.feed189-profile337 img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.feed360-initials{font-size:15px;font-weight:800;color:var(--gold);letter-spacing:.04em}
+/* Round 360 (Phase 2): the unseeded prompt, the small
+   "Change play" link (the choice toggle in its chosen
+   state), the picker's upload door, and the Crown
+   screen's sample caption. */
+.hf-choice-prompt360{font-size:15.5px;color:#fff;font-weight:700}
+.hf-choice-toggle360{margin-top:10px;background:none;border:0;border-radius:0;color:var(--gold);font-size:13.5px;font-weight:700;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+.hf-choice-upload360{margin:12px 0 2px;text-align:center}
+.hf-choice-upload-link360{background:none;border:0;color:var(--gold);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hf-crown-caption360{margin:12px 0 0;text-align:center;font-size:13.5px;color:#a7a7a7;font-weight:600}
+
+/* Round 360 (Emil's standing design goal, 2026-12-11:
+   "I am trying to eliminate scrolling" — task screens fit
+   one desktop viewport, every price, control and the
+   primary action visible). On the STUDIO PAGE at desktop
+   widths up to a 940px-tall viewport, the page sheds its
+   non-task chrome (the promo ribbon, the header tagline
+   and the site footer stand down; the header and the back
+   link remain for navigation) and every studio screen —
+   the three build screens and the unified review — is
+   compressed: tighter type, smaller artwork panels,
+   denser rows. Above 940px tall (and on every other page)
+   the design is exactly as approved. The hoodie
+   configurator and the three-item review still exceed
+   640px after compression — measured per screen in
+   R360-NOTES rather than silently left scrolling. */
+@media (min-width:1024px) and (max-height:940px){
+  body.studio-page350 .ribbon{display:none}
+  body.studio-page350 .brand-tag348{display:none}
+  body.studio-page350 header.nav .wrap{padding-top:6px;padding-bottom:6px}
+  body.studio-page350 footer{display:none}
+  body.studio-page350 #hfStudio{margin-top:8px;padding:16px 20px}
+  body.studio-page350 #hypeframe .hf-backrow246{margin:0}
+  body.studio-page350 .hf-switch353{margin:0 0 10px}
+  body.studio-page350 .hf-switch-tab353{padding:7px 14px;font-size:13.5px}
+  /* build screens */
+  body.studio-page350 .hf-screen-head357{margin:0 0 12px}
+  body.studio-page350 .hf-screen-title357{font-size:30px}
+  body.studio-page350 .hf-screen-sub357{font-size:13.5px;margin-top:2px}
+  body.studio-page350 .hf-crown-frame357{width:min(226px,84%);margin:8px auto 4px;padding:6px}
+  body.studio-page350 .hf-crown-caption360{margin-top:8px}
+  body.studio-page350 .hf-designs-row357 .hf-design357{height:148px}
+  body.studio-page350 .hf-design357 figcaption{margin-top:6px;font-size:12.5px}
+  body.studio-page350 .hf-order357{padding:16px 18px}
+  body.studio-page350 .hf-order-title357{font-size:17px}
+  body.studio-page350 .hf-choice-thumb358{width:48px;height:48px}
+  body.studio-page350 .hf-edition-row357{padding:9px 12px;margin:0 0 8px}
+  body.studio-page350 .hf-upgrade-row357{padding:9px 12px}
+  body.studio-page350 .hf-upgrade-img357{width:52px;height:52px}
+  body.studio-page350 .hf-order-btn357{padding:12px 16px}
+  body.studio-page350 .hf-order-note357{margin-top:6px;font-size:12px}
+  /* hoodie configurator: denser sections and fields */
+  body.studio-page350 .hf-sec260{padding:12px 0}
+  body.studio-page350 #hfProduct215 .hf-v2-prev256 .hf-garment-stage206{max-width:300px}
+  body.studio-page350 .hf-stickybar293{padding-top:8px}
+  /* unified review */
+  body.studio-page350 #hfReviewTitle350{font-size:29px}
+  body.studio-page350 .hf-review-grid360{gap:30px}
+  body.studio-page350 .hf-item360{margin:0 0 20px}
+  body.studio-page350 .hf-artpanel360{padding:10px 12px 12px}
+  body.studio-page350 .hf-artlabel360{margin:0 0 8px}
+  body.studio-page350 .hf-art-crown360 img{height:148px}
+  body.studio-page350 .hf-art-fan360 img{height:118px;aspect-ratio:auto;object-fit:cover}
+  body.studio-page350 .hf-review-stage360{max-width:208px}
+  body.studio-page350 .hf-item-cap360{margin-top:7px;font-size:12.5px}
+  body.studio-page350 .hf-item-opts360{margin-top:10px}
+  body.studio-page350 .hf-prices360{padding-top:10px;gap:6px}
+  body.studio-page350 .hf-approve360{padding:18px 20px}
+  body.studio-page350 .hf-approve-title360{font-size:21px;margin:0 0 6px}
+  body.studio-page350 .hf-approve-copy360{margin:0 0 14px;font-size:14px}
+  body.studio-page350 .hf-send360{padding:12px 16px;margin-top:12px}
+  /* a multi-item review puts its item blocks side by side
+     in this tier only, so every block, the price lines and
+     the send button share the one view; the single-item
+     layout (Emil's mockup) is untouched. */
+  body.studio-page350 .hf-review-left360:has(.hf-item360 + .hf-item360){display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+  body.studio-page350 .hf-review-left360:has(.hf-item360 + .hf-item360) .hf-item360{margin:0}
+  body.studio-page350 .hf-review-left360:has(.hf-item360 + .hf-item360) .hf-prices360{grid-column:1 / -1}
+}
+
+/* Round 360 fit tier 2 (measured against the 1280x640
+   reference viewport): the header logo caps at 42px on the
+   studio page, the build panels widen a step so the
+   edition descriptions hold one line, the Change-play
+   link rides the selected play's row instead of adding a
+   row of its own, and the product switcher stands down
+   while the review is on screen (the review's own Edit
+   selection is the way back to it). */
+@media (min-width:1024px) and (max-height:940px){
+  body.studio-page350:not(.store-open) .nav .brand-logo{height:42px}
+  body.studio-page350 .hf-screen-grid357{grid-template-columns:minmax(0,1fr) 430px;gap:24px}
+  body.studio-page350 .hf-choice358{position:relative}
+  body.studio-page350 .hf-choice-play358{padding-right:96px}
+  body.studio-page350 .hf-choice-toggle360{position:absolute;top:0;right:0;margin:0}
+  body.studio-page350 .hf-choice-thumb358{width:44px;height:44px}
+  body.studio-page350 .hf-order-title357{margin:0 0 8px}
+  body.studio-page350 .hf-order-label357{margin:0 0 6px}
+  body.studio-page350 .hf-order-div357{margin:10px 0}
+  body.studio-page350 .hf-order-upgrade357{margin:0 0 6px}
+  body.studio-page350 .hf-edition-main357 span{font-size:12px}
+  body.studio-page350 .hf-order-total357{margin-top:10px}
+  body.studio-page350 .hf-order-btn357{margin-top:8px}
+  body.studio-page350 #hfStudio:has(#hfReview215:not([hidden])) .hf-switch353{display:none}
+  body.studio-page350 .hf-review-backrow360{margin:0 0 10px}
+  body.studio-page350 .hf-eyebrow360{margin:0 0 4px}
+  body.studio-page350 #hfReviewTitle350{margin:0 0 2px}
+  body.studio-page350 .hf-item-title360{font-size:23px;line-height:1.15}
+  body.studio-page350 .hf-item-play360{font-size:13.5px;line-height:1.35;margin:0 0 10px}
+  body.studio-page350 .hf-art-crown360 img{height:124px}
+  body.studio-page350 .hf-art-fan360 img{height:104px}
+  body.studio-page350 .hf-review-stage360{max-width:168px}
+  body.studio-page350 [data-hf-step256="pers"] input,body.studio-page350 [data-hf-step256="pers"] select{padding-top:8px;padding-bottom:8px}
+}
+
+/* Round 360 fit tier 3 (final measured pass at 1280x640):
+   trailing page margins below the card stand down, the
+   build screens' descriptive sub-line and the order
+   panels' step label stand down in this tier only (both
+   return at taller viewports; Emil's Crown mockup itself
+   shows the screen without the sub-line, and the selected
+   play / prompt carries the step the label named), the
+   review's artwork panels lay their label beside the
+   artwork instead of above it, and the hoodie review's
+   options list pairs its rows. Every price, control and
+   primary action stays on screen — nothing is removed
+   from the order flow. */
+@media (min-width:1024px) and (max-height:940px){
+  body.studio-page350:not(.store-open) .nav .brand-logo{height:38px}
+  body.studio-page350 header.nav .wrap{padding-top:4px;padding-bottom:4px}
+  body.studio-page350 #hfStudio{margin-bottom:0;padding:12px 20px}
+  body.studio-page350 section#hypeframe{padding-bottom:6px}
+  body.studio-page350 .hf-switch-tab353{padding:5px 12px;font-size:13px}
+  body.studio-page350 .hf-screen-head357{margin:0 0 8px}
+  body.studio-page350 .hf-screen-title357{font-size:27px}
+  body.studio-page350 .hf-screen-sub357{display:none}
+  body.studio-page350 .hf-eyebrow357{font-size:11px}
+  body.studio-page350 .hf-crown-frame357{margin:4px auto 2px}
+  body.studio-page350 .hf-order357{padding:14px 16px}
+  body.studio-page350 .hf-order-title357{font-size:16px;line-height:1.2;margin:0 0 6px}
+  body.studio-page350 .hf-order-label357{display:none}
+  body.studio-page350 .hf-choice-meta358 b{font-size:13.5px;line-height:1.25}
+  body.studio-page350 .hf-choice-meta358 span{font-size:12px}
+  body.studio-page350 .hf-order-div357{margin:8px 0}
+  body.studio-page350 .hf-order-upgrade357{font-size:12px;margin:0 0 4px}
+  body.studio-page350 .hf-edition-row357{padding:7px 12px}
+  body.studio-page350 .hf-edition-main357 b{font-size:14px}
+  body.studio-page350 .hf-upgrade-img357{width:44px;height:44px}
+  body.studio-page350 .hf-order-total357{font-size:15px}
+  body.studio-page350 .hf-order-btn357{padding:10px 16px}
+  body.studio-page350 .hf-review-backrow360{margin:0 0 6px}
+  body.studio-page350 .hf-eyebrow360{font-size:11px;line-height:1.2;margin:0 0 2px}
+  body.studio-page350 #hfReviewTitle350{font-size:27px;line-height:1.05}
+  body.studio-page350 .hf-item-title360{margin:0 0 3px}
+  body.studio-page350 .hf-item-play360{margin:0 0 8px}
+  body.studio-page350 .hf-artpanel360{display:flex;align-items:center;gap:16px}
+  body.studio-page350 .hf-artlabel360{margin:0;flex:0 0 74px}
+  body.studio-page350 .hf-artpanel360 .hf-art-fan360,body.studio-page350 .hf-artpanel360 .hf-art-crown360,body.studio-page350 .hf-artpanel360 .hf-review-stage360{flex:1 1 auto}
+  body.studio-page350 .hf-art-crown360 img{height:108px}
+  body.studio-page350 .hf-art-fan360 img{height:88px}
+  body.studio-page350 .hf-review-stage360{max-width:150px;margin:0}
+  body.studio-page350 .hf-item-cap360{line-height:1.3}
+  body.studio-page350 .hf-prices360{gap:4px}
+  body.studio-page350 .hf-price-row360{font-size:14px;line-height:1.3}
+  body.studio-page350 .hf-price-sub360{padding-top:6px;font-size:16px}
+  body.studio-page350 .hf-optional360{padding:10px 0}
+  body.studio-page350 .hf-approve360 .hf-field input{padding-top:10px;padding-bottom:10px}
+}
+
+/* Round 360 fit tier 4 (micro-pass): the review carries a
+   96px bottom padding left over from a pre-card design
+   (the fixed-bar era) — dead space under the review on
+   the studio page at every height, removed. The studio
+   back row and card margins tighten a step so the Crown
+   and Pack screens close their last ~30px. */
+body.studio-page350 #hfReview215{padding-bottom:0}
+@media (min-width:1024px) and (max-height:940px){
+  body.studio-page350 #hypeframe .hf-backrow246{margin:6px 0}
+  body.studio-page350 #hfStudio{margin-top:4px}
+  body.studio-page350 section#hypeframe{padding-top:4px}
+  body.studio-page350 .hf-switch353{margin:0 0 4px}
+  body.studio-page350 .hf-screen-head357{margin:0 0 6px}
+  body.studio-page350 .hf-order-note357{font-size:11.5px}
+}
+
+/* Round 360 fit tier 5 (last pixels): the unseeded prompt
+   tightens, the order panel's divider and total margins
+   close a step, and the review's card artwork settles at
+   its final tier size. */
+@media (min-width:1024px) and (max-height:940px){
+  body.studio-page350 .hf-choice-prompt360{font-size:14px;line-height:1.3}
+  body.studio-page350 .hf-order-div357{margin:6px 0}
+  body.studio-page350 .hf-order-total357{margin-top:8px}
+  body.studio-page350 .hf-art-crown360 img{height:100px}
+  body.studio-page350 .hf-art-fan360 img{height:84px}
+}
+@media (min-width:1024px) and (max-height:940px){
+  body.studio-page350 .hf-order357{padding:12px 16px}
+  body.studio-page350 .hf-choice-thumb358{width:40px;height:40px}
+  body.studio-page350 .hf-edition-row357{padding:6px 12px}
+  body.studio-page350 .hf-order-btn357{padding:9px 16px}
+  body.studio-page350 .hf-order-note357{margin-top:2px}
+  body.studio-page350 .hf-designs-head357{font-size:11px;margin:0 0 6px}
+}
+@media (min-width:1024px) and (max-height:940px){
+  body.studio-page350 .hf-crown-stage357 .hf-designs-head357{margin-bottom:2px}
+  body.studio-page350 .hf-crown-frame357{margin-top:0}
+  body.studio-page350 .hf-prices360{padding-top:8px}
+  body.studio-page350 .hf-price-sub360{padding-top:4px}
+}

@@ -196,6 +196,53 @@ function hhStudioSeed350() {
     return true;
   } catch (e) { return false; }
 }
+/* Round 360 (Phase 2, Emil's Crown build-screen mockup):
+   the studio page's return link reflects the ENTRY SOURCE.
+   Arrived from a play (the ?play= seed, or a play picked
+   in the picker since) → "← Back to {Athlete}'s play",
+   landing on that play (/#play-<id>, which Round 360
+   routes to the feed player at that play). Arrived from
+   the Shop (the referrer is /shop and no play is chosen)
+   → "← Back to shop". Everything else keeps the standing
+   "← Back to highlights" (hfBack246). Painted from
+   hfMpSync287, so it follows the session: picking a play
+   in an unseeded session turns the link into that play's
+   back link. Studio page only — the in-app (SPA) studio
+   keeps its standing back behavior. */
+function hfStudioBack360() {
+  try {
+    if (!HH_STUDIO_PAGE350) return;
+    const btn = document.getElementById("hfBackBtn246");
+    if (!btn) return;
+    const chosen = (typeof hfState !== "undefined" && hfState && !hfState.browse281 && hfState.play) ? hfState.play : null;
+    const q = new URLSearchParams(location.search);
+    const qPlay = Number(q.get("play")) || 0;
+    const playId = chosen ? Number(chosen.id) : qPlay;
+    if (playId > 0) {
+      const p = chosen || (typeof findPlay === "function" ? findPlay(playId) : null);
+      const who = p ? String(p.athlete_label || p.player_name || "").trim() : "";
+      const first = who ? who.split(/\s+/)[0] : "";
+      btn.textContent = first ? `← Back to ${first}'s play` : "← Back to play";
+      btn.onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); location.href = `/#play-${playId}`; };
+      return;
+    }
+    let refPath = "";
+    try { refPath = document.referrer ? new URL(document.referrer).pathname.replace(/\/+$/, "") : ""; } catch (e) { /* no referrer — the fallback stands */ }
+    if (refPath === "/shop") {
+      btn.textContent = "← Back to shop";
+      btn.onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); location.href = "/shop"; };
+      return;
+    }
+    /* Neither source applies: restore the standing state
+       outright — a label painted during a transient entry
+       state (the browse seed's brief seeded moment, below)
+       must never survive into a session it doesn't
+       describe. The restored handler IS hfBack246, the
+       markup's own. */
+    btn.textContent = "← Back to highlights";
+    btn.onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); if (typeof hfBack246 === "function") hfBack246(); };
+  } catch (e) { /* the standing Back to highlights stands */ }
+}
 /* Round 6 (2026-11-05): Dance, Golf, Swimming, Tennis, Track & Field
    and Wrestling join the list (youth rerun v3: kids in those sports
    had to pick "Other"). Alphabetical, with "other" keeping its
@@ -3085,6 +3132,55 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && detailPl
    nothing, as before. handledPlayHash makes the renderAll-driven
    calls idempotent: the hash is routed once, not on every refresh
    (the hashchange route resets it to force a fresh routing). */
+/* Round 360 (2026-12-11, Emil): "Watching videos from
+   'Watch highlights' on the home page, and clicking
+   'Highlights' from the header should work the same and
+   have the same look. We have inconsistency — missing
+   options etc. — for the same videos." The same play had
+   two viewing surfaces: the homepage Watch Highlights door
+   opens the swipe FEED player (rail: vote / Share / Frame /
+   Page with the athlete's avatar, the time readout on the
+   video, swipe/scroll prev-next), while a Highlights
+   gallery tile — and every shared #play- link — landed on
+   the watch DETAIL view, a different option set and look
+   (no rail, its own Up Next list and chevrons). The feed
+   player is now the canonical surface for both doors:
+   a #play-/#watch- arrival first tries the feed — in the
+   GALLERY's recorded order when the arrival carries the
+   Round 353 gallery stamp (so prev/next steps through the
+   list the visitor was browsing), else in the Watch
+   Highlights (hero) order when the play is in it, else in
+   the Month board's order, else as a single-play feed.
+   Any failure — the feed kill switch (HH_NO_FEED189), an
+   unresolvable sequence, openFeed189 declining — falls
+   back to the standing detail route untouched, so the
+   detail keeps every dependent that genuinely needs it
+   (its Up Next rows and gallery chevrons, the Hall of Fame
+   doors, the profile pin card, the nav-snapshot restore);
+   those are inventoried in R360-NOTES. */
+function feedRouteForShared360(id) {
+  try {
+    if (typeof feedEnabled189 === "function" && !feedEnabled189()) return false;
+    if (typeof window === "undefined" || typeof window.openFeed189 !== "function") return false;
+    const nid = Number(id);
+    try {
+      const raw = sessionStorage.getItem("hhGalWatch353");
+      if (raw) {
+        const st = JSON.parse(raw);
+        if (st && Array.isArray(st.ids) && Number(st.id) === nid && Date.now() - (Number(st.t) || 0) <= 30 * 60 * 1000) {
+          const galIds = st.ids.map(Number).filter((n) => n > 0);
+          if (galIds.includes(nid) && window.openFeed189(galIds, nid, null)) return true;
+        }
+      }
+    } catch (e) { /* no gallery stamp — the canonical orders below decide */ }
+    const hero = typeof feedHeroIds223 === "function" ? feedHeroIds223() : null;
+    if (hero && hero.includes(nid) && window.openFeed189(hero, nid, null)) return true;
+    const month = ((typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || []).map((p) => Number(p.id)).filter((n) => n > 0);
+    if (month.includes(nid) && window.openFeed189(month, nid, null)) return true;
+    if (window.openFeed189([nid], nid, null)) return true;
+  } catch (e) { /* any feed hiccup leaves the detail route standing */ }
+  return false;
+}
 function highlightSharedPlay() {
   /* Round 107: #watch-<id> is the watch view's own deep link and
      routes exactly like the original #play-<id> contract (which
@@ -3102,7 +3198,7 @@ function highlightSharedPlay() {
        the resolver and route again once it lands. The board
        behind it is All Hypes, the sensible landing, exactly
        like a non-contest public play. */
-    if (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(id)) { /* Round 357: no board switch behind the detail — the All Hypes board is dropped; the detail opens over the standing view. */ openPlayDetail(id, { keepHash: true, fresh: true, fromGallery353: galNavAdopt353(id) }); return; }
+    if (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(id)) { /* Round 357: no board switch behind the detail — the All Hypes board is dropped; the detail opens over the standing view. Round 360: the feed is the canonical surface (feedRouteForShared360) — a link-live play opens as a single-play feed when the feed takes it; the detail route below is the fallback. */ if (feedRouteForShared360(id)) return; openPlayDetail(id, { keepHash: true, fresh: true, fromGallery353: galNavAdopt353(id) }); return; }
     if (typeof LINK_FETCHING249 !== "undefined" && !LINK_FETCHING249.has(id)) {
       LINK_FETCHING249.add(id);
       fetchLinkPlay249(id).then((play) => {
@@ -3119,7 +3215,14 @@ function highlightSharedPlay() {
   switchView("month");
   /* Round 353: a #play- arrival that came from the Highlights
      gallery adopts the gallery's recorded order, so the watch
-     view opens with its up/down navigation live. */
+     view opens with its up/down navigation live.
+     Round 360: the feed player is the canonical surface —
+     the arrival opens the feed first (in the gallery's own
+     order when the Round 353 stamp names this play, so the
+     feed's prev/next IS the gallery's order); the detail
+     route below remains as the fallback for the feed's kill
+     switch or an unresolvable sequence. */
+  if (feedRouteForShared360(id)) return;
   openPlayDetail(id, { keepHash: true, fresh: true, fromGallery353: galNavAdopt353(id) });
 }
 /* Hall of Fame rows open the play's detail (Round 8, 2026-11-05):
@@ -3206,12 +3309,25 @@ function renderProfileBoard317() {
      card twice). The list now excludes the currently pinned
      play in the All view and every category view; unpinning
      (profile.pinned null) returns it to the list. The list's
-     normal empty state covers a list the exclusion empties. */
-  const pinId318 = PROFILE317.profile.pinned ? PROFILE317.profile.pinned.id : null;
+     normal empty state covers a list the exclusion empties.
+     →360 (2026-12-11, Emil, with photos of Jaxon B.'s live
+     profile): the exclusion itself became the contradiction
+     — a single-play athlete's pinned play rendered at the
+     top while the grid directly below announced "No approved
+     public plays for this athlete yet." on All Posts and
+     "No Highlight posts yet" on Highlights. The grid now
+     lists the athlete's approved plays INCLUDING the pinned
+     one, on every filter; the empty state renders only at a
+     true zero for the active filter, and the per-filter copy
+     (below) already names only that filter's kind, so the
+     Athlete Life tab can never claim the athlete has no
+     approved plays at all. The pinned slot above the grid
+     still features the same play — that duplication is the
+     intended shape (a featured moment, then the full list). */
   /* Round 327: the tabs filter by KIND — 'life' keeps every
      Athlete Life post (categories life/skills/gameday),
      'plays' keeps Highlights only. */
-  const plays = (PROFILE317.profile.plays || []).filter((h) => h.id !== pinId318 && (f === "all" || (f === "life" ? kindOf327(h) === "life" : kindOf327(h) === "highlight")));
+  const plays = (PROFILE317.profile.plays || []).filter((h) => (f === "all" || (f === "life" ? kindOf327(h) === "life" : kindOf327(h) === "highlight")));
   $("#athleteBoard").innerHTML = plays.map((h) => cardHtml(h, { numbers: true, nameOnly318: true })).join("");
   const empty = $("#athleteEmpty");
   if (plays.length) { empty.style.display = "none"; }
@@ -8337,12 +8453,104 @@ function hfReviewSync206() {
   // rest of the Review sync (play state, Crown claim state,
   // fulfillment choice, quantity).
   if (typeof hfMpSync287 === "function") hfMpSync287();
+  // Round 360: the unified Review's blocks + price lines
+  // paint last, off the same selection state everything
+  // above just settled.
+  if (typeof hfReviewSync360 === "function") hfReviewSync360();
 }
 /* Round 211 → 215: the Round 206 review stage became the
    studio's Review screen — hfOpenReview206 / hfCloseReview206
    are gone with the stage's markup. Entering the screen runs
    hfReviewSync206 (hfShowScreen215), and the form that lives
    on the screen submits the send directly. */
+/* Round 360 (2026-12-11, Emil's unified mockup): the ONE
+   review layout. hfReviewSync360 paints the new screen's
+   item blocks and price lines as a pure function of the
+   selection (hfHoodieIn330 / hfPackIn330 / hfCrownIn330 —
+   the same state the build screens, the sticky subtotal
+   and the send all read). One block per selected item, in
+   hoodie → pack → Crown order; an unselected item renders
+   nothing at all — no block, no price line, no "not
+   included" note (the R359 complaint, both directions).
+   Every block names the order's play ("{Athlete}'s play ·
+   {full title, as uploaded}") and captions its SAMPLE
+   ARTWORK panel with the mockup's sentence — Kameron is
+   the sample athlete for every current sample; the
+   family's athlete is the chosen play's. The display name
+   is the stored athlete label with its first letter
+   capitalized (the fixture stores "christian"; the mockup
+   reads "Christian") — display only, the stored label and
+   the title are never rewritten. Shipping follows the
+   standing derivation (the R288 totals' rule): with a
+   hoodie in the order the cards ride in its box — "Free";
+   cards-only is "Free" for pack + Crown together and
+   "Calculated at checkout" for either alone; a hoodie-only
+   order reads "Free" too (the flow has never stated a
+   hoodie shipping charge — with a hoodie in, the line has
+   always read Free). The subtotal is the items alone,
+   exactly the old totals' grand. */
+function hfReviewName360() {
+  const p = hfState.play || {};
+  const label = (p.athlete_label || p.player_name || "").trim();
+  const display = label ? label.charAt(0).toUpperCase() + label.slice(1) : "Your athlete";
+  return { display, first: display.split(/\s+/)[0] || "your athlete", title: String(p.title || "").trim() };
+}
+function hfReviewSync360() {
+  const root = $("#hfReview215");
+  if (!root) return;
+  const vis = (el, show) => { if (!el) return; el.hidden = !show; el.style.display = show ? "" : "none"; };
+  const hoodieIn = typeof hfHoodieIn330 === "function" ? hfHoodieIn330() : true;
+  const packIn = typeof hfPackIn330 === "function" ? hfPackIn330() : false;
+  const crownIn = typeof hfCrownIn330 === "function" ? hfCrownIn330() : false;
+  const { display, first, title } = hfReviewName360();
+  const playLine = title ? `${display}'s play · ${title}` : `${display}'s play`;
+  const caption = `Kameron's sample artwork. Yours will feature ${first}.`;
+  vis($("#hfBlockHoodie360"), hoodieIn);
+  vis($("#hfBlockPack360"), packIn);
+  vis($("#hfBlockCrown360"), crownIn);
+  for (const [sel, on] of [["#hfPlayHoodie360", hoodieIn], ["#hfPlayPack360", packIn], ["#hfPlayCrown360", crownIn]]) {
+    const el = $(sel); if (el && on) el.textContent = playLine;
+  }
+  for (const [sel, on] of [["#hfCapHoodie360", hoodieIn], ["#hfCapPack360", packIn], ["#hfCapCrown360", crownIn]]) {
+    const el = $(sel); if (el && on) el.textContent = caption;
+  }
+  // The price lines — one per selected item, then shipping,
+  // then the subtotal. The Crown's price follows the pack
+  // ($50.00 as its add-on, $64.99 on its own) and its label
+  // says so, as the standing totals label did (R351).
+  const qty = hfState.qty256 || 1;
+  const hoodieTotal = 110 * qty;
+  vis($("#hfPriceHoodieRow360"), hoodieIn);
+  if (hoodieIn) {
+    const hLabel = $("#hfPriceHoodieRow360 span");
+    if (hLabel) hLabel.textContent = qty > 1 ? `Hype Frame hoodie × ${qty}` : "Hype Frame hoodie";
+    const hAmt = $("#hfPriceHoodie360"); if (hAmt) hAmt.textContent = "$" + hoodieTotal.toFixed(2);
+  }
+  vis($("#hfPricePackRow360"), packIn);
+  vis($("#hfPriceCrownRow360"), crownIn);
+  if (crownIn) {
+    const cAmt = $("#hfPriceCrown360"); if (cAmt) cAmt.textContent = "$" + hfMpCrownPrice287().toFixed(2);
+    const cLabel = $("#hfPriceCrownLabel360"); if (cLabel) cLabel.textContent = packIn ? "Crown Edition · 1 slabbed card (add-on)" : "Crown Edition · 1 slabbed card";
+  }
+  const ship = $("#hfPriceShip360");
+  if (ship) ship.textContent = (hoodieIn || (packIn && crownIn)) ? "Free" : "Calculated at checkout";
+  const sub = $("#hfPriceSubtotal360");
+  if (sub) sub.textContent = "$" + ((hoodieIn ? hoodieTotal : 0) + (packIn ? HF_MP_PRICE287 : 0) + (crownIn ? hfMpCrownPrice287() : 0)).toFixed(2);
+}
+/* Round 360: the approval panel's optional section — the
+   mockup's collapsed "Name, mobile & text updates" row.
+   A plain toggle; the fields inside keep their standing
+   wiring (wireHfSms331 owns the opt-in row's visibility). */
+(function wireHf360() {
+  const head = $("#hfOptionalHead360"), body = $("#hfOptionalBody360");
+  if (!head || !body) return;
+  head.addEventListener("click", () => {
+    const open = body.hidden;
+    body.hidden = !open;
+    head.setAttribute("aria-expanded", String(open));
+    head.classList.toggle("open", open);
+  });
+})();
 /* Round 287 (2026-12-01, Emil): the Moment Pack add-on on the
    Review screen. State lives on hfState (mpAdded287 /
    mpOption287 / mpCardsOnly287 / mpCrownGone287) and resets in
@@ -8493,8 +8701,15 @@ function hhSampleNote350() {
   const b = $("#hfSampleNoteReview350"); if (b) b.hidden = !on;
 }
 function hfMpSync287() {
-  const card = $("#hfMpCard287");
-  if (!card) return;
+  /* Round 360: the Round 287 Review card this sync was
+     named for is retired with the old per-product review
+     layout — the sync now serves the build surfaces, the
+     product switcher, the sticky subtotal and the approval
+     panel's confirmation row, and the unified Review
+     paints itself in hfReviewSync360. The old card's
+     early return goes with it (the sync must run for the
+     build page alone); its card-scoped lookups below
+     stand guarded and no-op. */
   /* Round 320: the studio header's hoodie price line rides
      the mode — shown whenever a hoodie is in the flow,
      hidden in Cards mode so a cards-only session is never
@@ -8649,7 +8864,13 @@ function hfMpSync287() {
   const subtotal293 = $("#hfPriceTop222");
   if (subtotal293) subtotal293.textContent = "$" + (mode330 === "hoodie" ? 110 : mode330 === "cards" ? hfMpCardsTotal292() : mode330 === "both" ? 110 + hfMpCardsTotal292() : 0).toFixed(2);
   const reviewBtn292 = $("#hfReviewBtn215");
-  if (reviewBtn292) reviewBtn292.textContent = "Review order ›";
+  /* Round 360 (Phase 2): the gold primary reads "Choose
+     your play" until a play is actually chosen (an unseeded
+     entry), then "Review order" — and its click opens the
+     picker instead of the review while unchosen (the gate
+     in wireHf222 / wireHf357). */
+  if (reviewBtn292) reviewBtn292.textContent = (typeof hfChoicePlay358 === "function" && hfChoicePlay358()) ? "Review order ›" : "Choose your play ›";
+  try { hfStudioBack360(); } catch (e) { /* the back link is chrome — a hiccup never breaks the sync */ }
   const bShip292 = $("#hfMpBuildShip292");
   if (bShip292) bShip292.textContent = (mode330 === "cards" || mode330 === "none") ? "Ships on its own — no hoodie in this order." : "Ships in the same box as the hoodie.";
   const bNote292 = $("#hfMpBuildNote292");
@@ -8670,14 +8891,15 @@ function hfMpSync287() {
   $$('[data-hf-step256="style"], [data-hf-step256="letter"], [data-hf-step256="pers"], [data-hf-step256="hoodie"]').forEach((sec350) => { sec350.style.display = hoodieUi350 ? "" : "none"; });
   const prev350 = document.querySelector(".hf-v2-prev256");
   if (prev350) prev350.style.display = hoodieUi350 ? "" : "none";
-  /* Round 350 (addition 3, bug 1): the Review heading names
-     what is actually being reviewed — a pack-only order is
-     "Review your Moment Pack" (never "Review your hoodie"
-     over a "no hoodie in this order" line), a mixed order
-     is "Review your order", the hoodie alone keeps its
-     standing heading. */
-  const title350 = $("#hfReviewTitle350");
-  if (title350) title350.textContent = mode330 === "cards" ? "Review your Moment Pack" : mode330 === "hoodie" ? "Review your hoodie" : "Review your order";
+  /* Round 350 (addition 3, bug 1): the Review heading named
+     what was being reviewed — "Review your Moment Pack" /
+     "Review your hoodie" / "Review your order" by mode.
+     →360 (Emil's unified mockup): SUPERSEDED — the one
+     review layout carries the static heading "REVIEW YOUR
+     ORDER" for every product and combination (his live
+     complaint was the Crown reviewed under "Review your
+     Moment Pack"), so this painter writes no title; the
+     element keeps its markup text. */
   /* Round 350 (addition 3): the Review's pack card names
      the play the pack is made from. */
   const mpTitle350 = $("#hfMpCard287 .hf-mp-title287");
@@ -8755,6 +8977,11 @@ function hfMpSync287() {
     const total357 = "$" + hfMpCardsTotal292().toFixed(2);
     const pSub357 = $("#hfPackSubtotal357"); if (pSub357) pSub357.textContent = total357;
     const cSub357 = $("#hfCrownSubtotal357"); if (cSub357) cSub357.textContent = total357;
+    /* Round 360 (Phase 2): the build screens' gold buttons
+       carry the same chosen-aware label as the sticky bar. */
+    const chosen357 = typeof hfChoicePlay358 === "function" ? !!hfChoicePlay358() : true;
+    const pBtn357 = $("#hfPackReview357"); if (pBtn357) pBtn357.innerHTML = chosen357 ? `Review order <span aria-hidden="true">→</span>` : `Choose your play <span aria-hidden="true">→</span>`;
+    const cBtn357 = $("#hfCrownReview357"); if (cBtn357) cBtn357.innerHTML = chosen357 ? `Review order <span aria-hidden="true">→</span>` : `Choose your play <span aria-hidden="true">→</span>`;
     const pChk357 = $("#hfPackCrown357");
     if (pChk357) {
       pChk357.checked = crownIn357;
@@ -8858,6 +9085,10 @@ function hfMpSync287() {
   if (only357) only357.addEventListener("change", () => { if (only357.checked) { hfState.screen357 = "crown"; hfSelSet330({ pack: false, crown: true }); } });
   if (combo357) combo357.addEventListener("change", () => { if (combo357.checked) { hfState.screen357 = "crown"; hfSelSet330({ pack: true, crown: true }); } });
   const via357 = (msgSel357) => {
+    /* Round 360 (Phase 2): with no play chosen yet, the gold
+       button IS "Choose your play" — it opens the picker
+       instead of riding to a review built on a sample. */
+    if (typeof hfChoicePlay358 === "function" && !hfChoicePlay358()) { if (typeof hfOpenPicker360 === "function") hfOpenPicker360(); return; }
     const rb357 = $("#hfReviewBtn215"); if (rb357) rb357.click();
     const m357 = $("#hfPhotoMsg215"), out357 = $(msgSel357), rev357 = $("#hfReview215");
     if (!out357) return;
@@ -9435,6 +9666,12 @@ window.mpStorePick289 = () => { openMpStudio316(); };
 (function wireHf222() {
   const reviewBtn215 = $("#hfReviewBtn215");
   if (reviewBtn215) reviewBtn215.addEventListener("click", () => {
+    /* Round 360 (Phase 2): the sticky gold button reads
+       "Choose your play" while no play is chosen — its tap
+       opens the picker, ahead of every Review gate below
+       (a review built on the browse sample is never the
+       next step). */
+    if (typeof hfChoicePlay358 === "function" && !hfChoicePlay358()) { if (typeof hfOpenPicker360 === "function") hfOpenPicker360(); return; }
     if (!hfState.frozen || !hfState.printDataUrl) {
       const m = $("#hfPhotoMsg215");
       if (m) { m.textContent = "Pick the frame for the hoodie first — tap a still, upload a photo, or pick from the video and freeze the moment."; m.hidden = false; }
@@ -12668,6 +12905,20 @@ window.openHfStudio281 = () => {
   hfState.browse281 = true; // set after entry — initHfStudio resets it false
   hfState.origin330 = { kind: "home" }; // Round 330: a homepage-door entry — Back returns to the homepage (set after entry, like browse281)
   if (typeof hhSampleNote350 === "function") hhSampleNote350(); // Round 350: the browse flag just landed — the sample label paints now, not on the next screen switch
+  /* Round 360 (Phase 2): the entry above paints the whole
+     studio with the seed play CHOSEN (browse281 still
+     false inside openHypeFrame) — the choice boxes, the
+     gold buttons' labels and the studio back link all
+     render their seeded state, and nothing repainted them
+     once the browse flag landed, so an unseeded session
+     opened wearing a seeded play's panel, a "Review
+     order" button and a "Back to Kameron's play" link.
+     Repaint once, now that the flag has settled: the
+     panels show the Phase 2 prompt, the gold buttons read
+     "Choose your play", and the back link falls back to
+     its standing state. */
+  if (typeof hfMpSync287 === "function") hfMpSync287();
+  if (typeof hfPaintChoice358 === "function") hfPaintChoice358();
 };
 window.hfGatePlay281 = () => {
   const seedPlay = hfState.play;
@@ -12743,14 +12994,38 @@ window.hfAttachPlay281 = (id) => {
    and the picker closed; unseeded (browse) entries start
    with the picker open — the sample seed still renders
    the designs, labeled as samples, but it is never
-   presented as the order's play. */
+   presented as the order's play.
+   →360 (Phase 2): unseeded entries now ALSO start with
+   the picker closed — the panel shows the per-product
+   prompt and the gold "Choose your play" button, and the
+   picker opens on that tap (hfOpenPicker360). */
 function hfChoicePlay358() { return (!hfState.browse281 && hfState.play) ? hfState.play : null; }
-function hfChoiceCurrentHtml358() {
+/* Round 360 (Phase 2, Emil's Crown build-screen mockup):
+   the unseeded panel asks its question out loud — "Which
+   highlight should we turn into your card?" — with the
+   noun adapted per product (Crown: "your card"; Moment
+   Pack: "your cards"; Hoodie: "your hoodie" — the
+   adaptations are flagged in R360-NOTES). The prompt sits
+   above the gold primary, which reads "Choose your play"
+   in this state and opens the picker. */
+const HF_CHOICE_NOUN360 = { hfHoodieChoice358: "your hoodie", hfPackChoice358: "your cards", hfCrownChoice358: "your card" };
+function hfChoiceCurrentHtml358(boxId) {
   const p = hfChoicePlay358();
-  if (!p) return `<p class="hf-choice-prompt358">Your order is built from one play — pick the play and we build it from that play.</p>`;
+  if (!p) return `<p class="hf-choice-prompt358 hf-choice-prompt360">Which highlight should we turn into ${HF_CHOICE_NOUN360[boxId] || "your card"}?</p>`;
   const poster = typeof hfPickerPoster202 === "function" ? hfPickerPoster202(p) : "";
   const who = [p.athlete_label || p.player_name || "", p.sport ? cap(p.sport) : ""].filter(Boolean).join(" · ");
   return `<div class="hf-choice-play358">${poster ? `<img class="hf-choice-thumb358" src="${esc(poster)}" alt="">` : ""}<span class="hf-choice-meta358"><b>${esc(p.title || "")}</b><span>${esc(who)}</span></span></div>`;
+}
+/* Round 360 (Phase 2): the gold primary's unchosen action —
+   open the R358 searchable picker on the standing screen
+   and bring it into view. A pick closes it again
+   (hfPickPlay358) with every choice already made kept. */
+function hfOpenPicker360() {
+  hfState.pickerOpen358 = true;
+  hfPaintChoice358();
+  const scr = document.querySelector(".hf-screen357:not([hidden]) .hf-choice358");
+  const box = scr || document.querySelector("#hfProduct215 .hf-choice358") || document.querySelector(".hf-choice358");
+  if (box && typeof box.scrollIntoView === "function") box.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function hfChoiceGridHtml358() {
   const eligible = typeof hfPickerEligible202 === "function" ? hfPickerEligible202() : [];
@@ -12775,17 +13050,34 @@ function hfPaintChoice358() {
      the studio — the picker resets to open for an
      unseeded entry and closed for a seeded/chosen one.
      In-session paints (selection toggles, screen
-     switches) never move it. */
+     switches) never move it.
+     →360 (Phase 2): the picker now starts CLOSED on every
+     entry, seeded or not — an unseeded panel shows its
+     prompt and the gold "Choose your play" button, and
+     the picker opens only on that tap (or the toggle's);
+     a seeded entry shows the selected play with its small
+     "Change play" link, per Emil's mockup. */
   const entryKey358 = (hfState.browse281 ? "browse" : "play") + ":" + (hfState.play ? hfState.play.id : "none");
-  if (hfState.choiceEntryKey358 !== entryKey358) { hfState.choiceEntryKey358 = entryKey358; hfState.pickerOpen358 = !!hfState.browse281; }
+  if (hfState.choiceEntryKey358 !== entryKey358) { hfState.choiceEntryKey358 = entryKey358; hfState.pickerOpen358 = false; }
   const open = !!hfState.pickerOpen358;
   const chosen = !!hfChoicePlay358();
   boxes.forEach((box) => {
-    box.innerHTML = `${hfChoiceCurrentHtml358()}
-      <button type="button" class="hf-choice-toggle358" data-hf-choice-toggle358 aria-expanded="${open ? "true" : "false"}">${open ? "Close the play list" : chosen ? "Change play" : "Choose your play"}</button>
+    /* Round 360 (Phase 2): the toggle is the small
+       "Change play" link once a play is chosen (and the
+       "Close the play list" affordance while the picker
+       stands open); with nothing chosen and the picker
+       closed it stands down — the gold primary below the
+       panel is the "Choose your play" door in that state.
+       The picker carries the upload door at its foot:
+       "Can't find your play? Upload a highlight" rides
+       the standing hfChoiceOwn (the upload flow). */
+    const toggle360 = (chosen || open) ? `<button type="button" class="hf-choice-toggle358 hf-choice-toggle360" data-hf-choice-toggle358 aria-expanded="${open ? "true" : "false"}">${open ? "Close the play list" : "Change play"}</button>` : "";
+    box.innerHTML = `${hfChoiceCurrentHtml358(box.id)}
+      ${toggle360}
       <div class="hf-choice-picker358" ${open ? "" : "hidden"}>
         <input type="search" class="hf-choice-search358" data-hf-choice-search358 placeholder="Search title, athlete, team or sport" autocomplete="off" value="${esc(hfState.pickerQuery358 || "")}">
         <div class="hf-choice-grid358" data-choice-grid358>${hfChoiceGridHtml358()}</div>
+        <p class="hf-choice-upload360"><button type="button" class="hf-choice-upload-link360" onclick="hfChoiceOwn()">Can't find your play? Upload a highlight</button></p>
       </div>`;
   });
 }
@@ -15691,6 +15983,65 @@ function feedSlides193() {
   if (!track || typeof track.querySelectorAll !== "function") return [];
   return [...track.querySelectorAll("[data-feed-slide], [data-feed-end]")];
 }
+/* Round 360 (2026-12-11, Emil): "When sliding through plays
+   there is a little delay." The Round 193/334 warm had a
+   hole: feedWarmNeedsLoad334 refuses load() once a
+   neighbour's poster seek has landed (currentTime > 0.25)
+   or any range reaches past 1s — but a seeked neighbour
+   often holds only metadata plus a thin sliver around its
+   poster moment, and on Safari a preload="auto" attribute
+   change alone does not force a fetch once resource
+   selection has completed. The neighbour therefore sat
+   idle (networkState 1/3, nothing fetching) with almost
+   nothing buffered past its resting frame, and the swipe
+   landed on a video that stalled while it fetched.
+   feedPreloadKick360 closes the hole for the IMMEDIATE
+   neighbours (±1) only: when the video is not already
+   fetching, has less than ~2s buffered ahead of its
+   playhead and no range reaching ~2s past it, the kick
+   calls load() — restarting the fetch at preload="auto" so
+   real data flows — and re-registers the Round 223 poster
+   seek (the load() reset spends the one-shot seek; the
+   re-registration lands on the post-load loadedmetadata,
+   and the Round 316 hold covers the slide until its
+   resting frame presents, exactly as it covers a warm
+   reset today). The ±2 ring keeps the Round 334 gate, the
+   current slide is never kicked, and the initial slide's
+   load is untouched — the tradeoff is data: the two
+   adjacent videos now fetch real media (not just metadata)
+   while a slide is active, bounded to one slide in each
+   direction. */
+function feedBufferedAhead360(v) {
+  try {
+    if (!v || !v.buffered || typeof v.buffered.length !== "number") return { ahead: 0, reach: 0 };
+    const ct = Number(v.currentTime) || 0;
+    let ahead = 0, reach = 0;
+    for (let i = 0; i < v.buffered.length; i++) {
+      try {
+        const s = v.buffered.start(i), e = v.buffered.end(i);
+        if (e > reach) reach = e;
+        if (ct >= s - 0.05 && ct <= e) ahead = Math.max(ahead, e - ct);
+      } catch (err) { /* an unreadable range proves nothing */ }
+    }
+    return { ahead, reach };
+  } catch (e) { return { ahead: 0, reach: 0 }; }
+}
+function feedPreloadKick360(v, slide) {
+  if (!v || typeof v.load !== "function") return;
+  try {
+    if (typeof v.networkState === "number" && v.networkState === 2) return; // already fetching — a load() would restart it
+    if (typeof v.readyState === "number" && v.readyState >= 3) return; // future data already in hand
+    const buf = feedBufferedAhead360(v);
+    const ct = Number(v.currentTime) || 0;
+    if (buf.ahead >= 2 || buf.reach >= ct + 2) return; // genuinely warm around/ahead of the playhead
+    v.load();
+    /* The load() reset spends the poster seek — re-register
+       it (readyState is 0 now, so feedSeekPoster223 lands
+       on loadedmetadata). */
+    const t = slide && typeof slide.getAttribute === "function" ? Number(slide.getAttribute("data-feed-poster-time")) || 0 : 0;
+    if (t > 0 && typeof feedSeekPoster223 === "function") feedSeekPoster223(v, t);
+  } catch (e) { /* a kick that refuses never breaks the feed */ }
+}
 function feedWarm193(index) {
   if (!feed189.open) return;
   feedSlides193().forEach((s, i) => {
@@ -15739,7 +16090,15 @@ function feedWarm193(index) {
            buffered real data (the reset the Round 316 hold
            has to cover). feedWarmNeedsLoad334 draws that
            line. */
-        if (i !== index && typeof v.load === "function" && ((typeof feedWarmNeedsLoad334 === "function") ? feedWarmNeedsLoad334(v) : true)) v.load();
+        if (i !== index && typeof v.load === "function") {
+          /* Round 360: the immediate neighbours get the
+             readiness kick (feedPreloadKick360) — it fires
+             exactly where the Round 334 gate strands a
+             seeked-but-thin neighbour; the ±2 ring keeps
+             the 334 gate as before. */
+          if (Math.abs(i - index) === 1) feedPreloadKick360(v, s);
+          else if ((typeof feedWarmNeedsLoad334 === "function") ? feedWarmNeedsLoad334(v) : true) v.load();
+        }
       } else if (v.preload !== "metadata") v.preload = "metadata";
     } catch (e) { /* preload is a hint — a video that refuses it never breaks the feed */ }
   });
@@ -16169,6 +16528,28 @@ function feedHintText358() {
   } catch (e) { /* the swipe wording is the safe default */ }
   return "↑ Swipe up for the next play";
 }
+/* Round 360 (2026-12-11, Emil, with a photo of the Watch
+   feed on Jaxon's play): "Profile has no image." The feed
+   rail's athlete button rendered a generic silhouette. It
+   now shows the athlete's AVATAR — the same image the
+   athlete profile pages use (the server's
+   athleteAvatarUrl317: the guardian-picked frame's poster,
+   else the athlete's top play's poster; the play payload
+   carries it as athlete_avatar_url, with the slide's own
+   poster as the standing fallback) — and falls back to the
+   athlete's INITIALS when no image exists, never the
+   silhouette. The button's label also changes from
+   "Profile" to "Page" (Emil's decision, 2026-12-11 17:41),
+   on this rail button only: the other user-facing
+   "Profile" labels on athlete-page doors are inventoried
+   in R360-NOTES, not swept. The button still opens the
+   athlete's page through the standing feedProfile337. */
+function feedInitials360(name) {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
 function feedSlideHtml189(h, i, showHint) {
   const kind = feedSlideKind189(h);
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
@@ -16227,7 +16608,7 @@ function feedSlideHtml189(h, i, showHint) {
       ${feedHypeRail189(h)}
       <div class="feed189-railitem"><button type="button" class="feed189-share" aria-label="Share this play" onclick="feedShare189(${h.id}, this)">🔗</button><span class="feed189-raillabel">Share</span></div>
       ${h.isSample ? "" : `<div class="feed189-railitem"><button type="button" class="feed189-frame246" aria-label="Create a Hype Frame from this play" onclick="feedFrame246(${h.id})">📸</button><span class="feed189-raillabel">Frame</span></div>`}
-      ${h.athlete_id ? `<div class="feed189-railitem"><button type="button" class="feed189-profile337" aria-label="See ${esc(name)}'s profile" onclick="feedProfile337(${h.id})">👤</button><span class="feed189-raillabel">Profile</span></div>` : ""}
+      ${h.athlete_id ? `<div class="feed189-railitem"><button type="button" class="feed189-profile337" aria-label="See ${esc(name)}'s page" onclick="feedProfile337(${h.id})">${(h.athlete_avatar_url || poster) ? `<img src="${esc(h.athlete_avatar_url || poster)}" alt="">` : `<span class="feed360-initials">${esc(feedInitials360(name))}</span>`}</button><span class="feed189-raillabel">Page</span></div>` : ""}
     </div>
     ${kind === "video" ? `<div class="feed223-flash" data-feed-flash="${h.id}" aria-hidden="true"></div>` : ""}
     ${showHint ? `<p class="feed189-hint" data-feed-hint189>${feedHintText358()}</p>` : ""}
