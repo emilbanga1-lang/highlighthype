@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=357" />
+<link rel="stylesheet" href="styles.css?v=358" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -587,6 +587,21 @@
            span and still doesn't. -->
       <span class="brand-tag348">Your moment. Your hype.</span>
     </a>
+    <!-- Round 358 (2026-12-11, desktop usability audit m4):
+         the R352 combined line FOLDS INTO the header row —
+         it leaves its own stacked row at the foot of the
+         header and rides the bar itself as a flex item
+         between the brand and the desktop nav, so the
+         desktop homepage header is one row tall and the
+         contest head starts that much higher. Same words,
+         same gold/muted styling (the R352 comment at the
+         foot of this header carries the line's history);
+         styles.css gates the in-row placement to the same
+         surface the row ever showed on — body.desk-home302
+         at ≥1024px — and nowhere else. -->
+    <div class="hd352-combo-row">
+      <p class="hd352-combo"><span class="hd352-combo-tag">Your moment. Your hype.</span> <span class="hd352-combo-sep" aria-hidden="true">—</span> Watch youth sports highlights, vote for your favorite, or post your own play.</p>
+    </div>
     <!-- Round 76 (2026-11-09, Emil's desktop mockup): on desktop the
          four main links sit across the header; the hamburger stays
          for mobile only (styles.css shows/hides each by width). -->
@@ -737,10 +752,12 @@
        under body.desk-home302 at ≥1024px and nowhere
        else — /studio and the standalone pages keep their
        current headers, and the phone header and flow are
-       byte-standing. -->
-  <div class="wrap hd352-combo-row">
-    <p class="hd352-combo"><span class="hd352-combo-tag">Your moment. Your hype.</span> <span class="hd352-combo-sep" aria-hidden="true">—</span> Watch youth sports highlights, vote for your favorite, or post your own play.</p>
-  </div>
+       byte-standing.
+       →358 (2026-12-11): the row itself MOVED — it now
+       sits inside the header's .wrap, directly after the
+       brand anchor (see the Round 358 note there), folded
+       into the bar's own row per the desktop usability
+       audit. This comment stays as the line's history. -->
 </header>
 
 <!-- Round 22 (2026-11-06): on phones this becomes a compact round
@@ -2362,7 +2379,7 @@
 <!-- ============ ATHLETE COLLECTION ============ -->
 <section class="panel" id="athlete" data-panel="athlete">
   <div class="wrap">
-    <p class="athlete-backrow356"><button type="button" class="mini-btn" data-panel-btn="plays">← Back to the board</button></p>
+    <p class="athlete-backrow356"><button type="button" class="mini-btn" data-panel-btn="plays">← Back to highlights</button></p>
     <!-- Round 356 (2026-12-11, Emil — "less scrolling"): the
          header compresses into one tight row — avatar, the
          name block (name / sport line / guardian line), then
@@ -2463,7 +2480,7 @@
 <!-- ============ HYPE FRAME STUDIO ============ -->
 <section class="panel" id="hypeframe" data-panel="hypeframe">
   <div class="wrap">
-    <p class="hf-backrow246"><button type="button" class="mini-btn" id="hfBackBtn246">← Back to the board</button></p>
+    <p class="hf-backrow246"><button type="button" class="mini-btn" id="hfBackBtn246">← Back to highlights</button></p>
     <!-- Round 244 (2026-11-27, Emil): the studio hero block is
          GONE — the "Hype Frame · Studio" eyebrow, the "Your
          moment. Your swag." headline and the play-line paragraph
@@ -2692,6 +2709,19 @@
           </div>
         </div>
         <div class="hf-v2-steps256 hf-pane260">
+        <!-- Round 358 (add item 3): the Choose-your-play
+             step leads the build column — the same step the
+             Moment Pack and Crown panels carry (current
+             choice + Change, or the picker for unseeded
+             entries), painted by hfPaintChoice358. It
+             stands unnumbered ahead of Step 1; the numbered
+             steps keep their numbers. -->
+        <section class="hf-sec260 hf-sec-choice358">
+          <h4 class="hf-sec-head260"><span class="hf-sec-name260">Choose your play</span></h4>
+          <div class="hf-sec-body260">
+            <div class="hf-choice358" id="hfHoodieChoice358"></div>
+          </div>
+        </section>
         <!-- Round 260: STEP 1 — Choose your style. Round 262
              (Emil): the four cards carry the illustrated
              Kameron tiles cropped from his mockup — Ombré,
@@ -2857,33 +2887,15 @@
         <section class="hf-sec260 hf-mp-sec291" id="hfMpBuild291">
           <h4 class="hf-sec-head260"><span class="hf-mp-badge291" aria-hidden="true">🎴</span><span class="hf-sec-name260">Your order</span><span class="hf-mp-added287" id="hfMpBuildAdded291" hidden>ADDED ✓</span></h4>
           <div class="hf-sec-body260">
-            <!-- Round 353 (2026-12-10, Emil): the cards-only
-                 landing is rebuilt as ONE coherent panel.
-                 When no hoodie is in the order, this hero
-                 leads the section: the actual sealed pack
-                 (mp-pack-sealed.jpg — Emil's own photo), the
-                 play the pack is made from, the price, and
-                 the delivery + parent-approval lines. The
-                 old landing left this section floating in
-                 the two-column shell with the preview column
-                 empty beside it; the R353 CSS collapses the
-                 shell to one column in cards mode and this
-                 hero fills it. Painted by hfMpSync287. -->
-            <div class="hf-pack-hero353" id="hfPackHero353" hidden>
-              <span class="hf-pack-media353">
-                <img class="hf-pack-img353" id="hfPackImg353" src="/mp-pack-sealed.jpg" alt="Moment Pack — the sealed foil pack">
-                <img class="hf-pack-crown353" id="hfPackCrown353" src="/mp-sample-crown-bare330.jpg" alt="Crown Edition 1 of 1 — the gold card" hidden>
-                <span class="hf-sample-chip353 hf-sample-chip-pack353" id="hfSampleChipPack353" hidden>⭐ Sample designs</span>
-              </span>
-              <span class="hf-pack-info353">
-                <b class="hf-pack-name353" id="hfPackName353">Moment Pack</b>
-                <span class="hf-pack-play353" id="hfPackPlay353"></span>
-                <span class="hf-pack-price353" id="hfPackPrice353">$49.99</span>
-                <span class="hf-pack-line353">Four cards of this play, sealed in a foil pack.</span>
-                <span class="hf-pack-line353" id="hfPackShip353">Ships on its own — no hoodie in this order.</span>
-                <span class="hf-pack-line353">No payment today — a parent or guardian confirms first.</span>
-              </span>
-            </div>
+            <!-- Round 358 (2026-12-11, desktop usability
+                 audit cleanup): the Round 353 pack hero
+                 (#hfPackHero353) is REMOVED — since R357 the
+                 cards-mode screens replace this whole shell,
+                 so the hero could never show; its markup, its
+                 painter in hfMpSync287 and its .hf-pack-*353
+                 rules are gone together. The sealed-pack
+                 photo still leads the Moment Pack on the
+                 homepage and /shop, untouched. -->
             <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. <span id="hfMpBuildShip292">Ships in the same box as the hoodie.</span></p>
             <p class="hf-mp-sample287">Sample designs</p>
             <!-- Round 330 (2026-12-06, Emil + Dyanna): the
@@ -2957,11 +2969,16 @@
              in every mode. The bar lives inside #hfProduct215,
              so it exists only while the build screen shows —
              Review and Thank You keep their own actions. -->
+        <!-- Round 358 (2026-12-11, desktop usability audit
+             M3): the bar SLIMS to one row — the gate message
+             (when a Review is held) above a single row of
+             Subtotal + the Review order button, ≤72px tall
+             at rest instead of 136px stacked. The
+             no-payment note leaves the bar and stands as a
+             plain line under it (same words, same class);
+             the button, the price element and the gate keep
+             their ids and wiring exactly. -->
         <div class="hf-pane-foot260 hf-stickybar293">
-          <div class="hf-subtotal293">
-            <span class="hf-subtotal-label293">Subtotal</span>
-            <span class="hf-subtotal-amt293" id="hfPriceTop222">$110.00</span>
-          </div>
           <!-- Round 338 (D2): the design-feedback line's home in
                the current markup. The writers (the Review gate,
                the avatar-busy gate, the frame-capture and photo
@@ -2973,9 +2990,15 @@
                button it explains, so a held Review shows its
                reason where the tap happened. -->
           <p class="hf-photo-msg215" id="hfPhotoMsg215" role="alert" hidden></p>
-          <button type="button" class="hf-review-btn215 hf-review-btn260" id="hfReviewBtn215">Review order ›</button>
-          <p class="hf-pane-note260">No payment today — a parent or guardian confirms first</p>
+          <div class="hf-bar-row358">
+            <div class="hf-subtotal293">
+              <span class="hf-subtotal-label293">Subtotal</span>
+              <span class="hf-subtotal-amt293" id="hfPriceTop222">$110.00</span>
+            </div>
+            <button type="button" class="hf-review-btn215 hf-review-btn260" id="hfReviewBtn215">Review order ›</button>
+          </div>
         </div>
+        <p class="hf-pane-note260">No payment today — a parent or guardian confirms first</p>
         </div>
         </div>
         <!-- Round 357 (2026-12-11, Emil's two desktop
@@ -3022,14 +3045,13 @@
             </div>
             <aside class="hf-order357" aria-label="Your Moment Pack">
               <h4 class="hf-order-title357">Your Moment Pack</h4>
-              <p class="hf-order-label357">Selected play</p>
-              <div class="hf-selplay357">
-                <img class="hf-selplay-img357" id="hfPackPlayImg357" alt="">
-                <span class="hf-selplay-meta357">
-                  <span class="hf-selplay-who357" id="hfPackPlayWho357"></span>
-                  <span class="hf-selplay-title357" id="hfPackPlayTitle357"></span>
-                </span>
-              </div>
+              <!-- Round 358 (add items 2+3): the baked-in
+                   selected-play block is REMOVED — the
+                   Choose-your-play step stands here instead
+                   (current choice + Change, or the picker),
+                   painted by hfPaintChoice358. -->
+              <p class="hf-order-label357">Choose your play</p>
+              <div class="hf-choice358" id="hfPackChoice358"></div>
               <div class="hf-order-div357"></div>
               <p class="hf-order-upgrade357">Optional upgrade</p>
               <label class="hf-upgrade-row357" id="hfPackCrownRow357">
@@ -3058,14 +3080,11 @@
             </div>
             <aside class="hf-order357" aria-label="Your Crown Edition">
               <h4 class="hf-order-title357">Your Crown Edition</h4>
-              <p class="hf-order-label357">Selected play</p>
-              <div class="hf-selplay357">
-                <img class="hf-selplay-img357" id="hfCrownPlayImg357" alt="">
-                <span class="hf-selplay-meta357">
-                  <span class="hf-selplay-who357" id="hfCrownPlayWho357"></span>
-                  <span class="hf-selplay-title357" id="hfCrownPlayTitle357"></span>
-                </span>
-              </div>
+              <!-- Round 358 (add items 2+3): as on the pack
+                   panel — the Choose-your-play step replaces
+                   the baked-in selected-play block. -->
+              <p class="hf-order-label357">Choose your play</p>
+              <div class="hf-choice358" id="hfCrownChoice358"></div>
               <div class="hf-order-div357"></div>
               <p class="hf-order-upgrade357">Choose your edition</p>
               <label class="hf-edition-row357" id="hfCrownOnlyRow357">
@@ -3262,7 +3281,7 @@
                   <p class="small" id="hfNoPay205">No payment is collected today. We'll email your parent or guardian to confirm the design before we print.</p>
                   <!-- Round 351 (2026-12-10, audit item 14): one short
                        what-happens-next sentence at the decision point. -->
-                  <p class="hf-review-next351" id="hfReviewNext351">We'll email your parent or guardian to confirm the design before we print — no payment is taken today. Use “← Back to the board” any time to return to the homepage.</p>
+                  <p class="hf-review-next351" id="hfReviewNext351">We'll email your parent or guardian to confirm the design before we print — no payment is taken today. Use “← Back to highlights” any time to return to the homepage.</p>
                   <!-- Round 258 (Studio v3): the honest next step —
                        the proofs above show the style sample with
                        the family's words; their own custom design
@@ -3325,11 +3344,16 @@
           </dl>
           <p class="hf-thanks-line250" id="hfThanksNext250"></p>
           <p class="hf-thanks-line250" id="hfThanksApprove258">Next, we create your custom design from this highlight and email it for your approval — nothing is printed until you approve it.</p>
+          <!-- Round 358 (add item 5): a cards order's
+               approval promise, in cards words — painted
+               by hfShowThanks250 whenever the order carries
+               a Moment Pack or a Crown. -->
+          <p class="hf-thanks-line250" id="hfThanksApproveCards358" hidden>Next, we customize the designs from your play and email you an approval mockup — nothing is made until you approve it.</p>
           <p class="hf-thanks-line250">Made to order — ships in 5–7 business days.</p>
           <p class="hf-thanks-line250" id="hfThanksReview250" hidden>One more thing: production starts once this play clears its safety review.</p>
           <p class="hf-thanks-sign250">Your moment. Your hype.</p>
           <p class="hf-thanks-order250" id="hfThanksOrder250"></p>
-          <button type="button" class="btn btn-lime hf-thanks-back250" id="hfThanksBack250">← Back to the board</button>
+          <button type="button" class="btn btn-lime hf-thanks-back250" id="hfThanksBack250">← Back to highlights</button>
         </div>
       </div>
       <canvas id="hfCanvas" hidden></canvas>
@@ -3969,7 +3993,11 @@
            replay the header button fired. A button in the
            Round 263 guidelines pattern (it opens the film
            overlay, it isn't a page). -->
-      <div class="foot-links263" style="margin-top:4px"><a href="mailto:hello@highlighthype.com">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <button type="button" class="foot-guidelines263" onclick="openGuidelines()">Posting guidelines</button> · <a href="/about">Our Story</a> · <a href="/battles">Today's Battle</a> · <a href="/how-it-works">Help</a> · <button type="button" class="foot-guidelines263" id="footBrandFilm343">Brand film</button></div>
+      <!-- Round 358 (2026-12-11, desktop usability audit
+           m6): Hype Stories gains its named door — it joins
+           this footer row (the ☰ menu has carried it since
+           Round 108; the footer row names it now too). -->
+      <div class="foot-links263" style="margin-top:4px"><a href="mailto:hello@highlighthype.com">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <button type="button" class="foot-guidelines263" onclick="openGuidelines()">Posting guidelines</button> · <a href="/about">Our Story</a> · <a href="/stories">Hype Stories</a> · <a href="/battles">Today's Battle</a> · <a href="/how-it-works">Help</a> · <button type="button" class="foot-guidelines263" id="footBrandFilm343">Brand film</button></div>
     </div>
   </div>
 </footer>
@@ -4193,6 +4221,6 @@
   </div>
 </div>
 
-<script src="app.js?v=357"></script>
+<script src="app.js?v=358"></script>
 </body>
 </html>

@@ -192,7 +192,8 @@ button{font:inherit}
 .fame-play134{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:rgba(5,5,5,.45);border:1.5px solid rgba(255,255,255,.92);display:grid;place-items:center}
 .fame-play134 svg{margin-left:1px}
 .fame-info{min-width:0}
-.fame-info h4{font-family:"Anton",sans-serif;font-size:17px;margin:0;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Round 358 (2026-12-11, desktop usability audit m3): the fame-row title WRAPS — it was nowrap + ellipsis in a ~230px column, so every long title clipped mid-word ("WALK-OFF DOUBLE OFF THE WALL" measured 306px of text in a 225px box). Same size and face; the row grows a line instead of losing the title. */
+.fame-info h4{font-family:"Anton",sans-serif;font-size:17px;margin:0;text-transform:uppercase;letter-spacing:.02em;line-height:1.05}
 .fame-info p{margin:3px 0 0;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fame-votes{text-align:right}
 .fame-votes b{font-family:"Anton",sans-serif;font-size:22px;line-height:1;display:block}

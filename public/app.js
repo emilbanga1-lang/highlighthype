@@ -2636,10 +2636,18 @@ function watchHtml107(h, entry, markPeriod) {
      their own player and photo plays have nothing to scrub.
      The native controls stay exactly as they were. */
   const cardControls223 = (typeof playHasVideo === "function" ? playHasVideo(h) : false) && h.media_kind !== "link_embed"
-    ? `<div class="card-controls223" data-card-controls="${h.id}"><button type="button" class="card-playbtn223" data-card-playbtn="${h.id}" aria-label="Pause the play">❚❚</button><div class="card-scrub223" data-card-scrub="${h.id}"><span data-card-progress="${h.id}"></span></div><span class="card-time223" data-card-time="${h.id}">0:00 / 0:00</span></div>`
+    ? `<div class="card-controls223" data-card-controls="${h.id}"><button type="button" class="card-playbtn223" data-card-playbtn="${h.id}" aria-label="Pause the play">❚❚</button><div class="card-scrub223" data-card-scrub="${h.id}"><span data-card-progress="${h.id}"></span></div></div>`
     : "";
+  /* Round 358 (add item, Emil 2026-12-11): the time readout
+     moves ONTO the video — the same move the feed got. It
+     overlays the player's bottom-right corner on a subtle
+     dark pill; the control row below keeps play/pause and
+     the scrub bar (Round 223's always-visible surface),
+     and wireCardControls223 finds the readout on the card
+     either way. */
+  const cardTime358 = cardControls223 ? `<span class="card-time223 card-time-overlay358" data-card-time="${h.id}">0:00 / 0:00</span>` : "";
   return `<article class="card watch-card" data-play-id="${h.id}">
-    <div class="watch-player">${mediaHtml(h)}</div>
+    <div class="watch-player">${mediaHtml(h)}${cardTime358}</div>
     ${cardControls223}
     <div class="watch-meta">
       <h2 class="watch-title">${esc(h.title)}</h2>
@@ -3491,9 +3499,14 @@ $$("[data-panel-btn]").forEach((b) => b.addEventListener("click", () => { showHo
 function hfCaptureOrigin330() {
   /* Round 338 (F5): the Back label follows the origin — every
      fresh capture starts from the board label; a feed entry
-     re-stamps it after the open (feedFrame246). */
+     re-stamps it after the open (feedFrame246).
+     →358 (2026-12-11, desktop usability audit M2): the base
+     label is "← Back to highlights" now — the board it named
+     was dropped in R357, and on the studio page (the audited
+     path) hfBack246 lands on /highlights itself. The feed
+     re-stamp ("← Back to the feed") is untouched. */
   const back338 = document.querySelector("#hfBackBtn246");
-  if (back338) back338.textContent = "← Back to the board";
+  if (back338) back338.textContent = "← Back to highlights";
   const activePanel = document.querySelector(".panel[data-panel].active");
   const activeName = activePanel ? activePanel.dataset.panel : "";
   if (activeName === "hypeframe" && hfState.origin330) return;
@@ -4159,13 +4172,13 @@ window.addEventListener("hashchange", () => {
      redeems the same way as at boot. */
   if (/^#connect-[a-f0-9]{48}$/.test(location.hash)) { routeConnect339(); return; }
   if (location.hash === "#post") goSubmit();
-  if (location.hash === "#shop") showStore();
+  if (location.hash === "#shop") hhStoreGone358(); /* Round 358: retired with the store — lands on /shop. */
   /* Round 108: same-page #stories navigation opens the panel. */
   if (location.hash === "#stories") { showHome(); closeMenu(false); showPanel("stories"); window.scrollTo(0, 0); }
   /* Round 338 (F4): same-page #life navigation opens the
      Athlete Life browse view, like #stories. */
   if (location.hash === "#life") { if (typeof window.openLife327 === "function") window.openLife327(); }
-  if (location.hash === "#hype-girls" || location.hash === "#hype-boys") showStore(location.hash.slice(1));
+  if (location.hash === "#hype-girls" || location.hash === "#hype-boys") hhStoreGone358(); /* Round 358: retired with the store — lands on /shop. */
   const hm = location.hash.match(/^#hype-frame-(\d+)$/);
   if (hm) openHypeFrame(Number(hm[1]));
   /* Round 338 (D3): an athlete hash routes like a play hash —
@@ -8471,10 +8484,12 @@ function hhSampleNote350() {
      painter never unhides it again, and the R353 CSS stands
      it down regardless). The pack hero carries its own chip
      in cards mode, where the hoodie preview is hidden. The
-     Review keeps its standing note. */
+     Review keeps its standing note.
+     →358: the pack hero and its chip are removed with the
+     hero (see hfMpSync287); the R357 screens carry their
+     own SAMPLE DESIGNS headers off the same browse281. */
   const a = $("#hfSampleNote350"); if (a) a.hidden = true;
   const chip353 = $("#hfSampleChip353"); if (chip353) chip353.hidden = !on;
-  const pchip353 = $("#hfSampleChipPack353"); if (pchip353) pchip353.hidden = !on;
   const b = $("#hfSampleNoteReview350"); if (b) b.hidden = !on;
 }
 function hfMpSync287() {
@@ -8673,29 +8688,15 @@ function hfMpSync287() {
      pack section becomes the page), and the pack hero at
      the section's head paints: the sealed pack (or the
      Crown, when the Crown stands alone), the product name,
-     the play it is made from, and the price. */
+     the play it is made from, and the price.
+     →358 (2026-12-11, audit cleanup): the hero is REMOVED
+     with its markup — since R357 the cards-mode screens
+     replace this shell, so the hero could never show. The
+     cardsMode353 state and the .hf-cards353 class toggle
+     stay: the R357 screen logic below reads the state. */
   const cardsMode353 = !hfHoodieIn330();
   const prod353 = $("#hfProduct215");
   if (prod353) prod353.classList.toggle("hf-cards353", cardsMode353);
-  const hero353 = $("#hfPackHero353");
-  if (hero353) {
-    const packIn353 = hfPackIn330(), crownIn353 = hfCrownIn330();
-    const showHero353 = cardsMode353 && (packIn353 || crownIn353);
-    hero353.hidden = !showHero353;
-    if (showHero353) {
-      const pImg353 = $("#hfPackImg353"); if (pImg353) pImg353.hidden = !packIn353;
-      const cImg353 = $("#hfPackCrown353"); if (cImg353) cImg353.hidden = packIn353;
-      const nm353 = $("#hfPackName353"); if (nm353) nm353.textContent = packIn353 ? "Moment Pack" : "Crown Edition 1 of 1";
-      const pr353 = $("#hfPackPrice353"); if (pr353) pr353.textContent = packIn353 ? (crownIn353 ? "$49.99 · Crown add-on $50.00" : "$49.99") : "$64.99";
-      const pl353 = $("#hfPackPlay353");
-      if (pl353) {
-        const who353 = hfState.play ? (hfState.play.athlete_label || hfState.play.player_name || "").trim() : "";
-        const ttl353 = hfState.play ? (hfState.play.title || "") : "";
-        pl353.textContent = hfState.play ? (who353 ? `Made from ${who353}'s play — ${ttl353}` : `Made from this play — ${ttl353}`) : "";
-      }
-      const sh353 = $("#hfPackShip353"); if (sh353) sh353.textContent = packIn353 ? "Ships on its own — no hoodie in this order." : "Ships in its slab case — no hoodie in this order.";
-    }
-  }
   /* Round 357 (2026-12-11, Emil's two desktop mockups):
      the Moment Pack and Crown build screens. In cards mode
      with a card item picked, one of the two new screens
@@ -8711,12 +8712,17 @@ function hfMpSync287() {
      play (thumbnail, athlete · sport, the play's FULL
      title as uploaded), the Crown checkbox / the edition
      radios, the claimed stand-down, and the cards
-     subtotal. The SAMPLE DESIGNS / SAMPLE DESIGN headers
+     subtotal.
+     →358 (add items): the selected-play paint is REMOVED
+     with its block — the play shows through the
+     Choose-your-play step now (hfPaintChoice358). The SAMPLE DESIGNS / SAMPLE DESIGN headers
      are the sample labeling and paint off browse281, the
      studio's standing sample gate — a play-seeded entry
      carries no sample label. The R353 pack hero above
      still paints into the stood-down shell, where nothing
-     shows it; the sealed-pack photo is off these screens. */
+     shows it; the sealed-pack photo is off these screens.
+     →358: the hero and its painter are removed outright
+     (see the Round 353 block above). */
   const packIn357 = hfPackIn330(), crownIn357 = hfCrownIn330();
   let scr357 = null;
   if (cardsMode353 && (packIn357 || crownIn357)) {
@@ -8726,18 +8732,12 @@ function hfMpSync287() {
   const packScr357 = $("#hfPack357"); if (packScr357) packScr357.hidden = scr357 !== "pack";
   const crownScr357 = $("#hfCrown357"); if (crownScr357) crownScr357.hidden = scr357 !== "crown";
   if (scr357) {
-    const play357 = hfState.play;
-    const who357 = play357 ? (play357.athlete_label || play357.player_name || "").trim() : "";
-    const whoLine357 = who357 + (play357 && play357.sport ? " · " + cap(play357.sport) : "");
-    const ttl357 = play357 ? (play357.title || "") : "";
-    const img357 = play357 ? (play357.poster_url || "") : "";
-    [["Pack", packScr357], ["Crown", crownScr357]].forEach(([tag357, scrEl357]) => {
-      if (!scrEl357 || scrEl357.hidden) return;
-      const wEl357 = $("#hf" + tag357 + "PlayWho357"); if (wEl357) wEl357.textContent = whoLine357;
-      const tEl357 = $("#hf" + tag357 + "PlayTitle357"); if (tEl357) tEl357.textContent = ttl357;
-      const iEl357 = $("#hf" + tag357 + "PlayImg357");
-      if (iEl357) { if (img357) { iEl357.src = img357; iEl357.hidden = false; } else iEl357.hidden = true; }
-    });
+    /* Round 358 (add item 2): the panels' baked-in
+       selected-play block is REMOVED — no athlete's play
+       is pre-filled here anymore. The order's play shows
+       through the Choose-your-play step instead
+       (hfPaintChoice358, painted at this sync's end and
+       on every studio paint). */
     const total357 = "$" + hfMpCardsTotal292().toFixed(2);
     const pSub357 = $("#hfPackSubtotal357"); if (pSub357) pSub357.textContent = total357;
     const cSub357 = $("#hfCrownSubtotal357"); if (cSub357) cSub357.textContent = total357;
@@ -8754,6 +8754,10 @@ function hfMpSync287() {
     const ph357 = $("#hfPackDesignsHead357"); if (ph357) ph357.hidden = !sample357;
     const ch357 = $("#hfCrownDesignHead357"); if (ch357) ch357.hidden = !sample357;
   }
+  /* Round 358 (add item 3): the Choose-your-play step
+     repaints with every studio sync — the current choice
+     and the picker follow the one play state. */
+  if (typeof hfPaintChoice358 === "function") hfPaintChoice358();
 }
 (function wireHf287() {
   const add = $("#hfMpAdd287");
@@ -9050,6 +9054,18 @@ function hfShowThanks250(r, guardianEmail) {
   }
   const approveEl287 = $("#hfThanksApprove258");
   if (approveEl287) approveEl287.style.display = cardsT287 ? "none" : "";
+  /* Round 358 (add item 5): a cards order's Thank You
+     carries the same promise in cards words — the
+     designs are customized from the buyer's chosen play
+     and an approval mockup is emailed before anything
+     is made. (The hoodie line above stands down for
+     cards-only orders, as before.) */
+  const approveCards358 = $("#hfThanksApproveCards358");
+  if (approveCards358) {
+    const showCards358 = mpT287 || crownT287;
+    approveCards358.hidden = !showCards358;
+    if (showCards358) approveCards358.textContent = `Next, we customize ${mpT287 && crownT287 ? "the Moment Pack and Crown Edition designs" : mpT287 ? "the Moment Pack designs" : "the Crown Edition design"} from your play and email you an approval mockup — nothing is made until you approve it.`;
+  }
   const mpRow287 = $("#hfThanksMpRow287"); if (mpRow287) mpRow287.hidden = !mpT287;
   if (mpT287) set("#hfThanksMp287", "4 cards of this play · $49.99");
   const crownRow287 = $("#hfThanksCrownRow287"); if (crownRow287) crownRow287.hidden = !crownT287;
@@ -12154,6 +12170,23 @@ $("#saveTokenBtn").addEventListener("click", () => { const t = $("#tokenInp").va
 $("#claimBtn").addEventListener("click", async () => { try { const r = await api("/api/owner/claim", { method: "POST" }); setOwnerToken(r.token); alert("Owner claimed on this device. The token is saved in this browser."); loadOwner(); } catch (e) { alert(e.message); } });
 const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventListener("click", async () => { const m = $("#modLinkMsg"); m.textContent = "Sending…"; try { const r = await api("/api/moderate/request"); m.textContent = r.message; } catch (e) { m.textContent = e.message; } });
 
+/* ---------------- Round 358 (2026-12-11, desktop
+   usability audit M1): the legacy Swag Shop is RETIRED.
+   /store no longer boots as a second shop — every door
+   that led to it (the path itself, the #shop /
+   #hype-girls / #hype-boys hash doors, and the Round 106
+   ?view=shop teaser deep link) now lands on the real
+   shop at /shop. The store VIEW's markup and machinery
+   stay in the page, dormant — the same retirement shape
+   R357 gave the dropped board: no fresh door leads
+   there, and showStore is never called by a boot or
+   navigation path again. (A pre-R358 history place can
+   still restore the view inside its own session; that
+   is the history machinery's contract, not a door.) */
+function hhStoreGone358() {
+  try { location.replace("/shop"); } catch (e) { /* navigation is the point — a failure leaves the current page standing */ }
+}
+
 /* ---------------- boot / hashes ---------------- */
 (function boot() {
   /* Round 51 (2026-11-08, Emil): the main sections are REAL pages.
@@ -12170,7 +12203,7 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
   /* Round 108 (2026-11-12, Emil): Hype Stories is a menu page now
      (/stories), booting exactly like How It Works. */
   else if (bootPath === "/stories") { document.body.classList.add("page-sub"); showPanel("stories"); bootPathTarget = true; }
-  else if (bootPath === "/store") { showStore(); bootPathTarget = true; }
+  else if (bootPath === "/store") { /* Round 358: the legacy store is retired — /store redirects to the real shop (see hhStoreGone358 above). Was Round 51's showStore() boot. */ hhStoreGone358(); bootPathTarget = true; }
   /* Round 277 (2026-11-30): /battles joins the routed paths.
      The sitemap and battles.html's canonical have always
      named the clean URL, but the server's SPA fallback serves
@@ -12212,7 +12245,7 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      lifts the gate anyway so the deck, trust band and
      footer can never stay invisible behind it. */
   setTimeout(() => { if (typeof hhBootPaint322 === "function") hhBootPaint322(); }, 6000);
-  if (location.hash === "#shop") { bootHashTarget = true; showStore(); }
+  if (location.hash === "#shop") { bootHashTarget = true; hhStoreGone358(); } /* Round 358: the #shop hash door retires with the store — it lands on /shop. */
   /* Round 108: the pre-108 homepage anchor #stories (shared links,
      old bookmarks) lands on the Stories panel now that the section
      has left the homepage flow. */
@@ -12225,7 +12258,7 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      grid into the already-active panel when its data lands,
      so the view is never stranded on its empty state.) */
   if (location.hash === "#life") { bootHashTarget = true; showHome(); showPanel("life"); window.scrollTo(0, 0); }
-  if (location.hash === "#hype-girls" || location.hash === "#hype-boys") { bootHashTarget = true; showStore(location.hash.slice(1)); }
+  if (location.hash === "#hype-girls" || location.hash === "#hype-boys") { bootHashTarget = true; hhStoreGone358(); } /* Round 358: the store's division hash doors retire with it — they land on /shop. */
   if (location.hash === "#owner") { bootHashTarget = true; $("#ownerPanel").classList.remove("hidden"); loadOwner(); }
   // Round 24: #post is the upload form heading's id — the target
   // external links (shares, emails) have always pointed at. The
@@ -12674,6 +12707,105 @@ window.hfAttachPlay281 = (id) => {
   }
   hfShowScreen215("review");
 };
+/* ================================================================
+   Round 358 (add items, Emil 2026-12-11): the studio's
+   Choose-your-play step — on all three product screens
+   (hoodie build, Moment Pack, Crown). Emil reversed the
+   R351-era "no play controls in the studio" cut: the
+   order panels no longer bake a play in (the R357
+   selected-play block is gone), and the buyer picks the
+   order's play here. The step has two faces: the current
+   choice (poster, athlete · sport, the play's FULL title)
+   with a Change route, and the picker — the site's
+   approved plays (hfPickerEligible202, the choice modal's
+   own list) as tappable cards with search. A pick runs
+   the seeded-entry path itself (openHypeFrame), so the
+   play flows into the preview, the Review, the placed
+   order, the owner queue and the order emails exactly as
+   a play-seeded entry's does; the product context the
+   buyer was standing in (screen + selection) is restored
+   around the reseed, which otherwise resets to the R330
+   default. Seeded entries start with their play chosen
+   and the picker closed; unseeded (browse) entries start
+   with the picker open — the sample seed still renders
+   the designs, labeled as samples, but it is never
+   presented as the order's play. */
+function hfChoicePlay358() { return (!hfState.browse281 && hfState.play) ? hfState.play : null; }
+function hfChoiceCurrentHtml358() {
+  const p = hfChoicePlay358();
+  if (!p) return `<p class="hf-choice-prompt358">Your order is built from one play — pick the play and we build it from that play.</p>`;
+  const poster = typeof hfPickerPoster202 === "function" ? hfPickerPoster202(p) : "";
+  const who = [p.athlete_label || p.player_name || "", p.sport ? cap(p.sport) : ""].filter(Boolean).join(" · ");
+  return `<div class="hf-choice-play358">${poster ? `<img class="hf-choice-thumb358" src="${esc(poster)}" alt="">` : ""}<span class="hf-choice-meta358"><b>${esc(p.title || "")}</b><span>${esc(who)}</span></span></div>`;
+}
+function hfChoiceGridHtml358() {
+  const eligible = typeof hfPickerEligible202 === "function" ? hfPickerEligible202() : [];
+  const needle = String(hfState.pickerQuery358 || "").trim().toLowerCase();
+  const hits = needle ? eligible.filter((p) => [p.title, p.player_name, p.athlete_label, p.team, p.sport].join(" ").toLowerCase().includes(needle)) : eligible;
+  if (!eligible.length) return `<p class="hf-choice-empty358">No plays are up yet — post yours to get started.</p>`;
+  if (!hits.length) return `<p class="hf-choice-empty358">No plays match that search — try a different title, athlete, team or sport.</p>`;
+  return hits.map((p) => {
+    const poster = typeof hfPickerPoster202 === "function" ? hfPickerPoster202(p) : "";
+    const who = [p.athlete_label || p.player_name || "", p.sport ? cap(p.sport) : ""].filter(Boolean).join(" · ");
+    return `<button type="button" class="hf-choice-card358" data-hf-pick358="${p.id}">${poster ? `<img src="${esc(poster)}" alt="" loading="lazy">` : ""}<span class="hf-choice-cardmeta358"><b>${esc(p.title || "")}</b><span>${esc(who)}</span></span></button>`;
+  }).join("");
+}
+function hfPaintChoiceGrids358() {
+  $$(".hf-choice358 [data-choice-grid358]").forEach((g) => { g.innerHTML = hfChoiceGridHtml358(); });
+}
+function hfPaintChoice358() {
+  const boxes = $$(".hf-choice358");
+  if (!boxes.length) return;
+  /* The picker's default is set at ENTRY: whenever the
+     (browse flag, play) pair changes — a fresh door into
+     the studio — the picker resets to open for an
+     unseeded entry and closed for a seeded/chosen one.
+     In-session paints (selection toggles, screen
+     switches) never move it. */
+  const entryKey358 = (hfState.browse281 ? "browse" : "play") + ":" + (hfState.play ? hfState.play.id : "none");
+  if (hfState.choiceEntryKey358 !== entryKey358) { hfState.choiceEntryKey358 = entryKey358; hfState.pickerOpen358 = !!hfState.browse281; }
+  const open = !!hfState.pickerOpen358;
+  const chosen = !!hfChoicePlay358();
+  boxes.forEach((box) => {
+    box.innerHTML = `${hfChoiceCurrentHtml358()}
+      <button type="button" class="hf-choice-toggle358" data-hf-choice-toggle358 aria-expanded="${open ? "true" : "false"}">${open ? "Close the play list" : chosen ? "Change play" : "Choose your play"}</button>
+      <div class="hf-choice-picker358" ${open ? "" : "hidden"}>
+        <input type="search" class="hf-choice-search358" data-hf-choice-search358 placeholder="Search title, athlete, team or sport" autocomplete="off" value="${esc(hfState.pickerQuery358 || "")}">
+        <div class="hf-choice-grid358" data-choice-grid358>${hfChoiceGridHtml358()}</div>
+      </div>`;
+  });
+}
+function hfPickPlay358(id) {
+  const scr = hfState.screen357;
+  const hadHoodie = typeof hfHoodieIn330 === "function" ? hfHoodieIn330() : true;
+  const hadPack = typeof hfPackIn330 === "function" ? hfPackIn330() : false;
+  const hadCrown = typeof hfCrownIn330 === "function" ? hfCrownIn330() : false;
+  hfState.pickerOpen358 = false;
+  hfState.pickerQuery358 = "";
+  openHypeFrame(id); // the seeded-entry path, verbatim — browse281 resets, the play becomes the order's play
+  if ((scr === "pack" || scr === "crown") || !hadHoodie) {
+    hfSelSet330({ hoodie: false, pack: hadPack, crown: hadCrown });
+    if (scr === "pack" || scr === "crown") hfState.screen357 = scr;
+  }
+  if (typeof hfMpSync287 === "function") hfMpSync287();
+  hfPaintChoice358();
+}
+(function wireHfChoice358() {
+  document.addEventListener("click", (e) => {
+    if (!e.target || typeof e.target.closest !== "function") return;
+    const toggle = e.target.closest("[data-hf-choice-toggle358]");
+    if (toggle) { hfState.pickerOpen358 = !hfState.pickerOpen358; hfPaintChoice358(); return; }
+    const card = e.target.closest("[data-hf-pick358]");
+    if (card) hfPickPlay358(Number(card.getAttribute("data-hf-pick358")));
+  });
+  document.addEventListener("input", (e) => {
+    if (e.target && typeof e.target.matches === "function" && e.target.matches("[data-hf-choice-search358]")) {
+      hfState.pickerQuery358 = e.target.value;
+      hfPaintChoiceGrids358();
+    }
+  });
+})();
+
 $$("[data-hf-start]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openHfStudio281(); }));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHfChoice(); });
 
@@ -14188,21 +14320,18 @@ $$(".mt125-prod[data-front][data-back]").forEach((card) => {
    so a parent arriving from the football bottle post lands on the
    football bottle. The /store path accepts the same params. Runs
    once at script end (boot has already opened /store itself); a
-   bad link must never break the page. */
+   bad link must never break the page.
+   →358 (2026-12-11, desktop usability audit M1): the store is
+   retired, so the teaser link retires with it — a ?view=shop
+   arrival now lands on the real shop at /shop. The Bottles tab
+   and the sport pick have no /shop equivalent (the real shop
+   carries Hype Frame, Moment Pack and Crown only), so the
+   params are dropped with the view they named. */
 (function round106DeepLink() {
   try {
     const q = new URLSearchParams(location.search);
-    const onStorePath = (location.pathname.replace(/\/+$/, "") || "/") === "/store";
-    if (q.get("view") !== "shop" && !onStorePath) return;
-    const cat = q.get("cat"), sport = q.get("sport");
-    if (cat !== "bottles" && !BTL106[sport]) return;
-    if (!document.body.classList.contains("store-open")) showStore();
-    if (BTL106[sport]) { hsCat106.sport = sport; hsMarkSport106(); }
-    if (cat === "bottles") hsSetCat106("bottles", false);
-    if (hsCat106.sport) {
-      const sel = hsCat106.cat === "bottles" ? `[data-btl-card="${hsCat106.sport}"]` : `[data-hs-card="${hsCat106.sport}"]`;
-      setTimeout(() => hsJump106(document.querySelector(sel)), 350);
-    }
+    if (q.get("view") !== "shop") return;
+    hhStoreGone358();
   } catch { /* a deep link must never break the page */ }
 })();
 
@@ -16013,6 +16142,19 @@ function feedVsHtml189(current) {
   const curName = current ? (current.athlete_label || current.player_name || "") : "";
   return `<div class="feed189-vs">${side(a, av)}<div class="feed189-vs-mid">VS</div>${side(c, cv)}<div class="feed189-vs-split"><span data-feed-split189 style="width:${pct}%"></span></div><p class="feed189-vs-prompt">Vote for the play you pick${curName ? ` — you're watching ${esc(curName)}'s; swipe for the other` : ""}.</p></div>`;
 }
+/* Round 358 (2026-12-11, desktop usability audit M4): the
+   feed's next-play hint names the input the device in hand
+   actually has. A hover-capable fine pointer (mouse /
+   trackpad) gets the scroll-and-arrows wording; touch
+   keeps the swipe wording. Capability, not width: a
+   narrow desktop window still has a mouse, and a wide
+   tablet still swipes. */
+function feedHintText358() {
+  try {
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) return "Scroll or use ↑ ↓ for the next play";
+  } catch (e) { /* the swipe wording is the safe default */ }
+  return "↑ Swipe up for the next play";
+}
 function feedSlideHtml189(h, i, showHint) {
   const kind = feedSlideKind189(h);
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
@@ -16050,7 +16192,7 @@ function feedSlideHtml189(h, i, showHint) {
   const posterTime223 = kind === "video" && !feed189.battle && Number(h.poster_time) > 0 ? Number(h.poster_time) : 0;
   return `<section class="feed189-slide" data-feed-slide="${h.id}" data-feed-kind="${kind}"${feed189.battle ? ` data-feed-battle="1"` : ""}${posterTime223 ? ` data-feed-poster-time="${posterTime223}"` : ""}>
     ${poster ? `<div class="feed189-bg" style="background-image:url(&quot;${esc(poster)}&quot;)"></div>` : `<div class="feed189-bg feed189-bg-plain"></div>`}
-    <div class="feed189-media">${feedMediaHtml189(h, kind)}${kind === "video" && poster ? `<img class="feed316-hold" src="${esc(poster)}" alt="" aria-hidden="true">` : ""}</div>
+    <div class="feed189-media">${feedMediaHtml189(h, kind)}${kind === "video" && poster ? `<img class="feed316-hold" src="${esc(poster)}" alt="" aria-hidden="true">` : ""}${kind === "video" ? `<div class="feed223-scrub" data-feed-scrub="${h.id}"><div class="feed189-progress"><span data-feed-progress="${h.id}"></span></div><span class="feed223-time" data-feed-time="${h.id}">0:00 / 0:00</span></div>` : ""}</div>
     ${feed189.battle ? `<div class="feed189-ribbon">⚔️ Battle</div>` : ""}
     ${feed189.battle ? feedVsHtml189(h) : ""}
     <div class="feed189-caption">
@@ -16073,8 +16215,8 @@ function feedSlideHtml189(h, i, showHint) {
       ${h.isSample ? "" : `<div class="feed189-railitem"><button type="button" class="feed189-frame246" aria-label="Create a Hype Frame from this play" onclick="feedFrame246(${h.id})">📸</button><span class="feed189-raillabel">Frame</span></div>`}
       ${h.athlete_id ? `<div class="feed189-railitem"><button type="button" class="feed189-profile337" aria-label="See ${esc(name)}'s profile" onclick="feedProfile337(${h.id})">👤</button><span class="feed189-raillabel">Profile</span></div>` : ""}
     </div>
-    ${kind === "video" ? `<div class="feed223-flash" data-feed-flash="${h.id}" aria-hidden="true"></div><div class="feed223-scrub" data-feed-scrub="${h.id}"><div class="feed189-progress"><span data-feed-progress="${h.id}"></span></div><span class="feed223-time" data-feed-time="${h.id}">0:00 / 0:00</span></div>` : ""}
-    ${showHint ? `<p class="feed189-hint" data-feed-hint189>↑ Swipe up for the next play</p>` : ""}
+    ${kind === "video" ? `<div class="feed223-flash" data-feed-flash="${h.id}" aria-hidden="true"></div>` : ""}
+    ${showHint ? `<p class="feed189-hint" data-feed-hint189>${feedHintText358()}</p>` : ""}
   </section>`;
 }
 function feedEndCardHtml189() {
@@ -17302,7 +17444,7 @@ function wireCardControls223(body) {
     const btn = typeof row.querySelector === "function" ? row.querySelector("[data-card-playbtn]") : null;
     const scrub = typeof row.querySelector === "function" ? row.querySelector("[data-card-scrub]") : null;
     const fill = typeof row.querySelector === "function" ? row.querySelector("[data-card-progress]") : null;
-    const timeEl = typeof row.querySelector === "function" ? row.querySelector("[data-card-time]") : null;
+    const timeEl = (typeof row.querySelector === "function" ? row.querySelector("[data-card-time]") : null) || body.querySelector("[data-card-time]"); /* Round 358 (add item): the readout lives on the player now (see watchHtml107) — the row lookup misses, the card lookup finds it. */
     const paint223 = () => {
       try {
         if (fill && fill.style) fill.style.width = (Number(v.duration) > 0 ? Math.round((Number(v.currentTime) || 0) / Number(v.duration) * 100) : 0) + "%";

@@ -2964,9 +2964,9 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
    untouched — it renders inside the Month panel now. ===== */
 /* One line tall at phone widths: the text is a single nowrap span
    with an ellipsis, inside a fixed single-row button. */
-.contest-slim123{display:flex;align-items:center;width:100%;box-sizing:border-box;background:linear-gradient(135deg,#241b04,#171204);border:1px solid #6b5410;border-radius:10px;padding:8px 12px;margin:0 0 10px;cursor:pointer;font:inherit;text-align:left}
-.contest-slim123[hidden]{display:none}
-.contest-slim123 .cs123-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:700;color:#e8cf8f;line-height:1.25}
+/* Round 358: the .contest-slim123 rules are REMOVED — the
+   slim banner itself was removed in R357 (element, paint
+   and handler); these were its dead styles. */
 /* Desktop (the site's 1024px board breakpoint): the sport pills
    and the division seg share ONE row — the pills keep their
    internal sideways scroll in the flexible slot, the seg rides
@@ -7524,23 +7524,11 @@ body.desk-home302 .hd353-crown-frame img{display:block;height:100%;width:auto;bo
    label stand down — no fact stated twice, no orphan label. */
 #hfProduct215.hf-cards353 .hf-mp-copy287,
 #hfProduct215.hf-cards353 .hf-mp-sample287{display:none}
-.hf-pack-hero353{display:flex;gap:20px;align-items:flex-start;background:#101013;border:1px solid #2e2f36;border-radius:14px;padding:16px;margin:0 0 14px}
-.hf-pack-hero353[hidden]{display:none}
-.hf-pack-media353{position:relative;flex:none;display:block}
-.hf-pack-img353{display:block;height:230px;width:auto;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
-.hf-pack-crown353{display:block;height:230px;width:auto;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
-.hf-pack-crown353[hidden]{display:none}
-.hf-sample-chip-pack353{top:8px;left:8px}
-.hf-pack-info353{display:flex;flex-direction:column;gap:5px;min-width:0;padding-top:4px}
-.hf-pack-name353{font-size:21px;font-weight:800;color:#fff}
-.hf-pack-play353{font-size:14.5px;font-weight:700;color:#e8d5a3}
-.hf-pack-price353{font-size:19px;font-weight:800;color:#fff}
-.hf-pack-line353{font-size:14px;color:var(--muted);font-weight:600}
-@media (max-width:640px){
-  .hf-pack-hero353{flex-direction:column;align-items:center;text-align:center}
-  .hf-pack-info353{align-items:center}
-  .hf-pack-img353,.hf-pack-crown353{height:200px}
-}
+/* Round 358: the .hf-pack-*353 hero rules are REMOVED with
+   the hero's markup and painter — since R357 the cards-mode
+   screens replace this shell, so the hero could never show.
+   The .hf-cards353 shell rules above stay (the class still
+   gates the shell's cards-mode layout). */
 
 /* ---------- watch page: the mockup layout ---------- */
 @media (min-width:1024px){
@@ -7774,3 +7762,127 @@ body.desk-home302 .hd353-crown-frame img{display:block;height:100%;width:auto;bo
   .play-detail{padding-top:152px}
 }
 html:has(body.detail-open){overflow:hidden}
+
+/* ================================================================
+   Round 358 (2026-12-11, Emil — the desktop usability
+   audit's full fix list, core + optional):
+   M3 — the studio's sticky Subtotal bar slims from 136px
+   stacked to ONE row (Subtotal left, Review order right),
+   ≤72px at rest; the gate message rides above the row only
+   while a held Review is explaining itself, and the
+   no-payment note stands as a plain line under the bar.
+   The back-text seg gains scroll-margin so a scrolled-to
+   option always lands clear of the bar.
+   m1 — the Watch tile's athlete · sport line fits its
+   content: the byline button's 40px tap box (min-height
+   + padding, negative margins) overflowed the 22px line
+   and the line clipped. Inside a tile the whole card is
+   the tap target (R356), so the byline's tap box stands
+   down there and the line holds its true 22px.
+   m2 — a portrait Battle player caps at 420px wide on
+   desktop (centered, as it already is) and its 4/5 frame
+   is no longer height-capped at 400px, so the play fills
+   its player instead of standing as a thin strip between
+   black bars; landscape players are untouched.
+   m4 — the R352 combined header line folds INTO the
+   header row on the desktop homepage: the row element
+   moved inside the header's .wrap (after the brand), and
+   here it becomes a flex item in the bar — same words,
+   same styling, one row tall instead of two stacked.
+   m5 — /studio loses the standalone tagline (the element
+   stays in the shared header for the surfaces that keep
+   it; the studio page stands it down like the desktop
+   homepage does).
+   ================================================================ */
+.hf-stickybar293{padding:10px 0}
+.hf-bar-row358{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hf-stickybar293 .hf-subtotal293{margin:0;justify-content:flex-start;gap:12px}
+.hf-stickybar293 .hf-review-btn260{width:auto;flex:none;padding:12px 26px}
+.hf-stickybar293 .hf-photo-msg215{margin:0 0 10px;text-align:left}
+@media (max-width:640px){
+  body.hf-studio-open205 .hf-stickybar293{padding-left:54px;padding-right:54px}
+}
+#hfBackText197{scroll-margin-bottom:96px}
+.hd302-tile-sub{line-height:22px}
+.hd302-tile-sub button.byline317{min-height:0;padding:0;margin:0}
+body.studio-page350 .brand-tag348{display:none}
+@media (min-width:1024px){
+  body.desk-home302 header.nav .hd352-combo-row{display:block;flex:1 1 auto;min-width:0;padding:0}
+  body.desk-home302 .hd352-combo{font-size:14.5px;line-height:1.35}
+  .btl-player.btl-tall154{max-width:420px}
+  #dailyCard .btl-player.btl-tall154{max-width:420px}
+  .btl-player.btl-tall154 > video:not(.vfill){max-height:640px}
+}
+
+/* ================================================================
+   Round 358 — ADD ITEMS (Emil, 2026-12-11 16:28 + 16:32,
+   mapping approved incl. mobile):
+   (a) The feed's time readout moves ONTO the video: the
+   scrub group (progress bar + time) now lives inside
+   .feed189-media, so on a wide slide — where the media is
+   the video band itself, centered in the slide — the bar
+   and the time ride the band's bottom edge instead of
+   the page's bottom. On portrait/default slides the media
+   fills the slide, so the group sits exactly where it
+   always did. The wide scrub trims 84px on the right (the
+   wide layout's standing rail clearance, as the caption
+   and VS box already take), and the time wears a subtle
+   dark pill so it reads over bright video.
+   (b) The watch detail's time readout makes the same
+   move: it overlays the player's bottom-right corner on
+   the same pill; the Round 223 row below keeps play/pause
+   and the scrub bar.
+   (c) The Moment Pack design cards align: one uniform
+   5/7 card box for all four designs (their source images
+   are NOT one shape — Aftershock is 1280×1920 against
+   1280×1792 for the rest, which is why it sat lower and
+   taller), so tops align and the name labels share a
+   baseline, desktop and mobile alike. The tap-to-enlarge
+   view still shows each design in full.
+   (d) The Crown upgrade row grows to Emil's mockup
+   proportions: a 58×82 thumbnail, larger text, and a
+   30px checkbox at the row's right edge.
+   (e) The Choose-your-play step (see app.js
+   hfPaintChoice358): current-choice row, toggle, and the
+   picker — search + a two-column card grid — styled for
+   the dark studio panels and the build column alike.
+   ================================================================ */
+.feed189-slide.feed191-wide .feed223-scrub{right:84px}
+.feed223-time{background:rgba(8,8,10,.55);padding:2px 8px;border-radius:999px}
+.watch-player{position:relative}
+.card-time-overlay358{position:absolute;right:10px;bottom:10px;z-index:3;background:rgba(8,8,10,.55);color:#f2ead2;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none}
+.hf-design357{display:flex;flex-direction:column}
+.hf-design-zoom357{aspect-ratio:5/7;overflow:hidden;border-radius:8px;border:1px solid rgba(20,20,20,.22);box-shadow:0 10px 24px rgba(20,16,4,.28)}
+.hf-design357 img{width:100%;height:100%;object-fit:cover;border:0;box-shadow:none;border-radius:0}
+.hf-upgrade-row357{gap:14px;padding:16px}
+/* The studio lives inside .upload-card, whose label rule
+   (.upload-card label{display:block}, specificity 0-1-1)
+   has silently outranked the R357 rows' display:flex
+   (0-1-0) since the screens shipped — the upgrade row
+   and the edition rows rendered STACKED, checkbox under
+   the price, exactly as Emil's photo showed. The flex
+   stands back up, scoped through the order panel. */
+.hf-order357 .hf-upgrade-row357{display:flex}
+.hf-order357 .hf-edition-row357{display:flex}
+.hf-upgrade-img357{width:58px;height:82px;border-radius:7px}
+.hf-upgrade-main357 b{font-size:17.5px}
+.hf-upgrade-main357 span{font-size:14.5px}
+.hf-upgrade-main357 .hf-upgrade-price357{font-size:16px}
+.hf-upgrade-check357{width:30px;height:30px}
+.hf-choice-play358{display:flex;gap:12px;align-items:center;min-width:0}
+.hf-choice-thumb358{flex:none;width:64px;height:40px;object-fit:cover;border-radius:6px;background:#26262a}
+.hf-choice-meta358{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hf-choice-meta358 b{font-size:16.5px;font-weight:800;color:#fff;line-height:1.25}
+.hf-choice-meta358 span{font-size:14px;font-weight:800;color:var(--gold)}
+.hf-choice-prompt358{font-size:14.5px;color:var(--muted);font-weight:600;margin:0;line-height:1.45}
+.hf-choice-toggle358{margin-top:12px;background:none;border:1px solid rgba(212,175,55,.65);color:var(--gold);font:inherit;font-size:14.5px;font-weight:800;border-radius:999px;padding:9px 18px;cursor:pointer}
+.hf-choice-picker358{margin-top:12px}
+.hf-choice-search358{width:100%;box-sizing:border-box;background:#101013;border:1px solid #34353c;border-radius:10px;color:#fff;font:inherit;font-size:15px;padding:11px 13px}
+.hf-choice-grid358{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;max-height:360px;overflow-y:auto}
+.hf-choice-card358{display:flex;flex-direction:column;gap:7px;text-align:left;background:#1d1e24;border:1px solid #34353c;border-radius:10px;padding:8px;cursor:pointer;color:#fff;font:inherit}
+.hf-choice-card358 img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#26262a;display:block}
+.hf-choice-cardmeta358{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hf-choice-cardmeta358 b{font-size:13.5px;font-weight:800;line-height:1.25}
+.hf-choice-cardmeta358 span{font-size:12px;font-weight:700;color:var(--gold)}
+.hf-choice-empty358{font-size:14px;color:var(--muted);font-weight:600;margin:10px 0 0}
+.hf-sec-choice358 .hf-choice-toggle358{margin-top:10px}
