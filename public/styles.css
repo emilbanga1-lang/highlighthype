@@ -7556,6 +7556,17 @@ body.desk-home302 .hd353-crown-frame img{display:block;height:100%;width:auto;bo
 .watch-state-count353{font-size:15px;font-weight:700;color:#fff}
 .watch-link353{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--gold);cursor:pointer}
 .watch-link353:hover{text-decoration:underline}
+/* Round 354: the feed's contest states — the wording counts
+   in the narrow rail (a contender's month line, a
+   non-contest play's all-time line) wrap small and centered
+   under the crown chip/button, and the retired winner's
+   state block (watchState353's own markup) sits compact in
+   the slide caption. */
+.feed354-countwords{font-size:11px;line-height:1.3;text-align:center;max-width:80px}
+.feed354-state{margin-top:10px}
+.feed354-state .watch-state353{margin:0}
+.feed354-state .watch-state-title353{font-size:16.5px}
+.feed354-state .watch-state-line353{font-size:13.5px;margin-top:4px}
 .watch-actions353{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
 .watch-share353{padding:10px 16px;font-weight:800}
 .watch-more353{position:relative;display:inline-block}

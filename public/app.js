@@ -2555,6 +2555,10 @@ if (typeof document !== "undefined" && !window.__watchMenuCloser353) {
    race. Contenders lands on the homepage contest;
    standings also opens the on-demand standings under it. */
 window.watchSeeContenders353 = () => {
+  /* Round 354: the winner state block also renders on feed
+     slides (feedSlideHtml189) — from there, the feed closes
+     first so the contest underneath is what lands. */
+  try { if (typeof feed189 !== "undefined" && feed189 && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189(); } catch (e) { /* the detail close below still runs */ }
   if (typeof window.closePlayDetail === "function") window.closePlayDetail();
   try { if (typeof switchView === "function") switchView("month"); } catch (e) { /* the board behind is already sensible */ }
   try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { /* a jump is fine too */ }
@@ -15762,6 +15766,32 @@ function feedMediaHtml189(h, kind) {
   if (kind === "video") return `<video class="feed189-fit" src="${esc((typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${poster ? ` poster="${esc(poster)}"` : ""} playsinline muted loop preload="metadata"></video>`;
   return `<a class="feed189-watchlink" href="${esc(h.media_url)}" target="_blank" rel="noopener">▶ Watch on ${esc(h.host_label || "link")} ↗</a>`;
 }
+/* Round 354 (2026-12-10, Emil): the feed carries the SAME
+   one-contest-state-per-play rule Round 353 built for the
+   watch view (watchState353) — the R353 live check found the
+   swipe feed still offering Kameron's retired play a "Vote
+   for this play" button. The classification below mirrors
+   watchState353's exactly: a category post is celebrated,
+   not voted on; a retired winner (contestRetired) stands on
+   its winner label; a live contest entry can be voted, by
+   the athlete's name; any other play shows its all-time
+   count only. Battle slides are exempt — a battle vote is
+   not a contest vote, and the battle rail keeps the generic
+   button it has always had. */
+function feedContestEntry354(h) {
+  if (!h || typeof CONTEST === "undefined" || !CONTEST || !Array.isArray(CONTEST.entries)) return null;
+  return CONTEST.entries.find((p) => p.id === h.id) || null;
+}
+function feedContestState354(h) {
+  if (!h) return "other";
+  if (h.category && h.category !== "plays") return "other";
+  if (h.contestRetired) return "retired";
+  return feedContestEntry354(h) ? "contender" : "other";
+}
+function feedVoteLabel354(h) {
+  const first354 = (typeof firstNameOf === "function" ? firstNameOf(h) : "") || "";
+  return first354 ? `Vote for ${first354}` : "Vote for this play";
+}
 function feedHypeRail189(h) {
   const count = `<span class="feed189-count" data-feed-count="${h.id}">${h.voteCount || 0}</span>`;
   /* Round 191: the rail wears the brand's gold crown mark —
@@ -15774,6 +15804,31 @@ function feedHypeRail189(h) {
   /* Sample plays keep the boards' rule: a display-only count,
      no vote affordance. */
   if (h.isSample) return `<div class="feed189-railitem"><span class="feed189-samplechip" aria-hidden="true">${crown}</span>${count}<span class="feed189-raillabel">Sample</span></div>`;
+  /* Round 354: the contest states, in the rail slot. A
+     RETIRED winner gets a display-only crown chip — no vote
+     control anywhere on its slide, not even a disabled one
+     (the full winner state stands in the caption, rendered
+     by watchState353 itself in feedSlideHtml189). A live
+     CONTENDER keeps the working vote button, labeled with
+     the athlete ("Vote for Charlotte"), and its count span
+     carries the month wording ("2 December votes") via
+     data-feed-count-scope="month" (feedSyncCounts189 keeps
+     it in step). ANY OTHER play shows its all-time count
+     line only — the static chip + the scoped count span —
+     with no vote control, exactly as the watch view's state
+     block treats it. */
+  if (!(typeof feed189 !== "undefined" && feed189 && feed189.battle)) {
+    const state354 = feedContestState354(h);
+    if (state354 === "retired") {
+      return `<div class="feed189-railitem"><span class="feed189-samplechip" aria-hidden="true">${crown}</span>${count}<span class="feed189-raillabel">Winner</span></div>`;
+    }
+    if (state354 === "contender") {
+      const entry354 = feedContestEntry354(h);
+      const label354 = feedVoteLabel354(h);
+      return `<div class="feed189-railitem"><button type="button" class="feed189-hype${h.hasVoted ? " voted" : ""}" data-feed-hype="${h.id}" data-feed-athlete-vote="1" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${esc(label354)}" onclick="feedHype189(${h.id}, this)">${crown}<span class="feed223-hypelabel">${h.hasVoted ? "Voted" : esc(label354)}</span></button><span class="feed189-count feed354-countwords" data-feed-count="${h.id}" data-feed-count-scope="month">${fmtVotes351(entry354 ? entry354.voteCount : 0, "month")}</span></div>`;
+    }
+    return `<div class="feed189-railitem"><span class="feed189-samplechip" aria-hidden="true">${crown}</span><span class="feed189-count feed354-countwords" data-feed-count="${h.id}" data-feed-count-scope="all">${fmtVotes351(h.voteCount || 0, "all")}</span></div>`;
+  }
   /* Round 190 (2026-11-25, Emil): the rail names the action
      "Vote" — this button IS the vote (it runs through the real
      toggleVote), and the action is labeled Vote everywhere it
@@ -15848,6 +15903,14 @@ function feedSlideHtml189(h, i, showHint) {
       ${line2 ? `<p class="feed189-athlete">${line2Html}</p>` : ""}
       ${h.team ? `<p class="feed189-tags"><span class="feed189-team">${esc(h.team)}</span></p>` : ""}
       ${h.musicTrack ? `<p class="feed189-music">♪ ${esc(h.musicTrack)} <span>Licensed hype track</span></p>` : ""}
+      ${/* Round 354: a retired winner's state stands in the
+           caption — rendered by Round 353's own watchState353
+           (the winner title, the all-time votes, the "See
+           {Month} contenders →" door), so the feed and the
+           watch view can never drift apart. Battle slides
+           keep their VS treatment only. */
+        ""}
+      ${!(typeof feed189 !== "undefined" && feed189 && feed189.battle) && feedContestState354(h) === "retired" && typeof watchState353 === "function" ? `<div class="feed354-state">${watchState353(h, null)}</div>` : ""}
     </div>
     <div class="feed189-rail">
       ${feedHypeRail189(h)}
@@ -16310,7 +16373,17 @@ function feedSyncCounts189() {
   if (!track || typeof track.querySelectorAll !== "function" || typeof findPlay !== "function") return;
   track.querySelectorAll("[data-feed-count]").forEach((el) => {
     const h = findPlay(Number(typeof el.getAttribute === "function" ? el.getAttribute("data-feed-count") : 0));
-    if (h) el.textContent = String(h.voteCount || 0);
+    if (!h) return;
+    /* Round 354: a scoped count span keeps its wording — a
+       contender's span reads the ENTRY's month count ("2
+       December votes"), a non-contest span its all-time line
+       ("8 all-time votes"); unscoped spans (the retired
+       chip, the battle VS counts) keep the bare number they
+       have always shown. */
+    const scope354 = typeof el.getAttribute === "function" ? el.getAttribute("data-feed-count-scope") : "";
+    if (scope354 === "month") { const e354 = feedContestEntry354(h); el.textContent = fmtVotes351(e354 ? e354.voteCount : 0, "month"); }
+    else if (scope354 === "all") el.textContent = fmtVotes351(h.voteCount || 0, "all");
+    else el.textContent = String(h.voteCount || 0);
   });
   track.querySelectorAll("[data-feed-hype]").forEach((el) => {
     const h = findPlay(Number(typeof el.getAttribute === "function" ? el.getAttribute("data-feed-hype") : 0));
@@ -16975,13 +17048,23 @@ function feedWireHold316(slide) {
 function feedSyncHypeLabel223(btn, voted) {
   try {
     if (!btn || typeof btn.querySelector !== "function") return;
+    /* Round 354: a contender's button (marked
+       data-feed-athlete-vote at render) restores its athlete
+       label — "Vote for Charlotte" — not the generic line;
+       every other button (battle slides included) keeps the
+       Round 223 wording it has always had. */
+    let base354 = "Vote for this play";
+    if (typeof btn.getAttribute === "function" && btn.getAttribute("data-feed-athlete-vote") && typeof findPlay === "function") {
+      const h354 = findPlay(Number(btn.getAttribute("data-feed-hype") || 0));
+      if (h354) base354 = feedVoteLabel354(h354);
+    }
     const label = btn.querySelector(".feed223-hypelabel");
     const crown = btn.querySelector(".feed191-crown");
     if (!label || !crown) {
-      btn.innerHTML = `<img class="feed191-crown" src="crown.png" alt="" aria-hidden="true"><span class="feed223-hypelabel">${voted ? "Voted" : "Vote for this play"}</span>`;
+      btn.innerHTML = `<img class="feed191-crown" src="crown.png" alt="" aria-hidden="true"><span class="feed223-hypelabel">${voted ? "Voted" : base354}</span>`;
       return;
     }
-    label.textContent = voted ? "Voted" : "Vote for this play";
+    label.textContent = voted ? "Voted" : base354;
   } catch (e) { /* a label that won't sync never breaks the vote */ }
 }
 /* The watch view's control row (markup in watchHtml107),
