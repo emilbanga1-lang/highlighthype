@@ -521,7 +521,7 @@ function numbersHtml105(h) {
 function cardHtml(h, opts = {}) {
   const votes = opts.monthVotes != null ? opts.monthVotes : h.voteCount;
   const voteLabel = opts.monthVotes != null ? "this month" : "all-time";
-  return `<article class="card" data-play-id="${h.id}">
+  return `<article class="card" data-play-id="${h.id}" onclick="cardOpen356(event, ${h.id}, this)">
     <div class="thumb">${mediaHtml(h, { rest192: true })}${h.media_kind === "file" || h.media_kind === "link_video" ? `<span class="tile-tap" aria-hidden="true" onclick="event.stopPropagation();openPlay189(${h.id}, this)"></span>` : ""}${h.isWinner ? `<span class="badge" style="background:#fff;color:#0a0a0a">🏆 Hype of the Month winner</span>` : ""}${opts.rank && !h.isSample ? `<span class="ranktag">#${opts.rank}</span>` : ""}</div>
     <div class="card-body">
       <h3>${esc(h.title)}</h3>
@@ -3231,12 +3231,29 @@ window.openProfileFrame317 = () => { if (PROFILE317 && PROFILE317.profile.pinned
    hijack a later Back — the Round 338 feed-return shape. */
 let playReturnDoor351 = null;
 let playReturn351 = null;
+/* Round 356: the scroll position the visitor left on the
+   home page when the open profile was entered — the plain
+   Back return restores it (the athlete panel's Back wiring,
+   wireAthleteFeedBack338 extended this round). Feed and
+   play-detail entries clear the stamp instead: their
+   returns are spoken for, and a stale home position must
+   never hijack them. */
+let homeScroll356 = null;
 window.openAthleteFromPlay351 = (athleteId, playId) => {
   const p = (typeof findPlay === "function" ? findPlay(playId) : null) || null;
   playReturnDoor351 = { id: playId, name: p ? firstNameOf(p) : "" };
   openAthlete(athleteId);
 };
 window.openAthlete = async (athleteId) => {
+  /* Round 356: stamp the return scroll BEFORE the panel
+     switch — a feed entry (feedProfileDoor338, set by
+     feedProfile337 just before this call) or a play entry
+     (playReturnDoor351, set by openAthleteFromPlay351)
+     clears the stamp; any other entry records where the
+     visitor stands, and the profile's plain Back restores
+     exactly that spot. */
+  if ((typeof playReturnDoor351 !== "undefined" && playReturnDoor351) || (typeof feedProfileDoor338 !== "undefined" && feedProfileDoor338)) homeScroll356 = null;
+  else homeScroll356 = typeof window !== "undefined" ? (window.scrollY || 0) : null;
   showPanel("athlete");
   if (typeof hhSetAthlete139 === "function") hhSetAthlete139(athleteId);
   /* Round 338 (F5): the profile's Back follows the entry —
@@ -3296,7 +3313,10 @@ window.openAthlete = async (athleteId) => {
     if (shareBtn172) shareBtn172.dataset.athleteId = athleteId;
     const frameBtn = $("#profileFrameBtn317");
     if (frameBtn) { frameBtn.textContent = `Get ${pron} Hype Frame`; frameBtn.onclick = () => window.openProfileFrame317(); }
-    $("#profileActions317").hidden = !p.pinned;
+    /* Round 356: the frame button rides in the header row
+       now — its own hidden flag carries the pinned gate the
+       retired actions row used to hold. */
+    if (frameBtn) frameBtn.hidden = !p.pinned;
     const pinBox = $("#profilePinned317");
     if (p.pinned) {
       const pin = p.pinned;
@@ -3317,7 +3337,8 @@ window.openAthlete = async (athleteId) => {
   } catch (e) {
     const ab339 = $("#athleteAccess339"); if (ab339) ab339.hidden = true;
     $("#athleteBoard").innerHTML = "";
-    $("#profileActions317").hidden = true; $("#profilePinned317").hidden = true; $("#profileChips317").hidden = true;
+    const fb356 = $("#profileFrameBtn317"); if (fb356) fb356.hidden = true;
+    $("#profilePinned317").hidden = true; $("#profileChips317").hidden = true;
     $("#athleteName").textContent = "Athlete profile";
     $("#athleteMeta").textContent = ""; $("#athleteGuardian317").textContent = "";
     $("#athleteEmpty").textContent = "This profile isn't available right now.";
@@ -16133,6 +16154,33 @@ window.openFeed189 = (ids, startId, battle) => {
   if (typeof requestAnimationFrame === "function") requestAnimationFrame(jump); else jump();
   return true;
 };
+/* Round 356 (2026-12-11, Emil): "Any part of the highlight
+   should be clickable." A click anywhere on a play card
+   (cardHtml) or a home Watch tile (homeMoreTile230 /
+   hd302TileHtml) opens the play — poster, title, story line,
+   empty card areas — EXCEPT the controls the card already
+   carries: the Vote button keeps voting, the athlete
+   name/avatar keeps going to the profile, and every other
+   button or link keeps its own action. The guard walks from
+   the click target up to (but not including) the card
+   itself: any interactive element on the way — a button, a
+   link, a form control, or anything carrying its own onclick
+   or role="button" (the media tap layer, the media surface
+   itself) — means the click already has a home and the card
+   leaves it alone, so nothing ever opens twice. Keyboard
+   and hover behavior are untouched: the media surface keeps
+   its own focusable button semantics and hover previews,
+   and no handler here swallows a key. */
+function cardTapClear356(e, el) {
+  let n = e && e.target;
+  while (n && n !== el) {
+    if (n.nodeType === 1 && typeof n.matches === "function" && n.matches("button, a, input, select, textarea, label, [onclick], [role='button']")) return false;
+    n = n.parentElement;
+  }
+  return true;
+}
+window.cardOpen356 = (e, id, el) => { if (!cardTapClear356(e, el)) return; if (typeof window.openPlay189 === "function") window.openPlay189(id, el); };
+window.tileOpen356 = (e, id, el) => { if (!cardTapClear356(e, el)) return; if (typeof homeOpenPlay232 === "function") homeOpenPlay232(id); };
 /* The board tap: Watch tiles and Month rows land here. Feed on
    and a readable board order → the feed; anything else (kill
    switch, an element outside a known board, a play the board
@@ -16338,20 +16386,51 @@ window.feedProfile337 = (id) => {
   if (h && h.athlete_id && typeof openAthlete === "function") { feedProfileDoor338 = !!feedReturn338; openAthlete(h.athlete_id); }
   if (typeof feed189 !== "undefined" && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();
 };
+/* Round 356: the plain Back return's landing — restore the
+   scroll position openAthlete stamped when this profile was
+   entered; with no stamp, land on the Watch Highlights
+   section (the desktop grid where it renders, the mobile
+   row otherwise — the first candidate actually laid out). */
+function restoreHomeScroll356() {
+  const y = typeof homeScroll356 !== "undefined" ? homeScroll356 : null;
+  homeScroll356 = null;
+  if (y != null) { try { window.scrollTo(0, y); } catch (e) { /* the panel switch stands */ } return; }
+  try {
+    const cands = [document.querySelector(".hd302-watch"), document.getElementById("homeMore230")];
+    const el = cands.find((c) => c && typeof c.getClientRects === "function" && c.getClientRects().length);
+    if (el && typeof el.scrollIntoView === "function") el.scrollIntoView();
+  } catch (e) { /* the panel switch stands — the visitor is home either way */ }
+}
 /* Round 338 (F5): the profile's Back is the generic panel
    button (its handler lands on the board). When the profile
    was opened from the feed, this capture-phase listener on
    the athlete panel sees that one button's click first and
    returns to the feed instead. The stash is the gate: with
-   no feed return stashed, the click is never touched. */
+   no feed return stashed, the click is never touched.
+   Round 356: the no-stash case is handled here too now —
+   the generic handler's standing landing scrolls to #deck,
+   deep in the homepage (Emil: Back from a profile "takes
+   you back to the bottom of the home page"). The plain
+   return takes the same showHome / showPanel path and then
+   restores the stamped scroll (restoreHomeScroll356). The
+   feed and play returns below are byte-for-byte the Round
+   338/351 behavior. */
 (function wireAthleteFeedBack338() {
   const panel = document.getElementById("athlete");
   if (!panel || typeof panel.addEventListener !== "function") return;
   panel.addEventListener("click", (e) => {
-    if (!feedReturn338 && !playReturn351) return;
     const t = e && e.target;
     const btn = t && typeof t.closest === "function" ? t.closest("[data-panel-btn]") : null;
     if (!btn || !panel.contains(btn)) return;
+    if (!feedReturn338 && !playReturn351) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof showHome === "function") showHome();
+      if (typeof closeMenu === "function") closeMenu(false);
+      if (typeof showPanel === "function") showPanel("plays");
+      restoreHomeScroll356();
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     if (playReturn351) {
@@ -18088,7 +18167,7 @@ function homeMoreTile230(h) {
   const pill = h.isSample
     ? `<span class="hm230-votebtn is-static">Vote</span>`
     : `<button type="button" class="hm230-votebtn${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "✓ Voted" : "Vote"}</button>`;
-  return `<article class="hm230-tile">
+  return `<article class="hm230-tile" onclick="tileOpen356(event, ${h.id}, this)">
     <div class="hm230-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">${homePosterMedia230(h, ' decoding="async"')}${Number(h.viewCount) >= 1 ? `<span class="hm230-watches">▶ ${fmtCount151(h.viewCount)}</span>` : ""}<span class="hm311-badge" aria-hidden="true"><svg width="13" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
     <div class="hm230-body"><h4>${esc(shortTitle(h.title))}</h4><p>${typeof bylineHtml317 === "function" ? bylineHtml317(h, homeAthleteLabel230(h)) : esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>${typeof storyLineHtml317 === "function" ? storyLineHtml317(h, "hm230-story317") : ""}${pill}</div>
   </article>`;
@@ -19441,7 +19520,7 @@ function hd302TileHtml(h) {
   const vid348 = src348 && (h.media_kind === "file" || h.media_kind === "link_video")
     ? `<video class="hd348-vid" data-src348="${esc(src348)}" muted loop playsinline preload="none" aria-hidden="true" onplaying="hd348VidOn(this)"></video>`
     : "";
-  return `<article class="hd302-tile">
+  return `<article class="hd302-tile" onclick="tileOpen356(event, ${h.id}, this)">
     <div class="hd302-tile-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}" onmouseenter="hd348HoverIn(this)" onmouseleave="hd348HoverOut(this)">${homePosterMedia230(h, ' loading="lazy" decoding="async"')}${vid348}<span class="hd302-tile-play"><svg width="11" height="12" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>
     <div class="hd302-tile-body"><h4 class="hd302-tile-title">${esc(shortTitle(h.title))}</h4>
     <div class="hd302-tile-row"><p class="hd302-tile-sub">${typeof bylineHtml317 === "function" ? bylineHtml317(h, homeAthleteLabel230(h)) : esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>${pill}</div>
