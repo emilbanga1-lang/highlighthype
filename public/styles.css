@@ -7789,6 +7789,13 @@ html:has(body.detail-open){overflow:hidden}
    moved inside the header's .wrap (after the brand), and
    here it becomes a flex item in the bar — same words,
    same styling, one row tall instead of two stacked.
+   →359 (2026-12-11, Emil): REVERTED the same day —
+   "Restore it under the logo, as it was." The row is
+   back at the foot of the header in index.html and the
+   two fold override rules that stood here are removed;
+   the R352 base rules (display:block, padding 0 20px
+   13px, 16px/1.45) govern the line again, and the
+   desktop header returns to its two-row R357 height.
    m5 — /studio loses the standalone tagline (the element
    stays in the shared header for the surfaces that keep
    it; the studio page stands it down like the desktop
@@ -7807,8 +7814,6 @@ html:has(body.detail-open){overflow:hidden}
 .hd302-tile-sub button.byline317{min-height:0;padding:0;margin:0}
 body.studio-page350 .brand-tag348{display:none}
 @media (min-width:1024px){
-  body.desk-home302 header.nav .hd352-combo-row{display:block;flex:1 1 auto;min-width:0;padding:0}
-  body.desk-home302 .hd352-combo{font-size:14.5px;line-height:1.35}
   .btl-player.btl-tall154{max-width:420px}
   #dailyCard .btl-player.btl-tall154{max-width:420px}
   .btl-player.btl-tall154 > video:not(.vfill){max-height:640px}

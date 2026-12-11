@@ -8574,6 +8574,20 @@ function hfMpSync287() {
   if (shipEl) shipEl.textContent = !cardsOnly ? "Free" : ((pack && crownSel) ? "Free" : "Calculated at checkout");
   const grand = $("#hfTotalGrand287");
   if (grand) grand.textContent = "$" + ((cardsOnly ? 0 : hoodieTotal) + (pack ? HF_MP_PRICE287 : 0) + (crownSel ? hfMpCrownPrice287() : 0)).toFixed(2);
+  /* Round 359 (Emil, 2026-12-11): the card's "Your order"
+     visuals follow the SAME selection as the totals above —
+     the pack fan and its "Four cards" sentence show only
+     while the pack is in the order, and the Crown slab
+     showcase (Round 292) only while the Crown is in. Emil's
+     live finds: the pack Review rendered the Crown 1/1 slab
+     and its caption with the upgrade never selected, and
+     the Crown Review rendered the pack designs on a
+     Crown-only order. The build section's own fan is a
+     sample showcase on a picking surface, not order
+     contents, and is not painted from here. */
+  vis288($("#hfMpBody287 .hf-mp-fan287"), pack);
+  vis288($("#hfMpPackCopy359"), pack);
+  vis288($("#hfMpBody287 .hf-mp-crown292"), crownSel);
   // Cards-only: the hoodie summary collapses to its one line,
   // and the spelling confirmation (a hoodie-only check) stands
   // down — hfSubmitOrder206 skips its gate in this mode too.

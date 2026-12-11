@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=358" />
+<link rel="stylesheet" href="styles.css?v=359" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -587,21 +587,6 @@
            span and still doesn't. -->
       <span class="brand-tag348">Your moment. Your hype.</span>
     </a>
-    <!-- Round 358 (2026-12-11, desktop usability audit m4):
-         the R352 combined line FOLDS INTO the header row —
-         it leaves its own stacked row at the foot of the
-         header and rides the bar itself as a flex item
-         between the brand and the desktop nav, so the
-         desktop homepage header is one row tall and the
-         contest head starts that much higher. Same words,
-         same gold/muted styling (the R352 comment at the
-         foot of this header carries the line's history);
-         styles.css gates the in-row placement to the same
-         surface the row ever showed on — body.desk-home302
-         at ≥1024px — and nowhere else. -->
-    <div class="hd352-combo-row">
-      <p class="hd352-combo"><span class="hd352-combo-tag">Your moment. Your hype.</span> <span class="hd352-combo-sep" aria-hidden="true">—</span> Watch youth sports highlights, vote for your favorite, or post your own play.</p>
-    </div>
     <!-- Round 76 (2026-11-09, Emil's desktop mockup): on desktop the
          four main links sit across the header; the hamburger stays
          for mobile only (styles.css shows/hides each by width). -->
@@ -753,11 +738,18 @@
        else — /studio and the standalone pages keep their
        current headers, and the phone header and flow are
        byte-standing.
-       →358 (2026-12-11): the row itself MOVED — it now
-       sits inside the header's .wrap, directly after the
-       brand anchor (see the Round 358 note there), folded
-       into the bar's own row per the desktop usability
-       audit. This comment stays as the line's history. -->
+       →358 (2026-12-11): the row itself MOVED — it sat
+       inside the header's .wrap, directly after the brand
+       anchor, folded into the bar's own row per the
+       desktop usability audit.
+       →359 (2026-12-11, Emil): the fold is REVERTED —
+       "Restore it under the logo, as it was." The row is
+       back at the foot of this header, exactly as R352
+       built it; the styles.css fold overrides are removed
+       with it. This comment stays as the line's history. -->
+  <div class="wrap hd352-combo-row">
+    <p class="hd352-combo"><span class="hd352-combo-tag">Your moment. Your hype.</span> <span class="hd352-combo-sep" aria-hidden="true">—</span> Watch youth sports highlights, vote for your favorite, or post your own play.</p>
+  </div>
 </header>
 
 <!-- Round 22 (2026-11-06): on phones this becomes a compact round
@@ -3197,6 +3189,15 @@
                selection state as the build section's. -->
           <div class="hf-mp-body287" id="hfMpBody287" hidden>
             <div class="hf-mp-head287"><span class="hf-mp-title287">🎴 Your order — this play</span><span class="hf-mp-added287" id="hfMpAddedChip288" hidden>ADDED ✓</span></div>
+            <!-- Round 359 (Emil, 2026-12-11): the fan, the
+                 "Four cards" sentence and the Crown showcase
+                 below are ORDER CONTENTS, not decoration —
+                 hfMpSync287 shows each only while its item is
+                 in the order (the same selection that paints
+                 the totals rows). An unselected Crown no
+                 longer renders its 1/1 slab on the pack
+                 Review, and a Crown-only Review no longer
+                 renders the pack designs. -->
             <div class="hf-mp-fan287">
               <img src="/mp-sample-original.jpg" alt="The Original — sample design">
               <img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design">
@@ -3210,7 +3211,7 @@
               <img src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
               <figcaption>Crown Edition 1/1 — sample, in its slab case</figcaption>
             </figure>
-            <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. <span id="hfMpShipNote287">Ships in the same box as the hoodie.</span></p>
+            <p class="hf-mp-copy287"><span id="hfMpPackCopy359">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. </span><span id="hfMpShipNote287">Ships in the same box as the hoodie.</span></p>
             <p class="hf-mp-sample287">Sample designs</p>
             <!-- Round 330: the same three toggles as the build
                  section — hoodie · pack · Crown — one shared
@@ -4221,6 +4222,6 @@
   </div>
 </div>
 
-<script src="app.js?v=358"></script>
+<script src="app.js?v=359"></script>
 </body>
 </html>
