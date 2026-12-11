@@ -7587,3 +7587,26 @@ body.desk-home302 .hd353-crown-frame img{display:block;height:100%;width:auto;bo
 .watch-nav-btn353{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,10,10,.65);color:#fff;font-size:19px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .watch-nav-btn353:hover{background:rgba(10,10,10,.9)}
 .watch-nav-btn353[disabled]{opacity:.35;cursor:default}
+
+/* ================= Round 355 (2026-12-10, Emil's phone
+   screenshot): the HotM card's two-contender pair STACKS on
+   phones. The Round 333 pair grid (1fr 1fr) squeezes each
+   contender into a ~159px column at 390px wide, but the
+   vote row — the gold Vote pill plus the Round 345 count
+   (17px/800, nowrap) — needs ~240px: Charlotte's count ran
+   underneath Jaxon's Vote button and Jaxon's count clipped
+   at the screen's right edge (measured: 81px of vote-row
+   overflow per card, the second count ending 50px past the
+   viewport). Below 1024px the pair becomes one column —
+   each contender takes the card's full width (poster at
+   its standing 16:9, badge on the poster, name, title,
+   then the vote row with the count fully on one line).
+   The 3+ swipe row keeps its horizontal design (its
+   overflow is contained scrolling, not page overflow),
+   the featured mode was already full width, and NOTHING
+   at 1024px+ changes — the desktop hero cards (.hd333-*)
+   and the compact standings list (.hlb346-*) are separate
+   components and are not touched. ================= */
+@media (max-width:1023px){
+  .hlb333-pair{grid-template-columns:1fr;gap:16px}
+}
