@@ -204,6 +204,21 @@ function hhStudioSeed350() {
    sent (lowercased), so no server list needs to match. */
 const SPORTS = ["baseball", "basketball", "cheer", "dance", "fieldhockey", "football", "golf", "gymnastics", "hockey", "lacrosse", "martialarts", "other", "soccer", "softball", "swimming", "tennis", "track", "volleyball", "wrestling"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/* Round 351 (2026-12-10, audit item 5): ONE vote-count format,
+   everywhere a count appears — "2 December votes" for the
+   current month's race, "16 all-time votes" for lifetime
+   counts. The month comes from the live contest period, so
+   the label rolls forward on its own each month. */
+function contestMonthName351() {
+  const pp = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
+  return pp[0] && pp[1] && typeof MONTHS !== "undefined" ? MONTHS[pp[1] - 1] : "";
+}
+function fmtVotes351(n, scope) {
+  n = Number(n) || 0;
+  const word = n === 1 ? "vote" : "votes";
+  if (scope === "month") { const m = contestMonthName351(); return m ? `${n} ${m} ${word}` : `${n} contest ${word}`; }
+  return `${n} all-time ${word}`;
+}
 
 /* ---------------- data ---------------- */
 let ALL_PLAYS = [];      // approved, all-time (from /api/highlights?division=all)
@@ -493,7 +508,7 @@ function crownSuffix105(h) { return h && Array.isArray(h.crowns) && h.crowns.len
 function numbersHtml105(h) {
   if (!h) return "";
   const vm = h.votesMonth || 0, vw = h.views || 0, bw = h.battleWins || 0;
-  return `<p class="play-numbers105"><span><b>${vm}</b> vote${vm === 1 ? "" : "s"} this month</span><span><b>${vw}</b> view${vw === 1 ? "" : "s"}</span><span><b>${bw}</b> battle win${bw === 1 ? "" : "s"}</span></p>`;
+  return `<p class="play-numbers105"><span>${fmtVotes351(vm, "month")}</span><span><b>${vw}</b> view${vw === 1 ? "" : "s"}</span><span><b>${bw}</b> battle win${bw === 1 ? "" : "s"}</span></p>`;
 }
 /* Round 248 (2026-11-28, click-path audit): the card's thumb
    gains the Watch tile's tap layer (.tile-tap → openPlay189)
@@ -516,6 +531,7 @@ function cardHtml(h, opts = {}) {
       ${typeof badgesHtml100 === "function" ? badgesHtml100(h) : ""}
       ${typeof momentChip162 === "function" ? momentChip162(h) : ""}
       ${typeof crownsHtml105 === "function" ? crownsHtml105(h, true) : ""}
+      ${h.contestRetired ? `<p><span class="tagchip">🏆 Previous Hype of the Month winner — retired from the contest</span></p>` : ""}
       ${opts.numbers && typeof numbersHtml105 === "function" ? numbersHtml105(h) : ""}
       ${typeof storyLineHtml317 === "function" ? storyLineHtml317(h) : ""}
       ${opts.prizeEligible === false ? `<p><span class="tagchip warn">Can't win — no parent/guardian contact on file</span></p>` : ""}
@@ -524,7 +540,7 @@ function cardHtml(h, opts = {}) {
            its votes too; this is the visible half of the same rule. */
         h.category && h.category !== "plays" ? `<p class="cat-line317"><span class="cat-chip317">${esc(h.category_label || "")}</span><span class="cat-note-inline317">On the athlete's profile — celebrated, not voted on.</span></p>` : `<div class="votes">
         ${h.isSample ? `<span class="tile-demo-tag" title="Sample play — a demo, not in the contest">Demo</span>` : `<button type="button" class="votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : "Vote"}</button>`}
-        <span class="votecount"><b>${votes}</b> ${voteLabel} vote${votes === 1 ? "" : "s"}</span>
+        <span class="votecount">${fmtVotes351(votes, voteLabel === "this month" ? "month" : "all")}</span>
       </div>`}
       <div class="card-actions">
         ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
@@ -837,7 +853,7 @@ function tileInfoHtml(h, votes, voteLabel) {
      "14 all-time votes". (Round 153 dropped the label here;
      the youth audit found unlabeled counts read as this
      month's race.) */
-  const rest = `${esc(cap(h.sport))} · ▶ ${fmtCount151(h.viewCount)} · <b>${votes}</b> ${voteLabel === "this month" ? `vote${votes === 1 ? "" : "s"} this month` : "all-time votes"}`;
+  const rest = `${esc(cap(h.sport))} · ▶ ${fmtCount151(h.viewCount)} · ${fmtVotes351(votes, voteLabel === "this month" ? "month" : "all")}`;
   /* Round 317: the tile's byline — portrait + public name,
      tappable into the profile (bylineHtml317; the
      stopPropagation inside keeps the tile's own tap — opening
@@ -932,7 +948,7 @@ function tileHtml(h, opts = {}) {
       <div class="tile-actrow181">
         <div class="tile-chips181">${typeof badgesHtml100 === "function" ? badgesHtml100(h) : ""}${typeof momentChip162 === "function" ? momentChip162(h) : ""}${typeof crownsHtml105 === "function" ? crownsHtml105(h) : ""}</div>
         <div class="tile-votes">
-          ${h.isSample ? `<span class="vote-chip">${CROWN227} <b>${votes}</b> ${voteLabel} vote${votes === 1 ? "" : "s"}</span>` : `<button type="button" class="vote-chip vote-chip-btn vote-pill153${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"} · <b>${votes}</b></button>`}
+          ${h.isSample ? `<span class="vote-chip">${CROWN227} ${fmtVotes351(votes, voteLabel === "this month" ? "month" : "all")}</span>` : `<button type="button" class="vote-chip vote-chip-btn vote-pill153${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"} · ${fmtVotes351(votes, voteLabel === "this month" ? "month" : "all")}</button>`}
           ${h.isSample ? "" : `<button type="button" class="mini-btn tile-hf-btn" onclick="event.stopPropagation();openHypeFrame(${h.id})" aria-label="Create a Hype Frame from this play">📸 Frame</button>`}
           ${h.isSample ? "" : `<button type="button" class="mini-btn tile-hf-btn tile-mp-btn290" onclick="event.stopPropagation();openMpStudio316(${h.id})" aria-label="Moment Pack · $49.99 — order the Moment Pack for this play">🎴 Pack</button>`}
           <button type="button" class="mini-btn tile-share-btn248" onclick="event.stopPropagation();sharePlay(${h.id}, this)" aria-label="Share this play">🔗 Share</button>
@@ -1380,7 +1396,7 @@ function featCardHtml134(h) {
     <div class="feat-body134">
       <h3 class="feat-title134">${esc(name ? `${name} · ` : "")}${esc(shortTitle(h.title))}</h3>
       ${meta219}
-      ${h.isSample ? `<span class="feat-vote134 is-static">${CROWN227} <b>${votes}</b> this month vote${votes === 1 ? "" : "s"}</span>` : `<button type="button" class="feat-vote134${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)"><span class="feat-vote-label134">${h.hasVoted ? "✓ Voted for this play" : "Vote for this play"}</span><span class="feat-vote-count134">${votes} vote${votes === 1 ? "" : "s"}</span></button>`}
+      ${h.isSample ? `<span class="feat-vote134 is-static">${CROWN227} ${fmtVotes351(votes, "month")}</span>` : `<button type="button" class="feat-vote134${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)"><span class="feat-vote-label134">${h.hasVoted ? "✓ Voted for this play" : "Vote for this play"}</span><span class="feat-vote-count134">${fmtVotes351(votes, "month")}</span></button>`}
     </div>
   </article>`;
 }
@@ -1452,7 +1468,7 @@ function renderMonth() {
      condition from the same CONTEST entries. */
   const ranks335 = typeof contestRanks335 === "function" ? contestRanks335(filtered) : [];
   const mrEl232 = $("#monthRows"); if (mrEl232) mrEl232.innerHTML = filtered.map((h, i) => fameRowHtml134(h, i, { feed189: true, rank335: ranks335[i] })).join("");
-  const tieEl335 = $("#monthTieNote335"); if (tieEl335) tieEl335.hidden = entries.length === 0;
+  const tieEl335 = $("#monthTieNote335"); if (tieEl335) tieEl335.hidden = entries.length === 0; const freqEl351b = $("#monthVoteFreq351"); if (freqEl351b) freqEl351b.hidden = entries.length === 0;
   hydrateDurPills();
   /* Round 163: after every rebuild, if the Month view is the
      one on screen, the (possibly new) #1's showcase starts —
@@ -1855,8 +1871,8 @@ function fameRowHtml134(h, i, opts = {}) {
      real plays (see the block above), the R219 display span
      for samples. */
   const pill220 = h.isSample
-    ? `<span class="fame-votes-pill134">Vote · ${h.voteCount} vote${h.voteCount === 1 ? "" : "s"}</span>`
-    : `<button type="button" class="fame-votes-pill134 fame-vote-btn220${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)" onkeydown="event.stopPropagation()">${h.hasVoted ? "Voted" : "Vote"} · ${h.voteCount} vote${h.voteCount === 1 ? "" : "s"}</button>`;
+    ? `<span class="fame-votes-pill134">Vote · ${fmtVotes351(h.voteCount, "all")}</span>`
+    : `<button type="button" class="fame-votes-pill134 fame-vote-btn220${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)" onkeydown="event.stopPropagation()">${h.hasVoted ? "Voted" : "Vote"} · ${fmtVotes351(h.voteCount, "all")}</button>`;
   /* Round 297: the champion marker, Hall of Fame rows only
      (opts.fame297 — see fameCrownHtml297 above). */
   const crown297 = opts && opts.fame297 && typeof fameCrownHtml297 === "function" ? fameCrownHtml297(h) : "";
@@ -2291,7 +2307,7 @@ function updateContestStrip107() {
     ? "No entries yet — post a play with the contest box checked (it's on by default) and it's in once approved"
     : !total
       ? "No votes yet — every vote counts"
-      : `${leadName125} leads with ${lead125.voteCount} vote${lead125.voteCount === 1 ? "" : "s"}`;
+      : `${leadName125} leads with ${fmtVotes351(lead125.voteCount, "month")}`;
   const [y, m] = (CONTEST.period || "").split("-").map(Number);
   const label107 = CONTEST.monthLabel || (y && m ? `${MONTHS[m - 1]} ${y}` : "");
   const t1 = $("#stripTitle"), t2 = $("#stripState"), ends = $("#stripEnds");
@@ -2323,7 +2339,7 @@ function updateContestStrip107() {
       ? `🏆 Hype of the Month${monthName123 ? ` — ${monthName123}` : ""}: no entries yet · Post a play to enter →`
       : !total
         ? `🏆 Hype of the Month${monthName123 ? ` — ${monthName123}` : ""}: ${entries.length} entr${entries.length === 1 ? "y" : "ies"} · No votes yet — cast the first vote →`
-        : `🏆 Hype of the Month${monthName123 ? ` — ${monthName123}` : ""}: ${leadName125} leads with ${lead125.voteCount} vote${lead125.voteCount === 1 ? "" : "s"} · Vote now →`;
+        : `🏆 Hype of the Month${monthName123 ? ` — ${monthName123}` : ""}: ${leadName125} leads with ${fmtVotes351(lead125.voteCount, "month")} · Vote now →`;
   }
 }
 /* Round 126 (2026-11-13, Emil's phone review of Round 125):
@@ -2466,7 +2482,7 @@ function watchHtml107(h, entry, markPeriod) {
      and stays out until approval. The name itself is the
      public form (first name + last initial), as everywhere. */
   const athleteBit = label
-    ? (h.athlete_id && !h.linkLive ? `<button type="button" class="athlete-link watch-athlete" onclick="openAthlete('${esc(h.athlete_id)}')">${esc(label)}</button>` : esc(label))
+    ? (h.athlete_id && !h.linkLive ? `<button type="button" class="athlete-link watch-athlete" onclick="openAthleteFromPlay351('${esc(h.athlete_id)}', ${h.id})">${esc(label)}</button>` : esc(label))
     : "";
   /* Round 223 (2026-11-27): the watch view gains an ALWAYS-
      visible control row under the player — play/pause, a
@@ -2492,6 +2508,7 @@ function watchHtml107(h, entry, markPeriod) {
       ${typeof badgesHtml100 === "function" ? badgesHtml100(h) : ""}
       ${typeof momentChip162 === "function" ? momentChip162(h) : ""}
       ${typeof crownsHtml105 === "function" ? crownsHtml105(h, true) : ""}
+      ${h.contestRetired ? `<p><span class="tagchip">🏆 Previous Hype of the Month winner — retired from the contest</span></p>` : ""}
       ${h.isSample ? `<p class="sample-line"><span class="sample-badge">⭐ SAMPLE PLAY</span> <span class="watch-demo">Demo</span></p><p class="meta sample-note">Sample play — posted by HighlightHype to show how it works.</p>` : ""}
       ${entry && entry.prizeEligible === false ? `<p><span class="tagchip warn">Can't win — no parent/guardian contact on file</span></p>` : ""}
     </div>
@@ -2499,15 +2516,20 @@ function watchHtml107(h, entry, markPeriod) {
          its category tag in place of the vote block — no vote
          button, no count (the server refuses its votes too). */
       h.category && h.category !== "plays" ? `<p class="cat-line317 watch-cat317"><span class="cat-chip317">${esc(h.category_label || "")}</span><span class="cat-note-inline317">On the athlete's profile — celebrated, not voted on.</span></p>` : `<div class="watch-vote">
-      ${h.isSample ? "" : `<button type="button" class="votebtn watch-votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : `${CROWN227} Vote for Hype of the Month`}</button>`}
-      <p class="watch-count"><b>${votes}</b> ${voteLabel} vote${votes === 1 ? "" : "s"}</p>
+      ${/* Round 351 (2026-12-10, audit item 7): the primary
+           action row — Vote and Share together, directly under
+           the player, ahead of the count, the entry status and
+           the product group. (A category post has no vote
+           block; its Share stays in the actions row below.) */
+        `<div class="watch-primary351">${h.isSample ? "" : `<button type="button" class="votebtn watch-votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : `${CROWN227} Vote for Hype of the Month`}</button>`}<button type="button" class="mini-btn watch-share351" onclick="sharePlay(${h.id}, this)">🔗 Share</button></div>`}
+      <p class="watch-count">${fmtVotes351(votes, voteLabel === "this month" ? "month" : "all")}</p>
       <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes earns a homepage feature and HighlightHype swag.</p>
     </div>`}
+    ${entry ? `<p class="watch-entry351">🏆 Entered in ${esc(contestMonthName351() || "this month")} Hype of the Month ✓</p>` : ""}
     <div class="card-actions watch-actions">
-      ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button>`}
-      ${h.isSample ? "" : `<button type="button" class="mini-btn" onclick="openMpStudio316(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button>`}
-      ${h.linkLive ? "" : enterControl182(h, entry ? ENTERED_BTN179 : "")}
-      <button type="button" class="mini-btn" onclick="sharePlay(${h.id}, this)">🔗 Share</button>
+      ${h.category && h.category !== "plays" ? `<button type="button" class="mini-btn" onclick="sharePlay(${h.id}, this)">🔗 Share</button>` : ""}
+      ${h.isSample ? "" : `<span class="watch-products351"><span class="watch-products-label351">Keep this play:</span><button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button><button type="button" class="mini-btn" onclick="openMpStudio316(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button></span>`}
+      ${h.linkLive || entry ? "" : enterControl182(h, "")}
       ${playHasVideo(h) ? `<button type="button" class="mini-btn" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
       <button type="button" class="mini-btn" onclick="reportPlay(${h.id})">🚩 Report</button>
       ${ownerToken() && (entry || markPeriod) ? `<button type="button" class="mini-btn" onclick="markWinner(${h.id}, '${markPeriod || ""}')">Mark winner (owner)</button>` : ""}
@@ -2594,7 +2616,7 @@ function upNextHtml(play) {
     const first = firstNameOf(p);
     return `<button type="button" class="upnext-row" data-tile-id="${p.id}" onclick="openPlayDetail(${p.id})" aria-label="Up next: ${esc(p.title)}">
       <span class="upnext-thumb dur-host">${fameThumbHtml(p)}${durPillHtml(p)}</span>
-      <span class="upnext-text"><span class="upnext-name">${esc(p.title)}</span><span class="upnext-meta">${first ? `${esc(first)} · ` : ""}${p.voteCount || 0} vote${p.voteCount === 1 ? "" : "s"}</span></span>
+      <span class="upnext-text"><span class="upnext-name">${esc(p.title)}</span><span class="upnext-meta">${first ? `${esc(first)} · ` : ""}${fmtVotes351(p.voteCount || 0, "all")}</span></span>
     </button>`;
   }).join("");
   /* Round 86 (2026-11-09): the queue sorts same-sport first, but when
@@ -2991,13 +3013,32 @@ function renderProfileBoard317() {
   const empty = $("#athleteEmpty");
   if (plays.length) { empty.style.display = "none"; }
   else {
-    empty.textContent = f === "all" ? "No approved public plays for this athlete yet." : `No ${{ life: "Athlete Life", plays: "Highlight" }[f] || ""} posts yet — they will live right here.`;
+    if (f === "life") {
+      empty.innerHTML = `No Athlete Life posts yet — they will live right here. <button type="button" class="mini-btn" onclick="setProfileChip317('plays')">See Highlights →</button>`;
+    } else {
+      empty.textContent = f === "all" ? "No approved public plays for this athlete yet." : `No ${{ life: "Athlete Life", plays: "Highlight" }[f] || ""} posts yet — they will live right here.`;
+    }
     empty.style.display = "block";
   }
   $$("#profileChips317 .pchip317").forEach((b) => b.classList.toggle("on", b.dataset.pchip317 === f));
 }
 window.setProfileChip317 = (f) => { if (!PROFILE317) return; PROFILE317.filter = f; renderProfileBoard317(); };
 window.openProfileFrame317 = () => { if (PROFILE317 && PROFILE317.profile.pinned) openHypeFrame(PROFILE317.profile.pinned.id); };
+/* Round 351 (2026-12-10, audit item 11): the profile's Back
+   follows a play-detail entry — the player's own athlete link
+   (watchHtml107) stamps the play first, openAthlete paints
+   "Back to {FirstName}'s play", and the panel's Back
+   interceptor (wireAthleteFeedBack338, extended below) reopens
+   that play. The stash is consumed by the return, and any
+   other profile open clears it, so a stale stash can never
+   hijack a later Back — the Round 338 feed-return shape. */
+let playReturnDoor351 = null;
+let playReturn351 = null;
+window.openAthleteFromPlay351 = (athleteId, playId) => {
+  const p = (typeof findPlay === "function" ? findPlay(playId) : null) || null;
+  playReturnDoor351 = { id: playId, name: p ? firstNameOf(p) : "" };
+  openAthlete(athleteId);
+};
 window.openAthlete = async (athleteId) => {
   showPanel("athlete");
   if (typeof hhSetAthlete139 === "function") hhSetAthlete139(athleteId);
@@ -3010,12 +3051,20 @@ window.openAthlete = async (athleteId) => {
      started. */
   try {
     const back338 = document.querySelector('#athlete [data-panel-btn]');
-    if (typeof feedProfileDoor338 !== "undefined" && feedProfileDoor338) {
+    if (typeof playReturnDoor351 !== "undefined" && playReturnDoor351) {
+      const pr351 = playReturnDoor351; playReturnDoor351 = null; playReturn351 = pr351;
+      if (back338) back338.textContent = pr351.name ? `← Back to ${pr351.name}'s play` : "← Back to the play";
+    } else if (typeof feedProfileDoor338 !== "undefined" && feedProfileDoor338) {
       feedProfileDoor338 = false;
       if (back338) back338.textContent = "← Back to the feed";
     } else {
       feedReturn338 = null;
-      if (back338) back338.textContent = "← Back to the board";
+      playReturn351 = null;
+      /* Round 351 (audit item 11): the default return names
+         where the visitor actually goes — the highlights
+         board — "Back to highlights" supersedes the Round
+         338 "Back to the board" label for this button. */
+      if (back338) back338.textContent = "← Back to highlights";
     }
   } catch (e) { /* the label is a courtesy — the open stands */ }
   /* Round 139: the athlete page gets its own history entry,
@@ -3945,6 +3994,13 @@ function openUploadOverlay() {
   /* Round 329 (item 14): the form always opens on the Create
      a Post first step. */
   if (typeof window.showCreateStep329 === "function") window.showCreateStep329(1);
+  /* Round 351 (audit item 10): the kind copy — the media
+     instruction and the eligibility line — paints on OPEN
+     too, not only on a kind switch, so the form's first
+     paint already carries the current kind's wording with
+     the contest month named. Re-applying the current kind
+     is idempotent (no field is touched). */
+  if (typeof setKindPick327 === "function") { try { setKindPick327(kindPick327 || "plays"); } catch (_) { /* the open stands */ } }
   /* Round 350: keyboard focus lands on the form's own
      heading — "Share your moment" — whichever door opened
      it, so a keyboard visitor starts inside the form. */
@@ -8224,6 +8280,11 @@ function hfMpSync287() {
     if (item === "crown") { if (crownClaimed) b.setAttribute("disabled", ""); else b.removeAttribute("disabled"); }
   });
   $$(".hf-crown-price330").forEach((el) => { el.textContent = hfPackIn330() ? "$50.00" : "$64.99"; });
+  /* Round 351 (audit item 12): the $50 Crown price is labeled
+     an add-on wherever it rides with the pack — $50 with the
+     pack in, $64.99 sold separately on its own. */
+  $$(".hf-crown-addon351").forEach((el) => { el.textContent = hfPackIn330() ? "add-on with the pack" : "sold separately"; });
+  const crownLbl351 = $("#hfTotalCrownLabel351"); if (crownLbl351) crownLbl351.textContent = hfPackIn330() ? "Crown Edition 1/1 (add-on)" : "Crown Edition 1/1";
   const claimedNote = $("#hfMpClaimed287"); if (claimedNote) claimedNote.hidden = !crownClaimed;
   const shipNote = $("#hfMpShipNote287");
   if (shipNote) shipNote.textContent = cardsOnly ? "Ships on its own — no hoodie in this order." : "Ships in the same box as the hoodie.";
@@ -10135,6 +10196,19 @@ function setKindPick327(cat) {
   if (dest337) dest337.textContent = next === "life"
     ? "Share it on your athlete profile and in Athlete Life."
     : "Fans can vote for your play in Hype of the Month.";
+  /* Round 351 (2026-12-10, audit item 10): the media label
+     matches the post type, and the eligibility line under the
+     kind cards names the contest state BEFORE any file is
+     picked — a Highlight is eligible for this month's race;
+     an Athlete Life post is never voted on or entered. */
+  const mediaLbl351 = $("#addMediaLabel329");
+  if (mediaLbl351) mediaLbl351.textContent = next === "life"
+    ? "Add a photo or video to your athlete page."
+    : "Add a video for Hype of the Month.";
+  const elig351 = $("#kindElig351");
+  if (elig351) elig351.textContent = next === "life"
+    ? "Athlete Life posts aren't voted on or entered in the contest — they live on the athlete's page."
+    : `Eligible for ${contestMonthName351() || "this month"} Hype of the Month — one vote per play per month.`;
   /* Round 337 (B5): under Highlight the photo button is
      HIDDEN, not disabled — a Highlight is video-only, and
      the R329 disabled button + its note are retired. Under
@@ -10483,6 +10557,17 @@ function renderPickerPicked337() {
   const form = $("#uploadForm"); if (!form) return;
   const box = $("#pickerPicked337"), hint = $("#pickerHint337");
   if (!box) return;
+  /* Round 351 (2026-12-10, audit items 10/11): an EXISTING
+     athlete's pick (a returning parent — the contact/name
+     match, a guardian arm, a connected device) also paints
+     the form-top "Posting for" line, so the athlete's name
+     stands at the head of the form before the publish step.
+     A brand-new athlete (key "") is not a return — no line. */
+  const top351 = $("#postingFor351");
+  if (top351) {
+    if (pickerPick337 && pickerPick337.key) { top351.textContent = `Posting for ${pickerPick337.label}`; top351.hidden = false; }
+    else { top351.textContent = ""; top351.hidden = true; }
+  }
   if (pickerPick337) {
     box.innerHTML = `<span>Posting for: <b>${esc(pickerPick337.label)}</b></span><button type="button" class="mini-btn" id="pickerChange337">Change</button>`;
     box.hidden = false;
@@ -12249,6 +12334,20 @@ function btlDealFresh() {
   btl.cur = { L: order[0], R: order[1] };
   btl.watching = "L";
 }
+/* Round 351 (2026-12-10, audit item 9): the WINNER stamp is
+   NOT part of a mini's render — the audit's accessibility
+   tree found "WINNER" exposed on BOTH competitors before
+   anyone voted. The stamp is injected only once a result
+   exists, at the moment a .winner class lands (a Quick
+   pick, the Battle Run reveal); before that it exists in
+   no tree at all — DOM or accessibility. */
+function btlStamp351(mini) {
+  if (!mini || typeof mini.querySelector !== "function" || mini.querySelector(".btl-stamp")) return;
+  const s = document.createElement("span");
+  s.className = "btl-stamp"; s.setAttribute("aria-hidden", "true");
+  s.innerHTML = `${CROWN227} WINNER`;
+  mini.appendChild(s);
+}
 function btlMiniHTML(slot) {
   const p = findPlay(btl.cur[slot]);
   if (!p) return "";
@@ -12271,7 +12370,6 @@ function btlMiniHTML(slot) {
     <span class="btl-video-slot111" data-btl-media111 data-url="${esc((typeof playSrc334 === "function") ? playSrc334(p) : (p.media_url || ""))}" data-sport="${esc(cap(p.sport))}" data-title="${esc(p.title)}" role="img" aria-label="${esc(p.title)} — clip loading"></span>
     <span class="btl-letter" aria-hidden="true">${letter}</span>
     ${showStreak ? `<span class="btl-streak">${CROWN227} Won ${btl.streak} in a row</span>` : ""}
-    <span class="btl-stamp">${CROWN227} WINNER</span>
     <div class="btl-mbody"><p class="btl-mtitle">${esc(p.title)}</p><p class="btl-mmeta">${esc(cap(p.sport))} · ${p.division === "girls" ? "Girls" : "Boys"}${Number(p.viewCount) >= 1 ? ` · ▶ ${fmtCount151(p.viewCount)}` : ""}</p></div>
   </article>`;
 }
@@ -12304,8 +12402,8 @@ function btlRender() {
     matchup.querySelectorAll(".btl-mini").forEach((el) => { el.addEventListener("click", () => btlWatch(el.dataset.slot)); });
   }
   const pickL = document.getElementById("btlPickL"), pickR = document.getElementById("btlPickR");
-  if (pickL) { pickL.disabled = false; pickL.style.display = ""; pickL.textContent = "Pick A"; }
-  if (pickR) { pickR.disabled = false; pickR.style.display = ""; pickR.textContent = "Pick B"; }
+  if (pickL) { pickL.disabled = false; pickL.style.display = ""; pickL.textContent = `Pick ${firstNameOf(findPlay(btl.cur.L) || {})}`; }
+  if (pickR) { pickR.disabled = false; pickR.style.display = ""; pickR.textContent = `Pick ${firstNameOf(findPlay(btl.cur.R) || {})}`; }
   const next = document.getElementById("btlNext"); if (next) next.classList.remove("show");
   const skip = document.getElementById("btlSkip"); if (skip) skip.style.display = "";
   btlRenderCount();
@@ -12390,7 +12488,7 @@ async function btlPick(slot) {
   const loserSlot = slot === "L" ? "R" : "L";
   const loserId = btl.cur[loserSlot];
   const player = document.getElementById("btlPlayer"); if (player) player.pause();
-  const mini = document.getElementById("btlMini" + slot); if (mini) mini.classList.add("winner");
+  const mini = document.getElementById("btlMini" + slot); if (mini) { mini.classList.add("winner"); btlStamp351(mini); }
   const pickL = document.getElementById("btlPickL"), pickR = document.getElementById("btlPickR");
   /* Round 104: in Winner Stays the pick buttons leave with the
      pick — the WINNER stamp, the count line and Next battle carry
@@ -12728,7 +12826,6 @@ function d100MiniHTML(prefix, slot, p, opts) {
   return `<article class="btl-mini" id="${prefix}Mini${slot}" data-slot="${slot}">
     <span class="btl-video-slot111" data-btl-media111 data-url="${esc((typeof playSrc334 === "function") ? playSrc334(p) : (p.media_url || ""))}" data-sport="${esc(cap(p.sport))}" data-title="${esc(p.title)}"${poster226} role="img" aria-label="${esc(p.title)} — clip loading"></span>
     <span class="btl-letter" aria-hidden="true">${slot}</span>
-    <span class="btl-stamp">${CROWN227} WINNER</span>
     <span class="btl-yourpick">${CROWN227} Your pick</span>
     <div class="btl-mbody"><p class="btl-mtitle">${esc(p.title)}</p><p class="btl-mmeta">${esc(cap(p.sport))} · ${p.division === "girls" ? "Girls" : "Boys"}${Number(p.viewCount) >= 1 ? ` · ▶ ${fmtCount151(p.viewCount)}` : ""}</p>${opts && opts.foe320 && typeof sameAthlete320 === "function" && sameAthlete320(p, opts.foe320) ? `<p class="btl-mshort320">${esc(shortPlayLabel320(p))}</p>` : ""}${typeof badgesHtml100 === "function" ? badgesHtml100(p) : ""}${crowns179}</div>
   </article>`;
@@ -12841,8 +12938,8 @@ async function loadDaily100() {
   const split = document.getElementById("dailySplit");
   const anotherRow = document.getElementById("dailyAnotherRow");
   if (r.yourPick) {
-    if (pickA) { pickA.disabled = true; if (r.yourPick === r.a.id) pickA.innerHTML = `${CROWN227} Your pick`; else pickA.textContent = "Vote A"; }
-    if (pickB) { pickB.disabled = true; if (r.yourPick === r.b.id) pickB.innerHTML = `${CROWN227} Your pick`; else pickB.textContent = "Vote B"; }
+    if (pickA) { pickA.disabled = true; if (r.yourPick === r.a.id) pickA.innerHTML = `${CROWN227} Your pick`; else pickA.textContent = `Vote for ${firstNameOf(r.a)}`; }
+    if (pickB) { pickB.disabled = true; if (r.yourPick === r.b.id) pickB.innerHTML = `${CROWN227} Your pick`; else pickB.textContent = `Vote for ${firstNameOf(r.b)}`; }
     const pickedMini = document.getElementById("dailyMini" + (r.yourPick === r.a.id ? "A" : "B"));
     if (pickedMini) pickedMini.classList.add("picked");
     if (split && r.split) { split.innerHTML = splitHtml100(r.split, r.a, r.b, r.yourPick, r.practice); split.hidden = false; }
@@ -12854,8 +12951,8 @@ async function loadDaily100() {
   } else {
     d100.dailyCollapsed = false;
     if (card) card.classList.remove("daily-slim112");
-    if (pickA) { pickA.disabled = false; pickA.textContent = "Vote A"; }
-    if (pickB) { pickB.disabled = false; pickB.textContent = "Vote B"; }
+    if (pickA) { pickA.disabled = false; pickA.textContent = `Vote for ${firstNameOf(r.a)}`; }
+    if (pickB) { pickB.disabled = false; pickB.textContent = `Vote for ${firstNameOf(r.b)}`; }
     if (anotherRow) anotherRow.hidden = true;
     if (split) { split.hidden = true; split.innerHTML = ""; }
     if (stripPick) stripPick.textContent = "";
@@ -12966,8 +13063,8 @@ function runRender100() {
      design, and a crown chip would leak the historical winner. */
   d100WireMatchup("run", { A: m.a, B: m.b }, (slot) => d100Watch("run", slot, slot === "A" ? m.a : m.b), { crowns: false });
   const pA = document.getElementById("runPickA"), pB = document.getElementById("runPickB");
-  if (pA) { pA.disabled = false; pA.innerHTML = `${CROWN227} This one won`; }
-  if (pB) { pB.disabled = false; pB.innerHTML = `${CROWN227} This one won`; }
+  if (pA) { pA.disabled = false; pA.innerHTML = `${CROWN227} Pick ${esc(firstNameOf(m.a))}`; }
+  if (pB) { pB.disabled = false; pB.innerHTML = `${CROWN227} Pick ${esc(firstNameOf(m.b))}`; }
   const reveal = document.getElementById("runReveal"); if (reveal) { reveal.hidden = true; reveal.innerHTML = ""; }
   const next = document.getElementById("runNext"); if (next) next.classList.remove("show");
   const player = document.getElementById("runPlayer");
@@ -12991,7 +13088,7 @@ async function runPick100(slot) {
   if (out.correct) st.score++;
   const winnerSlot = out.winnerId === m.a.id ? "A" : "B";
   const winnerMini = document.getElementById("runMini" + winnerSlot);
-  if (winnerMini) winnerMini.classList.add("winner");
+  if (winnerMini) { winnerMini.classList.add("winner"); btlStamp351(winnerMini); }
   const reveal = document.getElementById("runReveal");
   if (reveal) {
     reveal.innerHTML = `<p class="split-line">${out.correct ? "<b>✓ Matched the crowd</b>" : "<b>Crowd went the other way</b>"} — final split: <b>${out.split.aPct}%</b> ${esc(out.titles.a)} · <b>${out.split.bPct}%</b> ${esc(out.titles.b)}</p>`;
@@ -15932,12 +16029,20 @@ window.feedProfile337 = (id) => {
   const panel = document.getElementById("athlete");
   if (!panel || typeof panel.addEventListener !== "function") return;
   panel.addEventListener("click", (e) => {
-    if (!feedReturn338) return;
+    if (!feedReturn338 && !playReturn351) return;
     const t = e && e.target;
     const btn = t && typeof t.closest === "function" ? t.closest("[data-panel-btn]") : null;
     if (!btn || !panel.contains(btn)) return;
     e.preventDefault();
     e.stopPropagation();
+    if (playReturn351) {
+      const pr351 = playReturn351; playReturn351 = null;
+      if (typeof showHome === "function") showHome();
+      if (typeof closeMenu === "function") closeMenu(false);
+      if (typeof showPanel === "function") showPanel("plays");
+      if (typeof openPlayDetail === "function") openPlayDetail(pr351.id);
+      return;
+    }
     if (typeof showHome === "function") showHome();
     if (typeof closeMenu === "function") closeMenu(false);
     if (typeof showPanel === "function") showPanel("plays");
@@ -16878,8 +16983,8 @@ function homeBattleCard230(slot, p, r) {
      the official matchup, so no pick may post against it. */
   const pickFn248 = r && r.fun248 ? "homeFunPick248" : r && r.sub329 ? "homeSubPick329" : "homeBattlePick230";
   const btn = picked
-    ? `<button type="button" class="btn hb230-vote" disabled>${mine ? `${CROWN227} Your pick` : `Vote ${slot}`}</button>`
-    : `<button type="button" class="btn hb230-vote" id="homePick${slot}230" onclick="${pickFn248}('${slot}')">Vote ${slot}</button>`;
+    ? `<button type="button" class="btn hb230-vote" disabled>${mine ? `${CROWN227} Your pick` : `Vote for ${firstNameOf(p)}`}</button>`
+    : `<button type="button" class="btn hb230-vote" id="homePick${slot}230" onclick="${pickFn248}('${slot}')">Vote for ${firstNameOf(p)}</button>`;
   /* Round 232: (1) the media tap opens the swipe FEED at this
      play (homeOpenPlay232), not the static detail — Emil: "We
      lost the swipe concept." The Vote button below keeps its
@@ -17276,8 +17381,8 @@ function homeFeedCard265(h, i) {
   const views = Number(h.viewCount) >= 1 ? `<span class="hm230-watches">▶ ${fmtCount151(h.viewCount)}</span>` : "";
   const rankChip = i === 0 ? `<span class="hfeed265-chip gold">${CROWN227} Currently #1</span>` : "";
   const voteBtn = h.isSample
-    ? `<span class="feat-vote134 is-static">${CROWN227} <b>${votes}</b> this month vote${votes === 1 ? "" : "s"}</span>`
-    : `<button type="button" class="feat-vote134${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)"><span class="feat-vote-label134">${h.hasVoted ? "✓ Voted for this play" : "Vote for this play"}</span><span class="feat-vote-count134">${votes} vote${votes === 1 ? "" : "s"}</span></button>`;
+    ? `<span class="feat-vote134 is-static">${CROWN227} ${fmtVotes351(votes, "month")}</span>`
+    : `<button type="button" class="feat-vote134${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)"><span class="feat-vote-label134">${h.hasVoted ? "✓ Voted for this play" : "Vote for this play"}</span><span class="feat-vote-count134">${fmtVotes351(votes, "month")}</span></button>`;
   return `<article class="hfeed265-card">
     <div class="hfeed265-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(shortTitle(h.title))}" onclick="homeLbOpenPlay243(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeLbOpenPlay243(${h.id})}">${homePosterMedia230(h, i === 0 ? ' fetchpriority="high" decoding="async"' : ' decoding="async"')}<span class="feat230-disc"><svg width="24" height="27" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>${views}</div>
     <div class="hfeed265-body">
@@ -18081,7 +18186,7 @@ function hotmBadge335(rk) {
    its own hd333 builders below. ---------------- */
 function homeHotmVote333(h) {
   const n = Number(h.voteCount) || 0;
-  const count = `<span class="hlb333-count">${n} vote${n === 1 ? "" : "s"}</span>`;
+  const count = `<span class="hlb333-count">${fmtVotes351(n, "month")}</span>`;
   if (h.isSample) return `<span class="hlb333-vote is-static">Vote</span>${count}`;
   return `<button type="button" class="hlb333-vote${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"}</button>${count}`;
 }
@@ -18158,7 +18263,7 @@ window.homeHotmScroll333 = (el) => {
    count, per the redesign. */
 function hd333VoteHtml(h) {
   const n = Number(h.voteCount) || 0;
-  const count = `<span class="hd333-count">${n} vote${n === 1 ? "" : "s"}</span>`;
+  const count = `<span class="hd333-count">${fmtVotes351(n, "month")}</span>`;
   if (h.isSample) return `<span class="hd333-vote is-static">Vote</span>${count}`;
   return `<button type="button" class="hd333-vote${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"}</button>${count}`;
 }
@@ -18226,7 +18331,7 @@ function hd346CompactRowHtml(h, rk335) {
   const n = Number(h.voteCount) || 0;
   const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
   const badge = rk335 ? `<span class="hlb346-badge" aria-hidden="true">${hotmBadge335(rk335)}</span>` : "";
-  return `<button type="button" class="hlb346-row" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${badge}<span class="hlb346-name">${esc(typeof firstNameOf === "function" ? firstNameOf(h) : "")}</span><span class="hlb346-title">${title}</span><span class="hlb346-count">${n} vote${n === 1 ? "" : "s"}</span></button>`;
+  return `<button type="button" class="hlb346-row" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${badge}<span class="hlb346-name">${esc(typeof firstNameOf === "function" ? firstNameOf(h) : "")}</span><span class="hlb346-title">${title}</span><span class="hlb346-count">${fmtVotes351(n, "month")}</span></button>`;
 }
 function hd346CompactRowsHtml(entries) {
   const ranks335 = contestRanks335(entries);
@@ -18337,7 +18442,7 @@ function renderHomeLb230() {
      orphaned in the stripped-down Month view after Round
      232). Same condition renderMonth has always applied:
      the note stands whenever the current month has entries. */
-  const tieEl343 = document.getElementById("monthTieNote335"); if (tieEl343) tieEl343.hidden = entries.length === 0;
+  const tieEl343 = document.getElementById("monthTieNote335"); if (tieEl343) tieEl343.hidden = entries.length === 0; const freqEl351 = document.getElementById("monthVoteFreq351"); if (freqEl351) freqEl351.hidden = entries.length === 0;
   const champ333 = homeChampStands329();
   const mode333 = entries.length === 1 ? "featured" : entries.length === 0 ? "empty" : entries.length === 2 ? "pair" : "swipe";
   const voteBtn311 = document.getElementById("homeLbVote311");
@@ -18762,7 +18867,7 @@ function hd302HeroHtml(h, pfx309) {
     <div class="hd302-hero-body">
       <p class="hd306-kicker">Moment Pack</p>
       <h2 class="hd302-hero-title">Your Play.<br><span class="gold">As a Card.</span></h2>
-      <p class="hd302-hero-sub">Four designs in a sealed pack — plus the one-of-one Crown Edition.</p>
+      <p class="hd302-hero-sub">Four cards in one sealed pack. Crown Edition sold separately.</p>
       <button type="button" class="hd302-hero-btn hd306-ghost" onclick="mpStorePick289()">Get the Moment Pack</button>
     </div></section>`;
   return `<div class="hd306-track" id="${P}Track">${slide1}${slide2}${slide3}</div>
@@ -18889,7 +18994,8 @@ window.hd302OpenPlay = (id, tab324) => {
   if (typeof window.openPlayDetail === "function") window.openPlayDetail(id);
 };
 function hd302VotePill(h) {
-  const label = `${h.voteCount} vote${h.voteCount === 1 ? "" : "s"}`;
+  const inContest351 = (typeof CONTEST !== "undefined" && CONTEST && Array.isArray(CONTEST.entries)) ? CONTEST.entries.some((e) => e.id === h.id) : false;
+  const label = fmtVotes351(h.voteCount, inContest351 ? "month" : "all");
   if (h.isSample) return `<span class="hd302-votepill is-static">Vote · ${label}</span>`;
   return `<button type="button" class="hd302-votepill${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"} · ${label}</button>`;
 }
@@ -19027,6 +19133,26 @@ function hd302TileHtml(h) {
    HotM hero, and the champion's tile belongs in the
    grid like any other play (his winner strip above
    still gives him his own moment). */
+function hd351FeatureFour(list) {
+  /* Variety on BOTH axes, in the standing order: first pass
+     takes a play only when its sport AND its athlete are both
+     new to the four; later passes relax — new sport, then new
+     athlete, then anything — so a thin or single-sport board
+     still fills to four. Deterministic: the input order is
+     the site's standing sequence. */
+  const out = [];
+  const sports = new Set(), athletes = new Set();
+  const key = (h) => h.athlete_id || h.athlete_label || h.player_name || `id${h.id}`;
+  const take = (h, relax) => {
+    if (!h || out.includes(h) || out.length >= 4) return;
+    const newSport = !sports.has(h.sport), newAthlete = !athletes.has(key(h));
+    if (relax === 0 && !(newSport && newAthlete)) return;
+    if (relax === 1 && !newSport && !newAthlete) return;
+    sports.add(h.sport); athletes.add(key(h)); out.push(h);
+  };
+  for (let relax = 0; relax <= 2 && out.length < 4; relax++) for (const h of list || []) take(h, relax);
+  return out;
+}
 function hd302WatchPlays(featured) {
   const seq = [];
   const seen = new Set();
@@ -19109,9 +19235,19 @@ function renderHomeDesk302() {
      full approved set now (see the →347 note on
      hd302WatchPlays); the Round 327 life-hero pass already
      rode this same no-exclusion call. */
-  const tiles = hd302WatchPlays(null);
+  /* Round 351 (2026-12-10, audit item 6): the desktop
+     homepage features FOUR varied plays — the full set is one
+     click away in the gallery. The picks spread across sports
+     first (one per sport, in the standing order), then fill to
+     four, so the four never read as four of the same thing.
+     This supersedes Round 347's full-grid paint on desktop
+     only; the phone flow and the gallery keep the full set. */
+  const allTiles351 = hd302WatchPlays(null);
+  const tiles = hd351FeatureFour(allTiles351);
   const gridEl = document.getElementById("hd302WatchGrid");
   if (gridEl) gridEl.innerHTML = tiles.map(hd302TileHtml).join("");
+  const seeAll351 = document.getElementById("hd302SeeAll351");
+  if (seeAll351) seeAll351.textContent = `See all ${allTiles351.length} highlights →`;
   const watchSec = sec.querySelector(".hd302-watch");
   if (watchSec) watchSec.style.display = tiles.length ? "" : "none";
   const battleEl = document.getElementById("hd302Battle");
@@ -19128,6 +19264,19 @@ function renderHomeDesk302() {
      (into the wrap, before Watch Highlights) on every desk
      paint — hd344PlaceStandings restores it off-gate. */
   try { hd344PlaceStandings(); } catch (e) { /* placement is a courtesy — the section keeps its standing home */ }
+  /* Round 351 (2026-12-10, audit item 6): the product panels
+     move UP — above the Watch grid, below the contest (hero /
+     winner / standings). The markup keeps the shop after the
+     grid (R350's place); the desk render seats it here on
+     every paint — directly before Watch, so after the
+     standings that hd344PlaceStandings just seated — and the
+     phone flow never sees it. Idempotent: once seated, the
+     guard below is a no-op. */
+  try {
+    const shop351 = document.getElementById("hd347Shop");
+    const watch351 = sec.querySelector(".hd302-watch");
+    if (shop351 && watch351 && shop351.parentNode === watch351.parentNode && shop351.nextElementSibling !== watch351) watch351.parentNode.insertBefore(shop351, watch351);
+  } catch (e) { /* the panels keep their markup place */ }
   sec.hidden = !(featured || tiles.length);
 }
 
@@ -19178,7 +19327,7 @@ function hd342VoteHtml(h) {
      R345 size/weight (17px/800, the .hd342-count rule),
      the word sits quieter beside them, and the line still
      reads "2 votes" in the card's right column. */
-  const count = `<span class="hd342-countline"><span class="hd342-count">${n}</span> <span class="hd342-count-word">vote${n === 1 ? "" : "s"}</span></span>`;
+  const count = `<span class="hd342-countline"><span class="hd342-count">${n}</span> <span class="hd342-count-word">${contestMonthName351()} vote${n === 1 ? "" : "s"}</span></span>`;
   if (h.isSample) return `<span class="hd342-votebtn is-static">Vote</span>${count}`;
   const name = esc(firstNameOf(h));
   return `<button type="button" class="hd342-votebtn${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? `You voted for ${name} — tap to remove your vote` : `Vote for ${name}`}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "✓ Voted" : `Vote for ${name}`}</button>${count}`;
@@ -20736,6 +20885,9 @@ async function syncAthleteAccess339(p) {
     st.contact = contact;
     block.hidden = false;
     addBtn.hidden = false;
+    /* Round 351 (audit item 11): the authorized parent's action
+       names the profile it adds to. */
+    addBtn.textContent = "＋ Add to this profile";
     addBtn.onclick = () => armGuardianUpload339(p);
     invBtn.hidden = false;
     invBtn.textContent = `📩 Let ${p.display_name || "your athlete"} add posts`;
@@ -20761,6 +20913,10 @@ function armDeviceUpload339() {
   deviceUpload339 = { token: dev.token };
   form.classList.add("device339");
   if (form.elements.playerName) form.elements.playerName.value = dev.display_name || st.profile?.display_name || "";
+  /* Round 351 (audit items 10 + 11): the returning parent sees
+     the athlete's name in the form's own "Posting for" line
+     before publishing another post. */
+  if (typeof renderPickerPicked337 === "function") { pickerPick337 = { key: st.athleteId || "", label: dev.display_name || st.profile?.display_name || "" }; renderPickerPicked337(); }
   paintDeviceBanner339(`📱 You're adding a moment for ${dev.display_name || "your athlete"} — it goes to their page and into the review queue, just like any post.`);
   if (typeof openUploadOverlay === "function") openUploadOverlay();
 }
@@ -20773,6 +20929,10 @@ function armGuardianUpload339(p) {
   if (form.elements.playerName) form.elements.playerName.value = p.display_name || "";
   if (form.elements.athleteChoice) form.elements.athleteChoice.value = "same";
   if (form.elements.athleteKey) form.elements.athleteKey.value = p.athlete_id || "";
+  /* Round 351 (audit items 10 + 11): the returning parent sees
+     the athlete's name in the form's own "Posting for" line
+     before publishing another post. */
+  if (typeof renderPickerPicked337 === "function") { pickerPick337 = { key: p.athlete_id || "", label: p.display_name || "" }; renderPickerPicked337(); }
   if (typeof openUploadOverlay === "function") openUploadOverlay();
 }
 window.clearDeviceUpload339 = function () {

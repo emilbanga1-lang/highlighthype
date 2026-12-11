@@ -7387,3 +7387,29 @@ body.studio-page350 #postPlayBtn{display:none}
   body.desk-home302 .hd347-panel-body>p:last-of-type{margin-bottom:12px}
   body.desk-home302 .hd347-panel-btn{padding:11px 20px;line-height:1.2}
 }
+
+/* Round 351 (2026-12-10, audit items 6 + 7 + 10 + 14) */
+.hd302-seeall351{margin:18px 0 0;text-align:center}
+.hd302-seeall351 a{color:var(--gold);font-weight:800;font-size:15px;text-decoration:none}
+.hd302-seeall351 a:hover{text-decoration:underline}
+.watch-entry351{font-weight:700;color:var(--gold);margin:10px 0 0}
+.watch-products351{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border:1px solid var(--line2,#33332c);border-radius:12px;opacity:.92}
+.watch-products351 .watch-products-label351{font-size:12.5px;font-weight:700;color:var(--muted,#a8a8a0);margin-right:2px}
+.kind-elig351{font-size:14px;color:var(--muted,#a8a8a0);margin:10px 0 0}
+.upload-next351{font-size:14px;color:var(--muted,#a8a8a0);margin:12px 0 0}
+.hf-review-next351{font-size:14px;color:var(--muted,#a8a8a0);margin:10px 0 0}
+.hf-crown-addon351{font-size:12px;font-weight:700;color:var(--muted,#a8a8a0)}
+/* Round 351: on phone the player keeps its standing layout —
+   the products group dissolves into the actions row, exactly
+   as the two buttons sat before (desktop-only grouping). */
+@media (max-width:1023px){
+  .watch-products351{display:contents}
+  .watch-products351 .watch-products-label351{display:none}
+}
+
+/* Round 351 (2026-12-10, audit items 7 + 10): the player's
+   primary action row (Vote + Share side by side, directly
+   under the video) and the upload form's "Posting for" line. */
+.watch-primary351{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.watch-share351{padding:12px 18px;font-size:15px;font-weight:800}
+.posting-for351{font-weight:800;font-size:16px;color:var(--gold);margin:0 0 10px}

@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=350" />
+<link rel="stylesheet" href="styles.css?v=351" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -863,6 +863,13 @@
              doors (the header's Highlights link). -->
       </div>
       <div class="hd302-grid" id="hd302WatchGrid"></div>
+      <!-- Round 351 (2026-12-10, audit item 6): the grid
+           above features FOUR varied plays now (renderHome-
+           Desk302 / hd351FeatureFour) — this persistent line
+           is the section's door to the whole set, its count
+           painted from the live approved list on every desk
+           render. -->
+      <p class="hd302-seeall351"><a href="/highlights" id="hd302SeeAll351">See all highlights →</a></p>
     </div>
     <!-- Round 327: the desktop Athlete Life band: intro line
          + life tiles + the prompt card, rendered by
@@ -1224,6 +1231,7 @@
            every paint of this section; renderMonth's guarded
            write applies the identical rule). -->
       <p class="board-note tie-note335" id="monthTieNote335" hidden>Tied entries share the rank. The month's winner is crowned from the top plays when the month ends.</p>
+      <p class="board-note tie-note335" id="monthVoteFreq351" hidden>One vote per person, per play, each month.</p>
       <button type="button" class="hlb311-vote" id="homeLbVote311" onclick="homeLbVote324()">Vote for This Month's Winner</button>
       <p class="hlb311-enter">Have a play of your own? <button type="button" class="hlb311-enter-btn" onclick="goSubmit()">Post your play to enter →</button></p>
     </div>
@@ -1769,6 +1777,13 @@
            contact + consent block below stands down (the CSS
            rides the form's .device339 class). -->
       <div class="device-upload-banner339" id="deviceUploadBanner339" hidden></div>
+      <!-- Round 351 (2026-12-10, audit items 10/11): a
+           RETURNING parent's athlete, named at the top of the
+           form the moment the picker resolves their pick (the
+           guardian contact / name match in renderPickerPicked337
+           paints it) — the athlete's name stands before the
+           publish step, not just inside the step-2 picker. -->
+      <p class="posting-for351" id="postingFor351" hidden></p>
       <!-- Round 320 (2026-12-05, Emil): the youth-message banner
            that stood here (Round 125) is REMOVED — the upload
            form opens on the dropzone. The parent/guardian
@@ -1812,9 +1827,14 @@
           <button type="button" class="kind-card329" data-kind-pick327="life" aria-pressed="false"><span class="kind-card-text330"><span class="kind-card-name329">Athlete Life</span><span class="kind-card-desc329">Show your world. Your team, your gear, your game-day rituals, or what you love on a day off.</span></span><span class="kind-card-check329" aria-hidden="true">✓</span></button>
         </div>
         <input type="hidden" name="category" value="plays">
+        <!-- Round 351 (2026-12-10, audit item 10): contest
+             eligibility sits BEFORE file selection, in the same
+             step as the kind pick — a Highlight is eligible for
+             this month's contest; an Athlete Life post never is. -->
+        <p class="kind-elig351" id="kindElig351">Eligible for this month's Hype of the Month — one vote per play per month.</p>
       </div>
       <div class="quick-field step1-329">
-        <span class="quick-label" id="addMediaLabel329">Add a photo or video</span>
+        <span class="quick-label" id="addMediaLabel329">Add a video for Hype of the Month.</span>
         <!-- Round 330 (item 9, Emil's phone review of the live
              R329 step): the two pickers are EQUAL now — large
              dark cards, same size, an icon + label each. The
@@ -2146,6 +2166,9 @@
       </details>
 
       <div id="athletePrompt" class="athlete-prompt step2-329" hidden></div>
+      <!-- Round 351 (2026-12-10, audit item 14): one short
+           what-happens-next sentence at the decision point. -->
+      <p class="upload-next351 step2-329">After you post, you'll get a share link right away and we'll email your parent or guardian — your play joins the public board after a quick safety check.</p>
       <button type="submit" class="btn btn-lime submit-btn step2-329">Post a Play</button>
       <p id="uploadMsg" class="step2-329"></p>
 
@@ -2777,7 +2800,7 @@
               <button type="button" class="hf-mp-opt287 hf-mp-opt-crown330" id="hfMpBuildOptCrown291" data-mp-opt291="crown" data-sel330="crown" role="checkbox" aria-checked="true">
                 <span class="hf-mp-crown-frame330"><img class="hf-mp-bare330" src="/mp-sample-crown-bare330.jpg" alt="Crown Edition 1/1 — sample design" data-mp-zoom293="crown"></span>
                 <span class="hf-mp-opt-main287 hf-mp-crown-main330"><b>Crown Edition <span class="hf-mp-badge293">👑 1 OF 1</span></b><span>One authenticated card for this play. Only one authenticated Crown will ever be issued for this play. Delivered in its slab case.</span></span>
-                <span class="hf-mp-opt-price287 hf-crown-price330">$50.00</span>
+                <span class="hf-mp-opt-price287 hf-crown-price330">$50.00</span><span class="hf-crown-addon351">add-on with the pack</span>
               </button>
             </div>
             <p class="hf-sel-none330" id="hfSelNone330" role="alert" hidden>Pick at least one item to review your order — the hoodie, the Moment Pack, or the Crown Edition.</p>
@@ -2949,7 +2972,7 @@
               <button type="button" class="hf-mp-opt287" id="hfMpOptCrown287" data-mp-opt287="crown" data-sel330="crown" role="checkbox" aria-checked="true">
                 <img class="hf-mp-slab287" src="/mp-sample-crown.jpg" alt="Crown Edition 1/1 — sample, in its slab case">
                 <span class="hf-mp-opt-main287"><b>Crown Edition 1/1</b><span>Gold foil, in a slab case. Only one authenticated Crown will ever be issued for this play.</span></span>
-                <span class="hf-mp-opt-price287 hf-crown-price330">$50.00</span>
+                <span class="hf-mp-opt-price287 hf-crown-price330">$50.00</span><span class="hf-crown-addon351">add-on with the pack</span>
               </button>
             </div>
             <p class="hf-mp-claimed287" id="hfMpClaimed287" hidden>The Crown for this play has already been claimed.</p>
@@ -2971,7 +2994,7 @@
         <div class="hf-totals287" id="hfTotals287" hidden>
           <div class="hf-total-row287" id="hfTotalHoodieRow287"><span>Hype Frame hoodie</span><span id="hfTotalHoodie287">$110.00</span></div>
           <div class="hf-total-row287" id="hfTotalPackRow287"><span>Moment Pack (4 cards)</span><span>$49.99</span></div>
-          <div class="hf-total-row287" id="hfTotalCrownRow287" hidden><span>Crown Edition 1/1</span><span id="hfTotalCrown287">$50.00</span></div>
+          <div class="hf-total-row287" id="hfTotalCrownRow287" hidden><span id="hfTotalCrownLabel351">Crown Edition 1/1</span><span id="hfTotalCrown287">$50.00</span></div>
           <div class="hf-total-row287" id="hfTotalShipRow287" hidden><span>Shipping</span><span id="hfTotalShip287">Free</span></div>
           <div class="hf-total-row287 hf-total-grand287"><span>Total</span><span id="hfTotalGrand287">$110.00</span></div>
         </div>
@@ -2997,6 +3020,9 @@
                        doesn't — when the request is sent, while the
                        Round 200 Shopify handoff stays dark. -->
                   <p class="small" id="hfNoPay205">No payment is collected today. We'll email your parent or guardian to confirm the design before we print.</p>
+                  <!-- Round 351 (2026-12-10, audit item 14): one short
+                       what-happens-next sentence at the decision point. -->
+                  <p class="hf-review-next351" id="hfReviewNext351">We'll email your parent or guardian to confirm the design before we print — no payment is taken today. Use “← Back to the board” any time to return to the homepage.</p>
                   <!-- Round 258 (Studio v3): the honest next step —
                        the proofs above show the style sample with
                        the family's words; their own custom design
@@ -3082,7 +3108,7 @@
     <div class="how-grid">
       <div>
         <div class="steps">
-          <div class="step"><div class="num">01</div><div><h3>Post your play</h3><p>Film it, or find it in your camera roll. <b>Video first</b> — upload the clip, then add the sport and team. The moment is the content; no editing needed.</p></div></div>
+          <div class="step"><div class="num">01</div><div><h3>Post your play</h3><p>Film it, or find it in your camera roll. A <b>Highlight</b> is a video for Hype of the Month; <b>Athlete Life</b> takes a photo or video for your athlete page. Upload the clip, then add the sport and team. The moment is the content; no editing needed.</p></div></div>
           <div class="step"><div class="num">02</div><div><h3>Share your link</h3><p>Every play gets <b>its own link</b> the moment it's posted — share it right away; the public board follows a quick safety check. Send it to family, drop it in the group chat — that's where the votes come from.</p></div></div>
           <div class="step"><div class="num">03</div><div><h3>Get hyped</h3><p>One vote per person, per play, per month. <b>Most votes this month takes Hype of the Month.</b> All-time votes climb to the Top 10 Hall of Fame.</p></div></div>
         </div>
@@ -3666,14 +3692,18 @@
            day (same handle). -->
       <div class="foot-social270">
         <a class="foot-social-link270" href="https://www.instagram.com/HighlightHype_Official" target="_blank" rel="noopener" aria-label="HighlightHype on Instagram — @HighlightHype_Official"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" stroke="none"/></svg></a>
+        <span class="foot-social-handle270">@HighlightHype_Official</span>
         <!-- Round 329 (2026-12-06): the TikTok handle is
              @highlighthype_offi (verified live 2026-12-06);
              @HighlightHype_Official does NOT exist on TikTok.
-             Instagram's handle IS @HighlightHype_Official —
-             the shared visible handle span below is Instagram's
-             and stays. -->
+             Instagram's handle IS @HighlightHype_Official.
+             →351 (2026-12-10, audit item 13): ONE shared handle
+             span beside two different accounts read as a single
+             handle for both — each link now carries its OWN
+             handle span beside its own icon (Instagram's above,
+             TikTok's below). -->
         <a class="foot-social-link270" href="https://www.tiktok.com/@highlighthype_offi" target="_blank" rel="noopener" aria-label="HighlightHype on TikTok — @highlighthype_offi"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.84-.32-1.72-.46-2.61-.41-1.21.07-2.39.63-3.21 1.53-.78.87-1.15 2.04-1.05 3.2.1 1.16.74 2.27 1.68 2.95 1.04.77 2.45.93 3.68.47 1.09-.41 1.95-1.32 2.35-2.42.25-.67.36-1.38.36-2.1.02-4.13-.01-8.26.02-12.39z"/></svg></a>
-        <span class="foot-social-handle270">@HighlightHype_Official</span>
+        <span class="foot-social-handle270">@highlighthype_offi</span>
       </div>
       <!-- Round 60 (2026-11-08, Emil's mock): the footer closes
            with just the essential links — Contact (email), Terms,
@@ -3923,6 +3953,6 @@
   </div>
 </div>
 
-<script src="app.js?v=350"></script>
+<script src="app.js?v=351"></script>
 </body>
 </html>

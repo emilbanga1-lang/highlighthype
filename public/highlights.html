@@ -55,6 +55,7 @@ img{max-width:100%;display:block}
 .gal-topnav342{margin-left:auto;display:flex;gap:26px;align-items:center}
 .gal-topnav342 a{color:#fff;text-decoration:none;font-weight:700;font-size:14.5px}
 .gal-topnav342 a:hover{color:var(--volt)}
+.gal-topnav342 a[aria-current="page"]{color:var(--gold)}
 
 /* ---------- header ---------- */
 .gal-crumb342{color:var(--muted2);font-size:13.5px;font-weight:600;margin:26px 0 10px}
@@ -98,6 +99,9 @@ img{max-width:100%;display:block}
 .gal-tiletitle342{font-weight:800;font-size:18px;line-height:1.25;margin:0;color:#fff}
 .gal-tile342:hover .gal-tiletitle342{color:var(--gold)}
 .gal-empty342{color:var(--muted);font-size:15px;padding:26px 0}
+.gal-empty-actions342{margin:14px 0 0}
+.gal-empty-btn342{background:transparent;border:1.5px solid var(--line2);color:#fff;border-radius:9px;padding:9px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;margin-right:10px}
+.gal-empty-btn342:hover{border-color:var(--gold);color:var(--gold)}
 .gal-more342{display:block;margin:30px auto 0;background:transparent;border:1.5px solid var(--line2);color:#fff;border-radius:10px;padding:12px 22px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .gal-more342:hover{border-color:var(--gold);color:var(--gold)}
 .gal-more342[hidden]{display:none}
@@ -117,9 +121,16 @@ img{max-width:100%;display:block}
   <div class="gal-topbar342">
     <a class="gal-brand342" href="/" aria-label="HighlightHype home"><img src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" /></a>
     <nav class="gal-topnav342" aria-label="Sections">
-      <a href="/?view=month">Hype of the Month</a>
+      <!-- Round 351 (2026-12-10, audit item 13): the ONE
+           standard header — Highlights · Our Story · Shop +
+           Upload, the same doors as the homepage, Our Story
+           and /shop topnavs. The Round 342 "Hype of the Month"
+           door leaves this bar (the R343 rule: the homepage
+           hero IS the contest). -->
+      <a href="/highlights" aria-current="page">Highlights</a>
       <a href="/our-story">Our Story</a>
       <a href="/shop">Shop</a>
+      <a href="/#post">Upload</a>
     </nav>
   </div>
 
@@ -134,7 +145,7 @@ img{max-width:100%;display:block}
 
   <div class="gal-controls342">
     <select class="gal-select342" id="galSport342" aria-label="Filter plays by sport"><option value="">All sports</option></select>
-    <span class="gal-count342" id="galCount342"></span>
+    <span class="gal-count342" id="galCount342" aria-live="polite"></span>
     <span class="gal-sort342">Sort by
       <select class="gal-select342" id="galSort342" aria-label="Sort plays">
         <option value="featured">Featured</option>
@@ -145,7 +156,10 @@ img{max-width:100%;display:block}
   </div>
 
   <div class="gal-grid342" id="galGrid342"></div>
-  <p class="gal-empty342" id="galEmpty342" hidden>No plays match — try a different search or sport.</p>
+  <div class="gal-empty342" id="galEmpty342" hidden>
+    <p id="galEmptyText342">No plays match — try a different search or sport.</p>
+    <p class="gal-empty-actions342"><button type="button" class="gal-empty-btn342" id="galClear342">Clear search</button> <button type="button" class="gal-empty-btn342" id="galReset342">Reset filters</button></p>
+  </div>
   <button type="button" class="gal-more342" id="galMore342" hidden>Load more plays <span aria-hidden="true">↓</span></button>
 
   <div class="gal-foot342">
@@ -221,12 +235,43 @@ img{max-width:100%;display:block}
       + '<h2 class="gal-tiletitle342">' + esc(h.title) + "</h2></a>";
   }
 
+  /* Round 351 (2026-12-10, audit items 6 + 8): the gallery
+     remembers the visit — search, sport, sort and how far the
+     visitor had loaded — in sessionStorage, so coming back from
+     a play (the tile link leaves for /#play-N) restores the
+     same view instead of a fresh grid. Scroll position rides
+     along; a tile tap saves it before the navigation. */
+  var STATE_KEY351 = "hhGal351";
+  function saveState351() {
+    try { sessionStorage.setItem(STATE_KEY351, JSON.stringify({ q: searchEl.value, sport: sportEl.value, sort: sortEl.value, shown: shown, y: window.scrollY || 0 })); } catch (e) { /* private mode is fine without it */ }
+  }
+  function restoreState351() {
+    var raw = null;
+    try { raw = sessionStorage.getItem(STATE_KEY351); } catch (e) { /* no stored state */ }
+    if (!raw) return 0;
+    try {
+      var st = JSON.parse(raw) || {};
+      if (st.q != null) searchEl.value = st.q;
+      if (st.sport != null) sportEl.value = st.sport;
+      if (st.sort != null) sortEl.value = st.sort;
+      if (st.shown) shown = st.shown;
+      return st.y || 0;
+    } catch (e) { return 0; }
+  }
   function render() {
     var list = filtered();
     countEl.textContent = list.length + (list.length === 1 ? " play" : " plays");
     grid.innerHTML = list.slice(0, shown).map(tileHtml).join("");
     emptyEl.hidden = list.length !== 0;
+    if (!list.length) {
+      var q = searchEl.value.trim();
+      var emptyText = document.getElementById("galEmptyText342");
+      if (emptyText) emptyText.textContent = q
+        ? 'No plays match "' + q + '" — try a different search or sport.'
+        : "No plays match — try a different search or sport.";
+    }
     moreBtn.hidden = !(list.length > shown);
+    saveState351();
   }
 
   /* Round 348: hover-to-play, delegated at the grid so
@@ -258,6 +303,15 @@ img{max-width:100%;display:block}
   sportEl.addEventListener("change", function () { shown = PAGE; render(); });
   sortEl.addEventListener("change", function () { shown = PAGE; render(); });
   moreBtn.addEventListener("click", function () { shown += PAGE; render(); });
+  /* Round 351, item 8: an unmatched search gets its recovery
+     in place, where the results would appear — Clear search
+     drops the query only, Reset filters drops query + sport +
+     sort. The query stays visible in the empty text above,
+     and the count (aria-live) announces the updated total. */
+  document.getElementById("galClear342").addEventListener("click", function () { searchEl.value = ""; shown = PAGE; render(); searchEl.focus(); });
+  document.getElementById("galReset342").addEventListener("click", function () { searchEl.value = ""; sportEl.value = ""; sortEl.value = "featured"; shown = PAGE; render(); searchEl.focus(); });
+  grid.addEventListener("click", function () { saveState351(); });
+  window.addEventListener("pagehide", saveState351);
 
   fetch("/api/highlights?division=all&sort=top")
     .then(function (r) { return r.json(); })
@@ -265,9 +319,14 @@ img{max-width:100%;display:block}
       plays = (j && j.highlights) || [];
       var seen = {};
       plays.forEach(function (h) { if (h.sport && !seen[h.sport]) { seen[h.sport] = 1; var o = document.createElement("option"); o.value = h.sport; o.textContent = cap(h.sport); sportEl.appendChild(o); } });
+      /* Round 351 fix: the restore runs AFTER the sport
+         options exist — restoring the select's value before
+         its option is appended silently drops the filter. */
+      var restoreY351 = restoreState351();
       render();
+      if (restoreY351) window.scrollTo(0, restoreY351);
     })
-    .catch(function () { countEl.textContent = ""; emptyEl.hidden = false; emptyEl.textContent = "Plays couldn't load just now — try refreshing."; });
+    .catch(function () { countEl.textContent = ""; emptyEl.hidden = false; var t = document.getElementById("galEmptyText342"); if (t) t.textContent = "Plays couldn't load just now — try refreshing."; });
 })();
 </script>
 </body>
