@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=351" />
+<link rel="stylesheet" href="styles.css?v=352" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -573,7 +573,18 @@
            styles.css stands .brand-tag348 up at ≥1024px
            (the standing width gate for header chrome, as
            R343's pill stand-down); the phone header is
-           untouched and the phone keeps its own intro. -->
+           untouched and the phone keeps its own intro.
+           →352 (2026-12-10, Emil): on the DESKTOP HOMEPAGE
+           the standalone tagline stands DOWN — its words
+           now lead the combined header line (.hd352-combo,
+           at the foot of this header) and the welcome
+           sentence rides the same line. The span itself
+           stays in the shared header: /studio and the other
+           SPA routes keep today's header, tagline included
+           (styles.css gates the stand-down to
+           body.desk-home302 at ≥1024px, the gate the R350
+           alignment rode). The phone never displayed the
+           span and still doesn't. -->
       <span class="brand-tag348">Your moment. Your hype.</span>
     </a>
     <!-- Round 76 (2026-11-09, Emil's desktop mockup): on desktop the
@@ -711,6 +722,25 @@
       <button type="button" id="menuHf125" class="nav-hf340">📸 Hype Frame - Rep the Hype</button>
     </nav>
   </div>
+  <!-- Round 352 (2026-12-10, Emil — his mockup Option 2
+       with his placement change): ONE combined line INSIDE
+       the header, under the logo lockup — the tagline in
+       gold bold, a muted em dash, then the welcome
+       sentence in regular white, left-aligned at the
+       wrap's left edge. It replaces TWO stacked lines:
+       the standalone tagline under the wordmark (stood
+       down on this surface — see .brand-tag348 above)
+       and the standalone welcome line that sat above the
+       contest (gone from #homeDesk302, so the contest
+       head is the first thing below the header divider).
+       Desktop homepage only: styles.css shows the row
+       under body.desk-home302 at ≥1024px and nowhere
+       else — /studio and the standalone pages keep their
+       current headers, and the phone header and flow are
+       byte-standing. -->
+  <div class="wrap hd352-combo-row">
+    <p class="hd352-combo"><span class="hd352-combo-tag">Your moment. Your hype.</span> <span class="hd352-combo-sep" aria-hidden="true">—</span> Watch youth sports highlights, vote for your favorite, or post your own play.</p>
+  </div>
 </header>
 
 <!-- Round 22 (2026-11-06): on phones this becomes a compact round
@@ -827,11 +857,13 @@
          Note the verb: "share", not "upload". Static
          markup — the line never changes. -->
     <!-- Round 350 (the addition): the welcome copy's tail
-         changes — "post your own play" replaces "share a
-         play of your own" (Emil's words). The line's place
-         (below the header divider, above the contest) and
-         its regular weight stand as R348 set them. -->
-    <p class="hd348-welcome">Watch youth sports highlights, vote for your favorite, or post your own play.</p>
+         changed — "post your own play" replaced "share a
+         play of your own" (Emil's words).
+         →352 (2026-12-10, Emil): the standalone welcome
+         line LEAVES this section — its sentence now ends
+         the combined header line (.hd352-combo, inside
+         the header above), so the contest hero below is
+         the first thing under the header divider. -->
     <!-- Round 342 (2026-12-10, Emil's approved desktop
          mapping): the desk top is rebuilt — the carousel
          hero and the sidebar contest card are replaced by
@@ -3953,6 +3985,6 @@
   </div>
 </div>
 
-<script src="app.js?v=351"></script>
+<script src="app.js?v=352"></script>
 </body>
 </html>

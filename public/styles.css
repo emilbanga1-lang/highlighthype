@@ -7280,8 +7280,40 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
   header.nav .brand{flex-direction:column;align-items:flex-start;justify-content:center}
   .brand-tag348{display:block;font-size:15px;font-weight:400;line-height:1.3;margin-top:4px;color:rgba(255,255,255,.74);letter-spacing:.01em;white-space:nowrap}
 }
-body.desk-home302 .hd348-welcome{color:rgba(255,255,255,.78);font-size:16px;font-weight:400;line-height:1.45;margin:0 0 16px}
 body.desk-home302 .hd342-title{color:var(--gold)}
+
+/* ================================================================
+   Round 352 (2026-12-10, Emil — mockup Option 2, with his
+   placement change: the line sits INSIDE the header,
+   under the logo): the tagline and the welcome sentence
+   merge into ONE combined header line — "Your moment.
+   Your hype." in gold bold, a muted em dash, then "Watch
+   youth sports highlights, vote for your favorite, or
+   post your own play." in regular white — left-aligned
+   at the wrap's left edge. Two stacked lines collapse
+   into one, and the contest head starts directly below
+   the header divider (the .hd348-welcome element and
+   its rule above are GONE).
+   Gates: the row is display:none by default (its
+   header.nav selector outranks .nav .wrap's flex) and
+   stands up ONLY under body.desk-home302 at ≥1024px —
+   the desktop homepage. On that same surface the
+   standalone .brand-tag348 stands DOWN (its words lead
+   the combined line now); the span itself stays in the
+   shared header, so /studio and the other SPA routes
+   keep today's header, tagline included, and the R350
+   margin-left alignment rule leaves with the homepage
+   stand-down. Below 1024px nothing here ever displays —
+   the phone header and flow are byte-standing.
+   ================================================================ */
+header.nav .hd352-combo-row{display:none}
+.hd352-combo{margin:0;font-size:16px;font-weight:400;line-height:1.45;color:#fff}
+.hd352-combo-tag{color:var(--gold);font-weight:700}
+.hd352-combo-sep{color:var(--muted)}
+@media (min-width:1024px){
+  body.desk-home302 header.nav .hd352-combo-row{display:block;padding:0 20px 13px}
+  body.desk-home302 .brand-tag348{display:none}
+}
 
 /* ================================================================
    Round 348 (hover-to-play): the Watch Highlights tile
@@ -7332,6 +7364,11 @@ body.studio-page350 #postPlayBtn{display:none}
        264/1280 × 409 ≈ 84px in from the lockup's left
        edge. Sentence case, soft white and the 15px size
        stand as R348 set them.
+       →352: the alignment rule LEAVES — on the desktop
+       homepage the standalone tagline stands down (its
+       words lead the combined header line; see the
+       Round 352 block above). The rule has no surface
+       left to align.
    (2) HERO CARDS — SHORTER MEDIA + ONE-ROW FOOTER: the
        contender media runs ~20% shorter (aspect 16/9 →
        16/7.2; object-fit cover stands) and the card body
@@ -7342,7 +7379,6 @@ body.studio-page350 #postPlayBtn{display:none}
        quiet size; the digits keep R345's 17px/800.
    ================================================================ */
 @media (min-width:1024px){
-  body.desk-home302 .brand-tag348{margin-left:84px}
   body.desk-home302 .hd342-cards .hd342-media{aspect-ratio:16/7.2}
   body.desk-home302 .hd342-card-body{flex-direction:row;align-items:flex-start;gap:16px}
   body.desk-home302 .hd342-who{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
