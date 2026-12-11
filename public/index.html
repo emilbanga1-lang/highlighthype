@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=356" />
+<link rel="stylesheet" href="styles.css?v=357" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -683,7 +683,7 @@
            page-mode hides the home flow). The panels' in-page
            Back-to-the-board buttons keep their data-panel-btn
            wiring; only the menu went full-page. -->
-      <a href="/?view=all" id="menuAllHypes">All Hypes</a>
+      <a href="/highlights" id="menuAllHypes">All Hypes</a>
       <a href="/my-highlights">My Plays</a>
       <a href="/how-it-works">How it works</a>
       <!-- Round 108 (2026-11-12, Emil): Hype Stories leaves the
@@ -1189,7 +1189,7 @@
            the flipped order is Highlights → Athlete Life →
            Hype of the Month. -->
       <h2 class="hm230-title">Highlights</h2>
-      <a class="hm311-viewall" href="/?view=all" onclick="homeMoreAll252(event)">View all <span aria-hidden="true">→</span></a>
+      <a class="hm311-viewall" href="/highlights">View all <span aria-hidden="true">→</span></a>
     </div>
     <div class="hm230-grid hm252-rail" id="homeMoreGrid230"></div>
   </div>
@@ -1451,10 +1451,14 @@
          leads with plays. In its place rides ONE slim line, filled
          by updateContestStrip107 from the live contest state;
          switchView shows it on the All (Watch) view only, and
-         tapping it opens the Month board (Round 122 scroll). -->
-    <button type="button" class="contest-slim123" id="contestSlim123" aria-label="Hype of the Month — open the contest board" hidden>
-      <span class="cs123-text" id="contestSlimText123">🏆 Hype of the Month</span>
-    </button>
+         tapping it opens the Month board (Round 122 scroll).
+         →357 (2026-12-11, Emil): the slim gold banner is REMOVED
+         entirely — element, its updateContestStrip107 paint, its
+         switchView visibility write and its click handler. It
+         named a sole December leader while the month stood tied;
+         Emil's call was removal, not tie-aware wording. The
+         homepage standings section and its vote buttons are the
+         contest's doors now, exactly as they were. -->
 
     <!-- Round 67 (2026-11-09, Emil): the pill bar is ONE sideways-
          scrolling row (no More button), and each view's Boys/Girls
@@ -1536,9 +1540,9 @@
            writes to #stripTitle / #stripEnds and switchView's
            strip write are guarded no-ops now (the Round 134
            #stripState precedent); the Watch view's slim line
-           (#contestSlim123) still carries the live contest
-           state, and its tap lands on the homepage leaderboard
-           (app.js, Round 236). What stays in this view: the
+           (#contestSlim123) carried the live contest state
+           until Round 357 removed the banner entirely (Emil,
+           2026-12-11). What stays in this view: the
            last-winner strip (→326: removed — see the Round 9 note below), the empty state and the
            never-disappear line below. -->
       <!-- Round 232 (2026-11-27, Emil): the featured card and
@@ -1594,6 +1598,21 @@
          sub-state with no Fame panel falls back to the Month
          (banner) view instead of a blank board. -->
 
+    <!-- Round 357 (2026-12-11, Emil): the All Hypes board view is
+         DROPPED as a destination — every door (menu All Hypes,
+         View all, the See-all-plays endcard, the sport strips,
+         the studio's Back, /?view=all itself) lands on the
+         Highlights gallery (/highlights) now, and switchView
+         normalizes a stale "all" call to the Month view, so
+         this subtree can never be shown. It STAYS in the markup,
+         permanently hidden, for one load-bearing reason: the
+         Watch feed's list source (feedHeroIds223) reads the
+         rendered tiles of #allBoard, and renderAll2 keeps
+         painting them — removing the subtree would silently
+         break the homepage feed. The Boys/Girls board seg
+         (#allDivSeg) and the Firsts & Milestones lane
+         (#laneRow162) retire with it, dormant in the filters
+         bar above. -->
     <div id="viewAll" hidden>
       <div class="all-bg" aria-hidden="true"></div>
       <div class="tools-anchor">
@@ -2959,6 +2978,113 @@
         </div>
         </div>
         </div>
+        <!-- Round 357 (2026-12-11, Emil's two desktop
+             mockups): the Moment Pack and Crown BUILD screens
+             are rebuilt to his screens. In cards mode (no
+             hoodie in the order) with a card item picked, one
+             of these two screens replaces the whole build
+             shell — the studio head, the preview/steps column
+             and the Round 291 order section stand down (the
+             .hf-screens357 rules in styles.css, painted by
+             hfMpSync287 off the one selection state). Each
+             screen is two columns on desktop: the designs at
+             the left, the order panel at the right carrying
+             the selected play, the item's own choice (the
+             Crown upgrade checkbox on the pack screen; the
+             edition radios on the Crown screen), the
+             subtotal and the Review button — the same gate
+             as the sticky bar's button, which stands down
+             with the shell. The sealed-pack photo is OFF
+             these screens (it still leads the Moment Pack
+             on the homepage and /shop); the four designs
+             stand in one row, and the Crown stands bare out
+             of its slab with the R330 glow. Play titles
+             render as uploaded, in full. The SAMPLE DESIGNS /
+             SAMPLE DESIGN headers are the sample labeling —
+             they stand only in a browse session (the generic
+             doors), exactly like the studio's other sample
+             labels; a play-seeded entry carries none. -->
+        <div class="hf-screen357" id="hfPack357" hidden>
+          <div class="hf-screen-head357">
+            <p class="hf-eyebrow357">Hype Frame Studio</p>
+            <h3 class="hf-screen-title357">Moment Pack</h3>
+            <p class="hf-screen-sub357">Four trading cards of your play, sealed together in a foil pack.</p>
+          </div>
+          <div class="hf-screen-grid357">
+            <div class="hf-designs357">
+              <p class="hf-designs-head357" id="hfPackDesignsHead357" hidden>Sample designs</p>
+              <div class="hf-designs-row357">
+                <figure class="hf-design357"><span class="hf-design-zoom357" data-mp-zoom293="original"><img src="/mp-sample-original.jpg" alt="The Original — sample design"></span><figcaption>The Original</figcaption></figure>
+                <figure class="hf-design357"><span class="hf-design-zoom357" data-mp-zoom293="chrome"><img src="/mp-sample-chrome.jpg" alt="Chrome Hype — sample design"></span><figcaption>Chrome Hype</figcaption></figure>
+                <figure class="hf-design357"><span class="hf-design-zoom357" data-mp-zoom293="aftershock"><img src="/mp-sample-aftershock.jpg" alt="Aftershock — sample design"></span><figcaption>Aftershock</figcaption></figure>
+                <figure class="hf-design357"><span class="hf-design-zoom357" data-mp-zoom293="golden"><img src="/mp-sample-golden.jpg" alt="Golden Hour — sample design"></span><figcaption>Golden Hour</figcaption></figure>
+              </div>
+            </div>
+            <aside class="hf-order357" aria-label="Your Moment Pack">
+              <h4 class="hf-order-title357">Your Moment Pack</h4>
+              <p class="hf-order-label357">Selected play</p>
+              <div class="hf-selplay357">
+                <img class="hf-selplay-img357" id="hfPackPlayImg357" alt="">
+                <span class="hf-selplay-meta357">
+                  <span class="hf-selplay-who357" id="hfPackPlayWho357"></span>
+                  <span class="hf-selplay-title357" id="hfPackPlayTitle357"></span>
+                </span>
+              </div>
+              <div class="hf-order-div357"></div>
+              <p class="hf-order-upgrade357">Optional upgrade</p>
+              <label class="hf-upgrade-row357" id="hfPackCrownRow357">
+                <img class="hf-upgrade-img357" src="/mp-sample-crown-bare330.jpg" alt="Crown Edition — the gold card">
+                <span class="hf-upgrade-main357"><b>Crown Edition</b><span>One authenticated card in a slab.</span><span class="hf-upgrade-price357">+ $50.00</span></span>
+                <input type="checkbox" class="hf-upgrade-check357" id="hfPackCrown357">
+              </label>
+              <p class="hf-mp-claimed287" id="hfPackClaimed357" hidden>The Crown for this play has already been claimed.</p>
+              <div class="hf-order-total357"><span>Subtotal</span><span class="hf-order-amt357" id="hfPackSubtotal357">$49.99</span></div>
+              <p class="hf-order-msg357" id="hfPackMsg357" role="alert" hidden></p>
+              <button type="button" class="hf-order-btn357" id="hfPackReview357">Review order <span aria-hidden="true">→</span></button>
+              <p class="hf-order-note357">No payment today. A parent or guardian confirms first.</p>
+            </aside>
+          </div>
+        </div>
+        <div class="hf-screen357" id="hfCrown357" hidden>
+          <div class="hf-screen-head357">
+            <p class="hf-eyebrow357">Hype Frame Studio</p>
+            <h3 class="hf-screen-title357">Crown Edition</h3>
+            <p class="hf-screen-sub357">Only one authenticated Crown card is issued for this play.</p>
+          </div>
+          <div class="hf-screen-grid357">
+            <div class="hf-crown-stage357">
+              <p class="hf-designs-head357" id="hfCrownDesignHead357" hidden>Sample design</p>
+              <span class="hf-crown-frame357" data-mp-zoom293="crown"><img src="/mp-sample-crown-bare330.jpg" alt="Crown Edition 1/1 — sample design"></span>
+            </div>
+            <aside class="hf-order357" aria-label="Your Crown Edition">
+              <h4 class="hf-order-title357">Your Crown Edition</h4>
+              <p class="hf-order-label357">Selected play</p>
+              <div class="hf-selplay357">
+                <img class="hf-selplay-img357" id="hfCrownPlayImg357" alt="">
+                <span class="hf-selplay-meta357">
+                  <span class="hf-selplay-who357" id="hfCrownPlayWho357"></span>
+                  <span class="hf-selplay-title357" id="hfCrownPlayTitle357"></span>
+                </span>
+              </div>
+              <div class="hf-order-div357"></div>
+              <p class="hf-order-upgrade357">Choose your edition</p>
+              <label class="hf-edition-row357" id="hfCrownOnlyRow357">
+                <input type="radio" class="hf-edition-radio357" name="hfEdition357" id="hfCrownOnly357" value="crown" checked>
+                <span class="hf-edition-main357"><b>Crown only</b><span>One authenticated card in a slab.</span></span>
+                <span class="hf-edition-price357">$64.99</span>
+              </label>
+              <label class="hf-edition-row357" id="hfCrownComboRow357">
+                <input type="radio" class="hf-edition-radio357" name="hfEdition357" id="hfCrownCombo357" value="combo">
+                <span class="hf-edition-main357"><b>Crown + Moment Pack</b><span>Includes four more cards in a sealed pack.</span></span>
+                <span class="hf-edition-price357">$99.99</span>
+              </label>
+              <div class="hf-order-total357"><span>Subtotal</span><span class="hf-order-amt357" id="hfCrownSubtotal357">$64.99</span></div>
+              <p class="hf-order-msg357" id="hfCrownMsg357" role="alert" hidden></p>
+              <button type="button" class="hf-order-btn357" id="hfCrownReview357">Review order <span aria-hidden="true">→</span></button>
+              <p class="hf-order-note357">No payment today. A parent or guardian confirms first.</p>
+            </aside>
+          </div>
+        </div>
       </div>
 
       <!-- REVIEW: the same final screen as the Round 211 Step 3 /
@@ -4067,6 +4193,6 @@
   </div>
 </div>
 
-<script src="app.js?v=356"></script>
+<script src="app.js?v=357"></script>
 </body>
 </html>

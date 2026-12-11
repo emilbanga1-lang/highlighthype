@@ -43,13 +43,14 @@
   --line:#262622; --line2:#33332c;
 }
 *{box-sizing:border-box}
+html{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--white);font-family:"Archivo",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;overflow-x:hidden}
 img{max-width:100%;display:block}
 ::selection{background:var(--volt);color:var(--volt-ink)}
 .gal-wrap342{max-width:1240px;margin:0 auto;padding:0 20px 48px}
 
 /* ---------- top chrome (mirrors the /about top bar) ---------- */
-.gal-topbar342{display:flex;align-items:center;gap:9px;padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.gal-topbar342{display:flex;align-items:center;gap:9px;padding:12px 0 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .gal-brand342{display:flex;align-items:center;text-decoration:none;color:inherit}
 .gal-brand342 img{height:30px;width:auto}
 .gal-topnav342{margin-left:auto;display:flex;gap:26px;align-items:center}
@@ -76,8 +77,16 @@ img{max-width:100%;display:block}
 .gal-sort342{margin-left:auto;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px;font-weight:600}
 
 /* ---------- grid ---------- */
-.gal-grid342{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 18px}
-@media (max-width:900px){ .gal-grid342{grid-template-columns:repeat(2,1fr)} }
+/* Round 357 (2026-12-11, Emil): the tracks are minmax(0,1fr)
+   now — a plain 1fr track refuses to shrink below its widest
+   min-content, so one long unbroken play title (user content)
+   could force the grid wider than the viewport; with the
+   body's overflow-x hidden that read as the third column and
+   the search clipped off the right edge with no scrollbar.
+   Tracks now shrink to the column, and titles break words
+   rather than push. */
+.gal-grid342{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px}
+@media (max-width:900px){ .gal-grid342{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:560px){ .gal-grid342{grid-template-columns:1fr} }
 .gal-tile342{display:block;text-decoration:none;color:inherit}
 .gal-media342{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
@@ -96,7 +105,7 @@ img{max-width:100%;display:block}
 .gal-fallback342{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .gal-play342{position:absolute;left:12px;bottom:12px;width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,.55);display:grid;place-items:center}
 .gal-byline342{color:var(--muted);font-size:13.5px;font-weight:600;margin:11px 0 3px}
-.gal-tiletitle342{font-weight:800;font-size:18px;line-height:1.25;margin:0;color:#fff}
+.gal-tiletitle342{font-weight:800;font-size:18px;line-height:1.25;margin:0;color:#fff;overflow-wrap:break-word}
 .gal-tile342:hover .gal-tiletitle342{color:var(--gold)}
 .gal-empty342{color:var(--muted);font-size:15px;padding:26px 0}
 .gal-empty-actions342{margin:14px 0 0}
@@ -118,6 +127,14 @@ img{max-width:100%;display:block}
 <body>
 <div class="gal-wrap342">
 
+  <!-- Round 357 (2026-12-11, Emil: "No way back to homepage"):
+       the way home is the logo (this anchor), the breadcrumb's
+       Home link below, and the standard topnav — all present
+       since Round 351 and re-verified this round, with suite
+       coverage clicking the logo and the breadcrumb home.
+       What this round fixes is the layout state his photo
+       showed (content running off the right edge, taps landing
+       wrong): see the minmax(0,1fr) grid note in the styles. -->
   <div class="gal-topbar342">
     <a class="gal-brand342" href="/" aria-label="HighlightHype home"><img src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" /></a>
     <nav class="gal-topnav342" aria-label="Sections">

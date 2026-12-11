@@ -7656,3 +7656,121 @@ body.desk-home302 .hd353-crown-frame img{display:block;height:100%;width:auto;bo
   #athleteBoard .card{flex-direction:row}
   #athleteBoard .card .thumb{flex:0 0 66.667%;aspect-ratio:auto}
 }
+
+/* ================= Round 357 (2026-12-11, Emil's two
+   desktop mockups): the Moment Pack and Crown BUILD
+   screens rebuilt to his screens. In cards mode with a
+   card item picked, hfMpSync287 puts .hf-screens357 on
+   #hfProduct215 and one of the two screens below replaces
+   the whole build shell — the studio head and the
+   preview/steps column (with the Round 291 order section
+   and the sticky Subtotal bar) stand down; each screen
+   carries its own order panel with the selected play, the
+   item's choice, the subtotal and a Review button wired
+   to the same gate. Two columns on desktop (designs left,
+   order panel right); on phones the panel stacks below
+   the designs. The pack's four designs stand in ONE row
+   on a cream panel; the Crown stands bare out of its
+   slab, large, with the R330 gold glow. The sealed-pack
+   photo is off these screens (it still leads the Moment
+   Pack on the homepage and /shop). ================= */
+#hfProduct215.hf-screens357 .hf-head260,
+#hfProduct215.hf-screens357 .hf-v2-256{display:none}
+.hf-screen357[hidden]{display:none}
+.hf-screen-head357{margin:2px 0 20px}
+.hf-eyebrow357{font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.hf-screen-title357{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(38px,4.6vw,56px);line-height:1.02;color:#fff;margin:0}
+.hf-screen-sub357{font-size:16.5px;color:var(--muted);font-weight:600;margin:10px 0 0}
+.hf-screen-grid357{display:block}
+@media (min-width:1024px){
+  .hf-screen-grid357{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:30px;align-items:start}
+}
+.hf-designs357{background:#f3ecdc;border-radius:16px;padding:22px}
+.hf-designs-head357{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#7a6f52;margin:0 0 16px}
+.hf-designs-head357[hidden]{display:none}
+.hf-designs-row357{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.hf-design357{margin:0;min-width:0}
+.hf-design-zoom357{display:block;cursor:zoom-in}
+.hf-design357 img{display:block;width:100%;border-radius:8px;border:1px solid rgba(20,20,20,.22);box-shadow:0 10px 24px rgba(20,16,4,.28)}
+.hf-design357 figcaption{margin-top:8px;font-size:15px;font-weight:700;color:#1c1a14}
+@media (max-width:640px){
+  .hf-designs-row357{grid-template-columns:1fr 1fr}
+  .hf-designs357{padding:16px}
+}
+.hf-crown-stage357{min-width:0}
+.hf-crown-stage357 .hf-designs-head357{color:var(--gold)}
+.hf-crown-frame357{display:block;width:min(320px,84%);margin:30px auto 6px;padding:8px;cursor:zoom-in;background:radial-gradient(ellipse 95% 95% at 50% 42%,rgba(255,216,96,.95) 0%,rgba(240,180,0,.5) 52%,rgba(240,180,0,.12) 78%,rgba(240,180,0,0) 100%);border:1.5px solid rgba(240,180,0,.85);border-radius:12px}
+.hf-crown-frame357 img{display:block;width:100%;border-radius:7px}
+.hf-order357{background:#15161a;border:1px solid #2c2d33;border-radius:16px;padding:22px;margin-top:22px}
+@media (min-width:1024px){ .hf-order357{margin-top:0} }
+.hf-order-title357{font-size:22px;font-weight:800;color:#fff;margin:0 0 18px}
+.hf-order-label357{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9a9a92;margin:0 0 10px}
+.hf-selplay357{display:flex;gap:12px;align-items:center;min-width:0}
+.hf-selplay-img357{flex:none;width:64px;height:40px;object-fit:cover;border-radius:6px;background:#26262a}
+.hf-selplay-meta357{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hf-selplay-who357{font-size:14px;font-weight:800;color:var(--gold)}
+.hf-selplay-title357{font-size:16.5px;font-weight:800;color:#fff;line-height:1.25}
+.hf-order-div357{height:1px;background:#2c2d33;margin:18px 0}
+.hf-order-upgrade357{font-size:16.5px;font-weight:700;color:#fff;margin:0 0 10px}
+.hf-upgrade-row357{display:flex;gap:12px;align-items:center;border:1px solid #34353c;border-radius:12px;padding:12px;cursor:pointer}
+.hf-upgrade-row357:has(.hf-upgrade-check357:checked){border-color:rgba(212,175,55,.65);background:rgba(212,175,55,.07)}
+.hf-upgrade-row357.off357{opacity:.55;cursor:not-allowed}
+.hf-upgrade-img357{flex:none;width:40px;height:56px;object-fit:cover;border-radius:5px}
+.hf-upgrade-main357{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hf-upgrade-main357 b{font-size:16px;color:#fff}
+.hf-upgrade-main357 span{font-size:13.5px;color:var(--muted);font-weight:600}
+.hf-upgrade-main357 .hf-upgrade-price357{font-size:14.5px;font-weight:800;color:var(--gold)}
+.hf-upgrade-check357{flex:none;margin-left:auto;width:20px;height:20px;accent-color:var(--gold);cursor:pointer}
+.hf-edition-row357{display:flex;gap:12px;align-items:center;border:1px solid #34353c;border-radius:12px;padding:12px;cursor:pointer;margin:0 0 10px}
+.hf-edition-row357:has(.hf-edition-radio357:checked){border-color:rgba(212,175,55,.65);background:rgba(212,175,55,.07)}
+.hf-edition-radio357{flex:none;width:19px;height:19px;accent-color:var(--gold);cursor:pointer}
+.hf-edition-main357{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hf-edition-main357 b{font-size:16px;color:#fff}
+.hf-edition-main357 span{font-size:13.5px;color:var(--muted);font-weight:600}
+.hf-edition-price357{flex:none;margin-left:auto;font-size:16px;font-weight:800;color:#fff}
+.hf-order-total357{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:20px}
+.hf-order-total357>span:first-child{font-size:16.5px;font-weight:800;color:#fff}
+.hf-order-amt357{font-size:26px;font-weight:800;color:#fff}
+.hf-order-msg357{font-size:14px;font-weight:600;color:#ffb3b3;margin:12px 0 0}
+.hf-order-msg357[hidden]{display:none}
+.hf-order-btn357{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:14px 18px;background:var(--gold);border:0;border-radius:10px;color:#141414;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.hf-order-note357{font-size:13px;color:var(--muted);font-weight:600;margin:12px 0 0}
+
+/* Round 357 (feed arrows, Emil 2026-12-11): the desktop
+   feed nav (Round 306) rode at right:20px, top:50% — the
+   same right band as the slide's icon rail (right:10px,
+   bottom:30px, ~329px tall). On any viewport shorter
+   than ~820px the centered pair landed ON the rail: the
+   down chevron covered the crown/vote button and its
+   votes label. The pair now rides LEFT of the rail —
+   right:100px clears the rail's band (its left edge sits
+   ~66px from the right edge) with clear space at every
+   viewport height, mid-height as before. The rail, its
+   icons, order and labels are untouched; phones keep the
+   swipe (the pair stays desktop-only, as Round 306 set
+   it). */
+@media (min-width:1024px){
+  .feed306-nav{right:100px}
+}
+
+/* Round 357 (watch detail, Emil 2026-12-11): two defects
+   on the R353 watch page. (1) "Cut off" — the detail
+   overlay's top padding had shrunk to 10px (Round ~2718's
+   safe-area rule), so the fixed overlay's content slid
+   under the site header (z-70 over the overlay's z-60,
+   ~139px tall on the desktop homepage): the rail's first
+   Up Next title rendered with its top inside the header's
+   band. On desktop the overlay now starts below the
+   header — 152px clears the tallest header state with
+   room to spare; the R353 grid, the rail contents and
+   the watch-nav chevrons are untouched. (2) "The double
+   scroll bar" — the page behind the open detail kept its
+   own scrollbar next to the overlay's in browsers where
+   the standing body-only lock (body.detail-open) does not
+   reach the root scroller. The lock now covers the root
+   scroller too, so the open watch page presents exactly
+   ONE scrollbar: the detail overlay's. */
+@media (min-width:1024px){
+  .play-detail{padding-top:152px}
+}
+html:has(body.detail-open){overflow:hidden}

@@ -179,7 +179,7 @@ function hhStudioSeed350() {
     const play = Number(q.get("play")) || null;
     const item = q.get("item");
     if (play && item === "pack") { openMpStudio316(play); return true; }
-    if (play && item === "crown") { openHypeFrame(play); if (typeof hfSelSet330 === "function") hfSelSet330({ hoodie: false, pack: false, crown: true }); return true; }
+    if (play && item === "crown") { openHypeFrame(play); hfState.screen357 = "crown"; if (typeof hfSelSet330 === "function") hfSelSet330({ hoodie: false, pack: false, crown: true }); return true; }
     if (play) { openHypeFrame(play); return true; }
     if (item === "pack") {
       if (typeof mpStorePick289 === "function") mpStorePick289();
@@ -188,6 +188,7 @@ function hhStudioSeed350() {
     }
     if (item === "crown") {
       openHfStudio281();
+      hfState.screen357 = "crown";
       if (typeof hfSelSet330 === "function") hfSelSet330({ hoodie: false, pack: false, crown: true });
       return true;
     }
@@ -2331,16 +2332,11 @@ function updateContestStrip107() {
   /* Round 123: the Watch view's slim contest line — the same live
      state in one line: month name, the honest entries count, and
      the tail that fits the state (enter while it's empty, vote
-     once there's a board). */
-  const slim123 = $("#contestSlimText123");
-  if (slim123) {
-    const monthName123 = m ? MONTHS[m - 1] : "";
-    slim123.textContent = !entries.length
-      ? `🏆 Hype of the Month${monthName123 ? ` — ${monthName123}` : ""}: no entries yet · Post a play to enter →`
-      : !total
-        ? `🏆 Hype of the Month${monthName123 ? ` — ${monthName123}` : ""}: ${entries.length} entr${entries.length === 1 ? "y" : "ies"} · No votes yet — cast the first vote →`
-        : `🏆 Hype of the Month${monthName123 ? ` — ${monthName123}` : ""}: ${leadName125} leads with ${fmtVotes351(lead125.voteCount, "month")} · Vote now →`;
-  }
+     once there's a board).
+     →357 (2026-12-11, Emil): the slim banner is REMOVED entirely
+     (element + this paint + the switchView write + the click
+     handler). It named a sole leader in a tied month; the
+     homepage standings carry the contest now. */
 }
 /* Round 126 (2026-11-13, Emil's phone review of Round 125):
    the mid-feed Hype Frame slot keeps its Round 125 place and
@@ -3098,7 +3094,7 @@ function highlightSharedPlay() {
        the resolver and route again once it lands. The board
        behind it is All Hypes, the sensible landing, exactly
        like a non-contest public play. */
-    if (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(id)) { switchView("all"); openPlayDetail(id, { keepHash: true, fresh: true, fromGallery353: galNavAdopt353(id) }); return; }
+    if (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(id)) { /* Round 357: no board switch behind the detail — the All Hypes board is dropped; the detail opens over the standing view. */ openPlayDetail(id, { keepHash: true, fresh: true, fromGallery353: galNavAdopt353(id) }); return; }
     if (typeof LINK_FETCHING249 !== "undefined" && !LINK_FETCHING249.has(id)) {
       LINK_FETCHING249.add(id);
       fetchLinkPlay249(id).then((play) => {
@@ -3108,7 +3104,11 @@ function highlightSharedPlay() {
     }
     return;
   }
-  switchView(entry ? "month" : "all");
+  /* Round 357: a non-contest play's shared link used to land on
+     the All Hypes board behind the detail; the board is dropped,
+     so every shared play now lands on the Month (homepage) view
+     behind its detail — the same landing a contest entry gets. */
+  switchView("month");
   /* Round 353: a #play- arrival that came from the Highlights
      gallery adopts the gallery's recorded order, so the watch
      view opens with its up/down navigation live. */
@@ -3158,23 +3158,21 @@ function routeAthleteHash338() {
    sport with no plays falls back to "All sports" inside
    syncFilterUI, exactly as a stale dropdown selection does. */
 window.goToSportBoard = (sport) => {
-  showHome();
-  showPanel("plays");
-  allSport = sport;
-  syncFilterUI();
-  switchView("all");
-  renderAll2();
-  $("#viewAll")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  /* Round 357: the sport board is dropped — the Highlights
+     gallery is the destination now. The gallery carries its
+     own sport filter (it remembers the visitor's last state);
+     it takes no sport preselect by URL, so the tap lands on
+     the gallery itself. The sport argument is accepted and
+     intentionally unused, for the standing callers' shape. */
+  location.href = "/highlights";
 };
 /* Round 44 (2026-11-08): "See all plays" under the clips — the All
    Hypes view with NO sport change (the browse row's job), landing
-   at the board head rather than mid-list. */
+   at the board head rather than mid-list.
+   →357 (2026-12-11): the board is dropped; this door lands on
+   the Highlights gallery like every other former board door. */
 window.seeAllPlays = () => {
-  showHome();
-  showPanel("plays");
-  switchView("all");
-  renderAll2();
-  $("#deck")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  location.href = "/highlights";
 };
 
 /* ---------------- athlete collection ---------------- */
@@ -3511,7 +3509,7 @@ function hfBack246() {
      Round 82 boot applies it). Both studio exits ride
      this function (the panel's Back button and the Thank
      You screen's), so this one gate covers them. */
-  if (HH_STUDIO_PAGE350) { location.href = "/?view=all"; return; }
+  if (HH_STUDIO_PAGE350) { location.href = "/highlights"; return; } /* Round 357: was /?view=all — the board is dropped; the gallery is its successor. */
   closeMenu(false);
   if (location.hash.startsWith("#hype-frame")) history.replaceState(history.state, "", "#top");
   if (typeof feed189 !== "undefined" && feed189 && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189();
@@ -3531,7 +3529,8 @@ function hfBack246() {
   if (o330 && o330.kind === "home") {
     showHome();
     showPanel("plays");
-    if (typeof switchView === "function") switchView("all");
+    /* Round 357: the All Hypes preselect went with the dropped
+       board — the homepage top is the landing, as before. */
     window.scrollTo(0, 0);
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => window.scrollTo(0, 0));
     return;
@@ -3554,13 +3553,17 @@ function hfBack246() {
   }
   showHome();
   showPanel("plays");
-  if (typeof switchView === "function") switchView("all");
+  /* Round 357: the fallback's All Hypes preselect went with the
+     dropped board — the landing is the plays panel's standing
+     (Month) view, the same state a fresh homepage visit shows. */
   const p253 = document.getElementById("plays");
   if (p253 && typeof p253.scrollIntoView === "function") p253.scrollIntoView({ behavior: "smooth" });
 }
 if (typeof window !== "undefined") window.hfBack246 = hfBack246;
 /* Round 51 (2026-11-08): #menuAllHypes is a real link (/?view=all)
-   now — no click handler; the boot router applies the view. */
+   now — no click handler; the boot router applies the view.
+   →357 (2026-12-11): the link points at /highlights and the boot
+   router redirects /?view=all there — the board is dropped. */
 /* Round 94 (2026-11-10, Emil): three tabs — Watch / Battles /
    Hype of the Month. The Hall of Fame is the Month tab's All-time
    sub-view (monthSub), and the division segs ride the pill row;
@@ -3569,6 +3572,15 @@ let monthSub = "month";
 function setMonthSub(s) { monthSub = s === "fame" ? "fame" : "month"; switchView("month"); }
 function switchView(v) {
   if (v === "fame") { monthSub = "fame"; v = "month"; }
+  /* Round 357 (2026-12-11, Emil): the All Hypes board view is
+     DROPPED as a destination — every door that led to it now
+     lands on the Highlights gallery (/highlights), and a stale
+     in-app call for the board lands on the default Month view
+     instead of surfacing it. #viewAll's markup stays in the
+     page, permanently hidden, because the Watch feed's list
+     source (feedHeroIds223) reads its rendered tiles — the
+     same reason renderAll2 keeps painting it below. */
+  if (v === "all") v = "month";
   currentView = v;
   $$(".viewseg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
   const fame = v === "month" && monthSub === "fame";
@@ -3603,7 +3615,8 @@ function switchView(v) {
      panel, strip included), and the slim one-line replacement
      (#contestSlim123) takes the old Watch-only rule. */
   const cs107 = $("#contestStrip"); if (cs107) cs107.hidden = v !== "month";
-  const csSlim123 = $("#contestSlim123"); if (csSlim123) csSlim123.hidden = v !== "all";
+  /* Round 357: the slim banner's visibility write went with the
+     banner (removed entirely at Emil's call, 2026-12-11). */
   /* Round 133 (2026-11-13): the board section's crowd-photo
      backdrop (.board-bg) is switched OFF on the Month view.
      The Month tab is a text surface — gold strip, prize line,
@@ -4106,8 +4119,11 @@ function goHome() {
   /* Round 132 (2026-11-13): the logo is the way back to the
      board from ANY tab — activate the Watch view. Before, the
      tap only scrolled: from the Month tab the Month panel
-     stayed on screen, so the tap read as dead there. */
-  switchView("all");
+     stayed on screen, so the tap read as dead there.
+     →357 (2026-12-11): the Watch (All Hypes) view is dropped —
+     the logo now activates the standing Month view on its way
+     to the homepage top (the R181 contract below). */
+  switchView("month");
   /* Round 181 (2026-11-14, Emil): "When you click the
      highlighthype in the header when on another page it
      doesn't bring you to the top." The R132 landing parked at
@@ -4925,7 +4941,7 @@ const HF_PLACEMENT_DEFAULT = { cx: 50, cy: 42, size: 78 };
 // maker, null = not asked yet), and frameCanvas206 — the frozen
 // frame's canvas snapshot (the photo the avatar reverts to; a
 // canvas clone, so reverting never re-seeks the video).
-const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, browse281: false, attach281: false, keep281: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false, mpAdded287: false, mpOption287: "pack", mpCardsOnly287: false, mpCrownGone287: false, mpOpen287: false, selHoodie330: true, origin330: null };
+const hfState = { play: null, mediaType: "", apparel: "hoodie", side: "back", imageStyle: "photo", colorway: "Black", size: "", frozen: false, printDataUrl: "", printAspect: 0, placement: { ...HF_PLACEMENT_DEFAULT }, preset: "hypeframe", backText: "name", frameTime205: null, garmentView206: "back", avatarDataUrl206: "", avatarApplied206: false, avatarPreview206: false, avatarConfigured206: null, avatarBusy206: false, frameCanvas206: null, clipOpen211: false, screen215: "product", designAspect218: 0, avatarFocus221: null, seedFrame215: false, fenceConfigured222: null, fenceBusy222: false, fenceClean222: "", fenceDetect229: null, fenceAuto229: null, fenceAutoCache229: {}, fenceAutoKey229: "", fenceAutoClean229: "", fenceAutoOriginal229: null, fenceAutoBusy229: false, fenceAutoFailed229: false, fenceAutoToken229: 0, avatarFailed244: false, avatarStale244: false, avatarNote246: "", style256: "brush", letter256: "Blue", captionHide256: false, qty256: 1, artDataUrl256: "", composedPrint256: "", composedArt256: "", nameFit256: 1, keep256: null, browse281: false, attach281: false, keep281: null, avatarCache257: {}, avatarThumb257: {}, avatarThumbKey257: "", avatarStyle257: "brush", avatarMakingStyle257: "", avatarDisplayUrl257: "", avatarDisplayFor257: "", avatarFenceWait257: 0, avatarForce257: false, mpAdded287: false, mpOption287: "pack", mpCardsOnly287: false, mpCrownGone287: false, mpOpen287: false, selHoodie330: true, origin330: null, screen357: null };
 // Round 256 (Studio v2 Phase 1) state, on the line above:
 // style256 (Step 1: ombre / brush / vintage / varsity; Brush is
 // the fully-wired treatment, the others ride its artwork until
@@ -8680,6 +8696,64 @@ function hfMpSync287() {
       const sh353 = $("#hfPackShip353"); if (sh353) sh353.textContent = packIn353 ? "Ships on its own — no hoodie in this order." : "Ships in its slab case — no hoodie in this order.";
     }
   }
+  /* Round 357 (2026-12-11, Emil's two desktop mockups):
+     the Moment Pack and Crown build screens. In cards mode
+     with a card item picked, one of the two new screens
+     replaces the build shell — .hf-screens357 stands the
+     studio head and the preview/steps column down, sticky
+     bar and all. Which screen: the sole item's own; with
+     both items in, the screen the visitor is standing on
+     (screen357, stamped by the doors and the switcher) —
+     the pack screen's Crown checkbox and the Crown
+     screen's edition radios change the selection WITHOUT
+     moving screens. The panels paint from the one
+     selection state like every other surface: the selected
+     play (thumbnail, athlete · sport, the play's FULL
+     title as uploaded), the Crown checkbox / the edition
+     radios, the claimed stand-down, and the cards
+     subtotal. The SAMPLE DESIGNS / SAMPLE DESIGN headers
+     are the sample labeling and paint off browse281, the
+     studio's standing sample gate — a play-seeded entry
+     carries no sample label. The R353 pack hero above
+     still paints into the stood-down shell, where nothing
+     shows it; the sealed-pack photo is off these screens. */
+  const packIn357 = hfPackIn330(), crownIn357 = hfCrownIn330();
+  let scr357 = null;
+  if (cardsMode353 && (packIn357 || crownIn357)) {
+    scr357 = packIn357 && crownIn357 ? (hfState.screen357 === "crown" ? "crown" : "pack") : packIn357 ? "pack" : "crown";
+  }
+  if (prod353) prod353.classList.toggle("hf-screens357", !!scr357);
+  const packScr357 = $("#hfPack357"); if (packScr357) packScr357.hidden = scr357 !== "pack";
+  const crownScr357 = $("#hfCrown357"); if (crownScr357) crownScr357.hidden = scr357 !== "crown";
+  if (scr357) {
+    const play357 = hfState.play;
+    const who357 = play357 ? (play357.athlete_label || play357.player_name || "").trim() : "";
+    const whoLine357 = who357 + (play357 && play357.sport ? " · " + cap(play357.sport) : "");
+    const ttl357 = play357 ? (play357.title || "") : "";
+    const img357 = play357 ? (play357.poster_url || "") : "";
+    [["Pack", packScr357], ["Crown", crownScr357]].forEach(([tag357, scrEl357]) => {
+      if (!scrEl357 || scrEl357.hidden) return;
+      const wEl357 = $("#hf" + tag357 + "PlayWho357"); if (wEl357) wEl357.textContent = whoLine357;
+      const tEl357 = $("#hf" + tag357 + "PlayTitle357"); if (tEl357) tEl357.textContent = ttl357;
+      const iEl357 = $("#hf" + tag357 + "PlayImg357");
+      if (iEl357) { if (img357) { iEl357.src = img357; iEl357.hidden = false; } else iEl357.hidden = true; }
+    });
+    const total357 = "$" + hfMpCardsTotal292().toFixed(2);
+    const pSub357 = $("#hfPackSubtotal357"); if (pSub357) pSub357.textContent = total357;
+    const cSub357 = $("#hfCrownSubtotal357"); if (cSub357) cSub357.textContent = total357;
+    const pChk357 = $("#hfPackCrown357");
+    if (pChk357) {
+      pChk357.checked = crownIn357;
+      if (crownClaimed) pChk357.setAttribute("disabled", ""); else pChk357.removeAttribute("disabled");
+    }
+    const pRow357 = $("#hfPackCrownRow357"); if (pRow357) pRow357.classList.toggle("off357", crownClaimed);
+    const pClaim357 = $("#hfPackClaimed357"); if (pClaim357) pClaim357.hidden = !crownClaimed;
+    const only357 = $("#hfCrownOnly357"); if (only357) only357.checked = !packIn357;
+    const combo357 = $("#hfCrownCombo357"); if (combo357) combo357.checked = packIn357;
+    const sample357 = !!hfState.browse281;
+    const ph357 = $("#hfPackDesignsHead357"); if (ph357) ph357.hidden = !sample357;
+    const ch357 = $("#hfCrownDesignHead357"); if (ch357) ch357.hidden = !sample357;
+  }
 }
 (function wireHf287() {
   const add = $("#hfMpAdd287");
@@ -8738,8 +8812,43 @@ function hfMpSync287() {
   $$("[data-hf-switch353]").forEach((b) => b.addEventListener("click", () => {
     if (b.hasAttribute("disabled")) return;
     const item = b.dataset.hfSwitch353;
+    hfState.screen357 = item; /* Round 357: the tab names the standing build screen */
     hfSelSet330({ hoodie: item === "hoodie", pack: item === "pack", crown: item === "crown" });
   }));
+})();
+/* Round 357: the new build screens' own controls — the
+   pack screen's Crown upgrade checkbox, the Crown
+   screen's edition radios, and the two Review buttons.
+   Every control writes the ONE selection state through
+   hfSelSet330 (hfMpSync287 repaints both screens, the
+   Review card and the totals from it), and each stamps
+   its own screen so a combination pick never moves the
+   visitor to the other screen. The Review buttons ride
+   the standing Review gate by clicking the sticky bar's
+   own button; if a gate holds the Review, its note —
+   written to #hfPhotoMsg215 inside the stood-down shell —
+   is mirrored into the standing panel, so a held Review
+   never reads as a dead tap. */
+(function wireHf357() {
+  const chk357 = $("#hfPackCrown357");
+  if (chk357) chk357.addEventListener("change", () => {
+    if (chk357.disabled) return;
+    hfState.screen357 = "pack";
+    hfSelSet330({ crown: chk357.checked });
+  });
+  const only357 = $("#hfCrownOnly357"), combo357 = $("#hfCrownCombo357");
+  if (only357) only357.addEventListener("change", () => { if (only357.checked) { hfState.screen357 = "crown"; hfSelSet330({ pack: false, crown: true }); } });
+  if (combo357) combo357.addEventListener("change", () => { if (combo357.checked) { hfState.screen357 = "crown"; hfSelSet330({ pack: true, crown: true }); } });
+  const via357 = (msgSel357) => {
+    const rb357 = $("#hfReviewBtn215"); if (rb357) rb357.click();
+    const m357 = $("#hfPhotoMsg215"), out357 = $(msgSel357), rev357 = $("#hfReview215");
+    if (!out357) return;
+    if (rev357 && !rev357.hidden) { out357.hidden = true; out357.textContent = ""; }
+    else if (m357 && !m357.hidden && m357.textContent) { out357.textContent = m357.textContent; out357.hidden = false; }
+    else { out357.hidden = true; out357.textContent = ""; }
+  };
+  const pr357 = $("#hfPackReview357"); if (pr357) pr357.addEventListener("click", () => via357("#hfPackMsg357"));
+  const cr357 = $("#hfCrownReview357"); if (cr357) cr357.addEventListener("click", () => via357("#hfCrownMsg357"));
 })();
 /* Round 293 (2026-12-02, Emil's mock): tap-to-enlarge on
    the build page's Moment Pack cards — the four grid cells
@@ -8773,7 +8882,7 @@ function hfMpZoomClose293() {
   document.body.classList.remove("hf-mp-zoom-open293");
 }
 (function wireHf293() {
-  $$("#hfMpBuild291 [data-mp-zoom293]").forEach((el) => el.addEventListener("click", (e) => {
+  $$("#hfMpBuild291 [data-mp-zoom293], #hfPack357 [data-mp-zoom293], #hfCrown357 [data-mp-zoom293]").forEach((el) => el.addEventListener("click", (e) => {
     e.stopPropagation();
     hfMpZoomOpen293(el.dataset.mpZoom293);
   }));
@@ -9207,7 +9316,11 @@ function mpLandAtCards320() {
   const token320 = hfTopGuard248;
   const leap320 = () => {
     if (token320 !== hfTopGuard248) return;
-    const sec = document.getElementById("hfMpBuild291");
+    /* Round 357: the pack door lands on the new pack
+       screen when it stands; the Round 291 section is
+       stood down with the shell there. */
+    const scr357 = document.getElementById("hfPack357");
+    const sec = (scr357 && !scr357.hidden) ? scr357 : document.getElementById("hfMpBuild291");
     if (!sec) return;
     try { sec.scrollIntoView({ block: "start", behavior: "auto" }); } catch (e) { /* the studio is mid-render — the next re-assert lands it */ }
   };
@@ -9221,6 +9334,7 @@ function openMpStudio316(id) {
      replays this function in-page, resolver and all, so
      the pack pre-pick is never lost to the navigation. */
   if (!HH_STUDIO_PAGE350) { hhGoStudio350(id != null && Number(id) > 0 ? Number(id) : null, "pack"); return; }
+  hfState.screen357 = "pack"; /* Round 357: the pack door stands on the pack screen */
   if (id != null && Number(id) > 0) {
     const pid316 = Number(id);
     /* The board doors always name a play the page already
@@ -12078,7 +12192,7 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
      the same post-data moment the hash deep link uses. */
   else if (bootPath === "/studio") { document.body.classList.add("studio-page350"); bootPathTarget = true; }
   if (bootPathTarget) bootHashTarget = true;
-  if (bootPath === "/" && new URLSearchParams(location.search).get("view") === "all") { switchView("all"); bootHashTarget = true; /* Round 82 (2026-11-09, Emil's pick): Watch Highlights opens at the TOP like the homepage — hero playing as normal, All Hypes preselected below. The Round 77 board jump and Round 80 hero pause are retired at his direction. */ }
+  if (bootPath === "/" && new URLSearchParams(location.search).get("view") === "all") { /* Round 357: the All Hypes board is dropped — a saved /?view=all visit lands on the Highlights gallery instead. (Was Round 82's in-page board preselect.) */ try { location.replace("/highlights"); } catch (e) { /* navigation is the point — a failure leaves the homepage standing */ } bootHashTarget = true; }
   const am = location.hash.match(/^#athlete-(.+)$/);
   const hm = location.hash.match(/^#hype-frame-(\d+)$/);
   // Explicit hash targets (Round 8): any of these wins over the
@@ -12164,9 +12278,9 @@ const modLinkBtnEl = $("#modLinkBtn"); if (modLinkBtnEl) modLinkBtnEl.addEventLi
 const boardSportSel125 = $("#boardSportSelect");
 if (boardSportSel125) boardSportSel125.addEventListener("change", () => {
   const sp = boardSportSel125.value;
-  if (currentView === "month" && monthSub === "fame") { allSport = sp; syncFilterUI(); switchView("all"); renderAll2(); }
+  if (currentView === "month" && monthSub === "fame") { /* Round 357: the Hall of Fame sport jump used to land on the All Hypes board filtered by sport; the board is dropped — the Highlights gallery (with its own sport filter) is the landing now. */ location.href = "/highlights"; }
   else if (currentView === "month") { monthSport = sp; syncFilterUI(); renderMonth(); }
-  else { allSport = sp; syncFilterUI(); if (currentView !== "all") switchView("all"); renderAll2(); }
+  else { /* Round 357: same drop — from any non-Month view the shared sport dropdown's change lands on the gallery. */ location.href = "/highlights"; }
 });
 window.openGuidelines = () => { const m = $("#guidelinesModal"); if (!m) return; if (m.parentElement !== document.body) document.body.appendChild(m); m.hidden = false; };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") window.closeGuidelines(); });
@@ -12570,7 +12684,11 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHfCho
    board": on the homepage it switches in place and scrolls to the
    board; from a sub-page it flags the intent (consumed in loadData)
    so the landing goes to the board. Fresh visits to /?view=all
-   carry no flag and still open at the top — Round 82 stands. */
+   carry no flag and still open at the top — Round 82 stands.
+   →357 (2026-12-11): every /?view=all anchor is repointed to
+   /highlights (the board is dropped), so this interceptor binds
+   nothing and stands dormant; the hhGotoBoard86 flag is never
+   set, and its loadData consumer simply never fires. */
 $$('a[href="/?view=all"]').forEach((a) => a.addEventListener("click", (e) => {
   const onHome = (location.pathname.replace(/\/+$/, "") || "/") === "/";
   if (onHome) {
@@ -15094,14 +15212,11 @@ function attachChromeFade143(video, hoverBox) {
 }
 /* The slim contest line on Watch: a tap opens the Month board,
    with the Round 122 scroll so the tap visibly lands somewhere. */
-/* Round 236 (2026-11-27): the slim line's tap lands on the
-   HOMEPAGE leaderboard — the board Month view it used to open
-   lost its banner card this round, and Hype of the Month lives
-   in the homepage's More Highlights section now (the same
-   landing feedGo189 and fameLink94 already use). The old
-   switchView landing stands as the fallback for any context
-   without the homepage section. */
-$("#contestSlim123")?.addEventListener("click", () => { if (typeof homeLbLanding232 === "function") homeLbLanding232("month"); else { switchView("month"); scrollBoardIntoView122(); } $("#contestSlim123")?.blur(); });
+/* Round 236 (2026-11-27): the slim line's tap landed on the
+   HOMEPAGE leaderboard (homeLbLanding232). →357 (2026-12-11):
+   the slim banner is removed entirely (Emil) — this handler
+   went with it. The leaderboard landing itself is untouched
+   and still serves fameLink94 and the feed's landings. */
 
 /* Round 143 (2026-11-13): the Battles big players get the same
    chrome fade as the play detail (attachChromeFade143, above).
@@ -15865,6 +15980,21 @@ function feedHypeRail189(h) {
      (feedSyncHypeLabel223). The count keeps its own span. */
   return `<div class="feed189-railitem"><button type="button" class="feed189-hype${h.hasVoted ? " voted" : ""}" data-feed-hype="${h.id}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="Vote for this play" onclick="feedHype189(${h.id}, this)">${crown}<span class="feed223-hypelabel">${h.hasVoted ? "Voted" : "Vote for this play"}</span></button>${count}</div>`;
 }
+/* Round 357 (2026-12-11, Emil): the feed's own athlete
+   name link. The caption name (and the battle VS name)
+   wore the site-wide athleteNameLink317, whose plain
+   openAthlete opens the profile UNDER the still-open
+   feed — the feed is a full-screen fixed overlay
+   (z-index 80), so the tap read as dead ("Name looks
+   clickable but it does nothing"). Inside the feed the
+   name rides the rail's own Profile door (feedProfile337):
+   the same destination, the same two-way exit — the feed
+   closes for the profile, and the profile's Back restores
+   the feed at the same slide. Same classes, same styling. */
+function feedNameLink357(h, label) {
+  if (!h || !h.athlete_id || !label) return esc(label || "");
+  return `<button type="button" class="athlete-link name-link317" onclick="event.stopPropagation();feedProfile337(${Number(h.id)})">${esc(label)}</button>`;
+}
 function feedVsHtml189(current) {
   const b = feed189.battle;
   if (!b || typeof findPlay !== "function") return "";
@@ -15879,7 +16009,7 @@ function feedVsHtml189(current) {
      the athlete's name twice; the name drops to the sub-line,
      where the full title rides on a normal day. */
   const same338 = typeof sameAthlete320 === "function" && sameAthlete320(a, c);
-  const side = (p, v) => `<div class="feed189-vs-side${current && p.id === current.id ? " now" : ""}"><b>${same338 && typeof shortPlayLabel320 === "function" ? esc(shortPlayLabel320(p)) : (typeof athleteNameLink317 === "function" ? athleteNameLink317(p, p.athlete_label || p.player_name || "") : esc(p.athlete_label || p.player_name || ""))}</b><span>${esc(same338 ? (p.athlete_label || p.player_name || "") : p.title)}</span><b class="feed189-vs-count" data-feed-count="${p.id}">${v}</b></div>`;
+  const side = (p, v) => `<div class="feed189-vs-side${current && p.id === current.id ? " now" : ""}"><b>${same338 && typeof shortPlayLabel320 === "function" ? esc(shortPlayLabel320(p)) : (typeof feedNameLink357 === "function" ? feedNameLink357(p, p.athlete_label || p.player_name || "") : esc(p.athlete_label || p.player_name || ""))}</b><span>${esc(same338 ? (p.athlete_label || p.player_name || "") : p.title)}</span><b class="feed189-vs-count" data-feed-count="${p.id}">${v}</b></div>`;
   const curName = current ? (current.athlete_label || current.player_name || "") : "";
   return `<div class="feed189-vs">${side(a, av)}<div class="feed189-vs-mid">VS</div>${side(c, cv)}<div class="feed189-vs-split"><span data-feed-split189 style="width:${pct}%"></span></div><p class="feed189-vs-prompt">Vote for the play you pick${curName ? ` — you're watching ${esc(curName)}'s; swipe for the other` : ""}.</p></div>`;
 }
@@ -15900,8 +16030,12 @@ function feedSlideHtml189(h, i, showHint) {
   /* Round 337 (A2): the caption's athlete name links to the
      profile, like every other name on the site — the name
      segment of line 2 (or line 1 itself when the play has
-     no title and the name takes the hook line). */
-  const nameHtml337 = h.athlete_id && name && typeof athleteNameLink317 === "function" ? athleteNameLink317(h, name) : esc(name);
+     no title and the name takes the hook line).
+     →357: the link is the feed's own door (feedNameLink357
+     → feedProfile337) — the site-wide link's plain
+     openAthlete opened the profile under the still-open
+     feed and the tap read as dead. */
+  const nameHtml337 = h.athlete_id && name && typeof feedNameLink357 === "function" ? feedNameLink357(h, name) : esc(name);
   const line1 = title || name;
   const line1Html = title ? esc(title) : nameHtml337;
   const line2 = title ? [name, h.sport ? cap(h.sport) : ""].filter(Boolean).join(" · ") : (h.sport ? cap(h.sport) : "");
@@ -20780,19 +20914,18 @@ window.lifeHeroSet327 = async (playId) => { try { await api("/api/owner/life-her
 let homeRailDrag252 = null;
 let homeRailSwallow252 = 0;
 function homeMoreAllCard252() {
-  return `<a class="hm252-endcard" href="/?view=all" onclick="homeMoreAll252(event)" aria-label="See all plays on the Watch board"><span class="hm252-endcard-big">See all plays</span><span class="hm252-endcard-arrow" aria-hidden="true">→</span><span class="hm252-endcard-sub">Every hype on the board</span></a>`;
+  /* Round 357: the endcard's door was the All Hypes board —
+     dropped; the card now links to the Highlights gallery
+     like every other former board door. */
+  return `<a class="hm252-endcard" href="/highlights" aria-label="See all plays in the Highlights gallery"><span class="hm252-endcard-big">See all plays</span><span class="hm252-endcard-arrow" aria-hidden="true">→</span><span class="hm252-endcard-sub">Every hype on the board</span></a>`;
 }
 function homeMoreAll252(e) {
-  /* Round 86's in-site path, mirrored: on the homepage the
-     board is already on the page — switch in place and scroll
-     to it. Off that path (a stale cached page) the card's
-     plain href stands. */
-  try { if (e && typeof e.preventDefault === "function") e.preventDefault(); } catch (err) { /* the href stands */ }
-  try { if (typeof closeMenu === "function") closeMenu(false); } catch (err) { /* no menu in this context */ }
-  try { if (typeof showHome === "function") showHome(); } catch (err) { /* already home */ }
-  try { if (typeof showPanel === "function") showPanel("plays"); } catch (err) { /* the panel stands */ }
-  try { if (typeof switchView === "function") switchView("all"); } catch (err) { /* the view stands */ }
-  try { const p = document.getElementById("plays"); if (p && typeof p.scrollIntoView === "function") p.scrollIntoView({ behavior: "smooth" }); } catch (err) { /* scrolling is a courtesy */ }
+  /* Round 357: the in-place board switch this handler used to
+     perform is gone with the board — the doors that called it
+     are plain /highlights links now, so a stale caller simply
+     navigates there too. */
+  try { if (e && typeof e.preventDefault === "function") e.preventDefault(); } catch (err) { /* the navigation stands */ }
+  location.href = "/highlights";
 }
 function homeRailBind252() {
   try {
