@@ -24,13 +24,17 @@
      shared baseline — and the Crown treatment SPLITS by
      page: the homepage panel drops the Crown entirely,
      while THIS page features it subordinate to the four
-     included designs, captioned "sold separately". -->
+     included designs, captioned "sold separately".
+     Round 353 (2026-12-10, Emil) SUPERSEDES the Crown
+     treatment: THREE panels here too — the Crown is its
+     own product section with its own door, and the pack
+     panel leads with the sealed-pack photo. -->
 <title>Shop — HighlightHype</title>
-<meta name="description" content="Shop HighlightHype — your highlight, two ways to keep it: the Hype Frame hoodie and the Moment Pack, made from your play." />
+<meta name="description" content="Shop HighlightHype — your highlight, three ways to keep it: the Hype Frame hoodie, the Moment Pack, and the Crown Edition 1 of 1, made from your play." />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="HighlightHype" />
 <meta property="og:title" content="Shop — HighlightHype" />
-<meta property="og:description" content="Your highlight. Two ways to keep it. The Hype Frame hoodie and the Moment Pack, made from your play." />
+<meta property="og:description" content="Your highlight. Three ways to keep it. The Hype Frame hoodie, the Moment Pack, and the Crown Edition 1 of 1, made from your play." />
 <meta property="og:url" content="https://highlighthype.com/shop" />
 <meta property="og:image" content="https://highlighthype.com/hf-hoodie-kameron272.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -138,6 +142,21 @@ img{max-width:100%;display:block}
   .shop-panel-btn350{padding:11px 20px;line-height:1.2}
 }
 
+/* ---------- Round 353: three products, the sealed pack leads ---------- */
+.shop-grid353{gap:18px}
+@media (min-width:900px){
+  .shop-grid353{grid-template-columns:repeat(3,1fr)}
+  .shop-grid353 .shop-panel-media350{height:300px}
+}
+.shop-price353{font-size:19px;font-weight:800;color:#fff;margin:10px 0 0}
+.shop-packmedia353{display:flex;gap:12px;height:100%;align-items:center;justify-content:center}
+.shop-pack-img353{height:100%;width:auto;max-width:52%;object-fit:contain;border-radius:10px;box-shadow:0 18px 42px rgba(0,0,0,.6)}
+.shop-pack-fan353{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:82%}
+.shop-pack-fan353 figure{margin:0;height:100%}
+.shop-pack-fan353 img{display:block;height:100%;width:auto;border-radius:8px;border:1px solid #3a3b41;box-shadow:0 12px 28px rgba(0,0,0,.55);background:#151517}
+.shop-crown-frame353{display:block;background:radial-gradient(ellipse 95% 95% at 50% 42%,rgba(255,216,96,.95) 0%,rgba(240,180,0,.5) 52%,rgba(240,180,0,.12) 78%,rgba(240,180,0,0) 100%);border:1.5px solid rgba(240,180,0,.85);border-radius:12px;padding:6px;height:88%}
+.shop-crown-frame353 img{display:block;height:100%;width:auto;border-radius:7px}
+
 /* ---------- footer (the R342 gallery signoff bar) ---------- */
 .shop-foot350{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 30px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .shop-foot-sign350{font-family:"Anton",sans-serif;font-style:italic;font-size:18px;letter-spacing:.03em;text-transform:uppercase;color:#fff;margin:0}
@@ -175,18 +194,24 @@ img{max-width:100%;display:block}
 
     <p class="shop-crumb350"><a href="/">HighlightHype</a> <span aria-hidden="true">/</span> <b>Shop</b></p>
 
-    <!-- Round 350: the two products — the Round 347 homepage
-         shop section standing on its own page. Same heading,
-         same panels, same assets, same copy; the doors are
-         plain anchors to the studio page now (the hoodie
-         door lands on the bare /studio, the browse seed;
-         the pack door lands on /studio?item=pack, the pack
-         pre-picked — the same seedings the in-page doors
-         have always run, carried in the URL). -->
+    <!-- Round 350: the products — the homepage shop section
+         standing on its own page; the doors are plain
+         anchors to the studio page (the hoodie door lands
+         on the bare /studio, the browse seed; the pack
+         door on /studio?item=pack; each seed lands on the
+         ONE item its door names, carried in the URL).
+         Round 353 (2026-12-10, Emil): THREE panels — the
+         Crown is a standalone product section with its own
+         door (/studio?item=crown), no longer a subordinate
+         figure inside the pack panel; the pack panel LEADS
+         with the actual sealed pack (mp-pack-sealed.jpg,
+         cropped from Emil's own photo of the sample pack),
+         the four designs smaller beside it. Every panel:
+         name, one sentence, price, door. -->
     <div class="shop-sec350" id="shopSec350">
       <p class="shop-kicker350">Hype Frame</p>
-      <h1 class="shop-title350">Your highlight. <span class="gold">Two ways to keep it.</span></h1>
-      <div class="shop-grid350">
+      <h1 class="shop-title350">Your highlight. <span class="gold">Three ways to keep it.</span></h1>
+      <div class="shop-grid350 shop-grid353">
         <div class="shop-panel350">
           <div class="shop-panel-media350">
             <img class="shop-hoodie-img350" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie — his walk-off as custom artwork on the back" loading="lazy" decoding="async">
@@ -194,27 +219,37 @@ img{max-width:100%;display:block}
           <div class="shop-panel-body350">
             <h2 class="shop-panel-label350">Hype Frame Hoodie</h2>
             <p class="shop-panel-line350">Wear your play as custom artwork on the back.</p>
+            <p class="shop-price353">$110</p>
             <a class="shop-panel-btn350" href="/studio">Design my hoodie <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <div class="shop-panel350">
           <div class="shop-panel-media350">
-            <div class="shop-fan350" aria-hidden="true">
-              <figure class="shop-fig-1"><img src="/mp-sample-original.jpg" alt="" loading="lazy" decoding="async"></figure>
-              <figure class="shop-fig-2"><img src="/mp-sample-chrome.jpg" alt="" loading="lazy" decoding="async"></figure>
-              <figure class="shop-fig-3"><img src="/mp-sample-aftershock.jpg" alt="" loading="lazy" decoding="async"></figure>
-              <figure class="shop-fig-4"><img src="/mp-sample-golden.jpg" alt="" loading="lazy" decoding="async"></figure>
-              <figure class="shop-fig-crown"><img src="/mp-sample-crown.jpg" alt="" loading="lazy" decoding="async"><figcaption class="shop-crown-cap350">Crown Edition — $64.99, sold separately. Only one will ever be made for your play.</figcaption></figure>
+            <div class="shop-packmedia353">
+              <img class="shop-pack-img353" src="/mp-pack-sealed.jpg" alt="Moment Pack — the sealed foil pack, four original designs inside" loading="lazy" decoding="async">
+              <div class="shop-pack-fan353" aria-hidden="true">
+                <figure><img src="/mp-sample-original.jpg" alt="" loading="lazy" decoding="async"></figure>
+                <figure><img src="/mp-sample-chrome.jpg" alt="" loading="lazy" decoding="async"></figure>
+                <figure><img src="/mp-sample-aftershock.jpg" alt="" loading="lazy" decoding="async"></figure>
+                <figure><img src="/mp-sample-golden.jpg" alt="" loading="lazy" decoding="async"></figure>
+              </div>
             </div>
           </div>
           <div class="shop-panel-body350">
             <h2 class="shop-panel-label350">Moment Pack</h2>
-            <p class="shop-panel-line350">Four cards in one sealed pack. Crown Edition sold separately.</p>
-            <!-- Addition 2: one sentence, then the button —
-                 the Crown's mention lives under its slab in
-                 the media above, labeled sold separately;
-                 no Crown line stands in this panel's copy. -->
+            <p class="shop-panel-line350">Four cards in one sealed pack.</p>
+            <p class="shop-price353">$49.99</p>
             <a class="shop-panel-btn350" href="/studio?item=pack">Create my Moment Pack <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="shop-panel350">
+          <div class="shop-panel-media350">
+            <span class="shop-crown-frame353"><img src="/mp-sample-crown-bare330.jpg" alt="Crown Edition 1 of 1 — the gold card" loading="lazy" decoding="async"></span>
+          </div>
+          <div class="shop-panel-body350">
+            <h2 class="shop-panel-label350">Crown Edition 1 of 1</h2>
+            <p class="shop-panel-line350">Crown Edition — $64.99, sold separately. Only one will ever be made for your play.</p>
+            <a class="shop-panel-btn350" href="/studio?item=crown">Create my Crown <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </div>

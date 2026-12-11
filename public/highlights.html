@@ -311,6 +311,25 @@ img{max-width:100%;display:block}
   document.getElementById("galClear342").addEventListener("click", function () { searchEl.value = ""; shown = PAGE; render(); searchEl.focus(); });
   document.getElementById("galReset342").addEventListener("click", function () { searchEl.value = ""; sportEl.value = ""; sortEl.value = "featured"; shown = PAGE; render(); searchEl.focus(); });
   grid.addEventListener("click", function () { saveState351(); });
+  /* Round 353 (2026-12-10, Emil): the watch view's up/down
+     navigation — a tile tap records the gallery's CURRENT
+     list (the filtered order on screen, search / sport /
+     sort exactly as the visitor left them) in sessionStorage,
+     so the player that opens on /#play-<id> can step to the
+     previous / next play IN THIS ORDER with its chevrons
+     and the arrow keys. The full filtered list rides, not
+     just the loaded page of tiles: the order is the list's,
+     however far the visitor had scrolled it open. */
+  grid.addEventListener("click", function (e) {
+    var t = e.target;
+    while (t && t !== grid) { if (t.classList && t.classList.contains("gal-tile342")) break; t = t.parentNode; }
+    if (!t || t === grid) return;
+    var m = String(t.getAttribute("href") || "").match(/play-(\d+)/);
+    if (!m) return;
+    try {
+      sessionStorage.setItem("hhGalWatch353", JSON.stringify({ ids: filtered().map(function (h) { return h.id; }), id: Number(m[1]), t: Date.now() }));
+    } catch (err) { /* private mode: the watch view simply opens without the gallery order */ }
+  });
   window.addEventListener("pagehide", saveState351);
 
   fetch("/api/highlights?division=all&sort=top")

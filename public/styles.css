@@ -7449,3 +7449,130 @@ body.studio-page350 #postPlayBtn{display:none}
 .watch-primary351{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .watch-share351{padding:12px 18px;font-size:15px;font-weight:800}
 .posting-for351{font-weight:800;font-size:16px;color:var(--gold);margin:0 0 10px}
+
+/* ================================================================
+   Round 353 (2026-12-10, Emil's evening list): three products
+   everywhere, the sealed pack leads the Moment Pack, the
+   studio fixes (sample chip, bigger hoodie, smaller cards,
+   product switcher, the rebuilt pack screen), and the watch
+   page rebuilt to his mockups (Up Next beside the video on
+   desktop, one contest state per play, Play details + More
+   options, gallery up/down navigation).
+   ================================================================ */
+
+/* ---------- homepage shop: three panels ---------- */
+@media (min-width:1024px){
+  body.desk-home302 .hd353-shop-grid{grid-template-columns:repeat(3,1fr)}
+  body.desk-home302 .hd353-shop-grid .hd347-panel-media{height:300px}
+}
+.hd353-panel-price{font-size:19px;font-weight:800;color:#fff;margin:10px 0 0}
+body.desk-home302 .hd353-packmedia{display:flex;gap:12px;height:100%;align-items:center;justify-content:center}
+body.desk-home302 .hd353-pack-img{height:100%;width:auto;max-width:54%;object-fit:contain;border-radius:10px;box-shadow:0 18px 42px rgba(0,0,0,.6)}
+body.desk-home302 .hd353-pack-fan{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:82%}
+body.desk-home302 .hd353-pack-fan figure{margin:0;height:100%}
+body.desk-home302 .hd353-pack-fan img{display:block;height:100%;width:auto;border-radius:8px;border:1px solid #3a3b41;box-shadow:0 12px 28px rgba(0,0,0,.55);background:#151517}
+body.desk-home302 .hd353-crown-frame{display:block;background:radial-gradient(ellipse 95% 95% at 50% 42%,rgba(255,216,96,.95) 0%,rgba(240,180,0,.5) 52%,rgba(240,180,0,.12) 78%,rgba(240,180,0,0) 100%);border:1.5px solid rgba(240,180,0,.85);border-radius:12px;padding:6px;height:88%}
+body.desk-home302 .hd353-crown-frame img{display:block;height:100%;width:auto;border-radius:7px}
+
+/* ---------- studio: the sample banner stands down; the chip rides the stage ---------- */
+#hfSampleNote350{display:none !important}
+.hf-sample-chip353{position:absolute;top:10px;left:10px;z-index:6;background:rgba(10,10,12,.85);border:1px solid rgba(212,175,55,.6);color:#e8d5a3;font-size:13px;font-weight:700;line-height:1.25;padding:5px 10px;border-radius:999px}
+.hf-sample-chip353[hidden]{display:none}
+
+/* ---------- studio: the product switcher ---------- */
+.hf-switch353{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 16px}
+.hf-switch-tabs353{display:flex;gap:8px;flex-wrap:wrap}
+.hf-switch-tab353{background:#1e1f24;border:1px solid var(--line2);color:#e8e8e8;font:inherit;font-weight:800;font-size:14.5px;padding:9px 16px;border-radius:999px;cursor:pointer}
+.hf-switch-tab353.on{background:var(--gold);border-color:var(--gold);color:#141414}
+.hf-switch-tab353[disabled]{opacity:.45;cursor:not-allowed}
+.hf-backshop353{color:var(--gold);font-weight:800;font-size:14.5px;text-decoration:none;white-space:nowrap}
+.hf-backshop353:hover{text-decoration:underline}
+
+/* ---------- studio: the hoodie preview, much bigger ----------
+   The desktop stage was bound by the dvh cap (100dvh − 256px);
+   the cap relaxes and the preview column widens with it. On
+   phones the stage was container-bound; the preview bleeds
+   into the studio's side padding so the garment takes the
+   card's full inner width. */
+@media (min-width:1024px){
+  .hf-v2-256{grid-template-columns:minmax(0,640px) minmax(0,1fr)}
+  #hfProduct215 .hf-v2-prev256 .hf-garment-stage206{width:min(100%, calc((100dvh - 120px) * 0.709))}
+}
+@media (max-width:640px){
+  #hfProduct215 .hf-v2-prev256{margin-left:-14px;margin-right:-14px}
+}
+
+/* ---------- studio: the pack cards + Crown, smaller ----------
+   Before (1440): grid cells 232×324, the Crown frame 230 wide.
+   The grid is capped and centered; the Crown frame halves. */
+.hf-mp-grid293{max-width:300px;margin-left:auto;margin-right:auto}
+.hf-mp-crown-frame330{width:min(38%,120px)}
+.hf-mp-crown292 img{max-width:130px}
+@media (max-width:640px){ .hf-mp-grid293{max-width:230px} }
+
+/* ---------- studio: the rebuilt pack screen (cards mode) ----------
+   With no hoodie in the order the two-column shell collapses
+   to one column and the order section becomes the page: the
+   pack hero leads it (sealed pack photo, play, price, the
+   delivery + parent lines), the toggles follow inside the
+   same panel. */
+#hfProduct215.hf-cards353 .hf-v2-256{grid-template-columns:1fr}
+#hfProduct215.hf-cards353 .hf-pane260{max-width:760px;margin:0 auto;width:100%}
+/* In cards mode the hero carries the section's facts (name,
+   play, price, shipping, the sample label on its chip), so
+   the section's standing copy line and its "Sample designs"
+   label stand down — no fact stated twice, no orphan label. */
+#hfProduct215.hf-cards353 .hf-mp-copy287,
+#hfProduct215.hf-cards353 .hf-mp-sample287{display:none}
+.hf-pack-hero353{display:flex;gap:20px;align-items:flex-start;background:#101013;border:1px solid #2e2f36;border-radius:14px;padding:16px;margin:0 0 14px}
+.hf-pack-hero353[hidden]{display:none}
+.hf-pack-media353{position:relative;flex:none;display:block}
+.hf-pack-img353{display:block;height:230px;width:auto;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.hf-pack-crown353{display:block;height:230px;width:auto;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.hf-pack-crown353[hidden]{display:none}
+.hf-sample-chip-pack353{top:8px;left:8px}
+.hf-pack-info353{display:flex;flex-direction:column;gap:5px;min-width:0;padding-top:4px}
+.hf-pack-name353{font-size:21px;font-weight:800;color:#fff}
+.hf-pack-play353{font-size:14.5px;font-weight:700;color:#e8d5a3}
+.hf-pack-price353{font-size:19px;font-weight:800;color:#fff}
+.hf-pack-line353{font-size:14px;color:var(--muted);font-weight:600}
+@media (max-width:640px){
+  .hf-pack-hero353{flex-direction:column;align-items:center;text-align:center}
+  .hf-pack-info353{align-items:center}
+  .hf-pack-img353,.hf-pack-crown353{height:200px}
+}
+
+/* ---------- watch page: the mockup layout ---------- */
+@media (min-width:1024px){
+  .play-detail-panel{max-width:1180px}
+  .watch-grid353{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start}
+  .watch-grid353.watch-grid-solo353{grid-template-columns:1fr}
+  .watch-rail353 .upnext{margin-top:0}
+}
+.watch-state353{margin:14px 0 0}
+.watch-state-title353{font-size:19px;font-weight:800;color:var(--gold);margin:0}
+.watch-state-line353{font-size:15px;font-weight:700;color:#fff;margin:6px 0 0}
+.watch-state-contender353 .watch-votebtn{width:auto}
+.watch-state-count353{font-size:15px;font-weight:700;color:#fff}
+.watch-link353{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--gold);cursor:pointer}
+.watch-link353:hover{text-decoration:underline}
+.watch-actions353{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+.watch-share353{padding:10px 16px;font-weight:800}
+.watch-more353{position:relative;display:inline-block}
+.watch-menu353{position:absolute;top:calc(100% + 6px);left:0;z-index:30;display:flex;flex-direction:column;gap:6px;background:#141414;border:1px solid var(--line2);border-radius:12px;padding:8px;min-width:230px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.watch-menu353[hidden]{display:none}
+.watch-menu353 .mini-btn{text-align:left;justify-content:flex-start}
+.watch-details353{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.watch-details353 summary{cursor:pointer;font-weight:800;font-size:14.5px;color:#fff}
+.watch-details-body353{padding-top:8px}
+.watch-details-meta353{color:var(--muted);font-size:13.5px;font-weight:600;margin:8px 0 0}
+.watch-keep353{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+.watch-keep-title353{font-family:"Anton",sans-serif;font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:#fff;margin:0 0 10px}
+.watch-keep-row353{display:flex;gap:12px;flex-wrap:wrap}
+.watch-keep-btn353{display:flex;align-items:center;gap:10px;background:#17181c;border:1px solid var(--line2);border-radius:12px;padding:8px 14px 8px 8px;color:#fff;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
+.watch-keep-btn353:hover{border-color:var(--gold)}
+.watch-keep-btn353 img{width:44px;height:44px;object-fit:cover;border-radius:8px;display:block}
+.watch-nav353{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:70;display:flex;flex-direction:column;gap:10px}
+.watch-nav-btn353{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,10,10,.65);color:#fff;font-size:19px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.watch-nav-btn353:hover{background:rgba(10,10,10,.9)}
+.watch-nav-btn353[disabled]{opacity:.35;cursor:default}

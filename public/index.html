@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=352" />
+<link rel="stylesheet" href="styles.css?v=353" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -974,11 +974,31 @@
          ~20% shorter with the buttons directly under the
          one-sentence lines (styles.css). The Crown's
          homepage absence is deliberate; it is featured,
-         labeled sold separately, on /shop. -->
+         labeled sold separately, on /shop.
+         →353 (2026-12-10, Emil — SUPERSEDES the two-product
+         shape of →347/→350): THREE panels (hoodie / pack /
+         Crown), the sealed-pack photo now EXISTS
+         (mp-pack-sealed.jpg, from Emil's own sample-pack
+         photo) and leads the pack panel, and the section
+         sits BELOW Watch Highlights again (the R351
+         products-up relocation is reversed in app.js). -->
+    <!-- Round 353 (2026-12-10, Emil): THREE products, each
+         its own panel — the Crown stands as a standalone
+         product section now, not a footnote on the pack.
+         The Moment Pack panel LEADS with the actual sealed
+         pack (mp-pack-sealed.jpg — cropped from Emil's own
+         photo of Nicholas's sample pack; the wrapper asset
+         the R347/R350 notes waited for), the four designs
+         smaller beside it. Every panel: name, one sentence,
+         price, and its own door into the studio seeded to
+         that product alone (the Crown door is ?item=crown).
+         The R350 sample-labeling rule stands: these generic
+         doors open the studio on the Kameron sample, and
+         the studio says so there. -->
     <div class="hd347-shop" id="hd347Shop">
       <p class="hd347-shop-kicker">Hype Frame</p>
-      <h2 class="hd347-shop-title">Your highlight. <span class="gold">Two ways to keep it.</span></h2>
-      <div class="hd347-shop-grid">
+      <h2 class="hd347-shop-title">Your highlight. <span class="gold">Three ways to keep it.</span></h2>
+      <div class="hd347-shop-grid hd353-shop-grid">
         <div class="hd347-panel">
           <div class="hd347-panel-media">
             <img class="hd347-hoodie-img" src="/hf-hoodie-kameron272.jpg" alt="Kameron Hype Frame hoodie — his walk-off as custom artwork on the back" loading="lazy" decoding="async">
@@ -986,40 +1006,37 @@
           <div class="hd347-panel-body">
             <h3 class="hd347-panel-label">Hype Frame Hoodie</h3>
             <p class="hd347-panel-line">Wear your play as custom artwork on the back.</p>
+            <p class="hd353-panel-price">$110</p>
             <a class="hd347-panel-btn" href="#deck" data-hf-start onclick="openHfStudio281();return false">Design my hoodie <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <div class="hd347-panel">
           <div class="hd347-panel-media">
-            <div class="hd347-fan" aria-hidden="true">
-              <figure class="hd347-fig hd347-fig-1"><img src="/mp-sample-original.jpg" alt="" loading="lazy" decoding="async"></figure>
-              <figure class="hd347-fig hd347-fig-2"><img src="/mp-sample-chrome.jpg" alt="" loading="lazy" decoding="async"></figure>
-              <figure class="hd347-fig hd347-fig-3"><img src="/mp-sample-aftershock.jpg" alt="" loading="lazy" decoding="async"></figure>
-              <figure class="hd347-fig hd347-fig-4"><img src="/mp-sample-golden.jpg" alt="" loading="lazy" decoding="async"></figure>
-              <!-- Round 350 (addition 2, Emil): the Crown slab
-                   LEAVES the homepage panel, with its line —
-                   the oversized slab plus "Plus the
-                   one-of-one…" made the Crown sound included
-                   in the pack. The homepage visual is the
-                   four included designs on their own; the
-                   fan's wrap layout leaves room beside them
-                   for a sealed-wrapper image later, when a
-                   real one exists (none does — R347 verified
-                   no wrapper asset in any tree; nothing is
-                   generated or substituted). The Crown lives
-                   on the /shop page, labeled sold separately,
-                   and in the studio flow itself. -->
+            <div class="hd353-packmedia">
+              <img class="hd353-pack-img" src="/mp-pack-sealed.jpg" alt="Moment Pack — the sealed foil pack, four original designs inside" loading="lazy" decoding="async">
+              <div class="hd353-pack-fan" aria-hidden="true">
+                <figure><img src="/mp-sample-original.jpg" alt="" loading="lazy" decoding="async"></figure>
+                <figure><img src="/mp-sample-chrome.jpg" alt="" loading="lazy" decoding="async"></figure>
+                <figure><img src="/mp-sample-aftershock.jpg" alt="" loading="lazy" decoding="async"></figure>
+                <figure><img src="/mp-sample-golden.jpg" alt="" loading="lazy" decoding="async"></figure>
+              </div>
             </div>
           </div>
           <div class="hd347-panel-body">
             <h3 class="hd347-panel-label">Moment Pack</h3>
-            <p class="hd347-panel-line">Four cards in one sealed pack. Crown Edition sold separately.</p>
-            <!-- Round 350 (addition 2): the "Plus the
-                 one-of-one Crown Edition…" line is DELETED
-                 with the slab (see the fan note above) —
-                 the homepage panel carries NO Crown mention
-                 at all. One sentence, then the button. -->
+            <p class="hd347-panel-line">Four cards in one sealed pack.</p>
+            <p class="hd353-panel-price">$49.99</p>
             <button type="button" class="hd347-panel-btn" onclick="mpStorePick289();mpLandAtCards320()">Create my Moment Pack <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div class="hd347-panel">
+          <div class="hd347-panel-media">
+            <span class="hd353-crown-frame"><img src="/mp-sample-crown-bare330.jpg" alt="Crown Edition 1 of 1 — the gold card" loading="lazy" decoding="async"></span>
+          </div>
+          <div class="hd347-panel-body">
+            <h3 class="hd347-panel-label">Crown Edition 1 of 1</h3>
+            <p class="hd347-panel-line">Crown Edition — $64.99, sold separately. Only one will ever be made for your play.</p>
+            <a class="hd347-panel-btn" href="/studio?item=crown">Create my Crown <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </div>
@@ -2441,6 +2458,23 @@
          Store's Hype Frame feature; the Photo/Avatar CHOICE
          itself stays below as a working picker (#hfImageStyles). -->
     <div class="hf-studio upload-card" id="hfStudio">
+      <!-- Round 353 (2026-12-10, Emil): the studio gains a
+           product switcher at its top — Hoodie · Moment
+           Pack · Crown — so a visitor can move between the
+           three products IN PLACE (the seeded play rides
+           along; the switch writes the one selection state
+           through hfSelSet330, painted by hfMpSync287), and
+           a way back to the shop's three options. The bar
+           lives inside #hfStudio, above both screens, so it
+           stands on the build page AND at Review. -->
+      <div class="hf-switch353">
+        <nav class="hf-switch-tabs353" aria-label="Studio products">
+          <button type="button" class="hf-switch-tab353" data-hf-switch353="hoodie" aria-pressed="true">Hoodie</button>
+          <button type="button" class="hf-switch-tab353" data-hf-switch353="pack" aria-pressed="false">Moment Pack</button>
+          <button type="button" class="hf-switch-tab353" data-hf-switch353="crown" aria-pressed="false">Crown 1 of 1</button>
+        </nav>
+        <a class="hf-backshop353" href="/shop">← Back to shop</a>
+      </div>
       <!-- Round 215 (2026-11-26, Emil): the studio is ONE product
            page + Review — the Round 211 three-step customizer
            (Moment → Design → Review) collapsed after outside
@@ -2560,6 +2594,16 @@
             <div class="hf-stage-main260">
 <div class="hf-garment206" id="hfGarment206" hidden>
                     <div class="hf-garment-stage206" id="hfGarmentStage206">
+                      <!-- Round 353 (2026-12-10, Emil): the
+                           sample-design note is a small CHIP
+                           overlaid on the preview's top-left
+                           corner — the full-width banner that
+                           sat above the preview (hfSampleNote350,
+                           still in the head for the painter's
+                           sake) is stood down by CSS. Painted
+                           by hhSampleNote350 like the banner
+                           was: browse sessions only. -->
+                      <span class="hf-sample-chip353" id="hfSampleChip353" hidden>⭐ Sample design</span>
                       <img class="hf-garment-img206" id="hfGarmentImg206" alt="Hoodie preview">
                       <div class="hf-garment-printarea206" id="hfGarmentPrintArea206">
                         <img id="hfGarmentPrint206" alt="">
@@ -2783,6 +2827,33 @@
         <section class="hf-sec260 hf-mp-sec291" id="hfMpBuild291">
           <h4 class="hf-sec-head260"><span class="hf-mp-badge291" aria-hidden="true">🎴</span><span class="hf-sec-name260">Your order</span><span class="hf-mp-added287" id="hfMpBuildAdded291" hidden>ADDED ✓</span></h4>
           <div class="hf-sec-body260">
+            <!-- Round 353 (2026-12-10, Emil): the cards-only
+                 landing is rebuilt as ONE coherent panel.
+                 When no hoodie is in the order, this hero
+                 leads the section: the actual sealed pack
+                 (mp-pack-sealed.jpg — Emil's own photo), the
+                 play the pack is made from, the price, and
+                 the delivery + parent-approval lines. The
+                 old landing left this section floating in
+                 the two-column shell with the preview column
+                 empty beside it; the R353 CSS collapses the
+                 shell to one column in cards mode and this
+                 hero fills it. Painted by hfMpSync287. -->
+            <div class="hf-pack-hero353" id="hfPackHero353" hidden>
+              <span class="hf-pack-media353">
+                <img class="hf-pack-img353" id="hfPackImg353" src="/mp-pack-sealed.jpg" alt="Moment Pack — the sealed foil pack">
+                <img class="hf-pack-crown353" id="hfPackCrown353" src="/mp-sample-crown-bare330.jpg" alt="Crown Edition 1 of 1 — the gold card" hidden>
+                <span class="hf-sample-chip353 hf-sample-chip-pack353" id="hfSampleChipPack353" hidden>⭐ Sample designs</span>
+              </span>
+              <span class="hf-pack-info353">
+                <b class="hf-pack-name353" id="hfPackName353">Moment Pack</b>
+                <span class="hf-pack-play353" id="hfPackPlay353"></span>
+                <span class="hf-pack-price353" id="hfPackPrice353">$49.99</span>
+                <span class="hf-pack-line353">Four cards of this play, sealed in a foil pack.</span>
+                <span class="hf-pack-line353" id="hfPackShip353">Ships on its own — no hoodie in this order.</span>
+                <span class="hf-pack-line353">No payment today — a parent or guardian confirms first.</span>
+              </span>
+            </div>
             <p class="hf-mp-copy287">Four cards of this play — The Original · Chrome Hype · Aftershock · Golden Hour. <span id="hfMpBuildShip292">Ships in the same box as the hoodie.</span></p>
             <p class="hf-mp-sample287">Sample designs</p>
             <!-- Round 330 (2026-12-06, Emil + Dyanna): the
@@ -3985,6 +4056,6 @@
   </div>
 </div>
 
-<script src="app.js?v=352"></script>
+<script src="app.js?v=353"></script>
 </body>
 </html>

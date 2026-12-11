@@ -2473,6 +2473,148 @@ let detailEndedHandler = null;
    Mark winner ride in one slim actions row under the vote. The
    full cardHtml card itself is untouched — athlete pages still
    render it. */
+/* Round 353 (2026-12-10, Emil's watch mockup): the watch
+   view's contest state, Play details, Keep-this-play section,
+   More options menu, and the Highlights-gallery up/down
+   navigation. One contest state per play:
+   - RETIRED / WINNER (contestRetired): "🏆 {Month} Hype of
+     the Month winner" + "{n} all-time votes" + "See {Month}
+     contenders →" — and NO vote button anywhere in the
+     player, not even a disabled one (the R351 player gave
+     Kameron's retired play a full-width Vote button under a
+     line saying he had won and retired; Emil: the winner
+     label must stand on its own).
+   - CURRENT CONTENDER (a live contest entry): "Vote for
+     {athlete}" + "{n} {Month} votes · View standings →".
+   - ANY OTHER PLAY: its all-time vote count line only.
+   Category posts keep the Round 317 category tag in place
+   of a state; samples keep the meta's sample line. */
+function watchWinnerMonth353(h) {
+  const name353 = (period) => { const pp = String(period || "").split("-").map(Number); return pp[0] && pp[1] && typeof MONTHS !== "undefined" ? MONTHS[pp[1] - 1] : ""; };
+  if (typeof LAST_MONTH !== "undefined" && LAST_MONTH && LAST_MONTH.winnerId === h.id) return name353(LAST_MONTH.period);
+  if (typeof CONTEST !== "undefined" && CONTEST && CONTEST.winnerId === h.id) return name353(CONTEST.period);
+  return "";
+}
+function watchState353(h, entry) {
+  if (!h) return "";
+  if (h.category && h.category !== "plays") return `<p class="cat-line317 watch-cat317"><span class="cat-chip317">${esc(h.category_label || "")}</span><span class="cat-note-inline317">On the athlete's profile — celebrated, not voted on.</span></p>`;
+  if (h.isSample) return "";
+  if (h.contestRetired) {
+    const wm353 = watchWinnerMonth353(h);
+    return `<div class="watch-state353 watch-state-winner353"><p class="watch-state-title353">🏆 ${wm353 ? `${esc(wm353)} ` : ""}Hype of the Month winner</p><p class="watch-state-line353">${fmtVotes351(h.voteCount || 0, "all")} · <button type="button" class="watch-link353" onclick="watchSeeContenders353()">See ${esc(contestMonthName351() || "this month's")} contenders →</button></p></div>`;
+  }
+  if (entry) {
+    const first353 = (typeof firstNameOf === "function" ? firstNameOf(h) : "") || (h.athlete_label || h.player_name || "this play");
+    return `<div class="watch-state353 watch-state-contender353"><button type="button" class="votebtn watch-votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : `Vote for ${esc(first353)}`}</button><p class="watch-state-line353">${fmtVotes351(h.voteCount || 0, "month")} · <button type="button" class="watch-link353" onclick="watchSeeStandings353()">View standings →</button></p></div>`;
+  }
+  return `<p class="watch-state353 watch-state-count353">${fmtVotes351(h.voteCount || 0, "all")}</p>`;
+}
+/* Round 353: Play details — the achievements (badges, the
+   moment chip, the winner crowns) and the sport facts that
+   left the title line, behind one expander, so the winner
+   label / vote state stands alone under the title. */
+function watchDetails353(h) {
+  if (!h) return "";
+  const bits353 = [
+    typeof badgesHtml100 === "function" ? badgesHtml100(h) : "",
+    typeof momentChip162 === "function" ? momentChip162(h) : "",
+    typeof crownsHtml105 === "function" ? crownsHtml105(h, true) : "",
+    `<p class="watch-details-meta353">${esc(cap(h.sport))}${h.play_type ? ` · ${esc(h.play_type)}` : ""} · ${h.division === "girls" ? "Girls" : h.division === "boys" ? "Boys" : "Coed"}</p>`,
+  ].filter(Boolean).join("");
+  return `<details class="watch-details353"><summary>Play details</summary><div class="watch-details-body353">${bits353}</div></details>`;
+}
+/* Round 353: the compact Keep this play section — the two
+   product doors only, with small product thumbs. The
+   four-card / Crown explanation does NOT appear here (it
+   lives on the product pages now). Appended by
+   renderPlayDetail below the viewing area. */
+function watchKeepHtml353(h) {
+  if (!h || h.isSample) return "";
+  return `<section class="watch-keep353" aria-label="Keep this play"><h4 class="watch-keep-title353">Keep this play</h4><div class="watch-keep-row353"><button type="button" class="watch-keep-btn353" onclick="openHypeFrame(${h.id})"><img src="/hf-hoodie-kameron272.jpg" alt="" loading="lazy" decoding="async"><span>Hype Frame Hoodie</span></button><button type="button" class="watch-keep-btn353" onclick="openMpStudio316(${h.id})"><img src="/mp-pack-sealed.jpg" alt="" loading="lazy" decoding="async"><span>Moment Pack</span></button></div></section>`;
+}
+/* Round 353: the More options menu — a plain toggle; an
+   outside tap closes any open menu (one delegated closer,
+   registered once). */
+window.watchMenu353 = (btn) => {
+  const menu = btn && btn.parentElement ? btn.parentElement.querySelector(".watch-menu353") : null;
+  if (!menu) return;
+  const open = menu.hidden;
+  $$(".watch-menu353").forEach((m) => { m.hidden = true; });
+  $$(".watch-more353 > button").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  menu.hidden = !open;
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+};
+if (typeof document !== "undefined" && !window.__watchMenuCloser353) {
+  window.__watchMenuCloser353 = true;
+  document.addEventListener("click", (e) => {
+    if (e.target && typeof e.target.closest === "function" && e.target.closest(".watch-more353")) return;
+    $$(".watch-menu353").forEach((m) => { m.hidden = true; });
+  });
+}
+/* Round 353: the winner state's doors — back to the live
+   race. Contenders lands on the homepage contest;
+   standings also opens the on-demand standings under it. */
+window.watchSeeContenders353 = () => {
+  if (typeof window.closePlayDetail === "function") window.closePlayDetail();
+  try { if (typeof switchView === "function") switchView("month"); } catch (e) { /* the board behind is already sensible */ }
+  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { /* a jump is fine too */ }
+};
+window.watchSeeStandings353 = () => {
+  window.watchSeeContenders353();
+  setTimeout(() => {
+    try {
+      const sec = document.getElementById("homeLb230");
+      const btn = document.querySelector(".hd342-standings");
+      if (btn && (!sec || sec.hidden)) btn.click();
+      const sec2 = document.getElementById("homeLb230");
+      if (sec2 && !sec2.hidden) sec2.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (e) { /* the hero's standings door is one tap away regardless */ }
+  }, 400);
+};
+/* Round 353: the Highlights-gallery navigation context.
+   The gallery page records its current filtered order in
+   sessionStorage on a tile tap (hhGalWatch353); a watch
+   view that arrives through the #play- route adopts it,
+   and the chevrons + ArrowUp/ArrowDown then step through
+   THAT order. Any other fresh open drops the context, and
+   closing the watch view ends it. */
+let detailGalNav353 = null;
+function galNavAdopt353(id) {
+  try {
+    const raw = sessionStorage.getItem("hhGalWatch353");
+    if (!raw) return false;
+    const st = JSON.parse(raw);
+    if (!st || !Array.isArray(st.ids) || Number(st.id) !== Number(id)) return false;
+    if (Date.now() - (Number(st.t) || 0) > 30 * 60 * 1000) return false;
+    if (!st.ids.map(Number).includes(Number(id))) return false;
+    detailGalNav353 = st.ids.map(Number);
+    return true;
+  } catch (e) { return false; }
+}
+function watchNavHtml353(play) {
+  if (!detailGalNav353 || !play) return "";
+  const i353 = detailGalNav353.indexOf(Number(play.id));
+  if (i353 < 0 || detailGalNav353.length < 2) return "";
+  return `<div class="watch-nav353" role="group" aria-label="Previous and next plays in the Highlights list"><button type="button" class="watch-nav-btn353" ${i353 <= 0 ? "disabled" : ""} onclick="watchNavGo353(-1)" aria-label="Previous play">↑</button><button type="button" class="watch-nav-btn353" ${i353 >= detailGalNav353.length - 1 ? "disabled" : ""} onclick="watchNavGo353(1)" aria-label="Next play">↓</button></div>`;
+}
+window.watchNavGo353 = (dir) => {
+  if (!detailGalNav353 || detailPlayId == null) return;
+  const i353 = detailGalNav353.indexOf(Number(detailPlayId));
+  const j353 = i353 + (dir < 0 ? -1 : 1);
+  if (i353 < 0 || j353 < 0 || j353 >= detailGalNav353.length) return;
+  openPlayDetail(detailGalNav353[j353], { keepNav353: true });
+};
+if (typeof document !== "undefined" && !window.__watchKeys353) {
+  window.__watchKeys353 = true;
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    if (typeof detailPlayId === "undefined" || detailPlayId == null || !detailGalNav353) return;
+    const t353 = e.target;
+    if (t353 && (t353.tagName === "INPUT" || t353.tagName === "TEXTAREA" || t353.tagName === "SELECT" || t353.isContentEditable)) return;
+    e.preventDefault();
+    window.watchNavGo353(e.key === "ArrowDown" ? 1 : -1);
+  });
+}
 function watchHtml107(h, entry, markPeriod) {
   const votes = h.voteCount;
   const voteLabel = entry ? "this month" : "all-time";
@@ -2501,40 +2643,54 @@ function watchHtml107(h, entry, markPeriod) {
     ${cardControls223}
     <div class="watch-meta">
       <h2 class="watch-title">${esc(h.title)}</h2>
-      <p class="watch-line"><b>${esc(cap(h.sport))}</b>${h.play_type ? ` · ${esc(h.play_type)}` : ""} · ${h.division === "girls" ? "Girls" : h.division === "boys" ? "Boys" : "Coed"}${athleteBit ? ` · ${athleteBit}` : ""}</p>
-      <p class="watch-views151">👁 ${fmtCount151(h.viewCount)} view${Number(h.viewCount) === 1 ? "" : "s"}</p>
+      ${/* Round 353 (2026-12-10, Emil's watch mockup): the
+           line under the title leads with the LINKED athlete
+           name, then the sport, then the view count — one
+           line. The story line follows directly (the
+           context that gives a new viewer a reason to watch
+           the full clip). The badges / moment chip / crowns
+           that used to stack here move into Play details
+           (watchDetails353); the retired tagchip is
+           superseded by the winner state block below
+           (watchState353). */
+        ""}
+      <p class="watch-line">${athleteBit ? `${athleteBit} · ` : ""}<b>${esc(cap(h.sport))}</b> · 👁 ${fmtCount151(h.viewCount)} view${Number(h.viewCount) === 1 ? "" : "s"}</p>
       ${typeof storyLineHtml317 === "function" ? storyLineHtml317(h, "watch-story317") : ""}
       ${h.linkLive ? `<p class="link-live-chip249">🔗 In review — joins the public board after a quick safety check</p>` : ""}
-      ${typeof badgesHtml100 === "function" ? badgesHtml100(h) : ""}
-      ${typeof momentChip162 === "function" ? momentChip162(h) : ""}
-      ${typeof crownsHtml105 === "function" ? crownsHtml105(h, true) : ""}
-      ${h.contestRetired ? `<p><span class="tagchip">🏆 Previous Hype of the Month winner — retired from the contest</span></p>` : ""}
       ${h.isSample ? `<p class="sample-line"><span class="sample-badge">⭐ SAMPLE PLAY</span> <span class="watch-demo">Demo</span></p><p class="meta sample-note">Sample play — posted by HighlightHype to show how it works.</p>` : ""}
       ${entry && entry.prizeEligible === false ? `<p><span class="tagchip warn">Can't win — no parent/guardian contact on file</span></p>` : ""}
     </div>
-    ${/* Round 317: a Skills & Firsts / Game Day detail carries
-         its category tag in place of the vote block — no vote
-         button, no count (the server refuses its votes too). */
-      h.category && h.category !== "plays" ? `<p class="cat-line317 watch-cat317"><span class="cat-chip317">${esc(h.category_label || "")}</span><span class="cat-note-inline317">On the athlete's profile — celebrated, not voted on.</span></p>` : `<div class="watch-vote">
-      ${/* Round 351 (2026-12-10, audit item 7): the primary
-           action row — Vote and Share together, directly under
-           the player, ahead of the count, the entry status and
-           the product group. (A category post has no vote
-           block; its Share stays in the actions row below.) */
-        `<div class="watch-primary351">${h.isSample ? "" : `<button type="button" class="votebtn watch-votebtn" aria-pressed="${h.hasVoted ? "true" : "false"}" onclick="toggleVote(${h.id}, this)">${h.hasVoted ? "You voted — tap to remove" : `${CROWN227} Vote for Hype of the Month`}</button>`}<button type="button" class="mini-btn watch-share351" onclick="sharePlay(${h.id}, this)">🔗 Share</button></div>`}
-      <p class="watch-count">${fmtVotes351(votes, voteLabel === "this month" ? "month" : "all")}</p>
-      <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes earns a homepage feature and HighlightHype swag.</p>
-    </div>`}
-    ${entry ? `<p class="watch-entry351">🏆 Entered in ${esc(contestMonthName351() || "this month")} Hype of the Month ✓</p>` : ""}
-    <div class="card-actions watch-actions">
-      ${h.category && h.category !== "plays" ? `<button type="button" class="mini-btn" onclick="sharePlay(${h.id}, this)">🔗 Share</button>` : ""}
-      ${h.isSample ? "" : `<span class="watch-products351"><span class="watch-products-label351">Keep this play:</span><button type="button" class="mini-btn" onclick="openHypeFrame(${h.id})">📸 Create a Hype Frame</button><button type="button" class="mini-btn" onclick="openMpStudio316(${h.id})"><span class="mp-fanbtn289" aria-hidden="true"><img src="/mp-sample-original.jpg" alt=""><img src="/mp-sample-chrome.jpg" alt=""><img src="/mp-sample-aftershock.jpg" alt=""><img src="/mp-sample-golden.jpg" alt=""></span>Moment Pack · $49.99</button></span>`}
-      ${h.linkLive || entry ? "" : enterControl182(h, "")}
-      ${playHasVideo(h) ? `<button type="button" class="mini-btn" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
-      <button type="button" class="mini-btn" onclick="reportPlay(${h.id})">🚩 Report</button>
-      ${ownerToken() && (entry || markPeriod) ? `<button type="button" class="mini-btn" onclick="markWinner(${h.id}, '${markPeriod || ""}')">Mark winner (owner)</button>` : ""}
+    ${/* Round 353 (2026-12-10, Emil's watch mockup): ONE
+         contest state per play, directly under the title
+         block (watchState353) — a retired winner shows its
+         winner label and NO vote button anywhere in the
+         player; a current contender shows its named Vote
+         button and its month count; any other play shows
+         its all-time count line only. Share stands beside
+         the state; Save clip, Report, the Enter control and
+         the owner Mark-winner move into the labeled More
+         options menu; the achievements move into Play
+         details (watchDetails353); the products leave the
+         article entirely for the compact Keep this play
+         section renderPlayDetail appends (watchKeepHtml353)
+         — the four-card / Crown explanation no longer
+         appears on the watch page at all. The Round 317
+         category treatment and the sample treatment ride
+         inside watchState353 / the meta, as before. */
+      watchState353(h, entry)}
+    <div class="card-actions watch-actions353">
+      <button type="button" class="mini-btn watch-share353" onclick="sharePlay(${h.id}, this)">🔗 Share</button>
+      <span class="watch-more353">
+        <button type="button" class="mini-btn" aria-expanded="false" aria-haspopup="true" onclick="watchMenu353(this)">More options</button>
+        <span class="watch-menu353" hidden>
+          ${playHasVideo(h) ? `<button type="button" class="mini-btn watch-menu-item353" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
+          <button type="button" class="mini-btn watch-menu-item353" onclick="reportPlay(${h.id})">🚩 Report</button>
+          ${h.linkLive || entry || h.contestRetired ? "" : enterControl182(h, "")}
+          ${ownerToken() && (entry || markPeriod) ? `<button type="button" class="mini-btn" onclick="markWinner(${h.id}, '${markPeriod || ""}')">Mark winner (owner)</button>` : ""}
+        </span>
+      </span>
     </div>
-    ${h.isSample ? "" : `<p class="mp-explain320">Your Play. As a Card. Four designs in a sealed pack. The one-of-one Crown Edition is available separately — only one will ever be made for your play.</p>`}
+    ${watchDetails353(h)}
     <div class="card-msg" data-enter-msg${ENTER_MSGS.has(h.id) ? "" : " hidden"}>${ENTER_MSGS.get(h.id) || ""}</div>
     <div class="card-msg" data-report-msg${REPORT_MSGS.has(h.id) ? "" : " hidden"}>${REPORT_MSGS.get(h.id) || ""}</div>
   </article>`;
@@ -2564,7 +2720,15 @@ function renderPlayDetail() {
   /* Round 317: a profile-only post (Skills & Firsts / Game Day)
      stands alone in the detail too — no Up Next rail, the same
      way a link-live play stands alone (Round 249's rule). */
-  body.innerHTML = watchHtml107(entry || play, entry, markPeriod295) + (play.linkLive || (play.category && play.category !== "plays") ? "" : upNextHtml(play)) + (typeof cutDetailHtml319 === "function" ? cutDetailHtml319(play) : "") + (typeof lifeDetailPromptHtml327 === "function" ? lifeDetailPromptHtml327(play) : "");
+  /* Round 353 (2026-12-10, Emil's watch mockup): the layout —
+     on desktop the article takes the left two-thirds and Up
+     Next the right third (the .watch-grid353 columns); on
+     phone the same DOM stacks video → title/state → Up Next
+     → Keep this play. The Keep section and the gallery
+     chevrons ride below the grid. A link-live or category
+     play still stands alone (no rail, Round 249/317). */
+  const rail353 = (play.linkLive || (play.category && play.category !== "plays")) ? "" : upNextHtml(play);
+  body.innerHTML = `<div class="watch-grid353${rail353 ? "" : " watch-grid-solo353"}"><div class="watch-main353">${watchHtml107(entry || play, entry, markPeriod295)}</div><div class="watch-rail353">${rail353}</div></div>` + watchNavHtml353(play) + watchKeepHtml353(entry || play) + (typeof cutDetailHtml319 === "function" ? cutDetailHtml319(play) : "") + (typeof lifeDetailPromptHtml327 === "function" ? lifeDetailPromptHtml327(play) : "");
   hydrateDurPills();
   if (typeof wireWatchVertical113 === "function") wireWatchVertical113(body);
   /* Round 123: the watch player joins the Round 118/119 pattern —
@@ -2614,9 +2778,10 @@ function upNextHtml(play) {
   if (!next.length) return "";
   const rows = next.map((p) => {
     const first = firstNameOf(p);
-    return `<button type="button" class="upnext-row" data-tile-id="${p.id}" onclick="openPlayDetail(${p.id})" aria-label="Up next: ${esc(p.title)}">
+    const who353 = p.athlete_label || p.player_name || first || "";
+  return `<button type="button" class="upnext-row" data-tile-id="${p.id}" onclick="openPlayDetail(${p.id})" aria-label="Up next: ${esc(p.title)}">
       <span class="upnext-thumb dur-host">${fameThumbHtml(p)}${durPillHtml(p)}</span>
-      <span class="upnext-text"><span class="upnext-name">${esc(p.title)}</span><span class="upnext-meta">${first ? `${esc(first)} · ` : ""}${fmtVotes351(p.voteCount || 0, "all")}</span></span>
+      <span class="upnext-text"><span class="upnext-name">${esc(p.title)}</span><span class="upnext-meta">${who353 ? `${esc(who353)} · ` : ""}${esc(cap(p.sport || ""))}</span></span>
     </button>`;
   }).join("");
   /* Round 86 (2026-11-09): the queue sorts same-sport first, but when
@@ -2659,7 +2824,14 @@ function wireDetailAutoplay(play) {
   teardownDetailAutoplay();
   if (!play || !playHasVideo(play)) return;
   const body = $("#playDetailBody");
-  const video = body && typeof body.querySelector === "function" ? body.querySelector("video") : null;
+  /* Round 353: the player is video:not(.vfill) — the .vfill
+     clone beside it only paints a poster (Round 118) and
+     never plays, so an 'ended' listener on it could never
+     fire. Every other wiring in this file already selects
+     the player this way; on a re-render after the fill was
+     inserted, the plain "video" selector landed on the fill
+     and autoplay silently never advanced. */
+  const video = body && typeof body.querySelector === "function" ? body.querySelector("video:not(.vfill)") : null;
   if (!video || typeof video.addEventListener !== "function") return;
   if (typeof video.removeAttribute === "function") video.removeAttribute("loop");
   const fromId = play.id;
@@ -2670,6 +2842,16 @@ function wireDetailAutoplay(play) {
 function advanceDetailAutoplay(fromId) {
   if (!detailAutoplay) return;
   if (detailPlayId !== fromId) return; // a stale handler on a swapped-out play
+  /* Round 353: in a Highlights-gallery session the autoplay
+     advance follows the GALLERY's order — the next play in
+     the list the visitor was browsing — and stops at its
+     end like the pool does. The toggle still rules: OFF
+     never advances (the guard above). */
+  if (detailGalNav353 && detailGalNav353.includes(Number(fromId))) {
+    const gi353 = detailGalNav353.indexOf(Number(fromId));
+    if (gi353 >= 0 && gi353 < detailGalNav353.length - 1) { openPlayDetail(detailGalNav353[gi353 + 1], { keepNav353: true }); return; }
+    if (gi353 === detailGalNav353.length - 1) return; // the list's last play — stop
+  }
   const entry = (CONTEST.entries || []).find((p) => p.id === fromId);
   const play = entry || ALL_PLAYS.find((p) => p.id === fromId);
   if (!play) return;
@@ -2719,6 +2901,13 @@ window.openPlayDetail = (id, opts = {}) => {
   if (detailPlayId == null || opts.fresh) detailPlayedIds.clear();
   detailPlayedIds.add(id);
   detailPlayId = id;
+  /* Round 353: the Highlights-gallery order rides ONLY a
+     gallery arrival (fromGallery353, adopted by the hash
+     route) and its own chevron / autoplay swaps
+     (keepNav353). Every other open drops the context, so
+     the chevrons never haunt a watch view that did not
+     come from the gallery list. */
+  if (!opts.keepNav353 && !opts.fromGallery353) detailGalNav353 = null;
   // Site stats: every open counts — a fresh open, an Up-next tap,
   // and an autoplay advance all land here, and each one IS a view
   // of the play.
@@ -2850,6 +3039,7 @@ function hidePlayDetail() {
   if (wrap) wrap.hidden = true;
   document.body.classList.remove("detail-open");
   detailPlayId = null;
+  detailGalNav353 = null; // Round 353: the gallery context ends with the watch view
 }
 /* The explicit close affordances (← Back, backdrop, Escape): hide
    the detail AND drop its #play- hash, so a later data refresh
@@ -2904,7 +3094,7 @@ function highlightSharedPlay() {
        the resolver and route again once it lands. The board
        behind it is All Hypes, the sensible landing, exactly
        like a non-contest public play. */
-    if (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(id)) { switchView("all"); openPlayDetail(id, { keepHash: true, fresh: true }); return; }
+    if (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(id)) { switchView("all"); openPlayDetail(id, { keepHash: true, fresh: true, fromGallery353: galNavAdopt353(id) }); return; }
     if (typeof LINK_FETCHING249 !== "undefined" && !LINK_FETCHING249.has(id)) {
       LINK_FETCHING249.add(id);
       fetchLinkPlay249(id).then((play) => {
@@ -2915,7 +3105,10 @@ function highlightSharedPlay() {
     return;
   }
   switchView(entry ? "month" : "all");
-  openPlayDetail(id, { keepHash: true, fresh: true });
+  /* Round 353: a #play- arrival that came from the Highlights
+     gallery adopts the gallery's recorded order, so the watch
+     view opens with its up/down navigation live. */
+  openPlayDetail(id, { keepHash: true, fresh: true, fromGallery353: galNavAdopt353(id) });
 }
 /* Hall of Fame rows open the play's detail (Round 8, 2026-11-05):
    same destination as a shared link — leave the store, land on the
@@ -8230,7 +8423,17 @@ function hfMpValidate287() {
    repaints on every landing. */
 function hhSampleNote350() {
   const on = !!(typeof hfState !== "undefined" && hfState.browse281);
-  const a = $("#hfSampleNote350"); if (a) a.hidden = !on;
+  /* Round 353 (2026-12-10, Emil): on the build screen the
+     label is the small CHIP overlaid on the preview now —
+     the full-width banner above the preview is stood down
+     for good (its element stays in the head markup; this
+     painter never unhides it again, and the R353 CSS stands
+     it down regardless). The pack hero carries its own chip
+     in cards mode, where the hoodie preview is hidden. The
+     Review keeps its standing note. */
+  const a = $("#hfSampleNote350"); if (a) a.hidden = true;
+  const chip353 = $("#hfSampleChip353"); if (chip353) chip353.hidden = !on;
+  const pchip353 = $("#hfSampleChipPack353"); if (pchip353) pchip353.hidden = !on;
   const b = $("#hfSampleNoteReview350"); if (b) b.hidden = !on;
 }
 function hfMpSync287() {
@@ -8412,6 +8615,46 @@ function hfMpSync287() {
     const who350 = (hfState.play.athlete_label || hfState.play.player_name || "").trim();
     if (who350) mpTitle350.textContent = `🎴 Your order — ${who350}'s play`;
   }
+  /* Round 353 (2026-12-10, Emil): the studio's product
+     switcher paints from the same selection — a tab reads
+     pressed while its item is in the order, and the Crown
+     tab stands down on a claimed play like its toggles do. */
+  $$("[data-hf-switch353]").forEach((b353) => {
+    const item353 = b353.dataset.hfSwitch353;
+    const sel353 = item353 === "hoodie" ? hfHoodieIn330() : item353 === "pack" ? hfPackIn330() : hfCrownIn330();
+    b353.classList.toggle("on", sel353);
+    b353.setAttribute("aria-pressed", sel353 ? "true" : "false");
+    if (item353 === "crown") { if (crownClaimed) b353.setAttribute("disabled", ""); else b353.removeAttribute("disabled"); }
+  });
+  /* Round 353: the cards-only landing. #hfProduct215 wears
+     .hf-cards353 whenever no hoodie is in the order (the CSS
+     collapses the two-column shell to one column and the
+     pack section becomes the page), and the pack hero at
+     the section's head paints: the sealed pack (or the
+     Crown, when the Crown stands alone), the product name,
+     the play it is made from, and the price. */
+  const cardsMode353 = !hfHoodieIn330();
+  const prod353 = $("#hfProduct215");
+  if (prod353) prod353.classList.toggle("hf-cards353", cardsMode353);
+  const hero353 = $("#hfPackHero353");
+  if (hero353) {
+    const packIn353 = hfPackIn330(), crownIn353 = hfCrownIn330();
+    const showHero353 = cardsMode353 && (packIn353 || crownIn353);
+    hero353.hidden = !showHero353;
+    if (showHero353) {
+      const pImg353 = $("#hfPackImg353"); if (pImg353) pImg353.hidden = !packIn353;
+      const cImg353 = $("#hfPackCrown353"); if (cImg353) cImg353.hidden = packIn353;
+      const nm353 = $("#hfPackName353"); if (nm353) nm353.textContent = packIn353 ? "Moment Pack" : "Crown Edition 1 of 1";
+      const pr353 = $("#hfPackPrice353"); if (pr353) pr353.textContent = packIn353 ? (crownIn353 ? "$49.99 · Crown add-on $50.00" : "$49.99") : "$64.99";
+      const pl353 = $("#hfPackPlay353");
+      if (pl353) {
+        const who353 = hfState.play ? (hfState.play.athlete_label || hfState.play.player_name || "").trim() : "";
+        const ttl353 = hfState.play ? (hfState.play.title || "") : "";
+        pl353.textContent = hfState.play ? (who353 ? `Made from ${who353}'s play — ${ttl353}` : `Made from this play — ${ttl353}`) : "";
+      }
+      const sh353 = $("#hfPackShip353"); if (sh353) sh353.textContent = packIn353 ? "Ships on its own — no hoodie in this order." : "Ships in its slab case — no hoodie in this order.";
+    }
+  }
 }
 (function wireHf287() {
   const add = $("#hfMpAdd287");
@@ -8458,6 +8701,19 @@ function hfMpSync287() {
   $$("[data-sel330]").forEach((b) => b.addEventListener("click", () => {
     if (b.hasAttribute("disabled")) return;
     hfSelToggle330(b.dataset.sel330 || "");
+  }));
+})();
+/* Round 353 (2026-12-10, Emil): the studio's product
+   switcher — a tab makes its product the studio's ONE
+   product in place (the seeded play rides along), through
+   the same selection writer every toggle uses; hfMpSync287
+   repaints the tabs, the steps and the pack hero from the
+   one state. */
+(function wireHfSwitch353() {
+  $$("[data-hf-switch353]").forEach((b) => b.addEventListener("click", () => {
+    if (b.hasAttribute("disabled")) return;
+    const item = b.dataset.hfSwitch353;
+    hfSelSet330({ hoodie: item === "hoodie", pack: item === "pack", crown: item === "crown" });
   }));
 })();
 /* Round 293 (2026-12-02, Emil's mock): tap-to-enlarge on
@@ -19264,19 +19520,14 @@ function renderHomeDesk302() {
      (into the wrap, before Watch Highlights) on every desk
      paint — hd344PlaceStandings restores it off-gate. */
   try { hd344PlaceStandings(); } catch (e) { /* placement is a courtesy — the section keeps its standing home */ }
-  /* Round 351 (2026-12-10, audit item 6): the product panels
-     move UP — above the Watch grid, below the contest (hero /
-     winner / standings). The markup keeps the shop after the
-     grid (R350's place); the desk render seats it here on
-     every paint — directly before Watch, so after the
-     standings that hd344PlaceStandings just seated — and the
-     phone flow never sees it. Idempotent: once seated, the
-     guard below is a no-op. */
-  try {
-    const shop351 = document.getElementById("hd347Shop");
-    const watch351 = sec.querySelector(".hd302-watch");
-    if (shop351 && watch351 && shop351.parentNode === watch351.parentNode && shop351.nextElementSibling !== watch351) watch351.parentNode.insertBefore(shop351, watch351);
-  } catch (e) { /* the panels keep their markup place */ }
+  /* Round 351 (2026-12-10, audit item 6) moved the product
+     panels UP, above the Watch grid. Round 353 (2026-12-10,
+     Emil, same evening): REVERSED — "On homepage watch
+     highlights should be above hype frame." The relocation
+     is gone; the shop section keeps its markup place BELOW
+     the Watch grid, so the desk order is hero / winner /
+     standings / Watch Highlights / shop, as the markup
+     stands. Nothing to seat here any more. */
   sec.hidden = !(featured || tiles.length);
 }
 
