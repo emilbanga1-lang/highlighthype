@@ -7610,3 +7610,49 @@ body.desk-home302 .hd353-crown-frame img{display:block;height:100%;width:auto;bo
 @media (max-width:1023px){
   .hlb333-pair{grid-template-columns:1fr;gap:16px}
 }
+
+/* ================= Round 356 (2026-12-11, Emil): the athlete
+   profile stops being a scroll — header compression, the
+   Hype Frame door as a header button, a capped pinned card,
+   wide profile plays, and whole-card click targets.
+   (1) HEADER: the back row's margin and the head's bottom
+   margin (var(--sec-gap) since R337) shrink; the plays count
+   rides INLINE in the header's right-side group (number and
+   label on one baseline line, no tall stacked block); the
+   Share button and the Hype Frame button sit in that same
+   group. The frame button loses its full-width flex:1 bar
+   sizing — it is a regular button now. Every element, id and
+   label is the Round 317 one; only layout moved.
+   (2) PINNED: the pinned card caps at 720px wide, its poster
+   at a true 16:9 (405px at the cap) instead of the full
+   1220px wrap width — with the compressed header, the
+   filter chips and the top of the plays grid land inside
+   the first desktop viewport.
+   (3) PROFILE PLAYS: Emil's third photo — a profile play
+   rendered as a narrow third-width column (the .board
+   3-column grid) with empty page beside it. On desktop the
+   athlete board goes single-column and each card turns
+   horizontal: media left at two-thirds, the card body right
+   at one-third — the R353 watch detail's proportions. All
+   card content and behavior is untouched; below 761px the
+   standing stacked grid stands.
+   (4) WHOLE-CARD CLICKS: cards and home tiles take a pointer
+   cursor — the opening itself is wired in app.js
+   (cardOpen356 / tileOpen356), which ignore any click that
+   lands on a control inside the card. ================ */
+#athlete .athlete-backrow356{margin:0 0 10px}
+#athlete .athlete-head{gap:14px;margin-bottom:12px}
+.athlete-id356{min-width:0}
+.athlete-side356{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#athlete .mine-count{margin-left:0;display:flex;align-items:baseline;gap:6px;text-align:left}
+#athlete .mine-count b{display:inline;font-size:22px;line-height:1}
+.profile-frame-btn317{flex:none;width:auto;padding:10px 18px}
+.profile-pinned317{margin:10px 0 4px}
+.pin-card317{max-width:720px}
+.pin-card317 img{aspect-ratio:16/9;max-height:405px}
+.card[data-play-id],.hm230-tile,.hd302-tile{cursor:pointer}
+@media (min-width:761px){
+  #athleteBoard{grid-template-columns:1fr}
+  #athleteBoard .card{flex-direction:row}
+  #athleteBoard .card .thumb{flex:0 0 66.667%;aspect-ratio:auto}
+}
