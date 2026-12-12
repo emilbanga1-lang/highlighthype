@@ -9402,7 +9402,12 @@ const server = http.createServer(async (req, res) => {
 
     // POST /api/highlights/:id/cut { email, template, moment,
     // beat, stakes, firstTitle, fullClip } — the My Plays
-    // "Make a template cut" door (Round 319). Authorization is
+    // "Make a template cut" door (Round 319). Round 364: the
+    // door itself is removed from the client with the retired
+    // cut styles; the endpoint remains for the requests
+    // already in flight and treats a style-less body as a
+    // normal no-op (see the sanitizer branch below).
+    // Authorization is
     // the reel rule verbatim: the email hashes to THIS play's
     // notify_email_hash or nothing happens. Only an APPROVED,
     // non-sample play with a local video file can be cut (the
@@ -9430,7 +9435,19 @@ const server = http.createServer(async (req, res) => {
       if (cutRow319.media_kind !== "file" || !String(cutRow319.mime || "").startsWith("video/") || !String(cutRow319.media_url || "").startsWith("/uploads/"))
         return sendJson(res, 400, { ok: false, message: "This play doesn't have a video file to make a cut from." });
       const cutReq319 = r319SanitizeCutRequest(cutBody319);
-      if (!cutReq319) return sendJson(res, 400, { ok: false, message: "Pick a cut style first — Clutch, Run It Back, or My First." });
+      /* Round 364 (Emil, 2026-12-12): the cut styles are
+         retired — the upload flow and the My Plays editor no
+         longer offer them, so a request carrying NO style is
+         a normal no-op now, not an error: nothing is stored,
+         nothing is queued, and the play's standing cut state
+         (an earlier cut, if any) is reported back untouched.
+         A request naming an unknown style is still refused,
+         in words that no longer advertise the retired list. */
+      if (!cutReq319) {
+        if (!String(cutBody319.template || "").trim())
+          return sendJson(res, 200, { ok: true, cut_status: cutRow319.cut_status || "", note: "No cut style was sent, so no cut was requested." });
+        return sendJson(res, 400, { ok: false, message: "That cut style isn't available." });
+      }
       r319StoreCutRequest(cutRow319.id, cutReq319);
       r319MaybeStartCut(cutRow319.id);
       return sendJson(res, 200, { ok: true, cut_status: "queued" });
@@ -9891,13 +9908,14 @@ const server = http.createServer(async (req, res) => {
       const tag327v = validTag327(fields.tag) || ((category317v === "skills" || category317v === "gameday") ? category317v : null);
       // Round 319: the template-cut request rides the same
       // submit (cutTemplate / cutMoment / cutBeat / cutStakes /
-      // cutFirstTitle / cutFullClip). The browser form always
-      // sends them (its silent default is Clutch + Original
-      // sound); a submission WITHOUT them — every legacy/API
-      // upload — stores no request and behaves exactly as
-      // before. Only a video FILE upload can carry one (a photo
-      // or a link has nothing to cut); the render itself waits
-      // for approval (r319MaybeStartCut is the only starter).
+      // cutFirstTitle / cutFullClip). Since Round 364 the web
+      // form sends NONE of them (the cut styles are retired),
+      // and a submission without them — now every submission,
+      // the legacy/API uploads included — stores no request
+      // and behaves exactly as before. Only a video FILE
+      // upload can carry one (a photo or a link has nothing
+      // to cut); the render itself waits for approval
+      // (r319MaybeStartCut is the only starter).
       const cutReq319raw = file && file.filename && (file.ctype || "").startsWith("video/")
         ? r319SanitizeCutRequest({ template: fields.cutTemplate, moment: fields.cutMoment, beat: fields.cutBeat, stakes: fields.cutStakes, firstTitle: fields.cutFirstTitle, fullClip: fields.cutFullClip })
         : null;
