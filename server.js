@@ -8912,6 +8912,29 @@ const server = http.createServer(async (req, res) => {
         const seen338 = new Set(rows.map((a) => a.athlete_key));
         rows = rows.concat(extra338.filter((a) => !seen338.has(a.athlete_key)));
       }
+      /* Round 365 (Emil, 2026-12-12): the mirror gap — an
+         initial-CARRYING query ("Juliana B") stayed exact-only
+         under the R338 narrowing, so it found nobody when the
+         athlete on file carries NO initial (Juliana was first
+         posted as just "Juliana"). The flag then never appeared
+         in the picker — and the submit-time prompt, which asks
+         this same endpoint with the same composed name, stayed
+         silent too — so the post minted a duplicate athlete.
+         A two-token query whose second token is a single letter
+         now ALSO offers the initial-less namesakes, appended
+         after the exact matches: the same offer-don't-merge
+         rule as R338 (the row's displayName + sport carry the
+         disambiguation; the human picks). A full second word
+         ("Juliana Smith") is a different name shape, not an
+         initial, and stays exact-only. */
+      if (nameNorm.includes(" ")) {
+        const parts365 = nameNorm.split(" ");
+        if (parts365.length === 2 && parts365[1].length === 1) {
+          const bare365 = db.prepare("SELECT * FROM athletes WHERE name_norm=? ORDER BY created_at").all(parts365[0]);
+          const seen365 = new Set(rows.map((a) => a.athlete_key));
+          rows = rows.concat(bare365.filter((a) => !seen365.has(a.athlete_key)));
+        }
+      }
       const matches = rows.map((a) => ({
         athleteKey: a.athlete_key, tag: a.tag, displayName: a.display_name,
         team: db.prepare("SELECT team FROM highlights WHERE athlete_id=? AND team<>'' LIMIT 1").get(a.athlete_key)?.team || "",
@@ -9905,7 +9928,14 @@ const server = http.createServer(async (req, res) => {
          namesake tag, so its post lands under the same browse
          chip it always implied. The tag never touches
          eligibility (kindOf327 / the category walls decide). */
-      const tag327v = validTag327(fields.tag) || ((category317v === "skills" || category317v === "gameday") ? category317v : null);
+      /* Round 365 (Emil, 2026-12-12): the browse tag is
+         Athlete Life metadata only — a Highlight post never
+         stores one, whatever the payload carries (the form
+         also hides the Tag it section under Highlight and
+         clears the pick on a kind switch; this is the
+         server-side half of the same rule). The legacy
+         life-kind categories keep their standing behavior. */
+      const tag327v = category317v === "plays" ? null : (validTag327(fields.tag) || ((category317v === "skills" || category317v === "gameday") ? category317v : null));
       // Round 319: the template-cut request rides the same
       // submit (cutTemplate / cutMoment / cutBeat / cutStakes /
       // cutFirstTitle / cutFullClip). Since Round 364 the web
