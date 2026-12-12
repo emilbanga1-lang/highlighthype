@@ -8412,3 +8412,27 @@ body.studio-page350 #hfReview215{padding-bottom:0}
 .feed363-spin{display:none;position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:4px solid rgba(255,255,255,.28);border-top-color:#fff;z-index:5;pointer-events:none}
 .feed189-slide.feed363-active:not(.feed363-live) .feed363-spin{display:block;animation:feed363spin 0.9s linear infinite}
 @keyframes feed363spin{to{transform:rotate(360deg)}}
+
+/* ================= Round 364 (2026-12-12, Emil) =================
+   The upload preview screen, three fixes:
+   (1) With a pick in, the dropzone is a preview stage, not an
+       invitation — the upload arrow and the drag-&-drop line
+       are the empty state's furniture and stand down under
+       .has-file (the zone still accepts a drop; only the
+       prompt copy retires). */
+.dropzone.has-file .dz-icon,.dropzone.has-file .dz-sub{display:none}
+/* (2) The Change clip / Change photo button is a highlighted
+       action now (Emil: "should be highlighted") — crest-gold
+       outline + tint in the .tile-hf-btn idiom, filling gold
+       on hover. Clearly an action, still a step below the
+       volt Continue in the emphasis order. */
+.dz-change341{border:1.5px solid var(--gold);color:var(--gold);background:rgba(212,175,55,.10);font-weight:800;padding:9px 16px}
+.dz-change341:hover{border-color:var(--gold);background:var(--gold);color:#171200}
+/* (3) The preview box's close (x) (Emil: "I don't see a way
+       to also close that box") — the .qv-close idiom: a dark
+       circle riding the preview box's own top-right corner.
+       It lives inside #dzPreview, so it exists exactly while
+       a pick does; #dzPreview has anchored its overlays since
+       R341, so the corner is the box's own. */
+.dz-close364{position:absolute;top:10px;right:10px;z-index:3;appearance:none;border:1px solid var(--line2);background:rgba(0,0,0,.55);color:#fff;width:34px;height:34px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.dz-close364:hover{border-color:#fff}

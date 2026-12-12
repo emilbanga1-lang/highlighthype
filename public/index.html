@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=363" />
+<link rel="stylesheet" href="styles.css?v=364" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1974,6 +1974,14 @@
                tapping the preview video now pauses/plays it,
                so the pane is a stage, not a re-pick zone. -->
           <div class="cut-tapflash340" id="dzTapFlash341" hidden></div>
+          <!-- Round 364 (2026-12-12, Emil): "I don't see a way
+               to also close that box." The preview box carries
+               its own close (x) now — the .qv-close idiom riding
+               the box's top-right corner. It lives inside
+               #dzPreview, so it exists exactly while a pick
+               does; dzClose364's handler rides the same
+               resetDropzone path as step 1's Remove. -->
+          <button type="button" class="dz-close364" id="dzClose364" aria-label="Remove this clip">✕</button>
         </div>
         <p class="dz-file" id="dzFile" hidden></p>
         <!-- Round 341: re-picking is an explicit button in the
@@ -1994,75 +2002,16 @@
       <p class="small dz-fence-tip222 step2-329 lp-drop337">📸 Filming through a fence? Rest your phone's lens right against the chain-link — the fence nearly disappears from the shot.</p>
       <button type="button" class="btn btn-lime create-continue329 step1-329" id="createContinue329" hidden>Continue</button>
 
-      <!-- Round 319 (2026-12-04): the template-cut block — steps
-           2–4 of Upload a Hype (Pick a style → Mark the big
-           moment → Preview), riding the same submit. It appears
-           once a video clip is picked (wired in app.js, which
-           also keeps the hidden cut* fields below in sync — the
-           submit handler's FormData carries them untouched).
-           Skipping the block entirely is a real choice: the
-           defaults standing here (Clutch + original sound, the
-           moment unmarked) are exactly what the server applies,
-           and the cut renders after the play is approved. -->
-      <div class="quick-field cut-block319 step2-329" id="cutBlock319" hidden>
-        <span class="quick-label">✂️ Make it a template cut (optional)</span>
-        <p class="small">Pick a style, tap the big moment, preview it — we build the cut once your play is approved. Skip this and we'll make a Clutch cut with your clip's own sound.</p>
-        <div class="seg quick-divseg cut-style319" role="group" aria-label="Cut style">
-          <button type="button" data-cut-style319="clutch" aria-pressed="true">🔥 Clutch</button>
-          <button type="button" data-cut-style319="runitback" aria-pressed="false">⏪ Run It Back</button>
-          <button type="button" data-cut-style319="myfirst" aria-pressed="false">🌟 My First</button>
-        </div>
-        <!-- Round 340: one plain line under the style row saying
-             what the picked style DOES (wireCutControls319 keeps
-             it in sync on every switch — the R319 buttons flipped
-             state silently and read as dead). -->
-        <p class="small cut-desc340" aria-live="polite">Tight cut around your big moment, with your stakes line over the opening.</p>
-        <!-- Round 340, item 4 (Emil, 2026-12-08): the sound
-             choice is GONE from the flow — the "Keep original
-             sound" chip and the beat picker row that hid
-             behind it are removed. Every cut now uses the
-             template's standard audio plan (the clip's own
-             sound); wireCutControls319 pins the state and
-             the server's sanitizer defaults any beat field
-             to none. The full-clip chip stays — it is a
-             length choice, not a sound choice. -->
-        <div class="cut-esc319">
-          <button type="button" class="mini-btn cut-chip319 cut-full319" aria-pressed="false">🎞️ Use full clip</button>
-        </div>
-        <label class="cut-stakes-row319">Stakes line — shows over the opening
-          <input type="text" class="cut-stakes-in319" maxlength="42" placeholder="GAME ON THE LINE" autocomplete="off"></label>
-        <div class="cut-first-row319" hidden>
-          <label>Title card
-            <input type="text" class="cut-first-in319" maxlength="60" placeholder="MY FIRST HOME RUN" autocomplete="off"></label>
-          <div class="cut-first-chips319"></div>
-        </div>
-        <div class="cut-mark319">
-          <p class="small cut-mark-help319">Drag the slider to the big moment — where the shot drops, the bat cracks, or the routine lands. The edit is built around it.</p>
-          <div class="cut-video-wrap319">
-            <video class="cut-video319" playsinline preload="metadata" aria-label="Your picked clip"></video>
-            <div class="cut-overlay319" hidden></div>
-            <!-- Round 340: the tap-to-pause/play glyph flash —
-                 the marker video gains a tap toggle (it had no
-                 controls at all, so it sat on frame 0 looking
-                 like a photo and could never be paused). -->
-            <div class="cut-tapflash340" hidden></div>
-          </div>
-          <input type="range" class="cut-scrub319" min="0" max="0" step="0.1" value="0" aria-label="The big moment">
-          <div class="cut-mark-row319">
-            <button type="button" class="mini-btn cut-nudge-b319">−0.5s</button>
-            <span class="cut-moment-label319">Big moment: —</span>
-            <button type="button" class="mini-btn cut-nudge-f319">+0.5s</button>
-            <button type="button" class="mini-btn cut-preview-btn319">▶ Preview the cut</button>
-          </div>
-          <p class="small cut-preview-msg319" hidden></p>
-        </div>
-        <input type="hidden" name="cutTemplate" value="clutch">
-        <input type="hidden" name="cutMoment" value="">
-        <input type="hidden" name="cutBeat" value="">
-        <input type="hidden" name="cutStakes" value="">
-        <input type="hidden" name="cutFirstTitle" value="">
-        <input type="hidden" name="cutFullClip" value="0">
-      </div>
+      <!-- Round 364 (2026-12-12, Emil): the template-cut block
+           is REMOVED — "Remove clutch, run it back, or my
+           first — they don't work well." The style picker, the
+           big-moment marker, the stakes/title-card rows, the
+           cut preview and the hidden cut* fields are all gone;
+           an upload no longer requests a template cut and the
+           form sends no cut fields at all. Cuts already
+           generated for existing plays are untouched — they
+           still render on the play detail and in My Plays
+           (cutDetailHtml319 / cutRowHtml319 in app.js). -->
 
       <!-- Upload Assist (Round 99, 2026-11-11): an AI first pass reads
            a few frames of the picked clip and pre-fills the sport,
@@ -4194,6 +4143,6 @@
   </div>
 </div>
 
-<script src="app.js?v=363"></script>
+<script src="app.js?v=364"></script>
 </body>
 </html>
