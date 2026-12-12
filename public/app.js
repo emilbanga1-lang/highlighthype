@@ -3343,14 +3343,39 @@ function renderProfileBoard317() {
      Athlete Life tab can never claim the athlete has no
      approved plays at all. The pinned slot above the grid
      still features the same play — that duplication is the
-     intended shape (a featured moment, then the full list). */
+     intended shape (a featured moment, then the full list).
+     →362 (2026-12-11, Emil, with photos of Nicholas B.'s
+     live page): the 360 shape duplicated the play — "View
+     athlete page has the players on their twice." Emil
+     wants neither defect, so both properties hold at once:
+     the grid EXCLUDES the pinned play again (318), and the
+     empty state tells the truth about WHY it is empty
+     (362). When the active filter's approved posts are
+     exactly the pinned one — the grid is empty solely
+     because of the exclusion — no "no plays/posts yet"
+     wording renders at all; a neutral pointer line names
+     the pinned feature above instead. The true-zero copy
+     (360) still fires when the filter genuinely holds no
+     approved posts, so the Athlete Life tab of a
+     highlights-only athlete keeps its filter-accurate
+     message (its pinned play is not a Life post and never
+     enters that filter's set). */
   /* Round 327: the tabs filter by KIND — 'life' keeps every
      Athlete Life post (categories life/skills/gameday),
      'plays' keeps Highlights only. */
-  const plays = (PROFILE317.profile.plays || []).filter((h) => (f === "all" || (f === "life" ? kindOf327(h) === "life" : kindOf327(h) === "highlight")));
+  const pinnedId362 = PROFILE317.profile.pinned ? Number(PROFILE317.profile.pinned.id) : null;
+  const inFilter362 = (PROFILE317.profile.plays || []).filter((h) => (f === "all" || (f === "life" ? kindOf327(h) === "life" : kindOf327(h) === "highlight")));
+  const plays = inFilter362.filter((h) => pinnedId362 === null || Number(h.id) !== pinnedId362);
   $("#athleteBoard").innerHTML = plays.map((h) => cardHtml(h, { numbers: true, nameOnly318: true })).join("");
   const empty = $("#athleteEmpty");
   if (plays.length) { empty.style.display = "none"; }
+  else if (inFilter362.length) {
+    /* The filter holds approved posts, but every one of
+       them is the pinned play the grid excludes — point at
+       the feature above; never claim there are no plays. */
+    empty.textContent = `Featured above — ${profilePronoun317(PROFILE317.profile)} pinned play.`;
+    empty.style.display = "block";
+  }
   else {
     if (f === "life") {
       empty.innerHTML = `No Athlete Life posts yet — they will live right here. <button type="button" class="mini-btn" onclick="setProfileChip317('plays')">See Highlights →</button>`;
