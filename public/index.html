@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=360" />
+<link rel="stylesheet" href="styles.css?v=361" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -4067,6 +4067,16 @@
          this mark has to do the going home (feedHome253 runs
          the same reset as the header and footer logos). -->
     <button type="button" class="feed253-home" aria-label="HighlightHype home" onclick="feedHome253()"><img class="feed191-crest" src="/crest-watermark.png?v=174" alt=""></button>
+    <!-- Round 361 (phase 3, 2026-12-11, Emil's desktop watch
+         mockup): at desktop widths the feed header wears the
+         full logo lockup and the return link the mockup
+         draws — "← All highlights", riding feedExit361 so it
+         lands on the visitor's actual origin (the gallery
+         with its scroll restored, or the homepage in place).
+         Both pieces are desktop-only in styles.css; the
+         phone header keeps the crest, tabs, sound and ✕. -->
+    <span class="feed361-wordmark" aria-hidden="true">HIGHLIGHT<span>HYPE</span></span>
+    <button type="button" class="feed361-back" onclick="feedExit361()">← All highlights</button>
     <!-- Round 310 (2026-12-04, Emil): the Round 309
          "Continue to homepage" pill is GONE with the
          arrival swipe page it served — the feed opens only
@@ -4086,7 +4096,7 @@
          .sound-on class and the aria state are synced by
          feedSyncSoundBtn194. -->
     <button type="button" class="feed194-sound" id="feedSound194" aria-label="Turn sound on" aria-pressed="false" onclick="feedToggleSound194()"><svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg><svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9.2 9.2 0 0 1 0 13.2"/></svg></button>
-    <button type="button" class="feed189-close" id="feedClose189" aria-label="Close the feed" onclick="closeFeed189()">✕</button>
+    <button type="button" class="feed189-close" id="feedClose189" aria-label="Close the feed" onclick="feedExit361()">✕</button>
   </div>
   <div class="feed189-track" id="feedTrack189"></div>
   <!-- Round 306 (2026-12-03, Emil): desktop feed navigation —
@@ -4170,6 +4180,6 @@
   </div>
 </div>
 
-<script src="app.js?v=360"></script>
+<script src="app.js?v=361"></script>
 </body>
 </html>
