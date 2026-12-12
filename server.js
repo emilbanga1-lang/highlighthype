@@ -12254,6 +12254,150 @@ function r320RemoveSamples320() {
   } catch (e) { console.error("[r320] sample removal failed:", e.message); }
 }
 
+/* ================= Round 366 (2026-12-12): the Juliana merge =================
+   WHY: the R338 narrowing (an initial-carrying name query
+   stayed exact-only) let a second post for Juliana mint a
+   DUPLICATE athlete: her first post (play 51, "Caught
+   stealing home!") stands on the original athlete
+   fab89fb7560ed9a6 (HH-7317, stored name "Juliana" — no last
+   initial, which is exactly the shape the narrowing missed),
+   and her 2026-12-12 post (play 82, "Rocket hit to left field
+   advances the game!") minted ef83ee786fd24dd6 (HH-8047,
+   "Juliana B."). R365 fixed the matching so it cannot happen
+   again; this pass repairs the one duplicate it already made.
+   Emil approved the merge 2026-12-12 ("Yes please").
+
+   ONE-TIME and GUARDED: the pass runs only when ALL of these
+   stand — the completion marker (settings r366_juliana_merge_v1)
+   is unset; the duplicate athlete ef83ee786fd24dd6 exists; the
+   original athlete fab89fb7560ed9a6 exists; the duplicate holds
+   EXACTLY play 82; the original holds play 51. Any guard failing
+   leaves every byte untouched and logs why (the marker stays
+   unset, so a later boot re-checks). The merge itself is one
+   transaction; the marker is written inside it, so a crash
+   mid-merge rolls the whole thing back, marker included. A
+   database already in the merged shape with the marker lost
+   (duplicate gone, play 82 already on the original) is
+   recognized and simply re-recorded — a clean no-op.
+
+   FIELD PRECEDENCE (the surviving record is the ORIGINAL's):
+   - athletes row: display_name and name_norm come from the
+     DUPLICATE — "Juliana B." is the family's corrected name,
+     the name on their newer submission, and the missing
+     initial on the original is what caused this. tag stays
+     the original's HH-7317. team_norm / email_hash / division
+     / jersey: the original's value wins; the duplicate's
+     fills only where the original's is empty.
+   - highlights rows: every play the duplicate held is
+     re-pointed (athlete_id, athlete_tag, athlete_group) to
+     the original; the original's own plays are re-tagged /
+     re-grouped to the merged identity (the group embeds
+     name_norm, which moved). NOTHING else on a play row
+     changes — title, media, votes, views and contest entries
+     (keyed by play id) are untouched; play 82 keeps its own
+     December contest entry.
+   - athlete_profiles: the original's row is kept; each field
+     (pin_play_id, avatar_play_id, sport, identity_tags) is
+     filled from the duplicate's row only where the original's
+     is empty. A pin/avatar carried over from the duplicate is
+     kept only if it names a play that belongs to the merged
+     athlete after the move (the duplicate's own play 82), so
+     no reference can dangle. hidden is the original's when
+     its row exists, else the duplicate's.
+   - guardian of record (the R339 model): the surviving set is
+     the UNION of both records' sets — each read as it stands
+     (stored set when materialized, else derived from that
+     record's approved plays) — PLUS the contacts carried on
+     both athletes' approved play rows themselves, so no
+     channel a family ever used is dropped by a set that was
+     materialized before the second post arrived. The union is
+     persisted on the surviving profile, so play 82's guardian
+     contact manages the merged profile (and play 51) from
+     here on.
+   - athlete_devices339 / athlete_invites339 rows keyed by
+     the duplicate are re-pointed to the original (a connected
+     device or an outstanding invite must not strand), then
+     the duplicate's athlete_profiles row and athletes row are
+     deleted: the picker and /api/athletes/check offer exactly
+     ONE Juliana from this boot on. */
+const R366_ORIG_KEY366 = "fab89fb7560ed9a6";
+const R366_DUP_KEY366 = "ef83ee786fd24dd6";
+const R366_MARKER366 = "r366_juliana_merge_v1";
+function r366MergeJuliana366() {
+  try {
+    if (getSetting(R366_MARKER366)) return; /* applied once — restarts never re-run it */
+    const orig = db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(R366_ORIG_KEY366);
+    const dup = db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(R366_DUP_KEY366);
+    if (!dup) {
+      /* Not the pre-merge shape. If the merge's end state
+         already stands (a hand-merged database, or the marker
+         lost after a successful run), record it and no-op;
+         otherwise say why and leave the marker unset. */
+      const p82 = db.prepare("SELECT athlete_id FROM highlights WHERE id=82").get();
+      if (orig && p82 && p82.athlete_id === R366_ORIG_KEY366) {
+        setSetting(R366_MARKER366, JSON.stringify({ at: new Date().toISOString(), note: "already merged — recorded without changes" }));
+        console.log("[r366] Juliana merge already in effect (play 82 stands on the original athlete, the duplicate is gone) — completion recorded, no changes made");
+      } else {
+        console.log(`[r366] Juliana merge skipped — duplicate athlete ${R366_DUP_KEY366} not found (guard)`);
+      }
+      return;
+    }
+    if (!orig) { console.log(`[r366] Juliana merge skipped — original athlete ${R366_ORIG_KEY366} not found (guard)`); return; }
+    const dupPlayIds = db.prepare("SELECT id FROM highlights WHERE athlete_id=? ORDER BY id").all(R366_DUP_KEY366).map((r) => r.id);
+    if (!(dupPlayIds.length === 1 && dupPlayIds[0] === 82)) { console.log(`[r366] Juliana merge skipped — the duplicate holds plays [${dupPlayIds.join(", ") || "none"}], expected exactly [82] (guard)`); return; }
+    const origPlayIds = db.prepare("SELECT id FROM highlights WHERE athlete_id=? ORDER BY id").all(R366_ORIG_KEY366).map((r) => r.id);
+    if (!origPlayIds.includes(51)) { console.log(`[r366] Juliana merge skipped — the original holds plays [${origPlayIds.join(", ") || "none"}], expected play 51 among them (guard)`); return; }
+
+    /* The guardian union is computed BEFORE the move, while
+       each record's set still derives from its own plays. */
+    const union366 = [], seen366 = new Set();
+    const addContact366 = (c) => { const k = contactKey339(c); if (k && !seen366.has(k)) { seen366.add(k); union366.push({ k: c.k, v: c.v, by: c.by || k, at: c.at || "" }); } };
+    for (const c of guardianSet339(R366_ORIG_KEY366)) addContact366(c);
+    for (const c of guardianSet339(R366_DUP_KEY366)) addContact366(c);
+    for (const row of db.prepare("SELECT notify_email, guardian_phone FROM highlights WHERE athlete_id IN (?,?) AND status='approved' ORDER BY id").all(R366_ORIG_KEY366, R366_DUP_KEY366))
+      for (const c of playContacts339(row)) addContact366(c);
+
+    const op366 = profileRow317(R366_ORIG_KEY366), dp366 = profileRow317(R366_DUP_KEY366);
+    const fill366 = (a, b) => (a === null || a === undefined || a === "" ? (b === undefined ? null : b) : a);
+    let pin366 = fill366(op366 ? op366.pin_play_id : null, dp366 ? dp366.pin_play_id : null);
+    let avatar366 = fill366(op366 ? op366.avatar_play_id : null, dp366 ? dp366.avatar_play_id : null);
+    const sport366 = fill366(op366 ? op366.sport : "", dp366 ? dp366.sport : "") || "";
+    const tags366 = fill366(op366 ? op366.identity_tags : "", dp366 ? dp366.identity_tags : "") || "";
+    const hidden366 = op366 ? (op366.hidden || 0) : (dp366 ? (dp366.hidden || 0) : 0);
+    const displayName366 = String(dup.display_name || "").trim() || "Juliana B.";
+    const nameNorm366 = String(dup.name_norm || "").trim() || normIdentity(displayName366);
+    const teamNorm366 = orig.team_norm || dup.team_norm || "";
+    const group366 = `${nameNorm366}|${teamNorm366}`;
+
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      const moved366 = db.prepare("UPDATE highlights SET athlete_id=?, athlete_tag=?, athlete_group=? WHERE athlete_id=?").run(R366_ORIG_KEY366, orig.tag, group366, R366_DUP_KEY366);
+      db.prepare("UPDATE highlights SET athlete_tag=?, athlete_group=? WHERE athlete_id=?").run(orig.tag, group366, R366_ORIG_KEY366);
+      db.prepare("UPDATE athletes SET display_name=?, name_norm=?, team_norm=?, email_hash=?, division=?, jersey=? WHERE athlete_key=?")
+        .run(displayName366, nameNorm366, teamNorm366, orig.email_hash || dup.email_hash || "", orig.division || dup.division || "", orig.jersey || dup.jersey || "", R366_ORIG_KEY366);
+      /* A pin/avatar carried from the duplicate must name a
+         play the merged athlete now owns — anything else is
+         nulled rather than left dangling. */
+      const owns366 = (pid) => !!pid && (db.prepare("SELECT athlete_id FROM highlights WHERE id=?").get(pid)?.athlete_id === R366_ORIG_KEY366);
+      if (pin366 && !owns366(pin366)) pin366 = null;
+      if (avatar366 && !owns366(avatar366)) avatar366 = null;
+      if (op366 || dp366) {
+        db.prepare(`INSERT INTO athlete_profiles(athlete_key,pin_play_id,avatar_play_id,sport,hidden,identity_tags,updated_at) VALUES(?,?,?,?,?,?,datetime('now'))
+          ON CONFLICT(athlete_key) DO UPDATE SET pin_play_id=excluded.pin_play_id, avatar_play_id=excluded.avatar_play_id, sport=excluded.sport, hidden=excluded.hidden, identity_tags=excluded.identity_tags, updated_at=datetime('now')`)
+          .run(R366_ORIG_KEY366, pin366, avatar366, sport366, hidden366, tags366);
+      }
+      persistGuardianSet339(R366_ORIG_KEY366, union366);
+      const devMoved366 = db.prepare("UPDATE athlete_devices339 SET athlete_key=? WHERE athlete_key=?").run(R366_ORIG_KEY366, R366_DUP_KEY366);
+      const invMoved366 = db.prepare("UPDATE athlete_invites339 SET athlete_key=? WHERE athlete_key=?").run(R366_ORIG_KEY366, R366_DUP_KEY366);
+      db.prepare("DELETE FROM athlete_profiles WHERE athlete_key=?").run(R366_DUP_KEY366);
+      db.prepare("DELETE FROM athletes WHERE athlete_key=?").run(R366_DUP_KEY366);
+      setSetting(R366_MARKER366, JSON.stringify({ at: new Date().toISOString(), movedPlay: 82, guardians: union366.length }));
+      db.exec("COMMIT");
+      console.log(`[r366] merged duplicate athlete ${R366_DUP_KEY366} (${dup.tag}) into ${R366_ORIG_KEY366} (${orig.tag}): play 82 re-pointed (${moved366.changes} play row), surviving display name "${displayName366}", guardian set = ${union366.length} contacts (union of both records), devices re-pointed ${devMoved366.changes}, invites re-pointed ${invMoved366.changes}; the duplicate athlete and its profile row are deleted`);
+    } catch (e) { try { db.exec("ROLLBACK"); } catch {} throw e; }
+  } catch (e) { console.error("[r366] Juliana merge failed (data unchanged):", e.message); }
+}
+
 /* ================= Round 318 (2026-12-04): varied-frame poster re-picks =================
    WHY: Emil (2026-12-04): on mobile the homepage row's two
    baseball batting thumbnails (plays 71 and 66) read alike at
@@ -12793,4 +12937,4 @@ async function r335ApplyStill335(spec) {
 }
 function r335ApplyStills335() { for (const spec of R335_STILL_SPECS) r335ApplyStill335(spec); }
 
-server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 332: the Jaxon play poster re-pick (the re-keyable R332_REPICK_SPEC — final key: play 81, 20.617 → 3.3) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either; the guard makes it a no-op on any database where the spec's play does not stand at the spec's fromTime. */ r332RepickPoster332(); /* Round 335: the decoupled poster stills (poster image ONLY — play 81's still from 20.5s while its poster_time stays 3.3; play 79's from 9.6s while its stays 6.872) start here too — phase 1 is likewise synchronous, and the guard makes each a no-op on any database where the play does not stand at its recorded from-state. */ r335ApplyStills335(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 323: the play-75 poster re-pick (20.0 → 15.0, the V3 cut's opening frame) runs on a 14s timer so R316's own phase-2 grab settles first on a database where R316 is only now applying; its guard re-checks the R316 origin at run time either way. */ setTimeout(() => { r323Repick75Poster323(); }, 14000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
+server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 332: the Jaxon play poster re-pick (the re-keyable R332_REPICK_SPEC — final key: play 81, 20.617 → 3.3) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either; the guard makes it a no-op on any database where the spec's play does not stand at the spec's fromTime. */ r332RepickPoster332(); /* Round 335: the decoupled poster stills (poster image ONLY — play 81's still from 20.5s while its poster_time stays 3.3; play 79's from 9.6s while its stays 6.872) start here too — phase 1 is likewise synchronous, and the guard makes each a no-op on any database where the play does not stand at its recorded from-state. */ r335ApplyStills335(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 366: the one-time Juliana merge (guarded, transactional, marker-recorded) runs with the boot migrations — on the production database it folds the R338-minted duplicate athlete ef83ee786fd24dd6 (play 82) back into the original fab89fb7560ed9a6 before any surface can offer two Julianas; on any other database the guards leave every byte untouched. */ r366MergeJuliana366(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 323: the play-75 poster re-pick (20.0 → 15.0, the V3 cut's opening frame) runs on a 14s timer so R316's own phase-2 grab settles first on a database where R316 is only now applying; its guard re-checks the R316 origin at run time either way. */ setTimeout(() => { r323Repick75Poster323(); }, 14000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
