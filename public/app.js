@@ -3158,6 +3158,26 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && detailPl
    (its Up Next rows and gallery chevrons, the Hall of Fame
    doors, the profile pin card, the nav-snapshot restore);
    those are inventoried in R360-NOTES. */
+/* Round 361 (2026-12-11, Emil's screen recording): a
+   gallery tile tap rides /#play-<id> to the homepage feed —
+   and closing the feed used to strand the visitor ON THE
+   HOMEPAGE, the gallery and their place in it lost. The
+   feed itself lives only on the homepage (a true overlay
+   on highlights.html would mean porting the whole player),
+   so the faithful equivalent: a feed opened through the
+   gallery stamp remembers it here, and the feed's plain
+   exits (the ✕, Escape, the end card's button — all wired
+   to feedExit361) return the visitor to /highlights after
+   the close, where the gallery's own Round 351 state
+   restore (search / sport / sort / loaded count / scroll,
+   saved on the tile tap) puts their view back. Every
+   other closeFeed189 caller — the feed's tabs, the Frame
+   and Page doors, the studio exits, the home reset — is a
+   deliberate in-app landing and keeps the standing
+   behavior: closeFeed189 itself clears the flag, so only
+   feedExit361, which reads it BEFORE the close, can act
+   on it. */
+let feedFromGallery361 = false;
 function feedRouteForShared360(id) {
   try {
     if (typeof feedEnabled189 === "function" && !feedEnabled189()) return false;
@@ -3169,7 +3189,7 @@ function feedRouteForShared360(id) {
         const st = JSON.parse(raw);
         if (st && Array.isArray(st.ids) && Number(st.id) === nid && Date.now() - (Number(st.t) || 0) <= 30 * 60 * 1000) {
           const galIds = st.ids.map(Number).filter((n) => n > 0);
-          if (galIds.includes(nid) && window.openFeed189(galIds, nid, null)) return true;
+          if (galIds.includes(nid) && window.openFeed189(galIds, nid, null)) { feedFromGallery361 = true; return true; }
         }
       }
     } catch (e) { /* no gallery stamp — the canonical orders below decide */ }
@@ -15962,6 +15982,12 @@ function feedApplySound194(v) {
 }
 function feedSyncSoundBtn194() {
   try {
+    /* Round 361 (phase 3): every slide's player-bar sound
+       button wears the same state as the header's. */
+    if (typeof document !== "undefined" && typeof document.querySelectorAll === "function") document.querySelectorAll(".feed361-soundbtn").forEach((b) => {
+      if (b.classList && typeof b.classList.toggle === "function") b.classList.toggle("sound-on", !!feed194.sound);
+      if (typeof b.setAttribute === "function") { b.setAttribute("aria-pressed", feed194.sound ? "true" : "false"); b.setAttribute("aria-label", feed194.sound ? "Turn sound off" : "Turn sound on"); }
+    });
     const btn = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("feedSound194") : null;
     if (!btn) return;
     if (btn.classList && typeof btn.classList.toggle === "function") btn.classList.toggle("sound-on", !!feed194.sound);
@@ -16550,7 +16576,154 @@ function feedInitials360(name) {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 }
-function feedSlideHtml189(h, i, showHint) {
+/* Round 361 (phase 3, 2026-12-11, Emil — "Build the mock
+   up"): the DESKTOP watch panel. At ≥1024px each feed slide
+   becomes the mockup's two-column watch view — the video on
+   the left with its own control bar (see the scrub markup
+   in feedSlideHtml189), this panel on the right — and the
+   icon rail + caption stand down (styles.css hides them at
+   that width; the phone feed keeps them untouched). The
+   panel is rendered per slide from the same play payload
+   and the same contest state machine as the rail
+   (feedContestState354), in the mockup's order:
+   (1) the contest eyebrow — "{MONTH} HYPE OF THE MONTH"
+       for a live contender, "🏆 {Month} winner" for the
+       retired winner, nothing for an ordinary play;
+   (2) the play's FULL real title (the display face caps it
+       in CSS; the text itself is never altered);
+   (3) "{Athlete} · {Sport}" + "View athlete page →" (the
+       rail's own two-way door, feedProfile337);
+   (4) THE ACTION SPOT — gold reserved for it: a contender
+       gets the gold Vote button (the same feedHype189 vote
+       as the rail's; its count span carries the standing
+       month scope so feedSyncCounts189 keeps it in step)
+       with "{n} {Month} votes" beside it; the retired
+       winner gets NO vote button — one line, "{Month} Hype
+       of the Month winner · {n} all-time votes", with "See
+       {Month} contenders" beside it (watchSeeContenders353,
+       the winner block's own door) — and no other winner
+       marking shows in the desktop view (the rail's Winner
+       chip and the caption's state block are both hidden at
+       this width); an ordinary play gets its all-time count
+       line only, a sample its bare count;
+   (5) the two labeled doors — "Share" (feedShare189) and
+       "Create a Hype Frame" (feedFrame246, the studio
+       seeded with this play) — full labels, never icons;
+   (6) UP NEXT — one row naming the deck's actual next play
+       (thumbnail, full title, "{Sport} · {duration}", the
+       ▶ at the row's right); the row steps the deck one
+       slide (feedStep306), the same move the ↓ key makes.
+   Battle slides render NO panel — the battle treatment
+   (VS block, rail, caption) is unchanged at every width. */
+function feedPanelHtml361(h, nextH) {
+  if (!h) return "";
+  if (typeof feed189 !== "undefined" && feed189 && feed189.battle) return "";
+  const name = h.athlete_label || h.player_name || "";
+  const title = String(h.title || "").trim();
+  const sport = h.sport ? cap(h.sport) : "";
+  const state = feedContestState354(h);
+  const month = typeof contestMonthName351 === "function" ? contestMonthName351() : "";
+  let eyebrow = "";
+  let action = "";
+  if (!h.isSample && state === "contender") {
+    const entry = feedContestEntry354(h);
+    eyebrow = `<p class="feed361-eyebrow">${esc(month ? `${month.toUpperCase()} HYPE OF THE MONTH` : "HYPE OF THE MONTH")}</p>`;
+    action = `<div class="feed361-action"><button type="button" class="feed361-vote feed189-hype${h.hasVoted ? " voted" : ""}" data-feed-hype="${h.id}" data-feed-panel361="1" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="Vote for this play" onclick="feedHype189(${h.id}, this)"><img class="feed361-crown" src="crown.png" alt="" aria-hidden="true"><span class="feed361-votelabel">${h.hasVoted ? "Voted" : "Vote"}</span></button><span class="feed361-count" data-feed-count="${h.id}" data-feed-count-scope="month">${fmtVotes351(entry ? entry.voteCount : 0, "month")}</span></div>`;
+  } else if (!h.isSample && state === "retired") {
+    const wm = typeof watchWinnerMonth353 === "function" ? watchWinnerMonth353(h) : "";
+    eyebrow = `<p class="feed361-eyebrow">🏆 ${esc(wm ? `${wm} winner` : "Winner")}</p>`;
+    action = `<div class="feed361-action feed361-action-winner"><p class="feed361-winnerline">${esc(wm)} Hype of the Month winner · <span data-feed-count="${h.id}" data-feed-count-scope="all">${fmtVotes351(h.voteCount || 0, "all")}</span></p><button type="button" class="feed361-contenders" onclick="watchSeeContenders353()">See ${esc(month || "this month's")} contenders</button></div>`;
+  } else if (h.isSample) {
+    action = `<div class="feed361-action"><p class="feed361-countline"><span data-feed-count="${h.id}">${h.voteCount || 0}</span> · Sample play</p></div>`;
+  } else {
+    action = `<div class="feed361-action"><p class="feed361-countline"><span data-feed-count="${h.id}" data-feed-count-scope="all">${fmtVotes351(h.voteCount || 0, "all")}</span></p></div>`;
+  }
+  let next = "";
+  if (nextH) {
+    const nPoster = typeof posterUrlFor134 === "function" ? posterUrlFor134(nextH) : "";
+    const nSport = nextH.sport ? cap(nextH.sport) : "";
+    const hasVid = typeof playHasVideo === "function" ? playHasVideo(nextH) : false;
+    let nDur = "";
+    if (hasVid && typeof TILE_DURATIONS !== "undefined") {
+      const secs = TILE_DURATIONS.get(nextH.media_url) ?? (nextH.stream_url ? TILE_DURATIONS.get(nextH.stream_url) : undefined);
+      if (secs != null) nDur = fmtDur(secs);
+    }
+    next = `<div class="feed361-next"><p class="feed361-nextlabel">UP NEXT</p><button type="button" class="feed361-nextrow" onclick="feedStep306(1)" aria-label="Play next: ${esc(nextH.title || "")}">${nPoster ? `<img class="feed361-nextthumb" src="${esc(nPoster)}" alt="">` : `<span class="feed361-nextthumb"></span>`}<span class="feed361-nextmeta"><b>${esc(nextH.title || "")}</b><i>${esc(nSport)}${hasVid ? ` · <span data-feed-nextdur="${nextH.id}">${esc(nDur)}</span>` : ""}</i></span><span class="feed361-nextgo" aria-hidden="true">▶</span></button></div>`;
+  }
+  return `<aside class="feed361-panel" data-feed-panel="${h.id}">
+      ${eyebrow}
+      <h3 class="feed361-title">${esc(title || name)}</h3>
+      <p class="feed361-athlete">${esc(name)}${sport ? ` · ${esc(sport)}` : ""}</p>
+      ${h.athlete_id ? `<button type="button" class="feed361-page" onclick="feedProfile337(${h.id})">View athlete page →</button>` : ""}
+      ${action}
+      <div class="feed361-doors"><button type="button" class="feed361-door" onclick="feedShare189(${h.id}, this)">Share</button>${h.isSample ? "" : `<button type="button" class="feed361-door" onclick="feedFrame246(${h.id})">Create a Hype Frame</button>`}</div>
+      ${next}
+    </aside>`;
+}
+/* Round 361 (phase 3): the desktop player bar's own doors.
+   Play/pause rides the feed's standing tap toggle
+   (feedTogglePlay223 — the same one a tap on the video
+   runs); fullscreen takes the slide's media box (the scrub
+   rides inside it, so the controls travel), with the
+   video's own webkit door as the fallback. */
+window.feedPlayBtn361 = (btn) => {
+  try {
+    const slide = btn && typeof btn.closest === "function" ? btn.closest("[data-feed-slide]") : null;
+    const v = slide && typeof feedMainVideo196 === "function" ? feedMainVideo196(slide) : null;
+    if (slide && v && typeof feedTogglePlay223 === "function") feedTogglePlay223(slide, v);
+  } catch (e) { /* a button that toggles nothing is just a button */ }
+};
+window.feedFullscreen361 = (btn) => {
+  try {
+    const slide = btn && typeof btn.closest === "function" ? btn.closest("[data-feed-slide]") : null;
+    const media = slide && typeof slide.querySelector === "function" ? slide.querySelector(".feed189-media") : null;
+    if (media && typeof media.requestFullscreen === "function") { const p = media.requestFullscreen(); if (p && p.catch) p.catch(() => {}); return; }
+    const v = slide && typeof feedMainVideo196 === "function" ? feedMainVideo196(slide) : null;
+    if (v && typeof v.webkitEnterFullscreen === "function") v.webkitEnterFullscreen();
+  } catch (e) { /* a refused fullscreen leaves the watch view as it stands */ }
+};
+/* Round 361 (phase 3): per-slide wiring for the desktop
+   watch furniture, called from feedRender189 next to the
+   Round 223 controls wiring. (1) The player bar's play
+   button mirrors its video's real state (play / pause /
+   ended events — the icon follows the video, never the
+   hope, exactly like the watch view's Round 223 row).
+   (2) The bar's sound button starts in the saved state
+   (feedSyncSoundBtn194 keeps every one in step after).
+   (3) This slide's video, once its metadata lands, fills
+   the PREVIOUS slide's UP NEXT duration — the API returns
+   no duration (the Round 14 finding), so the value comes
+   from the deck's own video elements. */
+function feedWirePanel361(slide) {
+  try {
+    if (!slide || typeof slide.querySelector !== "function") return;
+    const v = typeof feedMainVideo196 === "function" ? feedMainVideo196(slide) : slide.querySelector("video");
+    const playBtn = slide.querySelector("[data-feed-playbtn]");
+    if (v && playBtn && typeof v.addEventListener === "function") {
+      const sync361 = () => { try { playBtn.classList.toggle("is-paused", !!v.paused || !!v.ended); } catch (e) {} };
+      v.addEventListener("play", sync361);
+      v.addEventListener("pause", sync361);
+      v.addEventListener("ended", sync361);
+      sync361();
+    }
+    const snd = slide.querySelector(".feed361-soundbtn");
+    if (snd && typeof feed194 !== "undefined" && snd.classList) snd.classList.toggle("sound-on", !!feed194.sound);
+    if (v) {
+      const fillDur361 = () => {
+        try {
+          const d = Number(v.duration) || 0;
+          if (!(d > 0)) return;
+          const id = typeof slide.getAttribute === "function" ? slide.getAttribute("data-feed-slide") : "";
+          const track = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("feedTrack189") : null;
+          if (track && typeof track.querySelectorAll === "function") track.querySelectorAll(`[data-feed-nextdur="${id}"]`).forEach((s) => { s.textContent = fmtDur(d); });
+        } catch (e) { /* an unfilled duration never breaks the deck */ }
+      };
+      if (typeof v.readyState === "number" && v.readyState >= 1) fillDur361();
+      else if (typeof v.addEventListener === "function") v.addEventListener("loadedmetadata", fillDur361);
+    }
+  } catch (e) { /* an unwired panel keeps the Round 360 feed */ }
+}
+function feedSlideHtml189(h, i, showHint, nextH) {
   const kind = feedSlideKind189(h);
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
   const name = h.athlete_label || h.player_name || "";
@@ -16587,7 +16760,7 @@ function feedSlideHtml189(h, i, showHint) {
   const posterTime223 = kind === "video" && !feed189.battle && Number(h.poster_time) > 0 ? Number(h.poster_time) : 0;
   return `<section class="feed189-slide" data-feed-slide="${h.id}" data-feed-kind="${kind}"${feed189.battle ? ` data-feed-battle="1"` : ""}${posterTime223 ? ` data-feed-poster-time="${posterTime223}"` : ""}>
     ${poster ? `<div class="feed189-bg" style="background-image:url(&quot;${esc(poster)}&quot;)"></div>` : `<div class="feed189-bg feed189-bg-plain"></div>`}
-    <div class="feed189-media">${feedMediaHtml189(h, kind)}${kind === "video" && poster ? `<img class="feed316-hold" src="${esc(poster)}" alt="" aria-hidden="true">` : ""}${kind === "video" ? `<div class="feed223-scrub" data-feed-scrub="${h.id}"><div class="feed189-progress"><span data-feed-progress="${h.id}"></span></div><span class="feed223-time" data-feed-time="${h.id}">0:00 / 0:00</span></div>` : ""}</div>
+    <div class="feed189-media">${feedMediaHtml189(h, kind)}${kind === "video" && poster ? `<img class="feed316-hold" src="${esc(poster)}" alt="" aria-hidden="true">` : ""}${kind === "video" ? `<div class="feed223-scrub" data-feed-scrub="${h.id}"><button type="button" class="feed361-ctl feed361-play" data-feed-playbtn="${h.id}" aria-label="Play or pause this play" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();feedPlayBtn361(this)"><svg class="ic-pause" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><span class="feed223-time" data-feed-time="${h.id}">0:00 / 0:00</span><div class="feed189-progress"><span data-feed-progress="${h.id}"></span></div><span class="feed361-spacer"></span><button type="button" class="feed361-ctl feed361-soundbtn" aria-label="Toggle sound" aria-pressed="false" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();feedToggleSound194()"><svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg><svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9.2 9.2 0 0 1 0 13.2"/></svg></button><button type="button" class="feed361-ctl feed361-fs" aria-label="Watch fullscreen" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();feedFullscreen361(this)"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button></div>` : ""}</div>
     ${feed189.battle ? `<div class="feed189-ribbon">⚔️ Battle</div>` : ""}
     ${feed189.battle ? feedVsHtml189(h) : ""}
     <div class="feed189-caption">
@@ -16610,6 +16783,7 @@ function feedSlideHtml189(h, i, showHint) {
       ${h.isSample ? "" : `<div class="feed189-railitem"><button type="button" class="feed189-frame246" aria-label="Create a Hype Frame from this play" onclick="feedFrame246(${h.id})">📸</button><span class="feed189-raillabel">Frame</span></div>`}
       ${h.athlete_id ? `<div class="feed189-railitem"><button type="button" class="feed189-profile337" aria-label="See ${esc(name)}'s page" onclick="feedProfile337(${h.id})">${(h.athlete_avatar_url || poster) ? `<img src="${esc(h.athlete_avatar_url || poster)}" alt="">` : `<span class="feed360-initials">${esc(feedInitials360(name))}</span>`}</button><span class="feed189-raillabel">Page</span></div>` : ""}
     </div>
+    ${feedPanelHtml361(h, nextH)}
     ${kind === "video" ? `<div class="feed223-flash" data-feed-flash="${h.id}" aria-hidden="true"></div>` : ""}
     ${showHint ? `<p class="feed189-hint" data-feed-hint189>${feedHintText358()}</p>` : ""}
   </section>`;
@@ -16619,7 +16793,7 @@ function feedEndCardHtml189() {
     <div class="feed189-end-inner">
       <p class="feed189-end-big">You're all caught up</p>
       <p class="feed189-credo">We believe every young athlete should be celebrated.</p>
-      <p class="feed189-end-btns"><button type="button" class="btn btn-lime" onclick="closeFeed189()">Back to the board</button>
+      <p class="feed189-end-btns"><button type="button" class="btn btn-lime" onclick="feedExit361()">Back to the board</button>
       <button type="button" class="mini-btn" onclick="feedGo189('month')">See the Leaderboard</button></p>
     </div>
   </section>`;
@@ -16640,14 +16814,18 @@ function feedRender189(seq, battle) {
   const wantHint = seq.ids.length > 1 && !feed191.hintSeen;
   const slides = seq.ids.map((id, i) => {
     const h = typeof findPlay === "function" ? findPlay(id) : null;
-    return h ? feedSlideHtml189(h, i, i === seq.start && wantHint) : "";
+    /* Round 361 (phase 3): each slide's desktop panel names
+       the deck's NEXT play (its UP NEXT row) — the last
+       play's panel carries none; the end card follows it. */
+    const nextH = i + 1 < seq.ids.length && typeof findPlay === "function" ? findPlay(seq.ids[i + 1]) : null;
+    return h ? feedSlideHtml189(h, i, i === seq.start && wantHint, nextH) : "";
   }).join("");
   if (wantHint) feed191.hintSeen = true;
   track.innerHTML = slides + feedEndCardHtml189();
   /* Round 191: classify each slide by its media's real shape
      (portrait fills, wide runs edge-to-edge — see
      feedWireShape191). */
-  if (typeof track.querySelectorAll === "function") track.querySelectorAll("[data-feed-slide]").forEach((s) => { feedWireShape191(s); feedWireFill196(s); /* Round 223: tap-to-pause + the scrub bar, and the start-at-the-poster-moment seek — cross-block, so typeof-guarded like every call out of this block. */ if (typeof feedWireControls223 === "function") feedWireControls223(s); if (typeof feedWirePosterStart223 === "function") feedWirePosterStart223(s); /* Round 316: the poster hold — the slide's poster covers the video until its first frame actually renders. */ if (typeof feedWireHold316 === "function") feedWireHold316(s); });
+  if (typeof track.querySelectorAll === "function") track.querySelectorAll("[data-feed-slide]").forEach((s) => { feedWireShape191(s); feedWireFill196(s); /* Round 223: tap-to-pause + the scrub bar, and the start-at-the-poster-moment seek — cross-block, so typeof-guarded like every call out of this block. */ if (typeof feedWireControls223 === "function") feedWireControls223(s); if (typeof feedWirePanel361 === "function") feedWirePanel361(s); if (typeof feedWirePosterStart223 === "function") feedWirePosterStart223(s); /* Round 316: the poster hold — the slide's poster covers the video until its first frame actually renders. */ if (typeof feedWireHold316 === "function") feedWireHold316(s); });
   if (typeof track.querySelectorAll === "function") track.querySelectorAll("video").forEach((v) => {
     if (typeof v.addEventListener !== "function") return;
     v.addEventListener("timeupdate", () => {
@@ -16761,6 +16939,10 @@ function feedSettleSoon198() {
 }
 window.openFeed189 = (ids, startId, battle) => {
   if (!feedEnabled189()) return false;
+  /* Round 361: a fresh open starts clean — only the
+     gallery route (feedRouteForShared360) raises the
+     return flag, and it does so after this returns. */
+  feedFromGallery361 = false;
   const seq = feedSequence189(ids, startId);
   if (!seq) return false;
   const wrap = typeof $ === "function" ? $("#feed189") : null;
@@ -16872,6 +17054,11 @@ window.openBattleFeed189 = () => {
   window.openFeed189(pair, pair[0], { a: pair[0], b: pair[1] });
 };
 window.closeFeed189 = () => {
+  /* Round 361: every close clears the gallery-return
+     flag — feedExit361 reads it before calling in, so a
+     plain exit still returns; a subroutine close (tabs,
+     doors, home reset) simply drops it. */
+  feedFromGallery361 = false;
   /* Round 193: stop watching the outgoing slides and forget
      any early starts — nothing warms or early-plays while the
      feed is closed. */
@@ -16899,6 +17086,19 @@ window.closeFeed189 = () => {
      simply stays still. */
   try { if (typeof hd306Paint === "function") hd306Paint(); } catch (e) { /* the hero stands static without it */ }
   try { if (typeof hm309Paint === "function") hm309Paint(); } catch (e) { /* the hero stands static without it */ }
+};
+/* Round 361: the feed's plain exit — the ✕, Escape and
+   the end card's button ride this, never closeFeed189
+   directly. When the feed was opened from the Highlights
+   gallery (feedFromGallery361, raised by the gallery
+   route), exiting returns the visitor to /highlights,
+   where the gallery restores its saved view and scroll
+   (Round 351). Any other entry closes in place, exactly
+   as before. */
+window.feedExit361 = () => {
+  const back361 = feedFromGallery361;
+  window.closeFeed189();
+  if (back361) location.href = "/highlights";
 };
 /* Round 306 (2026-12-03, Emil): desktop feed navigation —
    the up/down arrows from his YouTube Shorts photo, fixed at
@@ -17176,7 +17376,7 @@ function feedSyncCounts189() {
       if (!feedEnabled189()) btn.hidden = true;
       btn.addEventListener("click", () => window.openBattleFeed189());
     }
-    if (typeof document !== "undefined" && typeof document.addEventListener === "function") document.addEventListener("keydown", (e) => { if (e && e.key === "Escape" && feed189.open) window.closeFeed189(); });
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") document.addEventListener("keydown", (e) => { if (e && e.key === "Escape" && feed189.open) window.feedExit361(); });
   } catch (e) { /* the feed is an enhancement — a wiring hiccup never breaks the boards */ }
 })();
 
@@ -17798,6 +17998,19 @@ function feedWireHold316(slide) {
 function feedSyncHypeLabel223(btn, voted) {
   try {
     if (!btn || typeof btn.querySelector !== "function") return;
+    /* Round 361 (phase 3): the desktop panel's Vote button
+       keeps the mockup's short label — "Vote" / "Voted" —
+       never the rail's "Vote for {athlete}". toggleVote's
+       pending textContent swap takes the crown + label with
+       it, so a missing pair is rebuilt in the panel's own
+       markup. */
+    if (typeof btn.getAttribute === "function" && btn.getAttribute("data-feed-panel361")) {
+      const pLabel = btn.querySelector(".feed361-votelabel");
+      const pCrown = btn.querySelector(".feed361-crown");
+      if (!pLabel || !pCrown) { btn.innerHTML = `<img class="feed361-crown" src="crown.png" alt="" aria-hidden="true"><span class="feed361-votelabel">${voted ? "Voted" : "Vote"}</span>`; return; }
+      pLabel.textContent = voted ? "Voted" : "Vote";
+      return;
+    }
     /* Round 354: a contender's button (marked
        data-feed-athlete-vote at render) restores its athlete
        label — "Vote for Charlotte" — not the generic line;
