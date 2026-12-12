@@ -8160,3 +8160,179 @@ body.studio-page350 #hfReview215{padding-bottom:0}
   body.studio-page350 .hf-prices360{padding-top:8px}
   body.studio-page350 .hf-price-sub360{padding-top:4px}
 }
+
+/* ================= Round 361 (2026-12-11, Emil's photo
+   of the live pack screen): "Make the cards bigger so
+   people can see the full card." The R358 uniform 5/7
+   box (see (c) above) CROPPED the artwork — Aftershock's
+   source is 1280x1920 (2:3) against 1280x1792 (5:7) for
+   the other three, so its bottom WALK-OFF band was cut
+   off — and the fit tier's 148px figure cap squeezed
+   them further. R361 supersedes (c) for the pack build
+   screen:
+   (a) FULL CARD — each design renders at its source's
+   natural aspect (width 100%, height auto, no crop
+   anywhere); the border/shadow move back onto the img
+   (the pre-R358 treatment).
+   (b) BIGGER — the pack screen's grid gives the designs
+   column more room (order panel 380->320, gap 30->20),
+   the cream panel's padding drops 22->16 and the row
+   gap 14->10, so the four cards stand as large as the
+   layout allows.
+   (c) ALIGNMENT KEPT — the figures are flex columns in
+   a stretched grid row: card tops align, and each
+   figcaption rides its figure's foot (margin-top:auto),
+   so the four name labels still share one baseline even
+   though Aftershock now stands taller.
+   (d) MOBILE — the row stacks one card per row at full
+   panel width instead of the 2x2 grid.
+   (e) REVIEW — the unified review's Moment Pack fan
+   follows the same no-crop rule: natural aspect at the
+   base sizes; in the fit tier the fan keeps its tier
+   height budget but letterboxes (object-fit:contain)
+   instead of cropping, so the pack-only and pack+Crown
+   reviews keep their 1280x640 fit. ================= */
+#hfPack357 .hf-design-zoom357{aspect-ratio:auto;overflow:visible;border:0;box-shadow:none;border-radius:0;background:none}
+#hfPack357 .hf-design357 img{width:100%;height:auto;object-fit:contain;border:1px solid rgba(20,20,20,.22);box-shadow:0 10px 24px rgba(20,16,4,.28);border-radius:8px}
+#hfPack357 .hf-design357 figcaption{margin-top:auto;padding-top:8px}
+#hfPack357 .hf-designs357{padding:16px}
+#hfPack357 .hf-designs-row357{gap:10px}
+@media (min-width:1024px){
+  #hfPack357 .hf-screen-grid357{grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+}
+@media (max-width:640px){
+  #hfPack357 .hf-designs-row357{grid-template-columns:1fr}
+  #hfPack357 .hf-designs357{padding:14px}
+}
+/* the fit tier: the 148px figure cap stands down for
+   the pack screen, the panel tightens, and the pack
+   order column narrows a step so the cards keep their
+   width at 1280x640. */
+@media (min-width:1024px) and (max-height:940px){
+  body.studio-page350 #hfPack357 .hf-screen-grid357{grid-template-columns:minmax(0,1fr) 400px;gap:16px}
+  body.studio-page350 #hfPack357 .hf-designs357{padding:12px}
+  body.studio-page350 #hfPack357 .hf-designs-row357{gap:8px}
+  body.studio-page350 #hfPack357 .hf-design357{height:auto}
+  body.studio-page350 #hfPack357 .hf-design357 figcaption{padding-top:5px}
+}
+/* the review fan: no crop, same size budget */
+.hf-art-fan360 img{aspect-ratio:auto;height:auto;object-fit:contain}
+@media (min-width:1024px) and (max-height:940px){
+  body.studio-page350 .hf-art-fan360 img{object-fit:contain}
+}
+
+/* Round 361, add item (the feed rail, measured on the
+   fixture at 1440x900 and 1280x640): on PORTRAIT slides
+   the scrub group still ran the slide's full width, so
+   the time pill sat in the rail's own column — right
+   edge 10px from the slide edge, exactly 1px under the
+   rail's bottom (Page) button, the pill at 1357-1430
+   against the rail's 1350-1430 at 1440 wide. No literal
+   overlap, but zero breathing room: the pill crowded the
+   rail. Wide slides got their rail clearance in R358
+   (right:84px); portrait slides now take the same
+   treatment at 100px (the portrait rail is wider — its
+   vote pill measures 80px), which parks the time pill
+   fully left of the rail column. The progress track
+   keeps the same trim, exactly as on wide slides. */
+.feed189-slide.feed191-portrait .feed223-scrub{right:100px}
+
+/* ================================================================
+   Round 361, phase 3 (2026-12-11, Emil — "Build the mock
+   up"): the DESKTOP watch view. At ≥1024px a non-battle feed
+   slide stops being a full-screen phone slide and becomes
+   the mockup's two-column layout on black: the header bar
+   (logo lockup, "← All highlights", Watch / Battles at the
+   right), the large video on the left wearing its own
+   control bar, and ONE compact panel on the right
+   (feedPanelHtml361 in app.js — eyebrow, full title,
+   athlete line + page door, the gold action spot, Share /
+   Create a Hype Frame, UP NEXT). The icon rail, the caption
+   and the desktop up/down arrows stand down at this width —
+   the ↑/↓ KEYS still step the deck, invisibly, exactly as
+   before — and the blurred backdrops retire so the video
+   sits on clean black (portrait height-driven, landscape
+   width-driven, both object-fit:contain inside the media
+   column). Battle slides keep their standing treatment at
+   every width, and below 1024px nothing in this block
+   applies: the phone swipe feed, its rail (with the Page
+   avatar) and its gestures are untouched — the panel, the
+   wordmark, the back link and the player-bar buttons are
+   display:none there. The view fits 1280×640 and 1440×900
+   with no page scroll: the slide is exactly one track
+   height, the header's 64px is padded into it, and the
+   panel is a fixed 400px column whose content is compact
+   by construction (the UP NEXT row rides margin-top:auto
+   to the panel's foot).
+   ================================================================ */
+.feed361-panel{display:none}
+.feed361-wordmark{display:none}
+.feed361-back{display:none}
+.feed361-ctl{display:none}
+.feed361-spacer{display:none}
+@media (min-width:1024px){
+  /* the header bar, as drawn */
+  .feed189-top{height:64px;padding:0 28px;background:#000;border-bottom:1px solid rgba(255,255,255,.14)}
+  .feed361-wordmark{display:block;font-family:var(--font-display);font-size:22px;letter-spacing:.05em;color:#fff;line-height:1}
+  .feed361-wordmark span{color:var(--gold)}
+  .feed361-back{display:block;background:none;border:0;color:#f2ead2;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;margin-left:30px;padding:6px 2px;white-space:nowrap}
+  .feed361-back:hover{color:#fff;text-decoration:underline}
+  .feed189-top .feed194-sound{display:none}
+  .feed189-top .feed189-close{display:none}
+  .feed189-tabs{gap:22px}
+  .feed189-tabs button{background:none;border:0;border-radius:0;color:#b9b2a2;font-size:15px;font-weight:700;padding:6px 2px;min-height:0}
+  .feed189-tabs button[data-feed-tab="all"]{color:#fff;box-shadow:inset 0 -2px 0 var(--gold)}
+  .feed189-tabs button:hover{color:#fff}
+  /* no visible deck arrows on desktop — the keys still step */
+  .feed306-nav{display:none}
+  /* the two-column slide (non-battle only) */
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]){display:flex;flex-direction:row;align-items:stretch;padding-top:64px;background:#000}
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed189-bg{display:none}
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed196-fill{display:none}
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed189-media{position:relative;inset:auto;flex:1 1 auto;min-width:0}
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed189-media .feed189-fit{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed189-caption{display:none}
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed189-rail{display:none}
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed189-hint{display:none}
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed189-ribbon{top:76px}
+  /* the panel */
+  .feed361-panel{display:flex;flex-direction:column;width:400px;flex:none;padding:24px 28px 20px;background:#000;color:#f2ead2;overflow:hidden}
+  .feed361-eyebrow{margin:0;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+  .feed361-title{margin:10px 0 12px;font-family:var(--font-display);font-size:33px;line-height:1.1;font-weight:400;text-transform:uppercase;color:#fff}
+  .feed361-athlete{margin:0;font-size:16px;font-weight:700;color:#fff}
+  .feed361-page{align-self:flex-start;background:none;border:0;padding:0;margin-top:7px;color:#b9b2a2;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .feed361-page:hover{color:#fff;text-decoration:underline}
+  .feed361-action{margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .feed361-vote{width:auto;height:auto;min-width:0;background:var(--gold);border:0;border-radius:8px;color:#141414;font:inherit;font-size:16px;font-weight:800;padding:11px 22px;display:flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer}
+  .feed361-vote:hover{filter:brightness(1.07)}
+  .feed361-crown{width:17px;height:17px;filter:brightness(0)}
+  .feed361-count{font-size:14px;font-weight:600;color:#cfc9ba}
+  .feed361-countline{margin:0;font-size:14.5px;font-weight:600;color:#cfc9ba}
+  .feed361-winnerline{margin:0;font-size:14.5px;font-weight:700;color:#fff;line-height:1.45}
+  .feed361-contenders{background:none;border:0;padding:0;color:var(--gold);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .feed361-contenders:hover{text-decoration:underline}
+  .feed361-doors{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+  .feed361-door{background:#161616;border:1px solid rgba(255,255,255,.3);border-radius:8px;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:10px 16px;cursor:pointer}
+  .feed361-door:hover{border-color:rgba(255,255,255,.6)}
+  .feed361-next{margin-top:auto;padding-top:16px}
+  .feed361-nextlabel{margin:0 0 4px;font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#b9b2a2}
+  .feed361-nextrow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid rgba(255,255,255,.14);padding:12px 0 0;cursor:pointer;text-align:left;color:#fff;font:inherit}
+  .feed361-nextthumb{width:96px;height:54px;flex:none;border-radius:6px;object-fit:cover;background:#1c1c1c}
+  .feed361-nextmeta{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .feed361-nextmeta b{font-size:15px;font-weight:700;line-height:1.3}
+  .feed361-nextmeta i{font-style:normal;font-size:12.5px;color:#b9b2a2}
+  .feed361-nextgo{margin-left:auto;flex:none;font-size:15px;color:#fff}
+  /* the player control bar, on the video (non-battle) */
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed223-scrub{left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:14px;padding:26px 14px 8px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.68));cursor:pointer}
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed223-scrub .feed189-progress{top:9px;left:14px;right:14px;bottom:auto}
+  .feed189-slide[data-feed-slide]:not([data-feed-battle]) .feed223-time{position:static;font-size:12.5px}
+  .feed361-ctl{display:grid;place-items:center;background:none;border:0;color:#fff;cursor:pointer;width:34px;height:34px;flex:none;padding:0}
+  .feed361-ctl:hover{color:var(--gold)}
+  .feed361-spacer{display:block;flex:1}
+  .feed361-play .ic-play{display:none}
+  .feed361-play.is-paused .ic-play{display:block}
+  .feed361-play.is-paused .ic-pause{display:none}
+  .feed361-soundbtn .ic-on{display:none}
+  .feed361-soundbtn.sound-on .ic-on{display:block}
+  .feed361-soundbtn.sound-on .ic-off{display:none}
+}
