@@ -244,7 +244,7 @@ img{max-width:100%;display:block}
        preload="none" until the first hover (see the
        delegated wiring below). */
     var vid = (h.media_kind === "file" || h.media_kind === "link_video") && h.media_url
-      ? '<video class="gal-vid348" data-src348="' + esc(h.media_url) + '" muted loop playsinline preload="none" aria-hidden="true" onplaying="this.classList.add(\'gal-on348\')"></video>'
+      ? '<video class="gal-vid348" data-src348="' + esc(h.stream_url || h.media_url) + '" muted loop playsinline preload="none" aria-hidden="true" onplaying="this.classList.add(\'gal-on348\')"></video>'
       : "";
     return '<a class="gal-tile342" href="/#play-' + h.id + '" aria-label="Watch ' + esc(athleteOf(h)) + " — " + esc(h.title) + '">'
       + '<div class="gal-media342">' + media + vid + '<span class="gal-play342" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>'

@@ -5299,7 +5299,18 @@ body.hf-mp-zoom-open293{overflow:hidden}
    shadow separate it from the content sliding under. It
    lives inside #hfProduct215, so it shows only while the
    build screen shows. */
-.hf-stickybar293{position:sticky;bottom:0;background:#17181c;z-index:40;padding-top:14px;box-shadow:0 -14px 28px rgba(0,0,0,.45)}
+/* Round 363 (2026-12-11, Emil): the bar is IN FLOW at
+   desktop widths too — the sticky bar still covered option
+   rows while scrolling, and at the page bottom it rendered
+   over its own in-flow slot, hiding the "No payment today"
+   note beneath it (his report, with the hoodie page's
+   action row reading as a doubled bar). In flow there is
+   nothing for content to slide under at any scroll
+   position; the slim row, the dark ground and the top
+   padding are unchanged, and the desktop page keeps its
+   bottom room (the R363 EOF block) as breathing space.
+   Phones already ran this shape (Round 299). */
+.hf-stickybar293{position:static;background:#17181c;padding-top:14px;margin-bottom:64px}
 .hf-subtotal293{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
 .hf-subtotal-label293{font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .hf-subtotal-amt293{font-size:17px;font-weight:900;color:#e8d5a3}
@@ -7485,8 +7496,10 @@ body.desk-home302 .hd353-crown-frame img{display:block;height:100%;width:auto;bo
 .hf-switch-tab353{background:#1e1f24;border:1px solid var(--line2);color:#e8e8e8;font:inherit;font-weight:800;font-size:14.5px;padding:9px 16px;border-radius:999px;cursor:pointer}
 .hf-switch-tab353.on{background:var(--gold);border-color:var(--gold);color:#141414}
 .hf-switch-tab353[disabled]{opacity:.45;cursor:not-allowed}
-.hf-backshop353{color:var(--gold);font-weight:800;font-size:14.5px;text-decoration:none;white-space:nowrap}
-.hf-backshop353:hover{text-decoration:underline}
+/* Round 363: the switcher's gold "← Back to shop" link is
+   removed (markup and rules) — the back pill above the
+   card is the studio's only return control on the build
+   screens, and the review keeps only "← Edit selection". */
 
 /* ---------- studio: the hoodie preview, much bigger ----------
    The desktop stage was bound by the dvh cap (100dvh − 256px);
@@ -8336,3 +8349,66 @@ body.studio-page350 #hfReview215{padding-bottom:0}
   .feed361-soundbtn.sound-on .ic-on{display:block}
   .feed361-soundbtn.sound-on .ic-off{display:none}
 }
+
+/* ================================================================
+   Round 363 (2026-12-11, Emil) — three studio fixes and the
+   open-a-play loading pass:
+   (1) the review's "No payment is collected today." line
+   renders clear of the Send button — its margin was being
+   overridden INTO the button (see the note on the rule);
+   (2) review artwork renders at its panel's full inner
+   width (the hoodie sample sat at ~310px inside a ~590px
+   panel), with the fit tier's height caps untouched at the
+   1280x640 reference size;
+   (3) on tall, wide viewports the build screens' sample
+   artwork scales UP into the room (pack cards, Crown
+   frame) — the 1280x640 fits are preserved because the
+   room tier never applies there;
+   (4) the hoodie page keeps bottom room at desktop widths
+   now that its action bar stands in the flow;
+   (5) the feed's loading spinner — the poster frame shows
+   immediately on open (the Round 316 hold), and the ring
+   turns over it on the settled slide until the hold lifts.
+   ================================================================ */
+/* (1) The no-payment line wears .upload-card.small (whose
+   -6px top margin out-specifies .hf-nopay360's own 10px —
+   the same trap Rounds 286/148 documented) and slid 6px up
+   under the Send button's bottom edge in both its states.
+   The id-anchored rule is the house pattern for this form. */
+#hfOrderForm .hf-nopay360{margin:12px 0 0}
+/* (2) Review artwork at the panel's full inner width. The
+   hoodie stage loses its 300px cap; the Crown slab goes
+   full width with its natural aspect. The fit tier's
+   height caps keep governing at <=940px viewport heights
+   (the guard below restores the tier's width behaviour
+   there), so the 1280x640 review fits are unchanged. The
+   pack fan already spans its panel per cell. */
+.hf-review-stage360{max-width:none}
+.hf-art-crown360 img{width:100%;height:auto;display:block}
+@media (min-width:1024px) and (max-height:940px){
+  body.studio-page350 .hf-art-crown360 img{width:auto}
+}
+/* (3) The room tier: above the 1280x640 baseline the studio
+   widens and the sample artwork grows with it. The
+   body.studio-page350 prefixes outrank the fit tier where
+   the two ranges overlap (800-940px tall), by source order
+   at equal specificity. */
+@media (min-width:1400px) and (min-height:800px){
+  body.studio-page350 #hypeframe .wrap{max-width:1380px}
+  body.studio-page350 .hf-screen-grid357{grid-template-columns:minmax(0,1fr) 340px;gap:24px}
+  body.studio-page350 .hf-designs357{padding:20px}
+  body.studio-page350 .hf-crown-frame357{width:min(430px,84%)}
+}
+/* (4) Bottom room under the build screen: the bar carries
+   it as its own bottom margin (64px + the shell's 12px =
+   the standing 76px of room) — the margin lives only in
+   the hoodie screen's flow, so the pack and Crown screens
+   keep their exact 1280x640 fits (a container padding
+   taxed every screen and broke both fits in testing). */
+/* (5) The open-a-play spinner: a plain ring over the poster
+   hold, visible only on the settled slide and only until
+   its hold lifts (feed363-live). z-index sits above the
+   hold (z 2) and below the player's own chrome. */
+.feed363-spin{display:none;position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:4px solid rgba(255,255,255,.28);border-top-color:#fff;z-index:5;pointer-events:none}
+.feed189-slide.feed363-active:not(.feed363-live) .feed363-spin{display:block;animation:feed363spin 0.9s linear infinite}
+@keyframes feed363spin{to{transform:rotate(360deg)}}

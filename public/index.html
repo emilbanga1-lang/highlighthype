@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=362" />
+<link rel="stylesheet" href="styles.css?v=363" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -2505,14 +2505,21 @@
            through hfSelSet330, painted by hfMpSync287), and
            a way back to the shop's three options. The bar
            lives inside #hfStudio, above both screens, so it
-           stands on the build page AND at Review. -->
+           stands on the build page AND at Review. Round 363:
+           the switcher's right side carried a gold
+           "← Back to shop" link — a SECOND return control
+           next to the back pill above the card (on a Shop
+           entry the two read identically, and at Review it
+           made three). It is removed: the pill is every
+           build screen's only return control and points at
+           the true entry source; the review keeps only its
+           own "← Edit selection". -->
       <div class="hf-switch353">
         <nav class="hf-switch-tabs353" aria-label="Studio products">
           <button type="button" class="hf-switch-tab353" data-hf-switch353="hoodie" aria-pressed="true">Hoodie</button>
           <button type="button" class="hf-switch-tab353" data-hf-switch353="pack" aria-pressed="false">Moment Pack</button>
           <button type="button" class="hf-switch-tab353" data-hf-switch353="crown" aria-pressed="false">Crown 1 of 1</button>
         </nav>
-        <a class="hf-backshop353" href="/shop">← Back to shop</a>
       </div>
       <!-- Round 215 (2026-11-26, Emil): the studio is ONE product
            page + Review — the Round 211 three-step customizer
@@ -2969,7 +2976,14 @@
              no-payment note leaves the bar and stands as a
              plain line under it (same words, same class);
              the button, the price element and the gate keep
-             their ids and wiring exactly. -->
+             their ids and wiring exactly. Round 363: the bar
+             is IN FLOW at every width now — the sticky
+             desktop bar still covered option rows while
+             scrolling (Emil's report), and at the page
+             bottom it rendered over its own in-flow slot,
+             hiding the no-payment note beneath it. One bar,
+             in the flow, nothing under it; the slim height
+             and the note's place under it are unchanged. -->
         <div class="hf-pane-foot260 hf-stickybar293">
           <!-- Round 338 (D2): the design-feedback line's home in
                the current markup. The writers (the Review gate,
@@ -4180,6 +4194,6 @@
   </div>
 </div>
 
-<script src="app.js?v=362"></script>
+<script src="app.js?v=363"></script>
 </body>
 </html>

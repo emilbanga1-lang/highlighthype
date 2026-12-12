@@ -198,47 +198,68 @@ function hhStudioSeed350() {
 }
 /* Round 360 (Phase 2, Emil's Crown build-screen mockup):
    the studio page's return link reflects the ENTRY SOURCE.
-   Arrived from a play (the ?play= seed, or a play picked
-   in the picker since) → "← Back to {Athlete}'s play",
-   landing on that play (/#play-<id>, which Round 360
-   routes to the feed player at that play). Arrived from
-   the Shop (the referrer is /shop and no play is chosen)
-   → "← Back to shop". Everything else keeps the standing
-   "← Back to highlights" (hfBack246). Painted from
-   hfMpSync287, so it follows the session: picking a play
-   in an unseeded session turns the link into that play's
-   back link. Studio page only — the in-app (SPA) studio
+   →363 (2026-12-11, Emil's live pass): the R360 painter read
+   the SELECTED play, so the pill followed the picker — a
+   Shop entry renamed itself to the first play picked ("←
+   Back to Jaxon's play" on a page reached from the shop,
+   where a second, constant "← Back to shop" link also sat
+   inside the card; that in-card link is removed from the
+   markup this round). The pill is now the studio's ONE
+   return control and it points at the ENTRY, read once
+   from the URL + referrer and memoized: the ?play= seed
+   names the play entry, a /shop referrer names the shop,
+   everything else keeps the standing "← Back to
+   highlights" (hfBack246). The label may still gain the
+   entry play's name once the data lands (the findPlay
+   lookup resolves then) — what it can never do is follow
+   a pick. Studio page only — the in-app (SPA) studio
    keeps its standing back behavior. */
+let hfEntryBack363;
+function hfEntrySource363() {
+  if (hfEntryBack363 !== undefined) return hfEntryBack363;
+  const q = new URLSearchParams(location.search);
+  const qPlay = Number(q.get("play")) || 0;
+  if (qPlay > 0) { hfEntryBack363 = { kind: "play", id: qPlay }; return hfEntryBack363; }
+  let refPath = "";
+  try { refPath = document.referrer ? new URL(document.referrer).pathname.replace(/\/+$/, "") : ""; } catch (e) { /* no referrer — the fallback stands */ }
+  hfEntryBack363 = refPath === "/shop" ? { kind: "shop" } : { kind: "highlights" };
+  return hfEntryBack363;
+}
 function hfStudioBack360() {
   try {
     if (!HH_STUDIO_PAGE350) return;
-    const btn = document.getElementById("hfBackBtn246");
+    let btn = document.getElementById("hfBackBtn246");
     if (!btn) return;
-    const chosen = (typeof hfState !== "undefined" && hfState && !hfState.browse281 && hfState.play) ? hfState.play : null;
-    const q = new URLSearchParams(location.search);
-    const qPlay = Number(q.get("play")) || 0;
-    const playId = chosen ? Number(chosen.id) : qPlay;
-    if (playId > 0) {
-      const p = chosen || (typeof findPlay === "function" ? findPlay(playId) : null);
+    /* Round 363: the pill carries a wire-time click listener
+       (hfBack246, whose studio-page gate lands on
+       /highlights) from the SPA wiring — on the studio page
+       the pill's one job is the entry return below, so the
+       node is swapped once for a clean copy with exactly
+       one click path (the entry handler). Every painter
+       reaches the button by id/querySelector, so the swap
+       is invisible to them; the SPA never runs this (the
+       HH_STUDIO_PAGE350 gate above), so its origin-aware
+       Back keeps its listener there. */
+    if (!btn.dataset.hfEntryWired363) {
+      const fresh = btn.cloneNode(true);
+      fresh.dataset.hfEntryWired363 = "1";
+      btn.replaceWith(fresh);
+      btn = fresh;
+    }
+    const entry = hfEntrySource363();
+    if (entry.kind === "play") {
+      const p = typeof findPlay === "function" ? findPlay(entry.id) : null;
       const who = p ? String(p.athlete_label || p.player_name || "").trim() : "";
       const first = who ? who.split(/\s+/)[0] : "";
       btn.textContent = first ? `← Back to ${first}'s play` : "← Back to play";
-      btn.onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); location.href = `/#play-${playId}`; };
+      btn.onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); location.href = `/#play-${entry.id}`; };
       return;
     }
-    let refPath = "";
-    try { refPath = document.referrer ? new URL(document.referrer).pathname.replace(/\/+$/, "") : ""; } catch (e) { /* no referrer — the fallback stands */ }
-    if (refPath === "/shop") {
+    if (entry.kind === "shop") {
       btn.textContent = "← Back to shop";
       btn.onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); location.href = "/shop"; };
       return;
     }
-    /* Neither source applies: restore the standing state
-       outright — a label painted during a transient entry
-       state (the browse seed's brief seeded moment, below)
-       must never survive into a session it doesn't
-       describe. The restored handler IS hfBack246, the
-       markup's own. */
     btn.textContent = "← Back to highlights";
     btn.onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); if (typeof hfBack246 === "function") hfBack246(); };
   } catch (e) { /* the standing Back to highlights stands */ }
@@ -333,20 +354,45 @@ async function loadData() {
      unchanged. */
   LAST_MONTH = { period: "", entries: [], winnerId: null };
   const prevPeriod = prevPeriodOf(CONTEST.period);
+  /* Round 363: an ARRIVAL page (a shared #play-/#watch- link,
+     or the gallery's /#play-N door) renders and opens its
+     play BEFORE the previous-period fetch below runs. That
+     fetch stood as a third sequential round-trip in front of
+     the tap's whole render — the watch view only started
+     after it landed (measured in the R363 harness: a
+     shared-link arrival's first video fetch began ~1.9s in
+     and its poster-moment seek settled ~5.4s in). LAST_MONTH
+     feeds only the past-winner wording, so on an arrival it
+     lands after the first paint and the month surfaces
+     re-render on arrival (the open slide's panel is patched
+     in place — the playing video is never rebuilt). Every
+     other entry keeps the original order. */
+  const arrival363 = /^#(?:play|watch)-\d+$/.test(location.hash || "");
+  if (arrival363) {
+    applyDefaultView();
+    renderAll();
+    if (typeof hhBootPaint322 === "function") hhBootPaint322();
+  }
   if (prevPeriod) {
     try {
       const pc = await api(`/api/contest?period=${prevPeriod}&voterToken=${voterToken}`);
       if (pc && pc.period === prevPeriod) LAST_MONTH = pc;
     } catch (e) { /* strip stays hidden */ }
   }
-  applyDefaultView();
-  renderAll();
-  /* Round 322: the first render has landed — the home
-     sections stand in their places and the gated blocks
-     (deck, trust band, footer) sit in theirs. Lift the
-     pre-boot paint gate. Later loadData calls re-add the
-     same class: a no-op. */
-  if (typeof hhBootPaint322 === "function") hhBootPaint322();
+  if (arrival363) {
+    renderMonth();
+    renderPlayDetail();
+    feedPanelRefresh363();
+  } else {
+    applyDefaultView();
+    renderAll();
+    /* Round 322: the first render has landed — the home
+       sections stand in their places and the gated blocks
+       (deck, trust band, footer) sit in theirs. Lift the
+       pre-boot paint gate. Later loadData calls re-add the
+       same class: a no-op. */
+    if (typeof hhBootPaint322 === "function") hhBootPaint322();
+  }
   /* Round 86 (2026-11-09, Emil): an in-site "All Hypes / Watch
      Highlights" tap from a sub-page flagged its intent before
      navigating — land on the board, once. A fresh /?view=all visit
@@ -2329,7 +2375,7 @@ $("#mineFind").addEventListener("submit", async (e) => {
    plays' renditions warm at metadata level (tapWarmBoard217 in
    the Round 217 block — capped, detached elements, typeof-
    guarded like every cross-block call). */
-function renderAll() { syncFilterUI(); renderMonth(); renderFame(); renderAll2(); renderPlayDetail(); highlightSharedPlay(); if (typeof updateContestStrip107 === "function") updateContestStrip107(); if (typeof renderSpotlight162 === "function") renderSpotlight162(); if (typeof tapWarmBoard217 === "function") tapWarmBoard217(); if (typeof renderHome230 === "function") renderHome230(); }
+function renderAll() { syncFilterUI(); renderMonth(); renderAll2(); /* Round 363: the shared-link route runs here — right after the strips it depends on — instead of after the Hall of Fame and detail renders, whose string builds stood between an arrival and its feed open. */ highlightSharedPlay(); renderFame(); renderPlayDetail(); if (typeof updateContestStrip107 === "function") updateContestStrip107(); if (typeof renderSpotlight162 === "function") renderSpotlight162(); if (typeof tapWarmBoard217 === "function") tapWarmBoard217(); if (typeof renderHome230 === "function") renderHome230(); }
 /* Round 107 (2026-11-12): the hybrid contest strip + the Month
    panel's sub line — both filled from the live contest payload on
    every render, with honest states only: no entries says so, no
@@ -7528,6 +7574,14 @@ function hfShowScreen215(name, instant) {
   if (prod) prod.hidden = review || thanks;
   if (rev) rev.hidden = !review;
   if (thx) thx.hidden = !thanks;
+  /* Round 363: the review's ONLY return control is its own
+     "← Edit selection" — the studio's back pill stands down
+     while the review is on screen (the live review showed
+     three return controls: the pill, the in-card shop link
+     — removed from the markup this round — and Edit
+     selection) and returns with the build screen. */
+  const backRow363 = document.querySelector("#hypeframe .hf-backrow246");
+  if (backRow363) backRow363.hidden = review;
   if (review) hfReviewSync206();
   else if (!thanks) hfGarmentSync206();
   // Round 291: landing on the build screen repaints the
@@ -16150,7 +16204,7 @@ function feedWarm193(index) {
           if (Math.abs(i - index) === 1) feedPreloadKick360(v, s);
           else if ((typeof feedWarmNeedsLoad334 === "function") ? feedWarmNeedsLoad334(v) : true) v.load();
         }
-      } else if (v.preload !== "metadata") v.preload = "metadata";
+      } else if (v.preload === "auto") v.preload = "metadata"; /* Round 363: only a stood-down "auto" returns to "metadata" — a slide still at the Round 363 preload="none" (never warmed) stays silent until the window reaches it; resetting it to "metadata" here would restart the whole deck's fetches at every open, the contention this round removes. */
     } catch (e) { /* preload is a hint — a video that refuses it never breaks the feed */ }
   });
 }
@@ -16448,11 +16502,23 @@ function feedWireFill196(slide) {
     }
   } catch (e) { /* an unfilled wide slide keeps the Round 191 band look — the fill never breaks the feed */ }
 }
-function feedMediaHtml189(h, kind) {
+function feedMediaHtml189(h, kind, defer363) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
   if (kind === "photo") return `<img class="feed189-fit" src="${esc(h.media_url)}" alt="">`;
   if (kind === "embed") return `<iframe class="feed189-fit" src="${esc(h.embed_url || "")}" allowfullscreen title="Embedded play"></iframe>`;
-  if (kind === "video") return `<video class="feed189-fit" src="${esc((typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${poster ? ` poster="${esc(poster)}"` : ""} playsinline muted loop preload="metadata"></video>`;
+  /* Round 363: a non-entry slide renders preload="none" —
+     the deck's render used to start a metadata fetch for
+     EVERY slide's video in the same innerHTML, so the
+     clicked play's own fetch queued behind the whole deck
+     (measured in the R363 harness: the entry's loadstart
+     landed ~0.5s after the tap, behind nine other videos).
+     The entry slide keeps "metadata" (Round 217 forces it
+     to auto + load() in the tap's own task), and
+     feedWarm193 promotes the ±2 window to auto + load() at
+     the same open — neighbours warm exactly as before;
+     slides beyond the window stay silent until the window
+     reaches them. */
+  if (kind === "video") return `<video class="feed189-fit" src="${esc((typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${poster ? ` poster="${esc(poster)}"` : ""} playsinline muted loop preload="${defer363 ? "none" : "metadata"}"></video>`;
   return `<a class="feed189-watchlink" href="${esc(h.media_url)}" target="_blank" rel="noopener">▶ Watch on ${esc(h.host_label || "link")} ↗</a>`;
 }
 /* Round 354 (2026-12-10, Emil): the feed carries the SAME
@@ -16685,6 +16751,22 @@ function feedPanelHtml361(h, nextH) {
       ${next}
     </aside>`;
 }
+/* Round 363: after an arrival-first render (loadData), the
+   previous-period payload lands late — the open slide's
+   panel is the one surface whose wording reads it (the
+   past winner's month name). Rebuild ONLY the panel node
+   from the same pure builder; the slide's video element —
+   already fetching or playing — is never touched. */
+function feedPanelRefresh363() {
+  try {
+    if (typeof feed189 === "undefined" || !feed189 || !feed189.open) return;
+    const plays = feed189.plays || [];
+    const h = plays[feed189.index];
+    if (!h) return;
+    const panel = document.querySelector(`.feed361-panel[data-feed-panel="${h.id}"]`);
+    if (panel) panel.outerHTML = feedPanelHtml361(h, plays[feed189.index + 1] || null);
+  } catch (e) {}
+}
 /* Round 361 (phase 3): the desktop player bar's own doors.
    Play/pause rides the feed's standing tap toggle
    (feedTogglePlay223 — the same one a tap on the video
@@ -16785,7 +16867,7 @@ function feedSlideHtml189(h, i, showHint, nextH) {
   const posterTime223 = kind === "video" && !feed189.battle && Number(h.poster_time) > 0 ? Number(h.poster_time) : 0;
   return `<section class="feed189-slide" data-feed-slide="${h.id}" data-feed-kind="${kind}"${feed189.battle ? ` data-feed-battle="1"` : ""}${posterTime223 ? ` data-feed-poster-time="${posterTime223}"` : ""}>
     ${poster ? `<div class="feed189-bg" style="background-image:url(&quot;${esc(poster)}&quot;)"></div>` : `<div class="feed189-bg feed189-bg-plain"></div>`}
-    <div class="feed189-media">${feedMediaHtml189(h, kind)}${kind === "video" && poster ? `<img class="feed316-hold" src="${esc(poster)}" alt="" aria-hidden="true">` : ""}${kind === "video" ? `<div class="feed223-scrub" data-feed-scrub="${h.id}"><button type="button" class="feed361-ctl feed361-play" data-feed-playbtn="${h.id}" aria-label="Play or pause this play" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();feedPlayBtn361(this)"><svg class="ic-pause" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><span class="feed223-time" data-feed-time="${h.id}">0:00 / 0:00</span><div class="feed189-progress"><span data-feed-progress="${h.id}"></span></div><span class="feed361-spacer"></span><button type="button" class="feed361-ctl feed361-soundbtn" aria-label="Toggle sound" aria-pressed="false" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();feedToggleSound194()"><svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg><svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9.2 9.2 0 0 1 0 13.2"/></svg></button><button type="button" class="feed361-ctl feed361-fs" aria-label="Watch fullscreen" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();feedFullscreen361(this)"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button></div>` : ""}</div>
+    <div class="feed189-media">${feedMediaHtml189(h, kind, i !== feed189.start)}${kind === "video" && poster ? `<img class="feed316-hold" src="${esc(poster)}" alt="" aria-hidden="true">` : ""}${kind === "video" ? `<div class="feed363-spin" aria-hidden="true"></div>` : ""}${kind === "video" ? `<div class="feed223-scrub" data-feed-scrub="${h.id}"><button type="button" class="feed361-ctl feed361-play" data-feed-playbtn="${h.id}" aria-label="Play or pause this play" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();feedPlayBtn361(this)"><svg class="ic-pause" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><span class="feed223-time" data-feed-time="${h.id}">0:00 / 0:00</span><div class="feed189-progress"><span data-feed-progress="${h.id}"></span></div><span class="feed361-spacer"></span><button type="button" class="feed361-ctl feed361-soundbtn" aria-label="Toggle sound" aria-pressed="false" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();feedToggleSound194()"><svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg><svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9.2 9.2 0 0 1 0 13.2"/></svg></button><button type="button" class="feed361-ctl feed361-fs" aria-label="Watch fullscreen" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();feedFullscreen361(this)"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button></div>` : ""}</div>
     ${feed189.battle ? `<div class="feed189-ribbon">⚔️ Battle</div>` : ""}
     ${feed189.battle ? feedVsHtml189(h) : ""}
     <div class="feed189-caption">
@@ -16871,6 +16953,10 @@ function feedActivate189(index) {
   const track = typeof $ === "function" ? $("#feedTrack189") : null;
   if (track && typeof track.querySelectorAll === "function") {
     feedSlides193().forEach((s, i) => {
+      /* Round 363: the settled slide wears feed363-active —
+         the loading spinner shows only there, and only
+         until the slide's poster hold lifts (feed363-live). */
+      try { s.classList.toggle("feed363-active", i === index); } catch (e) {}
       /* Round 196: the MAIN video drives the settle (a wide
          slide's fill follows it, below). */
       const v = feedMainVideo196(s);
@@ -18001,13 +18087,17 @@ function feedWireHold316(slide) {
         }
       }
       shown = true; hold.classList.add("feed316-out");
+      /* Round 363: the slide is LIVE — its loading spinner
+         (the .feed363-spin the renderer lays over the media)
+         stands down with the hold. */
+      try { slide.classList.add("feed363-live"); } catch (e) {}
     };
     const arm = () => {
       if (typeof v.requestVideoFrameCallback === "function") { try { v.requestVideoFrameCallback(() => reveal()); return; } catch (e) {} }
       reveal();
     };
     ["loadeddata", "seeked", "canplay", "playing", "timeupdate"].forEach((ev) => v.addEventListener(ev, arm));
-    slide._feedHold316 = { restore: () => { shown = false; advBase336 = null; advLast336 = null; hold.classList.remove("feed316-out"); } };
+    slide._feedHold316 = { restore: () => { shown = false; advBase336 = null; advLast336 = null; hold.classList.remove("feed316-out"); try { slide.classList.remove("feed363-live"); } catch (e) {} } };
   } catch (e) { /* a slide without its hold behaves exactly as before */ }
 }
 /* The feed vote button's label keeper (called from
