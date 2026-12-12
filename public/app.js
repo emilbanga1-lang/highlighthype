@@ -10962,6 +10962,18 @@ function setKindPick327(cat) {
     if (next !== "plays") { box.checked = false; box.disabled = true; }
     else { box.disabled = false; }
   }
+  /* Round 365 (Emil, 2026-12-12): the browse TAG is Athlete
+     Life metadata — the Tag it section stands up only for
+     Athlete Life. Under Highlight it is hidden outright, and
+     a tag picked under Life is cleared on the switch, so it
+     can never ride along on a Highlight post (the server
+     stores no tag for a Highlight either — the two halves
+     of the same rule). Under Life the block keeps its
+     standing behavior, including the life-photo short
+     form's .lp-drop337 stand-down for photo posts. */
+  const tagBlk365 = $("#tagBlock365");
+  if (tagBlk365) tagBlk365.hidden = next !== "life";
+  if (next === "plays") setTagPick327("");
   /* Round 341: Athlete Life speaks Life in the guardian block
      and on the submit button. The contest framing — the
      "needed to win 🏆" heading, the winner paragraph and the

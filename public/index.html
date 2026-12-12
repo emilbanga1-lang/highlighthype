@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=364" />
+<link rel="stylesheet" href="styles.css?v=365" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -2092,8 +2092,12 @@
       </div>
       <!-- Round 327: the optional browse TAG — one per post,
            metadata only (it never changes what a post can do).
-           Tap again to clear. -->
-      <div class="quick-field step2-329 lp-drop337">
+           Tap again to clear. Round 365 (Emil, 2026-12-12):
+           the tag is Athlete Life metadata — this block starts
+           hidden under the default Highlight kind and
+           setKindPick327 stands it up only for Athlete Life
+           (the server likewise stores no tag on a Highlight). -->
+      <div class="quick-field step2-329 lp-drop337" id="tagBlock365" hidden>
         <span class="quick-label" id="tagPickLabel327">Tag it (optional)</span>
         <div class="tag-chips327" role="group" aria-labelledby="tagPickLabel327">
           <button type="button" data-tag-pick327="skills" aria-pressed="false">Skills &amp; Firsts</button>
@@ -4143,6 +4147,6 @@
   </div>
 </div>
 
-<script src="app.js?v=364"></script>
+<script src="app.js?v=365"></script>
 </body>
 </html>
