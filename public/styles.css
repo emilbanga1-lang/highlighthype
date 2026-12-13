@@ -8436,3 +8436,31 @@ body.studio-page350 #hfReview215{padding-bottom:0}
        R341, so the corner is the box's own. */
 .dz-close364{position:absolute;top:10px;right:10px;z-index:3;appearance:none;border:1px solid var(--line2);background:rgba(0,0,0,.55);color:#fff;width:34px;height:34px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 .dz-close364:hover{border-color:#fff}
+
+/* ================= Round 367 (2026-12-12, Emil): the HotM card's Vote row fits its card =================
+   Emil's screenshot (iPhone, 2026-12-12): in the December
+   HotM swipe row each card's vote count ("2 December
+   votes") runs past its card and is COVERED by the next
+   card's gold Vote button — the count is unreadable.
+   Measured on the R366 build at 390px: the cards stand
+   141px wide, the Round 345 count (17px/800 inside
+   #homeLb230) measures 154px on its own, and button +
+   gap + count together need ~241px — the count overflows
+   its card by ~99px and the next button covers ~89px of
+   it. The pair mode (two-across grid) is the same width
+   class and overflows the same way.
+   THE FIX (phone component only — the desktop hero's
+   contender cards and the compact standings rows were
+   measured clean, and the featured full-width card fits
+   inline and is unchanged in effect):
+   (1) the vote row may wrap — the count drops to its own
+       line under the button instead of marching off the
+       card's right edge;
+   (2) in the two narrow modes (swipe row, pair) the count
+       may itself wrap — its wording is untouched ("{n}
+       December votes" is the same text node, presentational
+       wrap only), so even at 360px the whole count stands
+       inside the card. The Round 345 size and weight stand:
+       the count is still bigger and bolder, now readable. */
+.hlb333-voterow{flex-wrap:wrap;row-gap:6px}
+.hlb333-row .hlb333-count,.hlb333-pair .hlb333-count{white-space:normal}
