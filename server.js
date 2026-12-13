@@ -4562,16 +4562,30 @@ async function r315EnsureStreamMNow(bins, id, depth = 0) {
     if (!row || row.media_kind !== "file") return false;
     // Source: the streaming rendition when the play has one
     // (already normalized, faststart, and a fraction of the
-    // master), else the master itself. The encode's NAME,
-    // once recorded on the row, never changes: the pipeline
-    // can rename BOTH the rendition and the master after an
-    // encode exists (a same-boot reframe does exactly that),
-    // and a name derived from either file would flip between
-    // boots and re-encode forever. The recorded name is the
-    // identity; freshness is judged by mtime against the
-    // current source, and a stale encode is remade INTO the
-    // recorded name. A play with no recorded encode derives
-    // its first name from the master (<master-base>-m.mp4).
+    // master), else the master itself. Round 369: the phone
+    // encode's source is the WIDER of the stream rendition
+    // and the master — the stream tier fits portrait
+    // sources into its own 404-wide box, and while the
+    // stream was the automatic source that box leaked into
+    // every portrait phone encode (plays 86/87 shipped
+    // 404x720 phone files at ~217 kbps off 720x1280 masters,
+    // under the raised spec as much as under the old one:
+    // r315FitDims315 fits the SOURCE it is given, and the
+    // source was the 404-wide rendition). At encode time
+    // (never on the freshness path) the master is probed
+    // when both files exist, and a wider master becomes
+    // the source; landscape plays, whose rendition already
+    // carries the master's width, are untouched. The
+    // encode's NAME, once recorded on the row, never
+    // changes: the pipeline can rename BOTH the rendition
+    // and the master after an encode exists (a same-boot
+    // reframe does exactly that), and a name derived from
+    // either file would flip between boots and re-encode
+    // forever. The recorded name is the identity; freshness
+    // is judged by mtime against the current source, and a
+    // stale encode is remade INTO the recorded name. A play
+    // with no recorded encode derives its first name from
+    // the master (<master-base>-m.mp4).
     const srcName = path.basename(row.stream_url || row.media_url || "");
     if (!srcName || !/\.(mp4|mov|webm|avi|m4v)$/i.test(srcName)) return false;
     const srcAbs = path.join(UPLOAD_DIR, srcName);
@@ -4590,12 +4604,30 @@ async function r315EnsureStreamMNow(bins, id, depth = 0) {
     }
     const info = r124VideoInfo(await r124Probe(bins, srcAbs));
     if (!info || !info.width || !info.height) { console.error(`[r315] play ${id}: source did not probe as video — no mobile encode`); return false; }
+    // Round 369: the encode source — the WIDER of the
+    // stream rendition and the master (see the source
+    // note above). The freshness verdict above stays keyed
+    // to the standing source; only an actual encode pays
+    // the second probe. encField names the row field the
+    // encode source came from, so the media-changed
+    // recheck below compares the same field it encoded.
+    let encName = srcName, encAbs = srcAbs, encInfo = info, encField = row.stream_url ? "stream_url" : "media_url";
+    if (row.stream_url && row.media_url) {
+      const masterName369 = path.basename(row.media_url);
+      if (masterName369 && masterName369 !== srcName) {
+        const masterAbs369 = path.join(UPLOAD_DIR, masterName369);
+        if (fs.existsSync(masterAbs369)) {
+          const mInfo369 = r124VideoInfo(await r124Probe(bins, masterAbs369));
+          if (mInfo369 && mInfo369.dispWidth > info.dispWidth) { encName = masterName369; encAbs = masterAbs369; encInfo = mInfo369; encField = "media_url"; }
+        }
+      }
+    }
     // Round 224's discipline, as in r192: the fit is computed
     // from the DISPLAY dims — the encode's scale filter sees
     // autorotated frames.
-    const dims = r315FitDims315(info.dispWidth, info.dispHeight);
+    const dims = r315FitDims315(encInfo.dispWidth, encInfo.dispHeight);
     const tmpOut = path.join(UPLOAD_DIR, mName.replace(/\.mp4$/, "") + ".r315tmp.mp4");
-    if (!(await r315EncodeMobile(bins, srcAbs, tmpOut, dims))) { try { fs.unlinkSync(tmpOut); } catch {} return false; }
+    if (!(await r315EncodeMobile(bins, encAbs, tmpOut, dims))) { try { fs.unlinkSync(tmpOut); } catch {} return false; }
     const chk = r124VideoInfo(await r124Probe(bins, tmpOut));
     if (!chk || chk.codec !== "h264" || chk.pixFmt !== "yuv420p" || !r124IsFaststart(tmpOut)) {
       try { fs.unlinkSync(tmpOut); } catch {}
@@ -4609,8 +4641,8 @@ async function r315EnsureStreamMNow(bins, id, depth = 0) {
     // with a correct encode.
     const rowNow = db.prepare("SELECT media_url, stream_url FROM highlights WHERE id=?").get(id);
     let inBytes = 0;
-    try { inBytes = fs.statSync(srcAbs).size; } catch { inBytes = 0; }
-    if (!rowNow || path.basename(rowNow.stream_url || rowNow.media_url || "") !== srcName || !inBytes) {
+    try { inBytes = fs.statSync(encAbs).size; } catch { inBytes = 0; }
+    if (!rowNow || path.basename(rowNow[encField] || "") !== encName || !inBytes) {
       try { fs.unlinkSync(tmpOut); } catch {}
       if (depth < 2) { console.log(`[r315] play ${id}: media changed during mobile encode — retrying against the current file`); return r315EnsureStreamMNow(bins, id, depth + 1); }
       console.error(`[r315] play ${id}: media changed during mobile encode — standing down (rendition kept)`);
@@ -8635,6 +8667,60 @@ setTimeout(() => {
   } catch { /* warm-up is a courtesy only */ }
 }, 1200);
 
+/* ================= Round 369 (item 6, 2026-12-12): page-load speed — gzip for text, hard caching for versioned URLs =================
+   Measured before (harness, fixture boot — the full
+   table is in R369-NOTES): app.js served 1,325,570 bytes
+   and styles.css 360,754 bytes with NO compression
+   anywhere; the ?v=-pinned statics cached for a week;
+   token'd posters for a day. The wins are all
+   serve-side — no byte of page content changes:
+   (1) GZIP for text responses (the three R325 assets
+       through the transform path, the other text types
+       through the plain path) when the client offers
+       gzip and no Range is in play. The compressed bytes
+       are cached against the exact source buffer
+       (WeakMap) or the file's mtime:size key, so the CPU
+       is paid once per version, not per visit.
+   (2) HARD CACHE for versioned URLs: a ?v= URL's bytes
+       cannot change without the URL changing (the Round
+       84 rationale — the pins bump every round), so the
+       statics go to a year, immutable; and /uploads
+       IMAGES join the videos there when their URL
+       carries the Round 232 ?v= token (the token is the
+       poster's size:mtime sig — a regenerated poster
+       gets a new URL on every surface at once).
+       Untoken'd images keep the one-day policy with
+       their ETag revalidation, exactly as Round 192/232
+       left them. */
+const R369_TEXT_TYPES369 = new Set(["text/html", "text/css", "text/javascript", "application/javascript", "application/json", "image/svg+xml", "text/plain"]);
+const r369GzWeak369 = new WeakMap(); // source Buffer -> gzipped Buffer
+const r369GzFile369 = new Map();     // abs path -> { key, gz }
+function r369AcceptsGzip369(req) {
+  try { return /\bgzip\b/.test(String((req && req.headers && req.headers["accept-encoding"]) || "")); } catch { return false; }
+}
+function r369GzipOf369(buf) {
+  if (!buf || buf.length < 1024) return null;
+  let gz = r369GzWeak369.get(buf);
+  if (!gz) {
+    try { gz = zlib.gzipSync(buf, { level: 6 }); } catch { return null; }
+    if (!gz || gz.length >= buf.length) return null;
+    r369GzWeak369.set(buf, gz);
+  }
+  return gz;
+}
+function r369GzipFile369(abs) {
+  let st;
+  try { st = fs.statSync(abs); } catch { return null; }
+  const key = st.mtimeMs + ":" + st.size;
+  const hit = r369GzFile369.get(abs);
+  if (hit && hit.key === key) return hit.gz;
+  let gz = null;
+  try { gz = r369GzipOf369(fs.readFileSync(abs)); } catch { gz = null; }
+  if (r369GzFile369.size > 32) r369GzFile369.clear();
+  r369GzFile369.set(abs, { key, gz });
+  return gz;
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://localhost");
@@ -11737,7 +11823,13 @@ const server = http.createServer(async (req, res) => {
          stay revalidatable. */
       const upEtag = `"${size.toString(16)}-${Math.floor(upStat.mtimeMs).toString(16)}"`;
       const upLastMod = upStat.mtime.toUTCString();
-      const upCacheControl = [".mp4", ".webm", ".mov"].includes(ext) ? "public, max-age=31536000, immutable" : "public, max-age=86400";
+      /* Round 369: a token'd image URL (?v= — the Round
+         232 poster sig, or any versioned image) joins the
+         videos at a year immutable: the token changes
+         when the bytes do, so the URL is the invalidation,
+         exactly as with the statics. Untoken'd images keep
+         the one-day policy. */
+      const upCacheControl = [".mp4", ".webm", ".mov"].includes(ext) || /[?&]v=/.test(req.url || "") ? "public, max-age=31536000, immutable" : "public, max-age=86400";
       const upCache = { "cache-control": upCacheControl, etag: upEtag, "last-modified": upLastMod };
       const inm = req.headers["if-none-match"];
       const ims = req.headers["if-modified-since"];
@@ -11814,7 +11906,7 @@ const server = http.createServer(async (req, res) => {
        three lines of JSON. They opt out of the rules below by
        name so a future rule change can't sweep them in. */
     const cacheControl = (p === "/sw.js" || p === "/manifest.webmanifest") ? "no-cache"
-      : /[?&]v=/.test(req.url || "") ? "public, max-age=604800"
+      : /[?&]v=/.test(req.url || "") ? "public, max-age=31536000, immutable"
       : /\.(jpe?g|png|webp|gif|svg|ico|mp4|webm|woff2?)$/.test(staticExt) ? "public, max-age=86400"
       : "no-cache";
     /* Round 189 (2026-11-25): the HH_NO_FEED=1 kill switch. The
@@ -11872,6 +11964,13 @@ const server = http.createServer(async (req, res) => {
           res.writeHead(206, { "content-type": type, "accept-ranges": "bytes", "content-range": `bytes ${start325}-${end325}/${buf325.length}`, "content-length": end325 - start325 + 1, "cache-control": cacheControl });
           return res.end(buf325.subarray(start325, end325 + 1));
         }
+        /* Round 369: the full-asset serve gzips when the
+           client offers it (no Range in play) — the R325
+           buffers are the biggest text on the site. */
+        if (r369AcceptsGzip369(req)) {
+          const gz325 = r369GzipOf369(buf325);
+          if (gz325) { res.writeHead(200, { "content-type": type, "content-length": gz325.length, "cache-control": cacheControl, "content-encoding": "gzip", "vary": "Accept-Encoding" }); return res.end(gz325); }
+        }
         res.writeHead(200, { "content-type": type, "accept-ranges": "bytes", "content-length": buf325.length, "cache-control": cacheControl });
         return res.end(buf325);
       }
@@ -11890,6 +11989,14 @@ const server = http.createServer(async (req, res) => {
       if (start >= size || start > end) { res.writeHead(416, { "content-range": `bytes */${size}` }); return res.end(); }
       res.writeHead(206, { "content-type": type, "accept-ranges": "bytes", "content-range": `bytes ${start}-${end}/${size}`, "content-length": end - start + 1, "cache-control": cacheControl });
       return fs.createReadStream(filePath, { start, end }).pipe(res);
+    }
+    /* Round 369: the plain path gzips its text types too
+       (the standalone pages — highlights, shop, about —
+       ride it; index.html lands here whenever the R325
+       transform is off or unavailable). */
+    if (R369_TEXT_TYPES369.has(type) && r369AcceptsGzip369(req)) {
+      const gz369 = r369GzipFile369(filePath);
+      if (gz369) { res.writeHead(200, { "content-type": type, "content-length": gz369.length, "cache-control": cacheControl, "content-encoding": "gzip", "vary": "Accept-Encoding" }); return res.end(gz369); }
     }
     res.writeHead(200, { "content-type": type, "accept-ranges": "bytes", "content-length": size, "cache-control": cacheControl });
     fs.createReadStream(filePath).pipe(res);
@@ -12633,9 +12740,21 @@ async function r367RunPlay82Pipeline367(claim) {
   /* ---- verify the display file is the supplied clip ---- */
   const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(ID);
   if (!row) throw new Error("play 82 vanished mid-replacement");
-  const mediaName = path.basename(row.media_url || "");
+  let mediaName = path.basename(row.media_url || "");
   if (!(mediaName === rawName || mediaName.startsWith(base + "-"))) throw new Error(`the display file ${mediaName} does not derive from the claimed base ${base}`);
-  const mediaAbs = path.join(UPLOAD_DIR, mediaName);
+  let mediaAbs = path.join(UPLOAD_DIR, mediaName);
+  /* The enhancement stage renames the display file as it
+     lands; a row read can name a file that is mid-rename.
+     Wait for the named file to stand on disk, re-reading
+     the row as the rename lands (a fresh-boot race the
+     first harness run caught at the poster grab). */
+  for (let w369 = 0; w369 < 12 && !fs.existsSync(mediaAbs); w369++) {
+    await new Promise((res) => setTimeout(res, 3000));
+    const rowW = db.prepare("SELECT media_url FROM highlights WHERE id=?").get(ID);
+    if (rowW && rowW.media_url) { mediaName = path.basename(rowW.media_url); mediaAbs = path.join(UPLOAD_DIR, mediaName); }
+  }
+  if (!fs.existsSync(mediaAbs)) throw new Error(`the display file ${mediaName} is not on disk after the settle — the claim stands for a retry`);
+  if (!(mediaName === rawName || mediaName.startsWith(base + "-"))) throw new Error(`the display file ${mediaName} does not derive from the claimed base ${base}`);
   const info = r124VideoInfo(await r124Probe(bins, mediaAbs));
   if (!info || info.codec !== "h264") throw new Error("the replacement display file does not probe as H.264");
   if (Math.abs((info.duration || 0) - 9.13) > 0.75) throw new Error(`the replacement display file runs ${info.duration}s — not the supplied 9.13s clip`);
@@ -12936,9 +13055,21 @@ async function r368RunPlay82Pipeline368(claim) {
      cropped band ---- */
   const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(ID);
   if (!row) throw new Error("play 82 vanished mid-replacement");
-  const mediaName = path.basename(row.media_url || "");
+  let mediaName = path.basename(row.media_url || "");
   if (!(mediaName === rawName || mediaName.startsWith(base + "-"))) throw new Error(`the display file ${mediaName} does not derive from the claimed base ${base}`);
-  const mediaAbs = path.join(UPLOAD_DIR, mediaName);
+  let mediaAbs = path.join(UPLOAD_DIR, mediaName);
+  /* The enhancement stage renames the display file as it
+     lands; a row read can name a file that is mid-rename.
+     Wait for the named file to stand on disk, re-reading
+     the row as the rename lands (a fresh-boot race the
+     first harness run caught at the poster grab). */
+  for (let w369 = 0; w369 < 12 && !fs.existsSync(mediaAbs); w369++) {
+    await new Promise((res) => setTimeout(res, 3000));
+    const rowW = db.prepare("SELECT media_url FROM highlights WHERE id=?").get(ID);
+    if (rowW && rowW.media_url) { mediaName = path.basename(rowW.media_url); mediaAbs = path.join(UPLOAD_DIR, mediaName); }
+  }
+  if (!fs.existsSync(mediaAbs)) throw new Error(`the display file ${mediaName} is not on disk after the settle — the claim stands for a retry`);
+  if (!(mediaName === rawName || mediaName.startsWith(base + "-"))) throw new Error(`the display file ${mediaName} does not derive from the claimed base ${base}`);
   const info = r124VideoInfo(await r124Probe(bins, mediaAbs));
   if (!info || info.codec !== "h264") throw new Error("the replacement display file does not probe as H.264");
   let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
@@ -13043,9 +13174,21 @@ async function r368RunPlay84Pipeline368(st) {
   await r368Settle368(ID, "[r368] play 84");
   const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(ID);
   if (!row) throw new Error("play 84 vanished mid-replacement");
-  const mediaName = path.basename(row.media_url || "");
+  let mediaName = path.basename(row.media_url || "");
   if (!(mediaName === rawName || mediaName.startsWith(base + "-"))) throw new Error(`the display file ${mediaName} does not derive from the claimed base ${base}`);
-  const mediaAbs = path.join(UPLOAD_DIR, mediaName);
+  let mediaAbs = path.join(UPLOAD_DIR, mediaName);
+  /* The enhancement stage renames the display file as it
+     lands; a row read can name a file that is mid-rename.
+     Wait for the named file to stand on disk, re-reading
+     the row as the rename lands (a fresh-boot race the
+     first harness run caught at the poster grab). */
+  for (let w369 = 0; w369 < 12 && !fs.existsSync(mediaAbs); w369++) {
+    await new Promise((res) => setTimeout(res, 3000));
+    const rowW = db.prepare("SELECT media_url FROM highlights WHERE id=?").get(ID);
+    if (rowW && rowW.media_url) { mediaName = path.basename(rowW.media_url); mediaAbs = path.join(UPLOAD_DIR, mediaName); }
+  }
+  if (!fs.existsSync(mediaAbs)) throw new Error(`the display file ${mediaName} is not on disk after the settle — the claim stands for a retry`);
+  if (!(mediaName === rawName || mediaName.startsWith(base + "-"))) throw new Error(`the display file ${mediaName} does not derive from the claimed base ${base}`);
   const info = r124VideoInfo(await r124Probe(bins, mediaAbs));
   if (!info || info.codec !== "h264") throw new Error("the replacement display file does not probe as H.264");
   let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
@@ -13144,6 +13287,439 @@ async function r368Play85Poster368() {
     setSetting(R368_P85_MARKER368, JSON.stringify({ phase: "done", posterFrom: srcName, posterChanged: changed, posterTime: R368_P85_POSTER_T368, mobile: mob, at: new Date().toISOString() }));
     console.log(`[r368] play 85 poster pinned to the delivery frame — ${R368_P85_POSTER_T368}s grabbed from ${srcName} (${changed ? "the poster is replaced and byte-verified" : "the standing poster already was that frame"}); kept-override records written so the smart-poster stage never re-picks over it`);
   } catch (e) { console.error("[r368] play 85 poster pin failed (poster unchanged where it matters — no marker written):", e.message); }
+}
+
+/* ================= Round 369 (2026-12-12): play 85's VIDEO restored from its pre-crop master; play 84's watermark-free reframe; plays 86/87 phone encodes + the portrait source rule =================
+   Three media items, all from Emil's live-site checks on
+   the evening of 2026-12-12, after R368 landed.
+   ITEM 1 — play 85's video (marker r369_play85_media_v1).
+   R368 fixed play 85's POSTER (grabbed from the pre-crop
+   master) but the VIDEO kept serving the band: the
+   pipeline had cropped the 1280x720 original to a
+   1280x332 top band and upscaled it (master 2560x664,
+   stream 1280x332), so the playing video is trees and
+   sky with Nicholas and the batter — lower-center of the
+   true frame — cut out entirely. This pass restores the
+   media FROM the pre-crop master the pipeline preserved
+   (<base>-preenhance.mp4, named in the row's own
+   enhance_json — the same file R368's poster pin proved
+   is the full frame), through the standard reset-and-
+   reprocess machinery, with play 85 registered in the
+   crop exemption (below) so the band crop can never
+   take it again. The claim is shape-keyed: it fires
+   while the current media derives from the known banded
+   base (1797121194853-4c82986b72a4) OR the display file
+   itself probes as a band (height <= 400 at width >=
+   1200 — the stream-shaped geometry). A display file
+   already standing full-frame (720 tall) records an
+   already-done no-op. The verify asserts GEOMETRY —
+   master 1280x720, stream and phone encode at full
+   height — on top of codec and duration, the R368
+   lesson. Two preservation notes: media_hash is NOT
+   rewritten (the stored hash names the original upload
+   — the same clip — and the dedupe discipline keys on
+   it; the pre-crop master is that clip's own pipeline
+   product, not a new source), and the poster is
+   re-proven at the end against a 1.6s grab from the
+   RESTORED master (the freeze override's frame),
+   re-grabbed with the kept-override records rewritten
+   if the pipeline's pass moved it. Title, athlete,
+   status (approved), votes and the contest entry are
+   never written.
+   ITEM 2 — play 84's reframe (marker
+   r369_play84_v3_v1). The v2 clip R368 landed is a
+   GameChanger export with the GAMECHANGER pill baked
+   into the top-center of every frame. Emil's reframed
+   version (server-assets/play84-double-v3-r369.mp4 —
+   a 1188x668 crop at (46,52) scaled back to 1280x720,
+   pushing the pill out of frame; the pill sat in the
+   sky band, the play is untouched) replaces it through
+   the same reset-and-reprocess machinery, claimed while
+   the media still derives from the v2 base
+   (1797126830879-74bcae7f2cbf, R368's claim base as
+   recorded in its marker). A play 84 already carrying
+   the v3 clip (its stored hash IS the asset's) records
+   an already-done no-op; any other media stands the
+   pass down. NO crop exemption for this play — the v2
+   processed clean, and the verify's exact-geometry
+   assertion (1280x720) is the tripwire if the band
+   crop ever takes the reframe. Title ("Double to Left
+   Run Scored - Job Done"), athlete, status, votes and
+   contest entry are never written.
+   ITEM 3 — plays 86/87 phone encodes (markers
+   r369_play86_mobile_v1 / r369_play87_mobile_v1) and
+   the portrait source rule. Plays 86 and 87 (portrait
+   720x1280) were uploaded BEFORE R368 deployed, so
+   their phone encodes carry the old spec — and worse,
+   the old SOURCE: the Round 315 ensure encodes from
+   the stream rendition, and the stream tier fits
+   portrait into a 404-wide box, so their phone files
+   are 404x720 at ~217 kbps — a tenth of the master's
+   data rate; fast motion smears, which is the
+   "blurry and slowed down" Emil saw on play 86 (the
+   master itself is faithful: same frame count and
+   duration as the source). R368 regenerated only
+   84/85. This round's pass regenerates 86/87's phone
+   encodes from their MASTERS under the raised spec
+   (r368RegenMobile368), claimed per play while the
+   recorded phone encode still probes below the raised
+   spec (width < 700 or video bitrate < 600 kbps); an
+   encode already at spec records an already-done
+   no-op. And the standing rule is fixed where it
+   lives: r315EnsureStreamMNow now encodes from the
+   WIDER of the stream rendition and the master (see
+   its source note), so the next portrait upload's
+   phone encode is born at the source's width instead
+   of inheriting the stream tier's 404 box. Landscape
+   behavior is exactly as R368 left it. */
+const R369_P85_MARKER369 = "r369_play85_media_v1";
+const R369_P85_BANDED_BASE369 = "1797121194853-4c82986b72a4";
+const R369_P85_POSTER_T369 = 1.6; // seconds — Nicholas mid-delivery; also R124_FREEZE_OVERRIDES[85]
+const R369_P84_MARKER369 = "r369_play84_v3_v1";
+const R369_P84_ASSET369 = path.join(__dirname, "server-assets", "play84-double-v3-r369.mp4");
+const R369_P84_V2_BASE369 = "1797126830879-74bcae7f2cbf";
+const R369_P84_V3_DUR369 = 11.97; // the v3 reframe's own duration (11.9667s)
+const R369_MOBILE_MARKERS369 = { 86: "r369_play86_mobile_v1", 87: "r369_play87_mobile_v1" };
+/* Play 85 joins the crop exemption registry (the R368
+   map both geometry-cutting stages consult): its frame
+   is curated whole — the true 1280x720 frame IS the
+   play, and the Round 186 band crop is what amputated
+   it in the first place. Registered here, in this
+   round's block, before any pipeline runs. */
+R368_CROP_EXEMPT368[85] = "Round 369: Emil's pitching clip whole — its 1280x720 frame IS the play (Nicholas on the mound, the batter set, lower-center). The Round 186 band crop took the top 1280x332 rows in production and the Round 203 reframe is the same species of cut; both stages decline on this play, recorded in their own reports.";
+/* The R369 settle: R368's settle waits for the whole row
+   (enhance_json included) to sit byte-stable for 25s —
+   right for its plays, wrong for a first boot on a busy
+   library, where the convergence scans keep accreting
+   records into a restored play's enhance_json for many
+   minutes (the play-85 restoration's first harness run
+   starved exactly there: every stage had landed by
+   02:48, the row never sat still, the 14-minute deadline
+   threw). This settle watches only the fields the
+   verify actually reads — the display file, the poster,
+   the smart-poster stamp, the poster-clean record's
+   presence, the stream — and asks them to hold across
+   three reads, five seconds apart. The verify's own
+   geometry assertions remain the real gate. Bounded at
+   ten minutes; a timeout throws and the claim stands
+   for a resume, exactly as with R368's. */
+async function r369Settle369(id, label) {
+  const deadline = Date.now() + 10 * 60 * 1000;
+  let lastSnap = "", stableReads = 0;
+  for (;;) {
+    const r = db.prepare("SELECT media_url, poster_url, stream_url, r209_checked_at, enhance_json FROM highlights WHERE id=?").get(id);
+    let ejS = {}; try { ejS = r && r.enhance_json ? JSON.parse(r.enhance_json) : {}; } catch {}
+    const outLanded369 = !ejS.output || !ejS.output.file || path.basename(r ? (r.media_url || "") : "") === ejS.output.file;
+    if (r && r.poster_url && r.stream_url && r.r209_checked_at && ejS.r227 && outLanded369) {
+      const snap = JSON.stringify({ m: r.media_url, p: r.poster_url, s: r.stream_url, t: r.r209_checked_at });
+      if (snap === lastSnap) { stableReads++; if (stableReads >= 2) return; }
+      else { lastSnap = snap; stableReads = 0; }
+    } else { lastSnap = ""; stableReads = 0; }
+    if (Date.now() > deadline) throw new Error(`${label}: the pipeline did not settle inside 10 minutes (display/poster/stream still moving)`);
+    await new Promise((res) => setTimeout(res, 5000));
+  }
+}
+/* ---- item 1: play 85's media restored from its pre-crop master ---- */
+async function r369Play85Media369() {
+  let claim = null;
+  try {
+    const raw = getSetting(R369_P85_MARKER369);
+    if (raw) { try { claim = JSON.parse(raw); } catch { claim = null; } }
+    if (claim && claim.phase === "done") return; /* applied once — restarts never re-run it */
+    const row = db.prepare("SELECT media_url, enhance_json FROM highlights WHERE id=85").get();
+    if (!row) { console.log("[r369] play 85 media restoration skipped — play 85 not found (guard)"); return; }
+    const cur = path.basename(row.media_url || "");
+    if (claim && claim.phase === "claimed" && claim.base) {
+      console.log(`[r369] play 85 media restoration resuming — claim ${claim.base} stands, the display file is ${cur}`);
+    } else {
+      /* The claim is shape-keyed: the known banded base,
+         or a display file that itself probes as a band.
+         A full-frame file is the restoration already
+         standing (or a clip this pass was never about). */
+      const bins0 = await r124ResolveBins();
+      if (!bins0) { console.log("[r369] play 85 media restoration deferred — ffmpeg unavailable for the claim probe (no marker written)"); return; }
+      const abs = path.join(UPLOAD_DIR, cur);
+      let probeNote = "unprobed", banded = false, fullFrame = false;
+      if (cur && fs.existsSync(abs)) {
+        const vi = r124VideoInfo(await r124Probe(bins0, abs));
+        if (vi && vi.dispWidth && vi.dispHeight) { probeNote = `${vi.dispWidth}x${vi.dispHeight}`; banded = vi.dispHeight <= 400 && vi.dispWidth >= 1200; fullFrame = vi.dispHeight >= 700; }
+      }
+      const baseHit = cur.startsWith(R369_P85_BANDED_BASE369);
+      if (!baseHit && !banded) {
+        if (fullFrame) {
+          setSetting(R369_P85_MARKER369, JSON.stringify({ phase: "done", already: true, media: row.media_url, probe: probeNote, note: "the current media already stands full-frame — the restoration stands, nothing to do", at: new Date().toISOString() }));
+          console.log(`[r369] play 85 media already stands full-frame (${cur}, ${probeNote}) — restoration recorded as already standing, nothing touched`);
+        } else {
+          console.log(`[r369] play 85 media restoration skipped — media_url stands at ${cur || "(empty)"} (${probeNote}), neither the banded base nor a banded probe (guard)`);
+        }
+        return;
+      }
+      /* The restoration's source: the pre-crop master the
+         pipeline preserved, named in the row's own
+         enhance_json (the R368 poster pin read it the
+         same way). No master, no claim — a later boot
+         retries rather than guessing a source. */
+      let ej0 = {}; try { ej0 = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+      let preName = "";
+      if (ej0.preEnhanceFile && fs.existsSync(path.join(UPLOAD_DIR, ej0.preEnhanceFile))) preName = ej0.preEnhanceFile;
+      else if (ej0.r195 && ej0.r195.preEnhanceFile && fs.existsSync(path.join(UPLOAD_DIR, ej0.r195.preEnhanceFile))) preName = ej0.r195.preEnhanceFile;
+      if (!preName) { console.log("[r369] play 85 media restoration deferred — no pre-crop master on disk to restore from (no marker written)"); return; }
+      const preInfo = r124VideoInfo(await r124Probe(bins0, path.join(UPLOAD_DIR, preName)));
+      claim = { phase: "claimed", base: `${Date.now()}-${crypto.randomBytes(6).toString("hex")}`, from: row.media_url, probe: probeNote, bandedBase: baseHit ? R369_P85_BANDED_BASE369 : null, preEnhance: preName, preDur: preInfo ? preInfo.duration : null, at: new Date().toISOString() };
+      setSetting(R369_P85_MARKER369, JSON.stringify(claim));
+      console.log(`[r369] play 85 still serves the banded crop (${cur}, ${probeNote}${baseHit ? `, banded base ${R369_P85_BANDED_BASE369}` : ""}) — the pre-crop master ${preName} replaces it under new upload base ${claim.base}, with the crop stages exempted for this play`);
+    }
+  } catch (e) { console.error("[r369] play 85 media restoration guard failed (nothing touched):", e.message); return; }
+  r369RunPlay85Pipeline369(claim).catch((e) => console.error("[r369] play 85 media restoration failed (the claim stands — a later boot resumes):", e.message));
+}
+async function r369RunPlay85Pipeline369(claim) {
+  const ID = 85, base = claim.base, rawName = `${base}.mp4`;
+  const bins = await r124ResolveBins();
+  if (!bins) { console.log("[r369] play 85 media restoration deferred — ffmpeg unavailable (the claim stands; a later boot resumes)"); return; }
+  const row0 = db.prepare("SELECT media_url FROM highlights WHERE id=?").get(ID);
+  const curBase = path.basename((row0 && row0.media_url) || "");
+  if (curBase.startsWith(R369_P85_BANDED_BASE369)) {
+    /* Land the pre-crop master exactly as an upload
+       lands, then reset the row to a just-uploaded
+       state — the R368 reset, with ONE deliberate
+       difference: media_hash is not in the SET list.
+       The stored hash names the original upload (the
+       same clip — the pre-crop master is its own
+       pipeline product), and the upload dedupe keys on
+       it; a restoration must not re-key the play. */
+    const preAbs = path.join(UPLOAD_DIR, claim.preEnhance);
+    if (!fs.existsSync(preAbs)) throw new Error(`the pre-crop master ${claim.preEnhance} named at the claim is gone — standing down, nothing stomped`);
+    const preBytes = fs.readFileSync(preAbs);
+    const dest = path.join(UPLOAD_DIR, rawName);
+    let have = false;
+    try { have = fs.existsSync(dest) && fs.statSync(dest).size === preBytes.length; } catch {}
+    if (!have) fs.writeFileSync(dest, preBytes);
+    db.prepare(`UPDATE highlights SET media_url=?, mime='video/mp4', stream_url='', stream_url_m='', hero_url='', hero_url_m='', poster_url='', cut_url='', cut_status='', cut_template='', enhance_json='{}', r195_checked_at='', r203_checked_at='', r209_checked_at='', r213_checked_at='' WHERE id=?`)
+      .run(`/uploads/${rawName}`, ID);
+    console.log(`[r369] play 85: the pre-crop master is in place as ${rawName} (${preBytes.length} bytes, the full 1280x720 frame) and the row stands as a fresh upload — media_hash, title, athlete, status, votes and the contest entry untouched; the standard pipeline takes it from here, with the Round 186 crop and the Round 203 reframe exempted for this play`);
+    await r124ProcessUpload(ID, rawName);
+  } else if (curBase === rawName || curBase.startsWith(base + "-")) {
+    console.log(`[r369] play 85: resuming against the standing display file ${curBase} — the boot backfills finish any stage the interrupted run left open`);
+  } else {
+    throw new Error(`the display file ${curBase} derives from neither the banded base nor the claim base ${base} — standing down, nothing stomped`);
+  }
+  await r369Settle369(ID, "[r369] play 85");
+  /* ---- verify: codec, duration — and GEOMETRY (master,
+     stream, phone encode all at full height) ---- */
+  const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(ID);
+  if (!row) throw new Error("play 85 vanished mid-restoration");
+  let mediaName = path.basename(row.media_url || "");
+  if (!(mediaName === rawName || mediaName.startsWith(base + "-"))) throw new Error(`the display file ${mediaName} does not derive from the claimed base ${base}`);
+  let mediaAbs = path.join(UPLOAD_DIR, mediaName);
+  /* The enhancement stage renames the display file as it
+     lands; a row read can name a file that is mid-rename.
+     Wait for the named file to stand on disk, re-reading
+     the row as the rename lands (a fresh-boot race the
+     first harness run caught at the poster grab). */
+  for (let w369 = 0; w369 < 12 && !fs.existsSync(mediaAbs); w369++) {
+    await new Promise((res) => setTimeout(res, 3000));
+    const rowW = db.prepare("SELECT media_url FROM highlights WHERE id=?").get(ID);
+    if (rowW && rowW.media_url) { mediaName = path.basename(rowW.media_url); mediaAbs = path.join(UPLOAD_DIR, mediaName); }
+  }
+  if (!fs.existsSync(mediaAbs)) throw new Error(`the display file ${mediaName} is not on disk after the settle — the claim stands for a retry`);
+  if (!(mediaName === rawName || mediaName.startsWith(base + "-"))) throw new Error(`the display file ${mediaName} does not derive from the claimed base ${base}`);
+  const info = r124VideoInfo(await r124Probe(bins, mediaAbs));
+  if (!info || info.codec !== "h264") throw new Error("the restored display file does not probe as H.264");
+  let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+  const trimmed369 = ej.r195 && ej.r195.trim && ej.r195.trim.status === "trimmed" ? (Number(ej.r195.trim.trimmedSec) || 0) : 0;
+  const expectDur = (typeof claim.preDur === "number" && claim.preDur > 0) ? claim.preDur : info.duration;
+  if (Math.abs((info.duration || 0) - (expectDur - trimmed369)) > 0.75) throw new Error(`the restored display file runs ${info.duration}s — not the pre-crop master's ${expectDur}s`);
+  if (Math.abs(info.dispWidth - 1280) > 4 || Math.abs(info.dispHeight - 720) > 4) throw new Error(`the restored display file probes ${info.dispWidth}x${info.dispHeight} — not the pre-crop master's full 1280x720 frame (a geometry stage moved against the exemption; the claim stands for a retry)`);
+  if (row.stream_url) {
+    const sInfo = r124VideoInfo(await r124Probe(bins, path.join(UPLOAD_DIR, path.basename(row.stream_url))));
+    if (!sInfo || Math.abs(sInfo.dispHeight - 720) > 4) throw new Error(`the restored stream rendition probes ${sInfo ? sInfo.dispWidth + "x" + sInfo.dispHeight : "unprobed"} — not full height (720)`);
+  }
+  /* ---- the poster is the 1.6s delivery frame of the
+     RESTORED master, provably (the R368 play-82 step,
+     re-keyed) ---- */
+  const posterT369 = Math.max(0, Math.round((R369_P85_POSTER_T369 - trimmed369) * 1000) / 1000);
+  const posterAbs = path.join(UPLOAD_DIR, `poster-${ID}.jpg`);
+  const refAbs = path.join(DATA_DIR, ".r369-ref-85.jpg");
+  let posterOk = false;
+  if ((await r124MakePoster(bins, mediaAbs, refAbs, posterT369)) && fs.existsSync(posterAbs)) {
+    try { posterOk = fs.readFileSync(refAbs).equals(fs.readFileSync(posterAbs)); } catch {}
+  }
+  try { fs.unlinkSync(refAbs); } catch {}
+  if (!posterOk) {
+    if (!(await r124MakePoster(bins, mediaAbs, posterAbs, posterT369))) throw new Error("the poster re-grab at the delivery frame failed");
+    db.prepare("UPDATE highlights SET poster_url=? WHERE id=?").run(`/uploads/poster-${ID}.jpg`, ID);
+    const row2 = db.prepare("SELECT enhance_json FROM highlights WHERE id=?").get(ID);
+    let ej2 = {}; try { ej2 = row2.enhance_json ? JSON.parse(row2.enhance_json) : {}; } catch {}
+    if (ej2.r209) { ej2.r209.chosenTime = posterT369; ej2.r209.r369 = { origin: "media-restore-r369", t: posterT369, sourceT: R369_P85_POSTER_T369, trimmedSec: trimmed369, at: new Date().toISOString() }; }
+    if (ej2.r227time) ej2.r227time = { ...ej2.r227time, t: posterT369, origin: "repick-r369" };
+    db.prepare("UPDATE highlights SET enhance_json=? WHERE id=?").run(JSON.stringify(ej2), ID);
+    console.log(`[r369] play 85: the poster is set to the delivery frame — ${posterT369}s of the restored file (the freeze override's ${R369_P85_POSTER_T369}s${trimmed369 ? `, the Round 195 trim moved the timeline by ${trimmed369}s` : ""})`);
+  }
+  /* The phone encode is regenerated from the restored
+     master under the raised spec (the chained ensure
+     encodes from the stream rendition and its
+     not-smaller rule may have kept a lesser file). */
+  const mob = await r368RegenMobile368(bins, ID);
+  if (!mob || Math.abs(mob.h - 720) > 4) throw new Error(`the regenerated phone encode probes ${mob ? mob.w + "x" + mob.h : "missing"} — not full height (720)`);
+  /* ---- no play-85 field may still name the banded file ---- */
+  const rowF = db.prepare("SELECT * FROM highlights WHERE id=?").get(ID);
+  const badFields = ["media_url", "stream_url", "stream_url_m", "hero_url", "hero_url_m", "cut_url", "poster_url"].filter((f) => String(rowF[f] || "").includes(R369_P85_BANDED_BASE369));
+  if (badFields.length) throw new Error(`fields still naming the banded file: ${badFields.join(", ")}`);
+  /* ---- the banded family leaves the disk (its
+     pre-crop master included — its bytes stand in the
+     new family now) ---- */
+  const removed369 = [];
+  for (const f of fs.readdirSync(UPLOAD_DIR)) {
+    if (f.startsWith(R369_P85_BANDED_BASE369)) { try { fs.unlinkSync(path.join(UPLOAD_DIR, f)); removed369.push(f); } catch (e) { console.error(`[r369] play 85: could not remove the banded file ${f}:`, e.message); } }
+  }
+  setSetting(R369_P85_MARKER369, JSON.stringify({ phase: "done", base, media: rowF.media_url, stream: rowF.stream_url, posterTime: posterT369, dims: `${info.dispWidth}x${info.dispHeight}`, mobile: mob, removedFiles: removed369, at: new Date().toISOString() }));
+  console.log(`[r369] play 85 media restored: the full frame serves as ${mediaName} (H.264 ${info.dispWidth}x${info.dispHeight}, ${Math.round((info.duration || 0) * 100) / 100}s), the poster stands at ${posterT369}s, the phone encode is ${mob.w}x${mob.h}; ${removed369.length} banded file(s) removed; title, athlete, status, votes, the December contest entry and media_hash untouched`);
+}
+/* ---- item 2: play 84's watermark-free reframe ---- */
+async function r369Play84V3Pass369() {
+  let st = null;
+  try {
+    const raw = getSetting(R369_P84_MARKER369);
+    if (raw) { try { st = JSON.parse(raw); } catch { st = null; } }
+    if (st && st.phase === "done") return; /* applied once — restarts never re-run it */
+    const row = db.prepare("SELECT media_url, media_hash FROM highlights WHERE id=84").get();
+    if (!row) { console.log("[r369] play 84 v3 swap skipped — play 84 not found (guard)"); return; }
+    if (st && st.phase === "claimed" && st.base) {
+      console.log(`[r369] play 84 v3 swap resuming — claim ${st.base} stands, the display file is ${path.basename(row.media_url || "")}`);
+    } else {
+      const cur = path.basename(row.media_url || "");
+      if (!cur.startsWith(R369_P84_V2_BASE369)) {
+        /* Not the v2 family: the v3 clip already standing
+           (its stored hash IS the shipped asset's) records
+           the no-op; anything else stands the pass down. */
+        let assetHash = null;
+        try { assetHash = crypto.createHash("sha256").update(fs.readFileSync(R369_P84_ASSET369)).digest("hex"); } catch {}
+        if (assetHash && row.media_hash === assetHash) {
+          setSetting(R369_P84_MARKER369, JSON.stringify({ phase: "done", already: true, media: row.media_url, note: "play 84 already carries the v3 reframe (its stored hash is the shipped asset's)", at: new Date().toISOString() }));
+          console.log(`[r369] play 84 already serves the v3 reframe (${cur}) — swap recorded as already standing, nothing touched`);
+        } else {
+          console.log(`[r369] play 84 v3 swap skipped — media_url stands at ${cur || "(empty)"}, neither the v2 family nor the v3 clip (guard)`);
+        }
+        return;
+      }
+      st = { phase: "claimed", base: `${Date.now()}-${crypto.randomBytes(6).toString("hex")}`, from: row.media_url, at: new Date().toISOString() };
+      setSetting(R369_P84_MARKER369, JSON.stringify(st));
+      console.log(`[r369] play 84 still serves the watermarked v2 clip (${cur}) — the reframed v3 replaces it under new upload base ${st.base}`);
+    }
+  } catch (e) { console.error("[r369] play 84 v3 swap guard failed (nothing touched):", e.message); return; }
+  r369RunPlay84V3Pipeline369(st).catch((e) => console.error("[r369] play 84 v3 swap failed (the claim stands — a later boot resumes):", e.message));
+}
+async function r369RunPlay84V3Pipeline369(st) {
+  const ID = 84, base = st.base, rawName = `${base}.mp4`;
+  const bins = await r124ResolveBins();
+  if (!bins) { console.log("[r369] play 84 v3 swap deferred — ffmpeg unavailable (the claim stands; a later boot resumes)"); return; }
+  if (!fs.existsSync(R369_P84_ASSET369)) { console.error("[r369] play 84 v3 swap cannot run — the shipped asset server-assets/play84-double-v3-r369.mp4 is missing (the claim stands)"); return; }
+  const row0 = db.prepare("SELECT media_url FROM highlights WHERE id=?").get(ID);
+  const curBase = path.basename((row0 && row0.media_url) || "");
+  if (curBase.startsWith(R369_P84_V2_BASE369)) {
+    const assetBytes = fs.readFileSync(R369_P84_ASSET369);
+    const dest = path.join(UPLOAD_DIR, rawName);
+    let have = false;
+    try { have = fs.existsSync(dest) && fs.statSync(dest).size === assetBytes.length; } catch {}
+    if (!have) fs.writeFileSync(dest, assetBytes);
+    const hash369 = crypto.createHash("sha256").update(assetBytes).digest("hex");
+    db.prepare(`UPDATE highlights SET media_url=?, mime='video/mp4', media_hash=?, stream_url='', stream_url_m='', hero_url='', hero_url_m='', poster_url='', cut_url='', cut_status='', cut_template='', enhance_json='{}', r195_checked_at='', r203_checked_at='', r209_checked_at='', r213_checked_at='' WHERE id=?`)
+      .run(`/uploads/${rawName}`, hash369, ID);
+    console.log(`[r369] play 84: the v3 reframe is in place as ${rawName} (sha256 ${hash369.slice(0, 12)}…) and the row stands as a fresh upload — title, status, athlete, votes and the contest entry untouched; the standard pipeline takes it from here (no crop exemption on this play — the exact-geometry verify below is the tripwire)`);
+    await r124ProcessUpload(ID, rawName);
+  } else if (curBase === rawName || curBase.startsWith(base + "-")) {
+    console.log(`[r369] play 84: resuming against the standing display file ${curBase} — the boot backfills finish any stage the interrupted run left open`);
+  } else {
+    throw new Error(`the display file ${curBase} derives from neither the v2 base nor the claim base ${base} — standing down, nothing stomped`);
+  }
+  await r369Settle369(ID, "[r369] play 84");
+  const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(ID);
+  if (!row) throw new Error("play 84 vanished mid-swap");
+  let mediaName = path.basename(row.media_url || "");
+  if (!(mediaName === rawName || mediaName.startsWith(base + "-"))) throw new Error(`the display file ${mediaName} does not derive from the claimed base ${base}`);
+  let mediaAbs = path.join(UPLOAD_DIR, mediaName);
+  /* The enhancement stage renames the display file as it
+     lands; a row read can name a file that is mid-rename.
+     Wait for the named file to stand on disk, re-reading
+     the row as the rename lands (a fresh-boot race the
+     first harness run caught at the poster grab). */
+  for (let w369 = 0; w369 < 12 && !fs.existsSync(mediaAbs); w369++) {
+    await new Promise((res) => setTimeout(res, 3000));
+    const rowW = db.prepare("SELECT media_url FROM highlights WHERE id=?").get(ID);
+    if (rowW && rowW.media_url) { mediaName = path.basename(rowW.media_url); mediaAbs = path.join(UPLOAD_DIR, mediaName); }
+  }
+  if (!fs.existsSync(mediaAbs)) throw new Error(`the display file ${mediaName} is not on disk after the settle — the claim stands for a retry`);
+  if (!(mediaName === rawName || mediaName.startsWith(base + "-"))) throw new Error(`the display file ${mediaName} does not derive from the claimed base ${base}`);
+  const info = r124VideoInfo(await r124Probe(bins, mediaAbs));
+  if (!info || info.codec !== "h264") throw new Error("the replacement display file does not probe as H.264");
+  let ej = {}; try { ej = row.enhance_json ? JSON.parse(row.enhance_json) : {}; } catch {}
+  const trimmed369 = ej.r195 && ej.r195.trim && ej.r195.trim.status === "trimmed" ? (Number(ej.r195.trim.trimmedSec) || 0) : 0;
+  if (Math.abs((info.duration || 0) - (R369_P84_V3_DUR369 - trimmed369)) > 0.75) throw new Error(`the replacement display file runs ${info.duration}s — not the v3 reframe's ${R369_P84_V3_DUR369}s`);
+  if (Math.abs(info.dispWidth - 1280) > 4 || Math.abs(info.dispHeight - 720) > 4) throw new Error(`the replacement display file probes ${info.dispWidth}x${info.dispHeight} — not the v3 reframe's 1280x720 (the band crop or another geometry stage took it; no exemption on this play, so the claim stands for a retry and the notes must say so)`);
+  /* The poster is the pipeline's own pick, provably —
+     the R368 play-84 step, unchanged. */
+  const effT369 = r316EffectivePosterTime316(ej).t;
+  const posterAbs = path.join(UPLOAD_DIR, `poster-${ID}.jpg`);
+  if (!fs.existsSync(posterAbs)) throw new Error("the pipeline left no poster for play 84");
+  if (typeof effT369 === "number" && effT369 >= 0) {
+    const refAbs = path.join(DATA_DIR, ".r369-ref-84.jpg");
+    let posterOk = false;
+    if (await r124MakePoster(bins, mediaAbs, refAbs, effT369)) {
+      try { posterOk = fs.readFileSync(refAbs).equals(fs.readFileSync(posterAbs)); } catch {}
+    }
+    try { fs.unlinkSync(refAbs); } catch {}
+    if (!posterOk) {
+      if (!(await r124MakePoster(bins, mediaAbs, posterAbs, effT369))) throw new Error("the poster re-grab at the recorded poster time failed");
+      db.prepare("UPDATE highlights SET poster_url=? WHERE id=?").run(`/uploads/poster-${ID}.jpg`, ID);
+      console.log(`[r369] play 84: the poster is re-grabbed at the pipeline's recorded time (${effT369}s of the final file)`);
+    }
+  }
+  const mob = await r368RegenMobile368(bins, ID);
+  const badFields = ["media_url", "stream_url", "stream_url_m", "hero_url", "hero_url_m", "cut_url", "poster_url"].filter((f) => String(row[f] || "").includes(R369_P84_V2_BASE369));
+  if (badFields.length) throw new Error(`fields still naming the v2 file: ${badFields.join(", ")}`);
+  const removed369 = [];
+  for (const f of fs.readdirSync(UPLOAD_DIR)) {
+    if (f.startsWith(R369_P84_V2_BASE369)) { try { fs.unlinkSync(path.join(UPLOAD_DIR, f)); removed369.push(f); } catch (e) { console.error(`[r369] play 84: could not remove the v2 file ${f}:`, e.message); } }
+  }
+  setSetting(R369_P84_MARKER369, JSON.stringify({ phase: "done", base, media: row.media_url, mobile: mob, dims: `${info.dispWidth}x${info.dispHeight}`, removedFiles: removed369, at: new Date().toISOString() }));
+  console.log(`[r369] play 84 media replaced: the watermark-free v3 serves as ${mediaName} (H.264 ${info.dispWidth}x${info.dispHeight}, ${Math.round((info.duration || 0) * 100) / 100}s); ${removed369.length} v2 file(s) removed; title, status, athlete, votes and contest entry untouched`);
+}
+/* ---- item 3: plays 86/87 phone encodes, from their masters ---- */
+async function r369Mobile8687() {
+  for (const id of [86, 87]) {
+    const markerKey = R369_MOBILE_MARKERS369[id];
+    try {
+      if (getSetting(markerKey)) continue; /* applied once — restarts never re-run it */
+      const row = db.prepare("SELECT media_url, stream_url_m FROM highlights WHERE id=?").get(id);
+      if (!row) { console.log(`[r369] play ${id} phone encode skipped — play ${id} not found (guard)`); continue; }
+      if (!row.stream_url_m) { console.log(`[r369] play ${id} phone encode deferred — no phone encode recorded on the row (the Round 315 ensure owns a first encode; no marker written)`); continue; }
+      const bins = await r124ResolveBins();
+      if (!bins) { console.log(`[r369] play ${id} phone encode deferred — ffmpeg unavailable (no marker written)`); continue; }
+      const mName = path.basename(row.stream_url_m);
+      const mAbs = path.join(UPLOAD_DIR, mName);
+      if (!fs.existsSync(mAbs)) { console.log(`[r369] play ${id} phone encode deferred — the recorded phone file ${mName} is not on disk (no marker written)`); continue; }
+      /* The claim: the standing phone encode still
+         probes below the raised spec — the stream tier's
+         404-wide box and/or a sub-600 kbps video rate. */
+      const probe0 = await r124Probe(bins, mAbs);
+      const info0 = r124VideoInfo(probe0);
+      const vs0 = probe0 && Array.isArray(probe0.streams) ? probe0.streams.find((s) => s.codec_type === "video") : null;
+      const kbps0 = vs0 && vs0.bit_rate ? Math.round(Number(vs0.bit_rate) / 1000) : (probe0 && probe0.format && probe0.format.bit_rate ? Math.round(Number(probe0.format.bit_rate) / 1000) : 0);
+      if (info0 && info0.dispWidth >= 700 && kbps0 >= 600) {
+        setSetting(markerKey, JSON.stringify({ phase: "done", already: true, file: mName, width: info0.dispWidth, kbps: kbps0, note: "the phone encode already stands at the raised spec", at: new Date().toISOString() }));
+        console.log(`[r369] play ${id} phone encode already stands at the raised spec (${mName}, ${info0.dispWidth}x${info0.dispHeight} at ~${kbps0} kbps) — recorded, nothing touched`);
+        continue;
+      }
+      console.log(`[r369] play ${id} phone encode stands below the raised spec (${mName}, ${info0 ? info0.dispWidth + "x" + info0.dispHeight : "unprobed"} at ~${kbps0} kbps video) — regenerating from the master`);
+      const facts = await r368RegenMobile368(bins, id);
+      if (!facts) { console.log(`[r369] play ${id} phone encode deferred — the master would not encode (no marker written)`); continue; }
+      const probe1 = await r124Probe(bins, path.join(UPLOAD_DIR, facts.file));
+      const vs1 = probe1 && Array.isArray(probe1.streams) ? probe1.streams.find((s) => s.codec_type === "video") : null;
+      const kbps1 = vs1 && vs1.bit_rate ? Math.round(Number(vs1.bit_rate) / 1000) : 0;
+      setSetting(markerKey, JSON.stringify({ phase: "done", file: facts.file, from: { width: info0 ? info0.dispWidth : null, kbps: kbps0 }, to: { width: facts.w, height: facts.h, kbps: kbps1, frames: vs1 && vs1.nb_frames ? Number(vs1.nb_frames) : null }, at: new Date().toISOString() }));
+      console.log(`[r369] play ${id} phone encode regenerated from the master — ${facts.file} at ${facts.w}x${facts.h}, ~${kbps1} kbps video (was ${info0 ? info0.dispWidth : "?"} wide at ~${kbps0} kbps)`);
+    } catch (e) { console.error(`[r369] play ${id} phone encode failed (no marker written — a later boot retries):`, e.message); }
+  }
 }
 
 /* ================= Round 318 (2026-12-04): varied-frame poster re-picks =================
@@ -13685,4 +14261,4 @@ async function r335ApplyStill335(spec) {
 }
 function r335ApplyStills335() { for (const spec of R335_STILL_SPECS) r335ApplyStill335(spec); }
 
-server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 332: the Jaxon play poster re-pick (the re-keyable R332_REPICK_SPEC — final key: play 81, 20.617 → 3.3) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either; the guard makes it a no-op on any database where the spec's play does not stand at the spec's fromTime. */ r332RepickPoster332(); /* Round 335: the decoupled poster stills (poster image ONLY — play 81's still from 20.5s while its poster_time stays 3.3; play 79's from 9.6s while its stays 6.872) start here too — phase 1 is likewise synchronous, and the guard makes each a no-op on any database where the play does not stand at its recorded from-state. */ r335ApplyStills335(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 366: the one-time Juliana merge (guarded, transactional, marker-recorded) runs with the boot migrations — on the production database it folds the R338-minted duplicate athlete ef83ee786fd24dd6 (play 82) back into the original fab89fb7560ed9a6 before any surface can offer two Julianas; on any other database the guards leave every byte untouched. */ r366MergeJuliana366(); /* Round 367: the play-51 name alignment (guarded, transactional, marker-recorded) runs with the boot migrations, and the play-82 media replacement claims synchronously here — its pipeline rides async behind the claim, so a wrong-clip database is repaired on this boot and every other database sees only the logged guards. */ r367Play51Name367(); r367ReplacePlay82Media367(); /* Round 368: the play-82 second attempt (probe-keyed claim — R367's replacement completed but the Round 186 crop ate it; the crop stages are exempted for the play this time), the play-84 title + v2-clip pass, and the play-85 poster pin run with the boot migrations too — each guarded and marker-recorded, their probes and pipelines riding async behind the claims, so any other database sees only the logged guards. */ r368Play82Media368(); r368Play84Pass368(); r368Play85Poster368(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 323: the play-75 poster re-pick (20.0 → 15.0, the V3 cut's opening frame) runs on a 14s timer so R316's own phase-2 grab settles first on a database where R316 is only now applying; its guard re-checks the R316 origin at run time either way. */ setTimeout(() => { r323Repick75Poster323(); }, 14000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
+server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 332: the Jaxon play poster re-pick (the re-keyable R332_REPICK_SPEC — final key: play 81, 20.617 → 3.3) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either; the guard makes it a no-op on any database where the spec's play does not stand at the spec's fromTime. */ r332RepickPoster332(); /* Round 335: the decoupled poster stills (poster image ONLY — play 81's still from 20.5s while its poster_time stays 3.3; play 79's from 9.6s while its stays 6.872) start here too — phase 1 is likewise synchronous, and the guard makes each a no-op on any database where the play does not stand at its recorded from-state. */ r335ApplyStills335(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 366: the one-time Juliana merge (guarded, transactional, marker-recorded) runs with the boot migrations — on the production database it folds the R338-minted duplicate athlete ef83ee786fd24dd6 (play 82) back into the original fab89fb7560ed9a6 before any surface can offer two Julianas; on any other database the guards leave every byte untouched. */ r366MergeJuliana366(); /* Round 367: the play-51 name alignment (guarded, transactional, marker-recorded) runs with the boot migrations, and the play-82 media replacement claims synchronously here — its pipeline rides async behind the claim, so a wrong-clip database is repaired on this boot and every other database sees only the logged guards. */ r367Play51Name367(); r367ReplacePlay82Media367(); /* Round 368: the play-82 second attempt (probe-keyed claim — R367's replacement completed but the Round 186 crop ate it; the crop stages are exempted for the play this time), the play-84 title + v2-clip pass, and the play-85 poster pin run with the boot migrations too — each guarded and marker-recorded, their probes and pipelines riding async behind the claims, so any other database sees only the logged guards. */ r368Play82Media368(); r368Play84Pass368(); r368Play85Poster368(); /* Round 369: the play-85 media restoration (from its pre-crop master, with the crop exemption registered above), the play-84 watermark-free v3 swap, and the plays 86/87 phone-encode regeneration run with the boot migrations too — each guarded and marker-recorded, their probes and pipelines riding async behind the claims, so any other database sees only the logged guards. */ r369Play85Media369(); r369Play84V3Pass369(); r369Mobile8687(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 323: the play-75 poster re-pick (20.0 → 15.0, the V3 cut's opening frame) runs on a 14s timer so R316's own phase-2 grab settles first on a database where R316 is only now applying; its guard re-checks the R316 origin at run time either way. */ setTimeout(() => { r323Repick75Poster323(); }, 14000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
