@@ -2653,16 +2653,15 @@ window.watchSeeContenders353 = () => {
   try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { /* a jump is fine too */ }
 };
 window.watchSeeStandings353 = () => {
-  window.watchSeeContenders353();
-  setTimeout(() => {
-    try {
-      const sec = document.getElementById("homeLb230");
-      const btn = document.querySelector(".hd342-standings");
-      if (btn && (!sec || sec.hidden)) btn.click();
-      const sec2 = document.getElementById("homeLb230");
-      if (sec2 && !sec2.hidden) sec2.scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch (e) { /* the hero's standings door is one tap away regardless */ }
-  }, 400);
+  /* Round 369: leave the watch view for home, then ride
+     the one standings door — no view switch into the
+     board, no programmatic hero-button click. The door
+     opens the section (desktop) and lands it at the top
+     of the viewport on both widths. */
+  try { if (typeof feed189 !== "undefined" && feed189 && feed189.open && typeof window.closeFeed189 === "function") window.closeFeed189(); } catch (e) { /* the detail close below still runs */ }
+  if (typeof window.closePlayDetail === "function") window.closePlayDetail();
+  try { if (typeof showHome === "function") showHome(); } catch (e) { /* already home */ }
+  setTimeout(() => { try { window.hd344StandingsDoor(); } catch (e) { /* the hero's standings door is one tap away regardless */ } }, 350);
 };
 /* Round 353: the Highlights-gallery navigation context.
    The gallery page records its current filtered order in
@@ -2978,6 +2977,86 @@ async function fetchLinkPlay249(id) {
   } catch { /* a 404 is a dead or never-live link — nothing to cache */ }
   return null;
 }
+/* Round 369 (2026-12-12, Emil): "New for you" — a
+   returning visitor's unseen plays carry a small NEW
+   badge (the Highlights grid's tiles and the feed
+   slide's caption), and in the grid only, new-for-you
+   plays sort ahead of the rest. Client-side only:
+   localStorage holds the last-visit time and a bounded
+   set of watched play ids (the last 200, FIFO); every
+   read and write is guarded — private mode simply never
+   badges. The baseline semantics: the FIRST visit sets
+   the baseline silently (the captured previous-visit
+   time is 0, so nothing can be new — everything would
+   be, and that's noise). Later visits capture the
+   stored last-visit time ONCE per session (the
+   sessionStorage copy keeps the grid page and this page
+   reading the same "previous visit" all session long),
+   then advance the stored time to now. A play is new
+   when its created_at (the payload's timestamp) is
+   after the captured previous-visit time and it is not
+   in the watched set. Watching — the play detail
+   opening, a feed slide settling — records the id, and
+   the badge lifts on the next render; once the baseline
+   has moved past a play's time it can never badge
+   again. The Hype of the Month order, profiles, Battles
+   and the shop/studio never read any of this. */
+const HH_VISIT_KEY369 = "hhLastVisit369";
+const HH_WATCHED_KEY369 = "hhWatched369";
+const HH_PREV_SS369 = "hhPrevVisit369";
+let hhPrevVisit369 = null; /* captured once per page load */
+let hhWatchedSetCache369 = null;
+function hhPrev369() {
+  if (hhPrevVisit369 !== null) return hhPrevVisit369;
+  let prev = 0;
+  try {
+    const ss = sessionStorage.getItem(HH_PREV_SS369);
+    if (ss !== null) prev = Number(ss) || 0;
+    else {
+      prev = Number(localStorage.getItem(HH_VISIT_KEY369) || 0) || 0;
+      try { localStorage.setItem(HH_VISIT_KEY369, String(Date.now())); } catch (e) { /* the capture below still stands for this page */ }
+      try { sessionStorage.setItem(HH_PREV_SS369, String(prev)); } catch (e) { /* this page's variable carries it */ }
+    }
+  } catch (e) { prev = 0; }
+  hhPrevVisit369 = prev;
+  return prev;
+}
+function hhWatchedSet369() {
+  if (hhWatchedSetCache369) return hhWatchedSetCache369;
+  let ids = [];
+  try {
+    const raw = localStorage.getItem(HH_WATCHED_KEY369);
+    if (raw) { const j = JSON.parse(raw); if (Array.isArray(j)) ids = j.map(Number).filter((n) => Number.isFinite(n) && n > 0); }
+  } catch (e) { ids = []; }
+  hhWatchedSetCache369 = new Set(ids);
+  return hhWatchedSetCache369;
+}
+function hhPlayTime369(h) {
+  const raw = String((h && h.created_at) || "").trim();
+  if (!raw) return 0;
+  const t = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(raw) ? raw : raw.replace(" ", "T") + "Z");
+  return Number.isFinite(t) ? t : 0;
+}
+function hhIsNew369(h) {
+  if (!h || !h.id) return false;
+  const prev = hhPrev369();
+  if (!prev) return false; /* the first visit sets the baseline silently */
+  if (hhWatchedSet369().has(Number(h.id))) return false;
+  return hhPlayTime369(h) > prev;
+}
+function hhMarkWatched369(id) {
+  const n = Number(id);
+  if (!Number.isFinite(n) || n <= 0) return;
+  const set = hhWatchedSet369();
+  if (set.has(n)) return;
+  set.add(n);
+  try {
+    let arr = [...set];
+    if (arr.length > 200) arr = arr.slice(arr.length - 200);
+    hhWatchedSetCache369 = new Set(arr);
+    localStorage.setItem(HH_WATCHED_KEY369, JSON.stringify(arr));
+  } catch (e) { /* private mode: the in-memory set still lifts this page's badges */ }
+}
 window.openPlayDetail = (id, opts = {}) => {
   const exists = ALL_PLAYS.some((p) => p.id === id) || (CONTEST.entries || []).some((p) => p.id === id) || (typeof LINK_PLAYS249 !== "undefined" && LINK_PLAYS249.has(id));
   if (!exists) {
@@ -2994,6 +3073,9 @@ window.openPlayDetail = (id, opts = {}) => {
     }
     return;
   }
+  /* Round 369: opening the watch view marks the play
+     watched — its NEW badge lifts on the next render. */
+  hhMarkWatched369(id);
   /* Round 15 session bookkeeping: opening while NO detail is open
      (board tile, athlete page, Hall of Fame, winner strip) — or an
      explicitly fresh route (a shared #play- link) — starts a new
@@ -16919,7 +17001,7 @@ function feedSlideHtml189(h, i, showHint, nextH) {
     ${feed189.battle ? `<div class="feed189-ribbon">⚔️ Battle</div>` : ""}
     ${feed189.battle ? feedVsHtml189(h) : ""}
     <div class="feed189-caption">
-      ${line1 ? `<p class="feed189-title">${line1Html}</p>` : ""}
+      ${line1 ? `<p class="feed189-title">${line1Html}${!feed189.battle && typeof hhIsNew369 === "function" && hhIsNew369(h) ? ` <span class="hh-new369">NEW</span>` : ""}</p>` : ""}
       ${line2 ? `<p class="feed189-athlete">${line2Html}</p>` : ""}
       ${h.team ? `<p class="feed189-tags"><span class="feed189-team">${esc(h.team)}</span></p>` : ""}
       ${h.musicTrack ? `<p class="feed189-music">♪ ${esc(h.musicTrack)} <span>Licensed hype track</span></p>` : ""}
@@ -17036,6 +17118,9 @@ function feedActivate189(index) {
   if (id && !feed189.counted.has(id)) {
     feed189.counted.add(id);
     if (typeof trackEvent === "function") trackEvent("play_open", id);
+    /* Round 369: a settled feed slide is a watched play —
+       its NEW badge lifts on the next render. */
+    if (typeof hhMarkWatched369 === "function") hhMarkWatched369(id);
   }
   /* Round 193: warm the neighborhood around the settled slide
      so the next swipe starts from buffered data (feedWarm193
@@ -19497,18 +19582,49 @@ function hd345CardHead() {
    state). Off the desk gate the door keeps its Round
    344 fallback — homeLbVote324, unchanged; the phone
    card's own View-All keeps that door too. */
+/* Round 369 (2026-12-12, Emil): the standings doors
+   land the standings SECTION at the top of the viewport
+   — never the page bottom. The phone card's View-All
+   used to ride homeLbVote324 into the Month board (the
+   bottom of the page), and the desk door's R347 toggle
+   could close the section on a click that meant "show
+   me the standings". scrollStandings369 does a
+   margin-aware scroll: it reads the section's computed
+   scroll-margin-top (the desk rule's 24px, the standing
+   76px elsewhere) and scrolls so the section's top
+   sits exactly there, re-asserted once after layout
+   settles. */
+function scrollStandings369() {
+  const sec = document.getElementById("homeLb230");
+  if (!sec || sec.hidden) return;
+  const go = () => {
+    try {
+      const rect = sec.getBoundingClientRect();
+      let margin = 76;
+      try { const m = parseFloat(getComputedStyle(sec).scrollMarginTop); if (!isNaN(m)) margin = m; } catch (e) { /* the 76px standard stands */ }
+      const delta = rect.top - margin;
+      if (Math.abs(delta) > 4) window.scrollTo({ top: window.scrollY + delta, behavior: "smooth" });
+    } catch (e) { /* scrolling is a courtesy */ }
+  };
+  try { requestAnimationFrame(go); } catch (e) { go(); }
+  setTimeout(go, 450);
+}
 window.hd344StandingsDoor = () => {
   const sec = document.getElementById("homeLb230");
   if (hd344DeskOn() && sec) {
-    hd347StandingsOpen = !hd347StandingsOpen;
+    /* Round 369: the door OPENS the standings and lands
+       on them — it never closes them (supersedes the
+       R347 toggle on this door; the section can still be
+       collapsed by nothing else, and re-clicking simply
+       re-lands the scroll). */
+    hd347StandingsOpen = true;
     try { hd344PlaceStandings(); } catch (e) { /* placement is a courtesy — the section keeps its standing home */ }
     try { renderHomeLb230(); } catch (e) { /* the list repaints on the next standing render */ }
-    try { document.querySelectorAll(".hd342-standings").forEach((b) => b.setAttribute("aria-expanded", hd347StandingsOpen ? "true" : "false")); } catch (e) { /* the attribute is a courtesy */ }
-    if (hd347StandingsOpen && !sec.hidden) {
-      try { sec.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { /* scrolling is a courtesy */ }
-    }
+    try { document.querySelectorAll(".hd342-standings").forEach((b) => b.setAttribute("aria-expanded", "true")); } catch (e) { /* the attribute is a courtesy */ }
+    scrollStandings369();
     return;
   }
+  if (sec && !sec.hidden) { scrollStandings369(); return; }
   homeLbVote324();
 };
 try { window.addEventListener("resize", () => { try { hd344PlaceStandings(); } catch (e) { /* placement is a courtesy — the section keeps its standing home */ } }); } catch (e) { /* no window in this slice */ }
@@ -19692,9 +19808,9 @@ function homeHotmHtml333(entries) {
   const cards = entries.map((h, i) => homeHotmCard333(h, ranks335[i])).join("");
   const allLabel = `View ${esc(homeMonthName326())} standings →`;
   if (entries.length === 2) {
-    return `<div class="hlb333-pair">${cards}</div><div class="hlb333-allrow"><button type="button" class="hlb333-viewall" onclick="homeLbVote324()">${allLabel}</button></div>`;
+    return `<div class="hlb333-pair">${cards}</div><div class="hlb333-allrow"><button type="button" class="hlb333-viewall" onclick="hd344StandingsDoor()">${allLabel}</button></div>`;
   }
-  return `<div class="hlb333-row" onscroll="homeHotmScroll333(this)">${cards}</div><div class="hlb333-swipefoot"><span class="hlb333-pos">1–2 of ${entries.length}</span><span class="hlb333-bar"><span class="hlb333-fill"></span></span><button type="button" class="hlb333-viewall" onclick="homeLbVote324()">${allLabel}</button></div>`;
+  return `<div class="hlb333-row" onscroll="homeHotmScroll333(this)">${cards}</div><div class="hlb333-swipefoot"><span class="hlb333-pos">1–2 of ${entries.length}</span><span class="hlb333-bar"><span class="hlb333-fill"></span></span><button type="button" class="hlb333-viewall" onclick="hd344StandingsDoor()">${allLabel}</button></div>`;
 }
 /* The swipe row's position line: the first visible card
    is the one the scroll offset has carried past the
