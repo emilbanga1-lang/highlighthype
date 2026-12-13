@@ -22567,6 +22567,21 @@ function hm371BindDeck371(hero) {
         try { const d = Number(v.duration) || 0; fill374.style.width = d > 0 ? `${Math.min(100, Math.max(0, (Number(v.currentTime) || 0) / d * 100))}%` : "0%"; } catch (e) {}
       });
     }
+    /* Round 375: the video's own surface is a play/pause
+       surface — a tap on the clip toggles it through
+       hm375VideoTap375 (the Round 375 block), the same
+       hold discipline the chrome's play button rides.
+       The tap is stopped at the video so it never
+       reaches the media frame's own tap (the
+       leaderboard player's door, homeLbOpenPlay243);
+       the chrome, the sound control and the counter
+       are overlays beside the video, never inside it,
+       so their taps never land on this listener and
+       nothing double-acts. */
+    v.addEventListener("click", (ev) => {
+      try { ev.stopPropagation(); } catch (e) {}
+      hm375VideoTap375(v);
+    });
     v.addEventListener("loadeddata", () => {
       const slide = v.closest(".hm371-slide");
       if (slide) slide.classList.add("hm371-live");
@@ -23217,4 +23232,45 @@ window.hm374FsBtn374 = (btn) => {
     const v = slide && typeof slide.querySelector === "function" ? slide.querySelector(".hm371-video") : null;
     if (v && typeof v.webkitEnterFullscreen === "function") v.webkitEnterFullscreen();
   } catch (e) { /* a refused fullscreen leaves the watch view as it stands */ }
+};
+
+/* ================================================================
+   Round 375 (2026-12-13, Emil): the hero video's own
+   surface becomes a play/pause surface. A tap on the
+   clip toggles it — a tap on a paused clip plays it, a
+   tap on a playing clip pauses it — through the door
+   below, wired per video in hm371BindDeck371 (marked
+   →375 where it lands). The chrome's controls, the
+   sound control and the counter are overlays beside
+   the video, never inside it, so their taps keep
+   their own jobs and nothing double-acts; the tap is
+   stopped at the video, so it never also fires the
+   media frame's own tap (the leaderboard player's
+   door). Slide changes, autoplay and the poster hold
+   are untouched — the deck advances and repaints
+   exactly as R374 left it.
+   ================================================================ */
+
+/* The tap's toggle door: hm374PlayBtn374's own
+   discipline, keyed on the video itself — a pause is
+   the visitor's own, so it sets the deck's pause hold
+   (hm371.hold374) and the paint/stall discipline
+   respects it until the visitor plays again or the
+   deck moves on; a play clears the hold and starts
+   the video. The chrome button's icon follows the
+   video's real state through the listeners bound in
+   hm371BindDeck371, so the icon stays true whichever
+   surface the visitor used. */
+window.hm375VideoTap375 = (v) => {
+  try {
+    if (!v) return;
+    if (v.paused || v.ended) {
+      if (v.ended) { try { v.currentTime = 0; } catch (e) {} }
+      hm371.hold374 = null;
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+    } else {
+      hm371.hold374 = hm371.curId;
+      try { v.pause(); } catch (e) {}
+    }
+  } catch (e) { /* a tap that toggles nothing is just a tap */ }
 };
