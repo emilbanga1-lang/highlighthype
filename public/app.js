@@ -22466,8 +22466,9 @@ function hm371SlideHtml371(h, i, n, rk) {
     <div class="hm371-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(title)}" onclick="homeLbOpenPlay243(${h.id},'month')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeLbOpenPlay243(${h.id},'month')}">
       ${media}
       <span class="hm371-kick">HYPE OF THE MONTH${month ? ` · ${esc(month.toUpperCase())}` : ""}</span>
-      <span class="hm371-rot">${i + 1} of ${n}${n > 1 ? " · rotates" : ""}</span>
+      <span class="hm371-rot">${i + 1} / ${n}</span>
       ${playable && typeof heroSndBtn323 === "function" ? heroSndBtn323() : ""}
+      <button type="button" class="hm372-share" data-share-url372="${esc(hm372ShareUrl372(h.id))}" aria-label="Share ${esc(label)} — ${esc(title)}" onclick="event.stopPropagation();sharePlay(${h.id}, this)" onkeydown="event.stopPropagation()"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 15V4M7.5 7.5L12 3l4.5 4.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13v6a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 19v-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
       <div class="hm371-tag">
         <p class="hm371-who">${esc(label)}<span>${esc(title)}</span></p>
         <span class="hm371-votes">${esc(badge)}</span>
@@ -22480,6 +22481,7 @@ function hm371HeroRender371(entries) {
   const hero = document.getElementById("hm371Hero");
   const row = document.getElementById("hm371VoteRow");
   const freq = document.getElementById("hm371Freq");
+  const head372 = document.getElementById("hm372HotmHead");
   if (!hero) return;
   const ranks = typeof contestRanks335 === "function" ? contestRanks335(entries) : [];
   const sig = entries.map((h, i) => `${h.id}:${Number(h.voteCount) || 0}:${h.hasVoted ? 1 : 0}:${ranks[i] ? ranks[i].rank + (ranks[i].tied ? "t" : "") : ""}:${h.poster_url || ""}`).join("|");
@@ -22500,6 +22502,14 @@ function hm371HeroRender371(entries) {
   hero.hidden = !has;
   if (row) row.hidden = !has;
   if (freq) freq.hidden = !has;
+  if (head372) {
+    head372.hidden = !has;
+    if (has) {
+      const mEl = document.getElementById("hm372HotmMonth");
+      const mName = typeof contestMonthName351 === "function" ? contestMonthName351() : "";
+      if (mEl && mName) mEl.textContent = mName.toUpperCase();
+    }
+  }
   if (!has) { hm371.curId = null; return; }
   if (hm371.idx >= entries.length) hm371.idx = 0;
   hm371.curId = entries[hm371.idx].id;
@@ -22521,6 +22531,14 @@ function hm371BindDeck371(hero) {
       if (slide) slide.classList.add("hm371-live");
       hm371Paint371();
     });
+    /* Round 372: the frame fit learns the clip's own
+       aspect from its metadata (and from the poster
+       still, which shares it) so the stage can tighten
+       to the shown video — see hm372FitHero372. */
+    v.addEventListener("loadedmetadata", () => {
+      const slide = v.closest(".hm371-slide");
+      if (slide && slide.classList.contains("on")) hm372FitHero372();
+    });
     v.addEventListener("ended", () => {
       const slide = v.closest(".hm371-slide");
       if (slide && slide.classList.contains("on")) hm371Advance371(1);
@@ -22532,6 +22550,12 @@ function hm371BindDeck371(hero) {
         hm371.stallTimer = setTimeout(() => hm371Advance371(1), 1500);
       }
     }, true);
+  });
+  hero.querySelectorAll(".hm371-posterhold").forEach((img) => {
+    img.addEventListener("load", () => {
+      const slide = img.closest(".hm371-slide");
+      if (slide && slide.classList.contains("on")) hm372FitHero372();
+    });
   });
   if (!hm371.obs && typeof IntersectionObserver === "function") {
     try {
@@ -22600,6 +22624,11 @@ function hm371Paint371() {
       if (v.getAttribute("src")) { v.removeAttribute("src"); try { v.load(); } catch (e) {} }
     }
   });
+  /* Round 372: every paint re-fits the stage to the
+     shown slide and re-arms the watched watch — the fit
+     is a no-op until the slide's own aspect is known. */
+  try { hm372FitHero372(); } catch (e) { /* the fixed stage stands */ }
+  try { hm372WatchArm372(); } catch (e) { /* the invitation simply never arms */ }
   hm371StallArm371();
 }
 
@@ -22660,6 +22689,7 @@ function hm371VoteRender371(h, count) {
     btn.classList.remove("voted");
     btn.setAttribute("aria-pressed", "false");
     btn.onclick = null;
+    hm372VotedSwap372(h, first);
     return;
   }
   btn.classList.remove("is-static");
@@ -22668,6 +22698,7 @@ function hm371VoteRender371(h, count) {
   btn.setAttribute("aria-label", h.hasVoted ? `You voted for ${first} — tap to remove your vote` : `Vote for ${first}`);
   btn.textContent = h.hasVoted ? `✓ Voted for ${first}` : `Vote for ${first}`;
   btn.onclick = () => { if (typeof toggleVote === "function") toggleVote(h.id, btn); };
+  hm372VotedSwap372(h, first);
 }
 
 /* More Moments: the highlights + Athlete Life pool (the
@@ -22678,28 +22709,35 @@ function hm371VoteRender371(h, count) {
    preserved: plays that landed since the visitor's
    previous visit lead with their NEW badge; the rest
    follow the homepage's standing order
-   (homeMoreOrder329). Capped at eight tiles + the
-   see-all cell, per the approved mock. */
+   (homeMoreOrder329).
+   →372: the grid is exactly SIX cards, the oversized
+   see-all tile is gone (the head's "See all →" link is
+   the door now), and the hero play the deck leads with
+   is excluded — the exclusion is captured ONCE, at this
+   renderer's first run of the visit (hm372.heroExcludedId),
+   so a mid-visit deck change or vote repaint never
+   reshuffles the grid under the visitor. */
 function hm371MomentsRender371() {
   const head = document.getElementById("hm371MomentsHead");
   const grid = document.getElementById("hm371Grid");
   if (!grid) return;
   const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
   const life = (typeof LIFE327 !== "undefined" && LIFE327 && Array.isArray(LIFE327.posts)) ? LIFE327.posts : [];
+  if (hm372.heroExcludedId === null && hm371.curId != null) hm372.heroExcludedId = Number(hm371.curId);
   const seen = new Set();
   const pool = [];
   for (const h of [...plays, ...life]) {
     if (!h || h.id == null || seen.has(Number(h.id))) continue;
     seen.add(Number(h.id));
+    if (hm372.heroExcludedId !== null && Number(h.id) === hm372.heroExcludedId) continue;
     pool.push(h);
   }
   const isNew = (h) => { try { return typeof hhIsNew369 === "function" && hhIsNew369(h); } catch (e) { return false; } };
   const fresh = pool.filter(isNew);
   const restPool = pool.filter((h) => !isNew(h));
   const rest = typeof homeMoreOrder329 === "function" ? homeMoreOrder329(restPool) : restPool;
-  const tiles = [...fresh, ...rest].slice(0, 8);
-  grid.innerHTML = tiles.map((h) => hm371Tile371(h, isNew(h))).join("")
-    + (tiles.length ? `<a class="hm371-card hm371-seeall" href="/highlights" aria-label="See all plays in the Highlights gallery"><span class="hm371-seeall-big">See all plays</span><span class="hm371-seeall-sub">Every hype on the board</span></a>` : "");
+  const tiles = [...fresh, ...rest].slice(0, 6);
+  grid.innerHTML = tiles.map((h) => hm371Tile371(h, isNew(h))).join("");
   grid.hidden = tiles.length === 0;
   if (head) head.hidden = tiles.length === 0;
 }
@@ -22733,4 +22771,284 @@ function renderHome371() {
   sec.hidden = false;
   hm371HeroRender371(hm371Entries371());
   hm371MomentsRender371();
+  try { renderHome372(); } catch (e) { /* the R372 refinements are decoration — a hiccup here never breaks the R371 flow */ }
+}
+
+/* ================================================================
+   Round 372 (2026-12-13, the outside review of the R371
+   homepage — 8/10 — with Emil's approved mapping): the
+   refinements to the mobile Watch → Vote → Post flow.
+   Everything lives inside the R371 gate (body.mhome371,
+   ≤1023px); desktop, contest mechanics and every play's
+   media are untouched, and the standing helpers carry
+   every action — the vote rides toggleVote, shares ride
+   sharePlay, ranks ride contestRanks335/hotmBadge335,
+   titles render verbatim and athlete labels exactly as
+   stored.
+
+   · HERO — the stage tightens to the shown clip's own
+     aspect (frame sizing only: the full video stays
+     visible, nothing is cropped or re-encoded), the
+     counter reads "1 / 8", a share control on the video
+     shares that play's own page through sharePlay, the
+     rank badge turns gold, and the contest head above
+     the deck carries the real prize line.
+   · POST-VOTE — a voted hero play swaps the vote row
+     for the "✓ You voted" box (Share Play / Next Play);
+     the standing toggle still restores the row.
+   · INVITATION — after three deck plays have actually
+     been watched this visit (the Round 369 watched set
+     is marked alongside), a contextual post invitation
+     surfaces in the flow, once per visit.
+   · POST — the banner carries the reviewer's approved
+     copy and a sticky Post pill follows the scroll once
+     the bar is out of view.
+   · MOMENTS — exactly six cards, the hero play excluded
+     (captured at first render), no see-all tile.
+   · LOWER SECTION — the full standings block stands
+     down in this flow; a compact Top-3-ranks leaderboard
+     (ties share the rank, so a T-3 tie shows both plays)
+     and the November winner card stand in its place.
+     The header pill lands on the compact block here;
+     its "View full standings →" door is the ?view=month
+     deep link the R371 gate already honors, so the full
+     standings render exactly as they did before.
+   ================================================================ */
+const hm372 = { heroExcludedId: null, deckWatched: new Set(), watchTimer: null, stickyBound: false, stickyObs: null };
+
+/* The play's own page URL — the exact string sharePlay
+   builds for the same play (origin + path + #play-<id>),
+   stamped on the hero share control so the surface
+   names what it will share. */
+function hm372ShareUrl372(id) {
+  try { return `${location.origin}${location.pathname}#play-${id}`; } catch (e) { return `#play-${id}`; }
+}
+
+/* The frame fit: the stage height becomes the shown
+   slide's own aspect at the stage's width, clamped so a
+   portrait clip cannot swallow the screen (min 200px,
+   max min(500px, 58vh)). The aspect comes from the
+   shown video's metadata when it stands, else from its
+   poster still (the posters share the clip's aspect).
+   Nothing about the media changes — the video keeps
+   object-fit:contain over the blurred backdrop; only
+   the frame's height moves, so the blurred bands shrink
+   to whatever the clamp leaves. Before any aspect is
+   known the standing fixed stage (the R371 CSS) holds. */
+function hm372FitHero372() {
+  const hero = document.getElementById("hm371Hero");
+  if (!hero || hero.hidden) return;
+  const slide = hero.querySelector(".hm371-slide.on");
+  if (!slide) return;
+  let aw = 0, ah = 0;
+  const v = slide.querySelector(".hm371-video");
+  if (v && v.videoWidth > 0 && v.videoHeight > 0) { aw = v.videoWidth; ah = v.videoHeight; }
+  if (!aw) {
+    const img = slide.querySelector(".hm371-posterhold");
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) { aw = img.naturalWidth; ah = img.naturalHeight; }
+  }
+  if (!aw || !ah) return;
+  const w = hero.clientWidth;
+  if (!w) return;
+  const cap = Math.min(500, Math.round((window.innerHeight || 844) * 0.58));
+  const h = Math.max(200, Math.min(cap, Math.round(w * ah / aw)));
+  hero.style.height = `${h}px`;
+}
+
+/* The watched watch: a deck play counts as watched when
+   its slide stays the shown slide for a beat (1.2s)
+   with no error on its video — the deck's own rotation
+   (ended / Next / a tap) is what carries a visitor
+   through plays, so a slide that holds was watched.
+   Marking rides the Round 369 watched set too, so the
+   NEW badges behave in the deck exactly as they do in
+   the feed. Three watched plays arm the invitation. */
+function hm372WatchArm372() {
+  if (hm372.watchTimer) { clearTimeout(hm372.watchTimer); hm372.watchTimer = null; }
+  const id = hm371.curId;
+  if (id == null || hm372.deckWatched.has(Number(id))) return;
+  const hero = document.getElementById("hm371Hero");
+  const v = hero ? hero.querySelector(".hm371-slide.on .hm371-video") : null;
+  if (!v) return;
+  const want = Number(id);
+  hm372.watchTimer = setTimeout(() => {
+    hm372.watchTimer = null;
+    if (Number(hm371.curId) !== want) return;
+    const cur = document.querySelector("#hm371Hero .hm371-slide.on .hm371-video");
+    if (cur && cur.error) return;
+    hm372.deckWatched.add(want);
+    try { if (typeof hhMarkWatched369 === "function") hhMarkWatched369(want); } catch (e) { /* the badge lift is a courtesy */ }
+    hm372InviteRender372();
+  }, 1200);
+}
+
+/* The contextual invitation: once three deck plays have
+   been watched this visit, the card surfaces between
+   the Post bar and More Moments — at most once per
+   visit (a session flag, so repaints never re-decide),
+   and it never touches the player: it renders into the
+   flow below the deck while any video keeps playing. */
+function hm372InviteShown372() {
+  try { return sessionStorage.getItem("hhInviteShown372") === "1"; } catch (e) { return false; }
+}
+function hm372InviteRender372() {
+  const el = document.getElementById("hm372Invite");
+  if (!el) return;
+  if (el.hidden === false) return;
+  if (hm372.deckWatched.size < 3) return;
+  if (hm372InviteShown372()) return;
+  try { sessionStorage.setItem("hhInviteShown372", "1"); } catch (e) { /* the card still shows for this page */ }
+  el.hidden = false;
+}
+
+/* The post-vote swap: the R371 vote row's main pair
+   stands down and the voted box stands up whenever the
+   shown play carries the visitor's vote; the box's own
+   headline is the un-vote (the standing toggle — the
+   same "you voted, tap to remove" contract every other
+   surface uses), so removing the vote restores the row
+   on the next paint. Sample plays never swap. */
+function hm372VotedSwap372(h, first) {
+  const main = document.getElementById("hm372VoteMain");
+  const box = document.getElementById("hm372VotedBox");
+  if (!main || !box || !h) return;
+  const voted = !!h.hasVoted && !h.isSample;
+  box.hidden = !voted;
+  main.hidden = voted;
+  if (!voted) return;
+  const line = document.getElementById("hm372VotedLine");
+  const sub = document.getElementById("hm372VotedSub");
+  const share = document.getElementById("hm372SharePlayBtn");
+  if (line) {
+    line.textContent = `✓ You voted for ${first}!`;
+    line.onclick = () => { if (typeof toggleVote === "function") toggleVote(h.id, line); };
+  }
+  if (sub) sub.textContent = `Help ${first} climb the leaderboard.`;
+  if (share) share.onclick = () => { if (typeof sharePlay === "function") sharePlay(h.id, share); };
+}
+
+/* The compact leaderboard: the top three RANKS of the
+   standing contest data — ranks ride contestRanks335,
+   so tied entries share the rank and the block shows
+   every play standing at ranks 1–3 (a T-3 tie shows
+   both plays, four rows for three ranks). Rank text
+   rides hotmBadge335, the same helper the hero badge
+   uses, so the surfaces can never disagree. The title
+   is the play's real title, verbatim; the count is the
+   plain "{n} vote(s)" the brief specifies. A row tap
+   opens the play in the standing leaderboard player,
+   the hero media's own door. */
+function hm372BoardRender372() {
+  const board = document.getElementById("hm372Board");
+  const rows = document.getElementById("hm372Rows");
+  if (!board || !rows) return;
+  const entries = hm371Entries371();
+  const monthEl = document.getElementById("hm372BoardMonth");
+  const mName = typeof contestMonthName351 === "function" ? contestMonthName351() : "";
+  if (monthEl && mName) monthEl.textContent = mName.toUpperCase();
+  if (!entries.length) { board.hidden = true; return; }
+  const ranks = typeof contestRanks335 === "function" ? contestRanks335(entries) : [];
+  const html = entries.map((h, i) => {
+    const rk = ranks[i];
+    if (!rk || rk.rank > 3) return "";
+    const label = typeof homeAthleteLabel230 === "function" ? homeAthleteLabel230(h) : "";
+    const n = Number(h.voteCount) || 0;
+    return `<button type="button" class="hm372-row" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(label)} — ${esc(h.title || "")}">
+      <span class="hm372-rank">${esc(typeof hotmBadge335 === "function" ? hotmBadge335(rk) : "")}</span>
+      <span class="hm372-row-main"><span class="hm372-row-who">${esc(label)}</span><span class="hm372-row-title">${esc(String(h.title || "").trim())}</span></span>
+      <span class="hm372-row-votes">${n} ${n === 1 ? "vote" : "votes"}</span>
+    </button>`;
+  }).join("");
+  rows.innerHTML = html;
+  board.hidden = !html;
+}
+
+/* The November winner card: the standing champion
+   record (homeWinnerInfo333 — the play carrying the
+   most recent monthly crown, and the month parsed from
+   that crown) in a gold feature card: the play's real
+   poster, the "🏆 {MONTH} WINNER" chip, the athlete
+   label as stored and the play's real title verbatim.
+   The tap rides the winner line's own door
+   (homeWinnerOpen333 → the standing player). Absent
+   while no crowned winner stands. */
+function hm372WinnerRender372() {
+  const host = document.getElementById("hm372Winner");
+  if (!host) return;
+  const info = typeof homeWinnerInfo333 === "function" ? homeWinnerInfo333() : null;
+  if (!info || !info.play) { host.hidden = true; host.innerHTML = ""; return; }
+  const play = info.play;
+  const label = typeof homeAthleteLabel230 === "function" ? homeAthleteLabel230(play) : "";
+  const poster = typeof heroPoster315 === "function" ? heroPoster315(play) : "";
+  host.innerHTML = `<div class="hm372-winner-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(play.title || "")}" onclick="homeWinnerOpen333(${play.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeWinnerOpen333(${play.id})}">
+    ${poster ? `<img class="hm372-winner-img" src="${esc(poster)}" alt="" loading="lazy" decoding="async">` : (typeof homePosterMedia230 === "function" ? homePosterMedia230(play, ' loading="lazy" decoding="async"') : "")}
+    <span class="hm372-winner-chip">🏆 ${esc(String(info.month || "").toUpperCase())} WINNER</span>
+    <span class="hm372-winner-play" aria-hidden="true"><svg width="13" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>
+  </div>
+  <div class="hm372-winner-cap"><p class="hm372-winner-who">${esc(label)}</p><p class="hm372-winner-title">${esc(String(play.title || "").trim())}</p></div>`;
+  host.hidden = false;
+}
+
+/* The header pill's door in this flow: the compact
+   leaderboard is the standings surface here, so the
+   pill lands on it (the margin-aware scroll, mirroring
+   scrollStandings369 against the block's own computed
+   margin). Off the flow — or if the block is not
+   standing — the standing door answers, unchanged. */
+function hm372ScrollBoard372() {
+  const sec = document.getElementById("hm372Board");
+  if (!sec || sec.hidden) return false;
+  const go = () => {
+    try {
+      const rect = sec.getBoundingClientRect();
+      let margin = 76;
+      try { const m = parseFloat(getComputedStyle(sec).scrollMarginTop); if (!isNaN(m)) margin = m; } catch (e) { /* the 76px standard stands */ }
+      const delta = rect.top - margin;
+      if (Math.abs(delta) > 4) window.scrollTo({ top: window.scrollY + delta, behavior: "smooth" });
+    } catch (e) { /* scrolling is a courtesy */ }
+  };
+  try { requestAnimationFrame(go); } catch (e) { go(); }
+  setTimeout(go, 450);
+  return true;
+}
+window.hm372StandingsDoor372 = () => {
+  try {
+    if (document.body && document.body.classList.contains("mhome371") && hm372ScrollBoard372()) return;
+  } catch (e) { /* the standing door answers below */ }
+  if (typeof hd344StandingsDoor === "function") hd344StandingsDoor();
+};
+
+/* The sticky Post pill: an IntersectionObserver on the
+   Post bar — once the bar has scrolled out of view the
+   pill stands (fixed, bottom-right, this flow only);
+   when the bar returns, the pill stands down. It rides
+   the same postPlayBtn click as every Post door (the
+   one upload flow), and the upload-open state stands it
+   down in styles.css like every panel state. */
+function hm372StickyBind372() {
+  if (hm372.stickyBound) return;
+  const bar = document.getElementById("hm372Postbar");
+  const pill = document.getElementById("hm372StickyPost");
+  if (!bar || !pill || typeof IntersectionObserver !== "function") return;
+  hm372.stickyBound = true;
+  try {
+    hm372.stickyObs = new IntersectionObserver((list) => {
+      for (const en of list) {
+        const past = !en.isIntersecting && en.boundingClientRect.top < 0;
+        pill.hidden = !past;
+      }
+    }, { threshold: 0 });
+    hm372.stickyObs.observe(bar);
+  } catch (e) { /* no observer — the bar itself is the door */ }
+}
+
+/* The R372 section paint, called from renderHome371
+   under its guarded try: the compact leaderboard, the
+   winner card, the invitation (in case the watched
+   count already stands) and the sticky binding. */
+function renderHome372() {
+  hm372BoardRender372();
+  hm372WinnerRender372();
+  hm372InviteRender372();
+  hm372StickyBind372();
 }
