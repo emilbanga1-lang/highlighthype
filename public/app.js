@@ -22883,9 +22883,11 @@ function hm372WatchArm372() {
 }
 
 /* The contextual invitation: once three deck plays have
-   been watched this visit, the card surfaces between
-   the Post bar and More Moments — at most once per
-   visit (a session flag, so repaints never re-decide),
+   been watched this visit, the card surfaces below More
+   Moments, above the compact leaderboard (R373 moved the
+   host there — it first stood directly under the Post
+   bar, where the two volt CTAs stacked) — at most once
+   per visit (a session flag, so repaints never re-decide),
    and it never touches the player: it renders into the
    flow below the deck while any video keeps playing. */
 function hm372InviteShown372() {
