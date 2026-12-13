@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=373" />
+<link rel="stylesheet" href="styles.css?v=374" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1104,7 +1104,26 @@
      below More Moments — after #hm371Grid, before the
      compact board — so the card no longer stacks
      directly under the Post bar; the trigger, the copy
-     and the paint are unchanged. -->
+     and the paint are unchanged.
+     →374 (2026-12-13, Emil — the mock-fidelity round):
+     the flow follows the designer's prototype's layout
+     and styling — the hero's athlete/title/badge block
+     moves BELOW the video onto the black, the hero gains
+     the standing watch chrome (play/pause + progress +
+     fullscreen along the video's bottom), share becomes
+     a third button in the vote row (the R372 on-video
+     share icon retires), the Post banner takes the
+     mock's crest-watermark texture + outlined button +
+     shorter subline, the compact board's rows gain
+     poster thumbnails with the entries count in its
+     head and the mock's rank colors, the winner card
+     takes the mock's display treatment (title in large
+     display type over the poster), and the slim footer
+     becomes the mock's row (crest + © at the left,
+     About · Rules · Privacy at the right). The standing
+     overrides hold: real titles verbatim, labels as
+     stored, the real prize line, the byte-exact
+     frequency line. -->
 <section class="home371 view-home" id="home371" hidden>
   <div class="hm372-hotm-head" id="hm372HotmHead" hidden>
     <p class="hm372-hotm-title">HYPE <span class="gold">OF THE MONTH</span><span class="hm372-hotm-month" id="hm372HotmMonth"></span></p>
@@ -1115,6 +1134,7 @@
     <div class="hm372-votemain" id="hm372VoteMain">
       <button type="button" class="hm371-vote" id="hm371VoteBtn" aria-pressed="false"></button>
       <button type="button" class="hm371-next" id="hm371NextBtn" onclick="hm371Next371()">Next play <span aria-hidden="true">→</span></button>
+      <button type="button" class="hm374-voteshare" id="hm374VoteShareBtn" aria-label="Share this play"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15V4M7.5 7.5L12 3l4.5 4.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13v6a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 19v-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
     </div>
     <div class="hm372-votedbox" id="hm372VotedBox" hidden>
       <button type="button" class="hm372-votedline" id="hm372VotedLine" aria-label="You voted for this play — tap to remove your vote"></button>
@@ -1127,11 +1147,12 @@
   </div>
   <p class="hm371-freq" id="hm371Freq" hidden>One vote per person, per play, each month.</p>
   <div class="hm371-postbar" id="hm372Postbar">
+    <img class="hm374-postbar-crest" src="/crest-watermark-sm374.png" alt="" aria-hidden="true">
     <div class="hm371-postbar-copy">
       <p class="hm371-postbar-title">YOUR MOMENT.<br><span class="volt">YOUR HYPE.</span></p>
-      <p class="hm371-postbar-sub">Share your sports highlights, team photos and life beyond the game.</p>
+      <p class="hm371-postbar-sub">Share photos and videos on and off the field.</p>
     </div>
-    <button type="button" class="hm371-postbtn" onclick="document.getElementById('postPlayBtn').click()">+ Post a Moment</button>
+    <button type="button" class="hm371-postbtn" onclick="document.getElementById('postPlayBtn').click()">+ Post a moment</button>
   </div>
   <div class="hm371-moments-head" id="hm371MomentsHead" hidden>
     <h2>More Moments</h2>
@@ -1143,7 +1164,7 @@
     <button type="button" class="hm372-invite-btn" onclick="document.getElementById('postPlayBtn').click()">+ Post Your Moment</button>
   </div>
   <div class="hm372-board" id="hm372Board" hidden>
-    <h2 class="hm372-board-title">🏆 <span id="hm372BoardMonth">DECEMBER</span> STANDINGS</h2>
+    <h2 class="hm372-board-title">🏆 <span id="hm372BoardMonth">DECEMBER</span> STANDINGS<span class="hm374-board-count" id="hm374BoardCount"></span></h2>
     <div class="hm372-rows" id="hm372Rows"></div>
     <a class="hm372-full" href="/?view=month">View full standings <span aria-hidden="true">→</span></a>
   </div>
@@ -4021,8 +4042,20 @@
            mobile home flow (≤1023px under body.mhome371)
            and stands the social row + the full link row
            down there; every other surface keeps the full
-           footer exactly as it was. -->
-      <div class="foot-slim371"><a href="/about">Our Story</a> · <a href="/shop">Shop</a> · <a href="/battles">Battles</a> · <a href="/privacy">Privacy</a></div>
+           footer exactly as it was.
+           →374 (2026-12-13, Emil — the mock-fidelity
+           round): the row becomes the designer's mock's
+           footer — the small crest + © at the left,
+           About · Rules · Privacy at the right — and the
+           standing lockup stands down on this flow so the
+           mock's single row is the whole footer here.
+           Rules points at the full standings view, where
+           the contest rules live; Shop and Battles leave
+           this footer only. The crest is the derived
+           small watermark (crest-watermark-sm374.png,
+           448px wide, 109 KB against the master's
+           969 KB). -->
+      <div class="foot-slim371"><span class="foot-brand374"><img class="foot-crest374" src="/crest-watermark-sm374.png" alt="" aria-hidden="true">© 2026 HighlightHype</span><span class="foot-links374"><a href="/about">About</a><a href="/?view=month">Rules</a><a href="/privacy">Privacy</a></span></div>
     </div>
   </div>
 </footer>
@@ -4256,6 +4289,6 @@
   </div>
 </div>
 
-<script src="app.js?v=373"></script>
+<script src="app.js?v=374"></script>
 </body>
 </html>

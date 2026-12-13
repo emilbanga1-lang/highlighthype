@@ -22429,7 +22429,7 @@ async function validateDevice339() {
   } catch (e) { /* no gate — the legacy phone flow stands, exactly as before */ }
 })();
 
-const hm371 = { idx: 0, sig: "", curId: null, visible: true, obs: null, visBound: false, stallTimer: null, preloadedSrc: "" };
+const hm371 = { idx: 0, sig: "", curId: null, visible: true, obs: null, visBound: false, stallTimer: null, preloadedSrc: "", hold374: null };
 
 function hm371Entries371() {
   return (typeof CONTEST !== "undefined" && CONTEST && Array.isArray(CONTEST.entries)) ? CONTEST.entries : [];
@@ -22442,11 +22442,17 @@ function hm371Entries371() {
    hm371-live class, set on loadeddata), so the poster is
    what the visitor sees while the clip starts, never a
    spinner. The kicker names the contest, the chip counts
-   the rotation, the tag carries the athlete + the play's
-   real title + the standing rank/votes badge, and the
-   sound control is the Round 323 button itself (its tap
-   stops at the button; the rest of the stage opens the
-   standing leaderboard player for the play). */
+   the rotation, and the sound control is the Round 323
+   button itself (its tap stops at the button; the rest
+   of the stage opens the standing leaderboard player
+   for the play).
+   →374 (the mock-fidelity round): the athlete + the
+   play's real title + the standing rank/votes badge
+   move OUT of the stage into the block below the video
+   (hm374-tag, on the black), and the video gains the
+   standing watch chrome along its bottom edge. The
+   R372 on-video share icon retires — share is a vote
+   row button now. */
 function hm371SlideHtml371(h, i, n, rk) {
   const poster = typeof heroPoster315 === "function" ? heroPoster315(h) : "";
   const src = typeof playSrc334 === "function" ? playSrc334(h) : "";
@@ -22462,17 +22468,32 @@ function hm371SlideHtml371(h, i, n, rk) {
     : (poster
       ? `<div class="hm371-blur" style="background-image:url('${esc(poster)}')" aria-hidden="true"></div><img class="hm371-posterhold" src="${esc(poster)}" alt="" decoding="async">`
       : (typeof homePosterMedia230 === "function" ? homePosterMedia230(h) : ""));
+  /* Round 374: the standing watch chrome rides the
+     video's bottom edge — play/pause, the progress bar
+     (a seek surface, like the feed's Round 223 scrub),
+     fullscreen — mirroring the feed player's own bar
+     (feed361's controls and behavior) rather than a
+     second player design. Wired per video in
+     hm371BindDeck371; the doors are hm374PlayBtn374 /
+     hm374Seek374 / hm374FsBtn374 in the Round 374 block. */
+  const scrub = playable
+    ? `<div class="hm374-scrub" onclick="event.stopPropagation()">
+      <button type="button" class="hm374-ctl hm374-play is-paused" aria-label="Play or pause this play" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();hm374PlayBtn374(this)"><svg class="ic-pause" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <div class="hm374-progress" role="slider" aria-label="Seek within this play" onclick="event.stopPropagation();hm374Seek374(this,event)"><span></span></div>
+      <button type="button" class="hm374-ctl hm374-fs" aria-label="Watch fullscreen" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();hm374FsBtn374(this)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+    </div>`
+    : "";
   return `<div class="hm371-slide" data-hm371-slide="${i}">
     <div class="hm371-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(title)}" onclick="homeLbOpenPlay243(${h.id},'month')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeLbOpenPlay243(${h.id},'month')}">
       ${media}
       <span class="hm371-kick">HYPE OF THE MONTH${month ? ` · ${esc(month.toUpperCase())}` : ""}</span>
       <span class="hm371-rot">${i + 1} / ${n}</span>
       ${playable && typeof heroSndBtn323 === "function" ? heroSndBtn323() : ""}
-      <button type="button" class="hm372-share" data-share-url372="${esc(hm372ShareUrl372(h.id))}" aria-label="Share ${esc(label)} — ${esc(title)}" onclick="event.stopPropagation();sharePlay(${h.id}, this)" onkeydown="event.stopPropagation()"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 15V4M7.5 7.5L12 3l4.5 4.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13v6a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 19v-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
-      <div class="hm371-tag">
-        <p class="hm371-who">${esc(label)}<span>${esc(title)}</span></p>
-        <span class="hm371-votes">${esc(badge)}</span>
-      </div>
+      ${scrub}
+    </div>
+    <div class="hm374-tag">
+      <div class="hm374-tag-main"><p class="hm374-who">${esc(label)}</p><p class="hm374-title">${esc(String(h.title || "").trim())}</p></div>
+      <span class="hm371-votes">${esc(badge)}</span>
     </div>
   </div>`;
 }
@@ -22526,6 +22547,26 @@ function hm371HeroRender371(entries) {
    hero's discipline, carried over whole. */
 function hm371BindDeck371(hero) {
   hero.querySelectorAll(".hm371-video").forEach((v) => {
+    /* Round 374: the watch chrome's wiring, per video —
+       the play button's icon mirrors the video's real
+       state (the feedWirePanel361 discipline: the icon
+       follows the video, never the hope), and the
+       progress fill rides timeupdate. */
+    const slide374 = v.closest(".hm371-slide");
+    const playBtn374 = slide374 ? slide374.querySelector(".hm374-play") : null;
+    if (playBtn374) {
+      const sync374 = () => { try { playBtn374.classList.toggle("is-paused", !!v.paused || !!v.ended); } catch (e) {} };
+      v.addEventListener("play", sync374);
+      v.addEventListener("pause", sync374);
+      v.addEventListener("ended", sync374);
+      sync374();
+    }
+    const fill374 = slide374 ? slide374.querySelector(".hm374-progress span") : null;
+    if (fill374) {
+      v.addEventListener("timeupdate", () => {
+        try { const d = Number(v.duration) || 0; fill374.style.width = d > 0 ? `${Math.min(100, Math.max(0, (Number(v.currentTime) || 0) / d * 100))}%` : "0%"; } catch (e) {}
+      });
+    }
     v.addEventListener("loadeddata", () => {
       const slide = v.closest(".hm371-slide");
       if (slide) slide.classList.add("hm371-live");
@@ -22618,7 +22659,12 @@ function hm371Paint371() {
       if (want && v.getAttribute("src") !== want) { v.setAttribute("src", want); try { v.load(); } catch (e) {} }
       try { v.muted = !(typeof heroSoundOn323 !== "undefined" && heroSoundOn323); } catch (e) { v.muted = true; }
       v.preload = "auto";
-      if (hm371.visible && !blocked && v.readyState >= 2) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      /* Round 374: a visitor's own pause (the watch
+         chrome's play button) holds across repaints —
+         the deck never restarts a play the visitor
+         stopped. The hold names the play, so it can
+         only ever hold the slide it was set on. */
+      if (hm371.visible && !blocked && v.readyState >= 2 && Number(hm371.hold374) !== Number(hm371.curId)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
     } else {
       try { v.pause(); } catch (e) {}
       if (v.getAttribute("src")) { v.removeAttribute("src"); try { v.load(); } catch (e) {} }
@@ -22647,6 +22693,10 @@ function hm371StallArm371() {
   const dur = Number(v.duration);
   const ms = Number.isFinite(dur) && dur > 0 ? Math.min(45000, Math.max(8000, dur * 1000 + 2500)) : 14000;
   hm371.stallTimer = setTimeout(() => {
+    /* Round 374: a visitor-held pause is not a stall —
+       re-arm and leave the play where the visitor put
+       it. */
+    if (Number(hm371.hold374) === Number(hm371.curId)) { hm371StallArm371(); return; }
     const cur = document.querySelector("#hm371Hero .hm371-slide.on .hm371-video");
     if (cur && !cur.paused && !cur.ended && cur.currentTime > 0.25) { hm371StallArm371(); return; }
     hm371Advance371(1);
@@ -22656,6 +22706,7 @@ function hm371StallArm371() {
 function hm371Advance371(dir) {
   const entries = hm371Entries371();
   if (!entries.length) return;
+  hm371.hold374 = null; /* Round 374: moving on releases any visitor pause hold */
   if (entries.length === 1) {
     const v = document.querySelector("#hm371Hero .hm371-video");
     if (v) { try { v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
@@ -22681,6 +22732,16 @@ function hm371VoteRender371(h, count) {
   const btn = document.getElementById("hm371VoteBtn");
   const next = document.getElementById("hm371NextBtn");
   if (next) next.hidden = !(count > 1);
+  /* Round 374: the vote row's third button — share for
+     the SHOWN play, riding the standing sharePlay (the
+     play's own page). Rewired on every render, like the
+     vote button itself, so it always names the slide
+     on stage. */
+  const shareBtn374 = document.getElementById("hm374VoteShareBtn");
+  if (shareBtn374 && h) {
+    shareBtn374.setAttribute("aria-label", `Share ${typeof firstNameOf === "function" ? firstNameOf(h) : ""} — share this play`);
+    shareBtn374.onclick = () => { if (typeof sharePlay === "function") sharePlay(h.id, shareBtn374); };
+  }
   if (!btn || !h) return;
   const first = typeof firstNameOf === "function" ? firstNameOf(h) : "";
   if (h.isSample) {
@@ -22852,7 +22913,15 @@ function hm372FitHero372() {
   if (!w) return;
   const cap = Math.min(500, Math.round((window.innerHeight || 844) * 0.58));
   const h = Math.max(200, Math.min(cap, Math.round(w * ah / aw)));
-  hero.style.height = `${h}px`;
+  /* Round 374: the stage now carries the text block
+     below the video (hm374-tag) — the fit sizes the
+     MEDIA region to the clip's aspect as before and
+     the hero's height adds the shown slide's own tag
+     block, so the video keeps its tightened frame and
+     the text stands under it on the black. */
+  const tag374 = slide.querySelector(".hm374-tag");
+  const tagH374 = tag374 ? tag374.offsetHeight : 0;
+  hero.style.height = `${h + tagH374}px`;
 }
 
 /* The watched watch: a deck play counts as watched when
@@ -22948,6 +23017,11 @@ function hm372BoardRender372() {
   const monthEl = document.getElementById("hm372BoardMonth");
   const mName = typeof contestMonthName351 === "function" ? contestMonthName351() : "";
   if (monthEl && mName) monthEl.textContent = mName.toUpperCase();
+  /* Round 374: the head carries the entries count at
+     its right — computed from the same leaderboard
+     data the rows render (the month's entry count). */
+  const countEl374 = document.getElementById("hm374BoardCount");
+  if (countEl374) countEl374.textContent = entries.length ? `${entries.length} PLAYS` : "";
   if (!entries.length) { board.hidden = true; return; }
   const ranks = typeof contestRanks335 === "function" ? contestRanks335(entries) : [];
   const html = entries.map((h, i) => {
@@ -22955,8 +23029,14 @@ function hm372BoardRender372() {
     if (!rk || rk.rank > 3) return "";
     const label = typeof homeAthleteLabel230 === "function" ? homeAthleteLabel230(h) : "";
     const n = Number(h.voteCount) || 0;
+    /* Round 374: the row gains the play's poster
+       thumbnail at its left, and the rank numeral takes
+       the mock's colors — 1 gold, 2 white, 3 (tied or
+       not) bronze — via the hm374-rk class. */
+    const poster374 = typeof heroPoster315 === "function" ? heroPoster315(h) : "";
     return `<button type="button" class="hm372-row" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(label)} — ${esc(h.title || "")}">
-      <span class="hm372-rank">${esc(typeof hotmBadge335 === "function" ? hotmBadge335(rk) : "")}</span>
+      ${poster374 ? `<img class="hm374-row-thumb" src="${esc(poster374)}" alt="" loading="lazy" decoding="async">` : `<span class="hm374-row-thumb hm374-row-thumb-ph" aria-hidden="true"></span>`}
+      <span class="hm372-rank hm374-rk${Math.min(rk.rank, 3)}">${esc(typeof hotmBadge335 === "function" ? hotmBadge335(rk) : "")}</span>
       <span class="hm372-row-main"><span class="hm372-row-who">${esc(label)}</span><span class="hm372-row-title">${esc(String(h.title || "").trim())}</span></span>
       <span class="hm372-row-votes">${n} ${n === 1 ? "vote" : "votes"}</span>
     </button>`;
@@ -22982,12 +23062,18 @@ function hm372WinnerRender372() {
   const play = info.play;
   const label = typeof homeAthleteLabel230 === "function" ? homeAthleteLabel230(play) : "";
   const poster = typeof heroPoster315 === "function" ? heroPoster315(play) : "";
+  /* Round 374: the mock's display treatment — the
+     caption leaves its block below the still and moves
+     OVER the poster's lower area: the label small above
+     the play's real title in large display type (the
+     title's text is verbatim; the display case is
+     CSS only). */
   host.innerHTML = `<div class="hm372-winner-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(play.title || "")}" onclick="homeWinnerOpen333(${play.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeWinnerOpen333(${play.id})}">
     ${poster ? `<img class="hm372-winner-img" src="${esc(poster)}" alt="" loading="lazy" decoding="async">` : (typeof homePosterMedia230 === "function" ? homePosterMedia230(play, ' loading="lazy" decoding="async"') : "")}
     <span class="hm372-winner-chip">🏆 ${esc(String(info.month || "").toUpperCase())} WINNER</span>
     <span class="hm372-winner-play" aria-hidden="true"><svg width="13" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>
-  </div>
-  <div class="hm372-winner-cap"><p class="hm372-winner-who">${esc(label)}</p><p class="hm372-winner-title">${esc(String(play.title || "").trim())}</p></div>`;
+    <div class="hm374-winner-overlay"><p class="hm374-winner-who">${esc(label)}</p><p class="hm374-winner-title">${esc(String(play.title || "").trim())}</p></div>
+  </div>`;
   host.hidden = false;
 }
 
@@ -23054,3 +23140,81 @@ function renderHome372() {
   hm372InviteRender372();
   hm372StickyBind372();
 }
+
+/* ================================================================
+   Round 374 (2026-12-13, Emil — the mock-fidelity round):
+   the mobile Watch → Vote → Post flow follows the
+   designer's prototype's layout and styling. The hero's
+   text block stands below the video on the black; the
+   video gains the standing watch chrome; share moves
+   into the vote row; the Post banner takes the mock's
+   crest texture and outlined button; the compact board
+   gains thumbnails, the entries count and the mock's
+   rank colors; the winner card takes the mock's display
+   treatment; the slim footer becomes the mock's row.
+   Everything stays inside the R371 gate; the standing
+   overrides hold (real titles verbatim, labels as
+   stored, the real prize line, the byte-exact frequency
+   line, the R372 post-vote state, the R373 invitation
+   position). The edits inside the R371/R372 code above
+   are marked →374 where they land; this block carries
+   the chrome's own doors.
+   ================================================================ */
+
+/* The chrome's play/pause door: the feedPlayBtn361
+   pattern on the deck's own video — a pause is the
+   visitor's own, so it sets the deck's pause hold
+   (hm371.hold374) and the paint/stall discipline
+   respects it until the visitor plays again or the
+   deck moves on; a play clears the hold and starts
+   the video. The button's icon follows the video's
+   real state through the listeners bound in
+   hm371BindDeck371, never this handler's hope. */
+window.hm374PlayBtn374 = (btn) => {
+  try {
+    const slide = btn && typeof btn.closest === "function" ? btn.closest(".hm371-slide") : null;
+    const v = slide && typeof slide.querySelector === "function" ? slide.querySelector(".hm371-video") : null;
+    if (!v) return;
+    if (v.paused || v.ended) {
+      if (v.ended) { try { v.currentTime = 0; } catch (e) {} }
+      hm371.hold374 = null;
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+    } else {
+      hm371.hold374 = hm371.curId;
+      try { v.pause(); } catch (e) {}
+    }
+  } catch (e) { /* a button that toggles nothing is just a button */ }
+};
+
+/* The chrome's seek surface: the progress track is a
+   proportional seek, the feed's Round 223 scrub
+   behavior — a tap lands the playhead at the tapped
+   fraction of the clip. */
+window.hm374Seek374 = (track, ev) => {
+  try {
+    const slide = track && typeof track.closest === "function" ? track.closest(".hm371-slide") : null;
+    const v = slide && typeof slide.querySelector === "function" ? slide.querySelector(".hm371-video") : null;
+    if (!v || !track || typeof track.getBoundingClientRect !== "function") return;
+    const d = Number(v.duration) || 0;
+    if (!(d > 0)) return;
+    const rect = track.getBoundingClientRect();
+    if (!rect.width) return;
+    const frac = Math.min(1, Math.max(0, ((ev && typeof ev.clientX === "number" ? ev.clientX : rect.left) - rect.left) / rect.width));
+    try { v.currentTime = Math.min(frac * d, Math.max(0, d - 0.05)); } catch (e) { /* a refused seek leaves the playhead where it stands */ }
+  } catch (e) { /* the bar stays a progress display */ }
+};
+
+/* The chrome's fullscreen door: feedFullscreen361's
+   own shape — the slide's media box goes fullscreen
+   (the chrome rides inside it, so the controls
+   travel), with the video's own webkit door as the
+   fallback. */
+window.hm374FsBtn374 = (btn) => {
+  try {
+    const slide = btn && typeof btn.closest === "function" ? btn.closest(".hm371-slide") : null;
+    const media = slide && typeof slide.querySelector === "function" ? slide.querySelector(".hm371-media") : null;
+    if (media && typeof media.requestFullscreen === "function") { const p = media.requestFullscreen(); if (p && p.catch) p.catch(() => {}); return; }
+    const v = slide && typeof slide.querySelector === "function" ? slide.querySelector(".hm371-video") : null;
+    if (v && typeof v.webkitEnterFullscreen === "function") v.webkitEnterFullscreen();
+  } catch (e) { /* a refused fullscreen leaves the watch view as it stands */ }
+};
