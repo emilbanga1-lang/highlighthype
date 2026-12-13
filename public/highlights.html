@@ -106,6 +106,8 @@ img{max-width:100%;display:block}
 .gal-play342{position:absolute;left:12px;bottom:12px;width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,.55);display:grid;place-items:center}
 .gal-byline342{color:var(--muted);font-size:13.5px;font-weight:600;margin:11px 0 3px}
 .gal-tiletitle342{font-weight:800;font-size:18px;line-height:1.25;margin:0;color:#fff;overflow-wrap:break-word}
+/* Round 369: the "New for you" badge (the grid tile's copy of the rule; the feed caption carries its own in styles.css). */
+.hh-new369{display:inline-block;vertical-align:2px;margin-left:8px;padding:2px 7px 3px;border-radius:999px;background:var(--volt);color:var(--volt-ink);font-size:10px;font-weight:800;letter-spacing:.09em;white-space:nowrap}
 .gal-tile342:hover .gal-tiletitle342{color:var(--gold)}
 .gal-empty342{color:var(--muted);font-size:15px;padding:26px 0}
 .gal-empty-actions342{margin:14px 0 0}
@@ -220,6 +222,60 @@ img{max-width:100%;display:block}
   }
   function athleteOf(h) { return h.athlete_label || h.player_name || ""; }
 
+  /* Round 369 (2026-12-12, Emil): "New for you" — the
+     grid half. The same localStorage contract the home
+     page keeps (hhLastVisit369 / hhWatched369, the
+     session's captured previous visit in
+     hhPrevVisit369): the first visit sets the baseline
+     silently and badges nothing; later, a play is new
+     when its created_at is after the captured
+     previous-visit time and it is not in the watched
+     set. New-for-you tiles carry the NEW badge and sort
+     ahead of the rest — a stable partition, so each
+     group keeps the order the search/filter/sort
+     produced. Guarded throughout: private mode never
+     badges and never reorders. */
+  var HH_VISIT_KEY369 = "hhLastVisit369";
+  var HH_WATCHED_KEY369 = "hhWatched369";
+  var HH_PREV_SS369 = "hhPrevVisit369";
+  var hhPrevCache369 = null;
+  var hhWatchedCache369 = null;
+  function hhPrev369() {
+    if (hhPrevCache369 !== null) return hhPrevCache369;
+    var prev = 0;
+    try {
+      var ss = sessionStorage.getItem(HH_PREV_SS369);
+      if (ss !== null) prev = Number(ss) || 0;
+      else {
+        prev = Number(localStorage.getItem(HH_VISIT_KEY369) || 0) || 0;
+        try { localStorage.setItem(HH_VISIT_KEY369, String(Date.now())); } catch (e) {}
+        try { sessionStorage.setItem(HH_PREV_SS369, String(prev)); } catch (e) {}
+      }
+    } catch (e) { prev = 0; }
+    hhPrevCache369 = prev;
+    return prev;
+  }
+  function hhWatchedSet369() {
+    if (hhWatchedCache369) return hhWatchedCache369;
+    var ids = [];
+    try {
+      var raw = localStorage.getItem(HH_WATCHED_KEY369);
+      if (raw) { var j = JSON.parse(raw); if (Array.isArray(j)) ids = j.map(Number).filter(function (n) { return isFinite(n) && n > 0; }); }
+    } catch (e) { ids = []; }
+    hhWatchedCache369 = new Set(ids);
+    return hhWatchedCache369;
+  }
+  function hhIsNew369(h) {
+    if (!h || !h.id) return false;
+    var prev = hhPrev369();
+    if (!prev) return false;
+    if (hhWatchedSet369().has(Number(h.id))) return false;
+    var raw = String(h.created_at || "").trim();
+    if (!raw) return false;
+    var t = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(raw) ? raw : raw.replace(" ", "T") + "Z");
+    return isFinite(t) && t > prev;
+  }
+
   function filtered() {
     var q = searchEl.value.trim().toLowerCase();
     var sport = sportEl.value;
@@ -249,7 +305,7 @@ img{max-width:100%;display:block}
     return '<a class="gal-tile342" href="/#play-' + h.id + '" aria-label="Watch ' + esc(athleteOf(h)) + " — " + esc(h.title) + '">'
       + '<div class="gal-media342">' + media + vid + '<span class="gal-play342" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>'
       + '<p class="gal-byline342">' + esc(athleteOf(h)) + " · " + esc(cap(h.sport)) + "</p>"
-      + '<h2 class="gal-tiletitle342">' + esc(h.title) + "</h2></a>";
+      + '<h2 class="gal-tiletitle342">' + esc(h.title) + (hhIsNew369(h) ? ' <span class="hh-new369">NEW</span>' : "") + "</h2></a>";
   }
 
   /* Round 351 (2026-12-10, audit items 6 + 8): the gallery
@@ -277,6 +333,12 @@ img{max-width:100%;display:block}
   }
   function render() {
     var list = filtered();
+    /* Round 369: new-for-you plays sort ahead of the rest
+       — a stable partition over the filtered order, so
+       each group keeps the order the controls produced. */
+    var fresh369 = [], rest369 = [];
+    list.forEach(function (h) { (hhIsNew369(h) ? fresh369 : rest369).push(h); });
+    if (fresh369.length) list = fresh369.concat(rest369);
     countEl.textContent = list.length + (list.length === 1 ? " play" : " plays");
     grid.innerHTML = list.slice(0, shown).map(tileHtml).join("");
     emptyEl.hidden = list.length !== 0;
