@@ -8700,3 +8700,98 @@ body.page-sub .home371{display:none}
    the sticky pill stands down with the section's other
    panel states. */
 body.upload-open .hm372-sticky{display:none}
+
+/* ================= Round 374 (2026-12-13) =================
+   The mock-fidelity round (Emil): the R371 flow follows
+   the designer's prototype's layout and styling. Every
+   visible rule lives in the same ≤1023px query under
+   body.mhome371; the rules below override the R371/R372
+   blocks where the mock's treatment replaces theirs
+   (same gate, later in the file). */
+/* 1) The hero restructured: the slide becomes a column —
+   the media region (flex, the fit's aspect now sizes
+   THIS region) over the text block on the black. The
+   R371 overlay tag retires with the layout; the badge
+   keeps its R372 gold (the .hm371-votes rule above)
+   and stands at the block's right. */
+@media (max-width:1023px){
+  body.mhome371 .hm371-hero{min-height:0;background:transparent;border-radius:0}
+  body.mhome371 .hm371-slide{display:flex;flex-direction:column}
+  body.mhome371 .hm371-media{position:relative;flex:1 1 auto;min-height:0;border-radius:16px;overflow:hidden}
+  body.mhome371 .hm374-tag{flex:none;display:flex;align-items:center;gap:12px;padding:10px 2px 12px;background:#000}
+  body.mhome371 .hm374-tag-main{flex:1;min-width:0}
+  body.mhome371 .hm374-who{font-weight:800;font-size:16.5px;color:#fff;margin:0;line-height:1.2}
+  body.mhome371 .hm374-title{font-weight:400;font-size:13px;color:#cfcfc9;margin:2px 0 0;line-height:1.3}
+  body.mhome371 .hm374-tag .hm371-votes{font-size:11.5px;padding:5px 10px}
+
+  /* 2) The watch chrome along the video's bottom edge —
+     the feed player's bar (feed223/feed361) in the
+     deck's shape: play/pause at the left, the progress
+     track (a seek surface) across the middle, fullscreen
+     at the right, over a bottom scrim. The play button's
+     icon follows the video's real state (.is-paused,
+     synced in hm371BindDeck371). */
+  body.mhome371 .hm374-scrub{position:absolute;left:0;right:0;bottom:0;z-index:7;display:flex;align-items:center;gap:12px;padding:20px 12px 8px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.66));cursor:default}
+  body.mhome371 .hm374-ctl{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  body.mhome371 .hm374-ctl:active{background:rgba(255,255,255,.14)}
+  body.mhome371 .hm374-play .ic-play{display:none}
+  body.mhome371 .hm374-play.is-paused .ic-play{display:block}
+  body.mhome371 .hm374-play.is-paused .ic-pause{display:none}
+  body.mhome371 .hm374-progress{position:relative;flex:1;height:16px;display:flex;align-items:center;cursor:pointer;background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.22));background-size:100% 3.5px;background-repeat:no-repeat;background-position:center}
+  body.mhome371 .hm374-progress span{display:block;height:3.5px;width:0;background:#e8cf8f;border-radius:2px}
+
+  /* 3) The vote row's share button — the third door in
+     the main pair, the Next button's own box in icon
+     form. (The R372 on-video .hm372-share retires with
+     this round; its rule above simply never matches.) */
+  body.mhome371 .hm374-voteshare{flex:none;width:49px;padding:13px 0;background:#17171c;color:#f2f2f0;border:1px solid #33333b;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  body.mhome371 .hm374-voteshare:active{background:#1f1f26}
+
+  /* 4) The Post banner in the mock's dress: the crest
+     watermark stands at the banner's right (the derived
+     small asset — crest-watermark-sm374.png, 448px /
+     109 KB against the master's 969 KB — its ground is
+     transparent, so the gold alone rides over the
+     banner's dark), and the button turns outlined volt. */
+  body.mhome371 .hm371-postbar{position:relative;overflow:hidden}
+  body.mhome371 .hm374-postbar-crest{position:absolute;right:-38px;top:50%;transform:translateY(-50%);width:185px;height:auto;opacity:.34;pointer-events:none}
+  body.mhome371 .hm371-postbar-copy{position:relative;z-index:1}
+  body.mhome371 .hm371-postbtn{position:relative;z-index:1;background:transparent;color:var(--volt);border:1.5px solid var(--volt)}
+  body.mhome371 .hm371-postbar-sub{max-width:215px}
+
+  /* 5) The compact board: poster thumbnails at each
+     row's left, the entries count at the head's right,
+     and the rank numeral out of its pill into the
+     mock's display colors (1 gold, 2 white, 3 bronze —
+     the hm374-rk class the renderer stamps). */
+  body.mhome371 .hm372-board-title{display:flex;align-items:center;gap:8px}
+  body.mhome371 .hm374-board-count{margin-left:auto;font-family:inherit;font-size:10.5px;font-weight:700;letter-spacing:.18em;color:#8a8a84}
+  body.mhome371 .hm374-row-thumb{flex:none;width:52px;height:38px;border-radius:7px;object-fit:cover;display:block;background:#15151a}
+  body.mhome371 .hm374-row-thumb-ph{display:block}
+  body.mhome371 .hm372-rank{background:none;border:0;border-radius:0;padding:0;min-width:30px;font-family:"Anton",sans-serif;font-weight:400;font-size:17px;letter-spacing:.02em}
+  body.mhome371 .hm374-rk1{color:#e9c766}
+  body.mhome371 .hm374-rk2{color:#f5f5f2}
+  body.mhome371 .hm374-rk3{color:#d08a4e}
+  body.mhome371 .hm372-row-votes{color:#f5f5f2}
+  body.mhome371 .hm372-row:first-child .hm372-row-votes{color:#e9c766}
+
+  /* 6) The winner card's display treatment: the label +
+     the real title move over the poster's lower area —
+     the title in large display type (Anton; the case
+     is text-transform only, the text itself stays
+     verbatim), the old caption block below retires. */
+  body.mhome371 .hm374-winner-overlay{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 13px 10px;background:linear-gradient(transparent,rgba(0,0,0,.86));pointer-events:none}
+  body.mhome371 .hm374-winner-who{font-weight:700;font-size:11.5px;letter-spacing:.06em;color:#e9c766;margin:0;text-transform:uppercase}
+  body.mhome371 .hm374-winner-title{font-family:"Anton",sans-serif;font-size:19px;line-height:1.15;letter-spacing:.03em;color:#fff;margin:2px 0 0;text-transform:uppercase}
+
+  /* 7) The slim footer becomes the mock's row: the
+     standing lockup stands down on this flow, and the
+     row runs crest + © at the left, the three doors at
+     the right. */
+  body.mhome371 footer .brand{display:none}
+  body.mhome371 .foot-slim371{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:6px 2px 2px}
+  body.mhome371 .foot-brand374{display:flex;align-items:center;gap:8px;color:#a9a9a2;font-size:11.5px;white-space:nowrap}
+  body.mhome371 .foot-crest374{width:24px;height:auto;display:block}
+  body.mhome371 .foot-links374{display:flex;gap:16px}
+  body.mhome371 .foot-links374 a{color:#a9a9a2;text-decoration:none;margin:0;font-size:11.5px}
+}
