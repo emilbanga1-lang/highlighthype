@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=370" />
+<link rel="stylesheet" href="styles.css?v=371" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -641,6 +641,18 @@
       <a href="/shop">Shop</a>
       <button type="button" class="desk-upload342" onclick="document.getElementById('postPlayBtn').click()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg> Upload</button>
     </div>
+    <!-- Round 371 (2026-12-13, Emil — mockup v4): the mobile
+         homepage's slim header carries ONE door beside the
+         brand — the Standings pill, riding the standing
+         standings door (hd344StandingsDoor, whose phone
+         branch is the Round 369 scroll that lands
+         #homeLb230 at the top of the viewport). styles.css
+         shows it only on the mobile home flow (≤1023px under
+         body.mhome371), where the header's Post pill and
+         menu button stand down; every other surface keeps
+         this header exactly as it was, and the desktop bar
+         never sees the pill. -->
+    <button type="button" class="hm371-standings-pill" id="homeStandingsPill371" onclick="hd344StandingsDoor()">Standings</button>
     <!-- Round 107 (2026-11-12): the hybrid header carries the
          Post a Play pill — the upload entry rides in the bar at
          every width now (wired at the end of app.js to the same
@@ -1051,6 +1063,49 @@
       </div>
     </div>
   </div>
+</section>
+
+<!-- Round 371 (2026-12-13, Emil — mockup v4, the approved
+     screen): the MOBILE homepage flow — Watch → Vote →
+     Post on one screen. Below 1024px on the home route
+     (body.mhome371, set in app.js) this section is the
+     homepage: the month's contest plays rotate through
+     the hero deck (renderHome371 in app.js, the watch
+     treatment — blurred-backdrop letterbox, poster held
+     to the first frame, the Round 323 sound control), the
+     vote row rides the standing toggleVote for the shown
+     play, the Post bar rides the header Post pill's own
+     click (the one upload flow), and More Moments is the
+     highlights grid with kind chips and the Round 369
+     new-first behavior. The standings block (#homeLb230)
+     keeps its place below this section in the flow; the
+     legacy phone sections (hero 309, the feed strip, the
+     More rail, the Life section, the shop pair, the
+     battle teaser, the board) stand down on this flow
+     only — styles.css holds every rule under the gate,
+     the desktop homepage is byte-untouched, and every
+     legacy renderer still runs. The section starts
+     hidden like every home section; renderHome371 lifts
+     the flag. -->
+<section class="home371 view-home" id="home371" hidden>
+  <div class="hm371-hero" id="hm371Hero"></div>
+  <div class="hm371-voterow" id="hm371VoteRow" hidden>
+    <button type="button" class="hm371-vote" id="hm371VoteBtn" aria-pressed="false"></button>
+    <button type="button" class="hm371-next" id="hm371NextBtn" onclick="hm371Next371()">Next play <span aria-hidden="true">→</span></button>
+  </div>
+  <p class="hm371-freq" id="hm371Freq" hidden>One vote per person, per play, each month.</p>
+  <div class="hm371-postbar">
+    <div class="hm371-postbar-copy">
+      <p class="hm371-postbar-title">YOUR MOMENT.<br><span class="volt">YOUR HYPE.</span></p>
+      <p class="hm371-postbar-sub">Big plays and team selfies both count.</p>
+    </div>
+    <button type="button" class="hm371-postbtn" onclick="document.getElementById('postPlayBtn').click()">+ Post</button>
+  </div>
+  <div class="hm371-moments-head" id="hm371MomentsHead" hidden>
+    <h2>More Moments</h2>
+    <a href="/highlights">See all <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="hm371-grid" id="hm371Grid" hidden></div>
 </section>
 
 <!-- Round 311 (2026-12-04, Emil's mobile mock): the mobile
@@ -3914,6 +3969,17 @@
            this footer row (the ☰ menu has carried it since
            Round 108; the footer row names it now too). -->
       <div class="foot-links263" style="margin-top:4px"><a href="mailto:hello@highlighthype.com">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <button type="button" class="foot-guidelines263" onclick="openGuidelines()">Posting guidelines</button> · <a href="/about">Our Story</a> · <a href="/stories">Hype Stories</a> · <a href="/battles">Today's Battle</a> · <a href="/how-it-works">Help</a> · <button type="button" class="foot-guidelines263" id="footBrandFilm343">Brand film</button></div>
+      <!-- Round 371 (2026-12-13, Emil — mockup v4): the
+           mobile homepage's slim footer row — the four
+           doors the mock's footer carries (Our Story ·
+           Shop · Battles · Privacy), under the standing
+           lockup (the wordmark + tagline ride the image
+           above). styles.css shows this row only on the
+           mobile home flow (≤1023px under body.mhome371)
+           and stands the social row + the full link row
+           down there; every other surface keeps the full
+           footer exactly as it was. -->
+      <div class="foot-slim371"><a href="/about">Our Story</a> · <a href="/shop">Shop</a> · <a href="/battles">Battles</a> · <a href="/privacy">Privacy</a></div>
     </div>
   </div>
 </footer>
@@ -4147,6 +4213,6 @@
   </div>
 </div>
 
-<script src="app.js?v=370"></script>
+<script src="app.js?v=371"></script>
 </body>
 </html>

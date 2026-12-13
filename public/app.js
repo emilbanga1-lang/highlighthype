@@ -20273,6 +20273,11 @@ function renderHome230() {
     /* Round 309: the mobile hero carousel paints in the same
        pass, under the same discipline. */
     try { renderHomeHero309(); } catch (e) { /* the mobile hero is decoration — a hiccup here never breaks the board load */ }
+    /* Round 371: the mobile Watch → Vote → Post flow paints
+       in the same pass, under the same discipline (its
+       section is display:none off the mobile home gate, so
+       the paint is inert everywhere else). */
+    try { if (typeof renderHome371 === "function") renderHome371(); } catch (e) { /* the R371 flow is decoration — a hiccup here never breaks the board load */ }
     /* Round 234: document-wide tile-gate bind — the home
        sections render after the board in renderAll, and
        loadDaily100 lands here too; binding the gate against
@@ -21141,7 +21146,10 @@ function hm311Start() {
    reaching the phone frame's open-the-play handler. */
 let heroSoundOn323 = false;
 function heroSoundVideos323() {
-  return [...document.querySelectorAll("#hd302Hero .hd306-video, #hm309Hero .hd306-video")];
+  /* Round 371: the mobile flow's hero deck joins the set —
+     its videos carry the same session sound state (the
+     deck's own paint reads the flag too; see hm371Paint371). */
+  return [...document.querySelectorAll("#hd302Hero .hd306-video, #hm309Hero .hd306-video, #hm371Hero .hm371-video")];
 }
 function heroSoundApply323() {
   for (const v of heroSoundVideos323()) { try { v.muted = !heroSoundOn323; } catch (e) {} }
@@ -21163,6 +21171,7 @@ window.heroSoundToggle323 = (e) => {
      resurrect it — the paints re-run and decide as always. */
   try { if (typeof hm309Paint === "function") hm309Paint(); } catch (err) {}
   try { if (typeof hd306Paint === "function") hd306Paint(); } catch (err) {}
+  try { if (typeof hm371Paint371 === "function") hm371Paint371(); } catch (err) {}
 };
 function heroSndBtn323() {
   /* Round 324: icon only — Emil, on the live R323 build:
@@ -22359,4 +22368,369 @@ async function validateDevice339() {
     if (!r.ok) dropDevice339();
     else if (r.athlete && r.athlete.display_name && r.athlete.display_name !== d.display_name) saveDevice339({ ...d, display_name: r.athlete.display_name });
   } catch { /* offline — keep the local state */ }
+}
+
+/* ================================================================
+   Round 371 (2026-12-13, Emil — mockup v4, the approved
+   screen): the MOBILE homepage becomes the Watch → Vote →
+   Post loop. Below 1024px on the home route the page is:
+   the slim header (brand + the Standings pill), the Hype
+   of the Month hero deck (the month's contest plays
+   rotating through the standing watch treatment — blurred
+   backdrop letterbox, poster held until the first frame,
+   the Round 323 sound control, a media tap opening the
+   standing leaderboard player), the vote row riding the
+   standing toggleVote for the shown play, the standing
+   frequency line, the Post bar riding the header Post
+   pill's own click (the one upload flow — no second
+   door), More Moments (the highlights + Athlete Life
+   pool with kind chips and the Round 369 new-first
+   order), the standings block in its standing place, and
+   the slim footer. The legacy phone sections stand down
+   under the gate in styles.css; their renderers still run
+   untouched. Desktop never sees any of it: the section is
+   display:none off the gate, and the gate class itself is
+   only ever set on the root route (an explicit board deep
+   link — ?view= or the board hashes — stands the gate
+   down, so a shared board link behaves exactly as it did
+   before this round). Contest mechanics are untouched —
+   this is presentation only: the deck reads CONTEST, the
+   vote rides toggleVote, the standings door is
+   hd344StandingsDoor.
+
+   Performance (the brief's startup items, from Emil's ~2s
+   phone spinner after the Cloudflare move — the delay was
+   player/page startup, not download):
+   · the first contestant's video is preload-linked from
+     the deck's first paint, in parallel with the page;
+   · playback starts on the video's first frame
+     (loadeddata) with the poster held sharp over the
+     stage until then — no spinner element exists here;
+   · only the shown slide's video ever carries a src —
+     the rest of the deck waits unattached, and the
+     moments stills load lazy, so nothing below or beside
+     the hero competes with its start.
+   ================================================================ */
+(function hm371Gate371() {
+  try {
+    if (typeof document === "undefined" || !document.body || typeof location === "undefined") return;
+    const p = (location.pathname || "").replace(/\/+$/, "");
+    if (p !== "") return; /* the root route only — subpages keep their own chrome */
+    if (document.body.classList.contains("page-sub")) return;
+    /* An explicit board deep link keeps the flow it asked
+       for: the ?view= doors and the board hashes stand the
+       gate down, so a shared standings/board link renders
+       exactly as it did before this round. */
+    const view = new URLSearchParams(location.search || "").get("view");
+    if (view && ["battles", "month", "all", "fame"].includes(view)) return;
+    const hash = (location.hash || "").replace(/^#\/?/, "").split(/[?#]/)[0];
+    if (["battles", "month", "all", "fame", "plays", "board"].includes(hash)) return;
+    document.body.classList.add("mhome371");
+  } catch (e) { /* no gate — the legacy phone flow stands, exactly as before */ }
+})();
+
+const hm371 = { idx: 0, sig: "", curId: null, visible: true, obs: null, visBound: false, stallTimer: null, preloadedSrc: "" };
+
+function hm371Entries371() {
+  return (typeof CONTEST !== "undefined" && CONTEST && Array.isArray(CONTEST.entries)) ? CONTEST.entries : [];
+}
+
+/* One deck slide: the Round 311/315 watch treatment (the
+   blurred poster fills the stage, the clip letterboxes
+   over it) with the poster's sharp hold under the video —
+   the video fades in only on its first frame (the
+   hm371-live class, set on loadeddata), so the poster is
+   what the visitor sees while the clip starts, never a
+   spinner. The kicker names the contest, the chip counts
+   the rotation, the tag carries the athlete + the play's
+   real title + the standing rank/votes badge, and the
+   sound control is the Round 323 button itself (its tap
+   stops at the button; the rest of the stage opens the
+   standing leaderboard player for the play). */
+function hm371SlideHtml371(h, i, n, rk) {
+  const poster = typeof heroPoster315 === "function" ? heroPoster315(h) : "";
+  const src = typeof playSrc334 === "function" ? playSrc334(h) : "";
+  const playable = !!(src && h && h.media_kind === "file");
+  const label = typeof homeAthleteLabel230 === "function" ? homeAthleteLabel230(h) : "";
+  const title = typeof shortTitle === "function" ? shortTitle(h.title) : (h.title || "");
+  const month = typeof contestMonthName351 === "function" ? contestMonthName351() : "";
+  const badge = `${typeof hotmBadge335 === "function" ? hotmBadge335(rk) : ""} · ${typeof fmtVotes351 === "function" ? fmtVotes351(h.voteCount, "month") : ""}`;
+  const media = playable
+    ? `<div class="hm371-blur" ${poster ? `style="background-image:url('${esc(poster)}')"` : ""} aria-hidden="true"></div>`
+      + (poster ? `<img class="hm371-posterhold" src="${esc(poster)}" alt="" decoding="async">` : "")
+      + `<video class="hm371-video" data-src371="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted playsinline preload="none" aria-label="${esc(label)} — ${esc(title)}"></video>`
+    : (poster
+      ? `<div class="hm371-blur" style="background-image:url('${esc(poster)}')" aria-hidden="true"></div><img class="hm371-posterhold" src="${esc(poster)}" alt="" decoding="async">`
+      : (typeof homePosterMedia230 === "function" ? homePosterMedia230(h) : ""));
+  return `<div class="hm371-slide" data-hm371-slide="${i}">
+    <div class="hm371-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(title)}" onclick="homeLbOpenPlay243(${h.id},'month')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeLbOpenPlay243(${h.id},'month')}">
+      ${media}
+      <span class="hm371-kick">HYPE OF THE MONTH${month ? ` · ${esc(month.toUpperCase())}` : ""}</span>
+      <span class="hm371-rot">${i + 1} of ${n}${n > 1 ? " · rotates" : ""}</span>
+      ${playable && typeof heroSndBtn323 === "function" ? heroSndBtn323() : ""}
+      <div class="hm371-tag">
+        <p class="hm371-who">${esc(label)}<span>${esc(title)}</span></p>
+        <span class="hm371-votes">${esc(badge)}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function hm371HeroRender371(entries) {
+  const hero = document.getElementById("hm371Hero");
+  const row = document.getElementById("hm371VoteRow");
+  const freq = document.getElementById("hm371Freq");
+  if (!hero) return;
+  const ranks = typeof contestRanks335 === "function" ? contestRanks335(entries) : [];
+  const sig = entries.map((h, i) => `${h.id}:${Number(h.voteCount) || 0}:${h.hasVoted ? 1 : 0}:${ranks[i] ? ranks[i].rank + (ranks[i].tied ? "t" : "") : ""}:${h.poster_url || ""}`).join("|");
+  if (sig !== hm371.sig) {
+    /* Rebuild only when the deck's facts change — and keep
+       the visitor's place by play id across the rebuild (a
+       vote landing repaints the deck; the homeFeedIdx265
+       discipline), so a vote never throws the visitor back
+       to the leader. */
+    hero.innerHTML = entries.map((h, i) => hm371SlideHtml371(h, i, entries.length, ranks[i])).join("");
+    hm371.sig = sig;
+    const kept = hm371.curId != null ? entries.findIndex((h) => Number(h.id) === Number(hm371.curId)) : -1;
+    hm371.idx = kept >= 0 ? kept : Math.min(Math.max(hm371.idx, 0), Math.max(0, entries.length - 1));
+    hm371BindDeck371(hero);
+    hm371Preload371(entries);
+  }
+  const has = entries.length > 0;
+  hero.hidden = !has;
+  if (row) row.hidden = !has;
+  if (freq) freq.hidden = !has;
+  if (!has) { hm371.curId = null; return; }
+  if (hm371.idx >= entries.length) hm371.idx = 0;
+  hm371.curId = entries[hm371.idx].id;
+  hm371Paint371();
+  hm371VoteRender371(entries[hm371.idx], entries.length);
+}
+
+/* The deck's video discipline, bound once per rebuild:
+   loadeddata paints (the first frame is the start signal),
+   ended advances (a lone entry replays itself), a current
+   slide's error moves on shortly rather than stranding
+   the stage, and the visibility pair (the observer + the
+   tab) pauses everything off-screen — the Round 311
+   hero's discipline, carried over whole. */
+function hm371BindDeck371(hero) {
+  hero.querySelectorAll(".hm371-video").forEach((v) => {
+    v.addEventListener("loadeddata", () => {
+      const slide = v.closest(".hm371-slide");
+      if (slide) slide.classList.add("hm371-live");
+      hm371Paint371();
+    });
+    v.addEventListener("ended", () => {
+      const slide = v.closest(".hm371-slide");
+      if (slide && slide.classList.contains("on")) hm371Advance371(1);
+    });
+    v.addEventListener("error", () => {
+      const slide = v.closest(".hm371-slide");
+      if (slide && slide.classList.contains("on") && hm371Entries371().length > 1) {
+        if (hm371.stallTimer) clearTimeout(hm371.stallTimer);
+        hm371.stallTimer = setTimeout(() => hm371Advance371(1), 1500);
+      }
+    }, true);
+  });
+  if (!hm371.obs && typeof IntersectionObserver === "function") {
+    try {
+      hm371.obs = new IntersectionObserver((list) => {
+        for (const en of list) hm371.visible = !!en.isIntersecting;
+        hm371Paint371();
+      }, { threshold: 0.25 });
+      hm371.obs.observe(hero);
+    } catch (e) { /* no observer — the tab pair still governs */ }
+  }
+  if (!hm371.visBound) {
+    hm371.visBound = true;
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) hm371Paint371(); });
+  }
+}
+
+/* The brief's parallel start: the first contestant's clip
+   is preload-linked once, at the deck's first paint, so
+   its fetch runs alongside the page instead of waiting
+   for it. Phone widths only — the deck never shows wider,
+   and a desktop preload would fetch a clip nobody plays. */
+function hm371Preload371(entries) {
+  try {
+    if (typeof window === "undefined" || (window.innerWidth || 9999) > 1023) return;
+    const first = entries && entries[0];
+    if (!first || first.media_kind !== "file") return;
+    const src = typeof playSrc334 === "function" ? playSrc334(first) : "";
+    if (!src || hm371.preloadedSrc === src || typeof document === "undefined" || !document.head) return;
+    hm371.preloadedSrc = src;
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "video";
+    link.href = src;
+    link.id = "hm371HeroPreload";
+    document.head.appendChild(link);
+  } catch (e) { /* a courtesy — the element's own fetch follows regardless */ }
+}
+
+/* The deck paint: exactly one slide is on. The shown
+   slide's video carries the source (attached here, never
+   in the markup — the brief's rule that nothing beside
+   the hero competes with its start, applied to the deck's
+   own tail), starts muted-or-session-sound per the Round
+   323 flag, and plays only while the hero is on screen
+   and nothing covers the page (hm309Blocked — the intro,
+   the feed). Every other slide pauses and gives its
+   buffer back. Playback itself waits for the first frame:
+   a not-yet-ready video is left for its loadeddata paint. */
+function hm371Paint371() {
+  const hero = document.getElementById("hm371Hero");
+  if (!hero) return;
+  const blocked = typeof hm309Blocked === "function" ? hm309Blocked() : false;
+  hero.querySelectorAll(".hm371-slide").forEach((s, i) => {
+    const on = i === hm371.idx;
+    s.classList.toggle("on", on);
+    const v = s.querySelector(".hm371-video");
+    if (!v) return;
+    if (on) {
+      const want = v.getAttribute("data-src371") || "";
+      if (want && v.getAttribute("src") !== want) { v.setAttribute("src", want); try { v.load(); } catch (e) {} }
+      try { v.muted = !(typeof heroSoundOn323 !== "undefined" && heroSoundOn323); } catch (e) { v.muted = true; }
+      v.preload = "auto";
+      if (hm371.visible && !blocked && v.readyState >= 2) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    } else {
+      try { v.pause(); } catch (e) {}
+      if (v.getAttribute("src")) { v.removeAttribute("src"); try { v.load(); } catch (e) {} }
+    }
+  });
+  hm371StallArm371();
+}
+
+/* The stall fallback: 'ended' is the deck's metronome,
+   but a clip that never starts (a refused autoplay, a
+   dead rendition) must not strand the stage — if the
+   shown video is not actually playing when its window
+   closes, the deck moves on; a video playing normally
+   simply re-arms the watch. */
+function hm371StallArm371() {
+  if (hm371.stallTimer) { clearTimeout(hm371.stallTimer); hm371.stallTimer = null; }
+  if (hm371Entries371().length <= 1) return;
+  const hero = document.getElementById("hm371Hero");
+  const v = hero ? hero.querySelector(".hm371-slide.on .hm371-video") : null;
+  if (!v) return;
+  const dur = Number(v.duration);
+  const ms = Number.isFinite(dur) && dur > 0 ? Math.min(45000, Math.max(8000, dur * 1000 + 2500)) : 14000;
+  hm371.stallTimer = setTimeout(() => {
+    const cur = document.querySelector("#hm371Hero .hm371-slide.on .hm371-video");
+    if (cur && !cur.paused && !cur.ended && cur.currentTime > 0.25) { hm371StallArm371(); return; }
+    hm371Advance371(1);
+  }, ms);
+}
+
+function hm371Advance371(dir) {
+  const entries = hm371Entries371();
+  if (!entries.length) return;
+  if (entries.length === 1) {
+    const v = document.querySelector("#hm371Hero .hm371-video");
+    if (v) { try { v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    return;
+  }
+  const step = Number(dir) || 1;
+  hm371.idx = (((hm371.idx + step) % entries.length) + entries.length) % entries.length;
+  hm371.curId = entries[hm371.idx].id;
+  hm371Paint371();
+  hm371VoteRender371(entries[hm371.idx], entries.length);
+}
+window.hm371Next371 = function () { hm371Advance371(1); };
+
+/* The vote row for the shown play: the standing vote
+   button's contract in the mock's shape — volt "Vote for
+   {first name}", the voted state in the same family as
+   the board's (deeper fill, inset ring, the check), the
+   tap riding toggleVote itself so the one-vote-per-play
+   rule, the token and the un-vote all stay the server's
+   and the button's own. A sample play's row is a static
+   label, as it is on every other surface. */
+function hm371VoteRender371(h, count) {
+  const btn = document.getElementById("hm371VoteBtn");
+  const next = document.getElementById("hm371NextBtn");
+  if (next) next.hidden = !(count > 1);
+  if (!btn || !h) return;
+  const first = typeof firstNameOf === "function" ? firstNameOf(h) : "";
+  if (h.isSample) {
+    btn.textContent = `Vote for ${first}`;
+    btn.classList.add("is-static");
+    btn.classList.remove("voted");
+    btn.setAttribute("aria-pressed", "false");
+    btn.onclick = null;
+    return;
+  }
+  btn.classList.remove("is-static");
+  btn.classList.toggle("voted", !!h.hasVoted);
+  btn.setAttribute("aria-pressed", h.hasVoted ? "true" : "false");
+  btn.setAttribute("aria-label", h.hasVoted ? `You voted for ${first} — tap to remove your vote` : `Vote for ${first}`);
+  btn.textContent = h.hasVoted ? `✓ Voted for ${first}` : `Vote for ${first}`;
+  btn.onclick = () => { if (typeof toggleVote === "function") toggleVote(h.id, btn); };
+}
+
+/* More Moments: the highlights + Athlete Life pool (the
+   two upload kinds, eligibility following the KIND — the
+   chip names it, the tap rides the standing tile door,
+   which opens the feed for a play and the detail for a
+   Life post). Round 369's new-first behavior is
+   preserved: plays that landed since the visitor's
+   previous visit lead with their NEW badge; the rest
+   follow the homepage's standing order
+   (homeMoreOrder329). Capped at eight tiles + the
+   see-all cell, per the approved mock. */
+function hm371MomentsRender371() {
+  const head = document.getElementById("hm371MomentsHead");
+  const grid = document.getElementById("hm371Grid");
+  if (!grid) return;
+  const plays = (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) ? ALL_PLAYS : [];
+  const life = (typeof LIFE327 !== "undefined" && LIFE327 && Array.isArray(LIFE327.posts)) ? LIFE327.posts : [];
+  const seen = new Set();
+  const pool = [];
+  for (const h of [...plays, ...life]) {
+    if (!h || h.id == null || seen.has(Number(h.id))) continue;
+    seen.add(Number(h.id));
+    pool.push(h);
+  }
+  const isNew = (h) => { try { return typeof hhIsNew369 === "function" && hhIsNew369(h); } catch (e) { return false; } };
+  const fresh = pool.filter(isNew);
+  const restPool = pool.filter((h) => !isNew(h));
+  const rest = typeof homeMoreOrder329 === "function" ? homeMoreOrder329(restPool) : restPool;
+  const tiles = [...fresh, ...rest].slice(0, 8);
+  grid.innerHTML = tiles.map((h) => hm371Tile371(h, isNew(h))).join("")
+    + (tiles.length ? `<a class="hm371-card hm371-seeall" href="/highlights" aria-label="See all plays in the Highlights gallery"><span class="hm371-seeall-big">See all plays</span><span class="hm371-seeall-sub">Every hype on the board</span></a>` : "");
+  grid.hidden = tiles.length === 0;
+  if (head) head.hidden = tiles.length === 0;
+}
+
+function hm371Tile371(h, fresh) {
+  const kind = typeof kindOf327 === "function" ? kindOf327(h) : "highlight";
+  const life = kind === "life";
+  const label = typeof homeAthleteLabel230 === "function" ? homeAthleteLabel230(h) : "";
+  const title = typeof shortTitle === "function" ? shortTitle(h.title) : (h.title || "");
+  return `<article class="hm371-card">
+    <div class="hm371-card-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(title)}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">
+      ${typeof homePosterMedia230 === "function" ? homePosterMedia230(h, ' loading="lazy" decoding="async"') : ""}
+      <span class="hm371-kind${life ? " life" : ""}">${life ? "ATHLETE LIFE" : "HIGHLIGHT"}</span>
+      ${fresh ? `<span class="hm371-new">NEW</span>` : ""}
+      <span class="hm371-play" aria-hidden="true"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>
+    </div>
+    <div class="hm371-cap"><p class="hm371-cap-who">${esc(label)}</p><p class="hm371-cap-title">${esc(title)}</p></div>
+  </article>`;
+}
+
+/* The section paint, called from renderHome230 under the
+   standing guarded-try discipline. The section itself is
+   display:none everywhere off the mobile gate, so the
+   paint is inert on desktop and subpages; on the gate it
+   lifts the section's hidden flag (the pre-boot paint
+   gate's discipline — sections start hidden) and paints
+   the deck and the moments. */
+function renderHome371() {
+  const sec = document.getElementById("home371");
+  if (!sec) return;
+  sec.hidden = false;
+  hm371HeroRender371(hm371Entries371());
+  hm371MomentsRender371();
 }
