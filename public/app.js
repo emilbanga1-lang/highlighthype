@@ -15525,7 +15525,7 @@ function btlPlayBig118(player, force) {
         retire points, so the banked poster is the first real
         frame instead of the black intro.
       Clips with no map entry behave exactly as before. */
-const btlStartOffset119 = { 50: 1.5, 82: 1.1 };
+const btlStartOffset119 = { 50: 1.5, 82: 1.1, 85: 1.6 };
 function btlOffsetFor119(play) {
   if (!play) return 0;
   const off = btlStartOffset119[play.id];
