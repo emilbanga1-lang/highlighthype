@@ -4811,6 +4811,10 @@ body.a2hs-steps161 #hfReview215{padding-bottom:232px}
 .home-lb230[hidden]{display:none}
 .home-feat230{padding-top:var(--sec-gap)}
 .home-lb230{padding-top:calc(var(--sec-gap) - 4px);padding-bottom:4px}
+/* Round 369: the standings section carries the standing 76px scroll margin (the desk rule's 24px keeps its higher specificity) so the standings doors land it under the fixed header at every width. */
+#homeLb230{scroll-margin-top:76px}
+/* Round 369: the "New for you" badge (the feed slide's caption here; the Highlights grid carries its own copy of the rule). */
+.hh-new369{display:inline-block;vertical-align:2px;margin-left:8px;padding:2px 7px 3px;border-radius:999px;background:var(--volt);color:var(--volt-ink);font-size:10px;font-weight:800;letter-spacing:.09em;white-space:nowrap}
 .home-lb230 .hlb230-head{margin-top:0}
 .home-more230{padding-bottom:29px}
 /* Round 263 (2026-11-29): the two paddings above were tuned
