@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=372" />
+<link rel="stylesheet" href="styles.css?v=373" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1099,7 +1099,12 @@
      the gate and stays fully reachable through the
      ?view=month deep link on the compact block's own
      door), and the sticky Post pill. renderHome372 in
-     app.js paints the new hosts. -->
+     app.js paints the new hosts.
+     →373 (2026-12-13, Emil): the invitation host moves
+     below More Moments — after #hm371Grid, before the
+     compact board — so the card no longer stacks
+     directly under the Post bar; the trigger, the copy
+     and the paint are unchanged. -->
 <section class="home371 view-home" id="home371" hidden>
   <div class="hm372-hotm-head" id="hm372HotmHead" hidden>
     <p class="hm372-hotm-title">HYPE <span class="gold">OF THE MONTH</span><span class="hm372-hotm-month" id="hm372HotmMonth"></span></p>
@@ -1128,15 +1133,15 @@
     </div>
     <button type="button" class="hm371-postbtn" onclick="document.getElementById('postPlayBtn').click()">+ Post a Moment</button>
   </div>
-  <div class="hm372-invite" id="hm372Invite" hidden>
-    <p class="hm372-invite-title">Think you've got the next Hype of the Month?</p>
-    <button type="button" class="hm372-invite-btn" onclick="document.getElementById('postPlayBtn').click()">+ Post Your Moment</button>
-  </div>
   <div class="hm371-moments-head" id="hm371MomentsHead" hidden>
     <h2>More Moments</h2>
     <a href="/highlights">See all <span aria-hidden="true">→</span></a>
   </div>
   <div class="hm371-grid" id="hm371Grid" hidden></div>
+  <div class="hm372-invite" id="hm372Invite" hidden>
+    <p class="hm372-invite-title">Think you've got the next Hype of the Month?</p>
+    <button type="button" class="hm372-invite-btn" onclick="document.getElementById('postPlayBtn').click()">+ Post Your Moment</button>
+  </div>
   <div class="hm372-board" id="hm372Board" hidden>
     <h2 class="hm372-board-title">🏆 <span id="hm372BoardMonth">DECEMBER</span> STANDINGS</h2>
     <div class="hm372-rows" id="hm372Rows"></div>
@@ -4251,6 +4256,6 @@
   </div>
 </div>
 
-<script src="app.js?v=372"></script>
+<script src="app.js?v=373"></script>
 </body>
 </html>
