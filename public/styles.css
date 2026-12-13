@@ -8600,3 +8600,103 @@ body.athlete-open337 .home371,
 body.page-battles304 .home371,
 body.studio-page350 .home371,
 body.page-sub .home371{display:none}
+
+/* ================= Round 372 (2026-12-13) =================
+   The outside review's refinements to the R371 mobile
+   homepage (Emil's approved mapping). Every visible rule
+   lives in the same ≤1023px query under body.mhome371;
+   off the gate the new hosts are inert (they sit inside
+   the R371 section, which is display:none there) and
+   nothing above this block changes. */
+/* 1) Base: the vote row becomes a block host for its two
+   states (the R371 main pair / the R372 voted box); the
+   full standings block joins the stand-down list in
+   this flow — the compact leaderboard below stands in
+   its place, and the block itself is untouched (it
+   renders exactly as before wherever the gate is down,
+   the ?view=month deep link included). */
+@media (max-width:1023px){
+  body.mhome371 #homeLb230{display:none}
+  body.mhome371 .hm371-voterow{display:block;padding:12px 12px 0}
+  body.mhome371 .hm371-voterow[hidden]{display:none}
+  body.mhome371 .hm372-votemain{display:flex;gap:10px}
+  body.mhome371 .hm372-votemain[hidden]{display:none}
+
+  /* 2) The contest head + the prize line. */
+  body.mhome371 .hm372-hotm-head{padding:2px 14px 8px}
+  body.mhome371 .hm372-hotm-head[hidden]{display:none}
+  body.mhome371 .hm372-hotm-title{font-family:"Anton",sans-serif;font-size:19px;letter-spacing:.04em;color:#fff;margin:0;display:flex;align-items:baseline;gap:8px}
+  body.mhome371 .hm372-hotm-title .gold{color:#e9c766}
+  body.mhome371 .hm372-hotm-month{margin-left:auto;font-family:inherit;font-size:11px;letter-spacing:.22em;color:#a9a9a2}
+  body.mhome371 .hm372-prize{font-size:12px;color:#d8d8d2;margin:3px 0 0}
+
+  /* 3) The hero refinements: the stage height eases
+     between the deck's own fits (hm372FitHero372 sets
+     the inline height per shown clip — frame sizing
+     only, the video still letterboxes whole over the
+     blurred backdrop), the rank badge turns gold (volt
+     stays on the actions), and the share control rides
+     the video's right edge under the sound button. */
+  body.mhome371 .hm371-hero{transition:height .35s ease}
+  body.mhome371 .hm371-votes{background:rgba(18,14,2,.78);color:#e9c766;border:1px solid rgba(233,199,102,.55);text-shadow:none}
+  body.mhome371 .hm372-share{position:absolute;top:92px;right:12px;z-index:6;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  body.mhome371 .hm372-share:active{background:rgba(0,0,0,.85)}
+
+  /* 4) The post-vote box: the confirmation line is the
+     un-vote (the standing toggle), the help line under
+     it, then Share Play / Next Play side by side. */
+  body.mhome371 .hm372-votedbox{text-align:center}
+  body.mhome371 .hm372-votedbox[hidden]{display:none}
+  body.mhome371 .hm372-votedline{background:none;border:0;font:inherit;font-weight:800;font-size:16px;color:#fff;cursor:pointer;padding:2px 6px}
+  body.mhome371 .hm372-votedsub{font-size:12px;color:#a9a9a2;margin:2px 0 10px}
+  body.mhome371 .hm372-votedactions{display:flex;gap:10px}
+  body.mhome371 .hm372-shareplay{flex:1.25;padding:13px;background:var(--volt);color:#0c0f00;font:inherit;font-weight:800;font-size:15px;border:0;border-radius:10px;cursor:pointer}
+  body.mhome371 .hm372-votednext{flex:1;padding:13px;background:#17171c;color:#f2f2f0;border:1px solid #33333b;font:inherit;font-weight:700;font-size:15px;border-radius:10px;cursor:pointer}
+
+  /* 5) The contextual post invitation (appears once
+     three deck plays have been watched this visit). */
+  body.mhome371 .hm372-invite{margin:16px 12px 0;border:1px solid rgba(233,199,102,.45);border-radius:12px;padding:14px;background:#0d0c07;text-align:center}
+  body.mhome371 .hm372-invite[hidden]{display:none}
+  body.mhome371 .hm372-invite-title{font-weight:700;font-size:14.5px;color:#fff;margin:0 0 10px}
+  body.mhome371 .hm372-invite-btn{padding:11px 18px;background:var(--volt);color:#0c0f00;font:inherit;font-weight:800;font-size:14px;border:0;border-radius:9px;cursor:pointer}
+
+  /* 6) The compact leaderboard: rank, athlete + the
+     play's real title, the plain vote count. */
+  body.mhome371 .hm372-board{margin:22px 12px 0;border:1px solid #2e2e35;border-radius:14px;padding:14px 14px 10px;background:#0b0b0e;scroll-margin-top:76px}
+  body.mhome371 .hm372-board[hidden]{display:none}
+  body.mhome371 .hm372-board-title{font-family:"Anton",sans-serif;font-size:16.5px;letter-spacing:.05em;color:#fff;margin:0 0 8px}
+  body.mhome371 .hm372-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;border-top:1px solid #1d1d23;padding:10px 2px;cursor:pointer;font:inherit}
+  body.mhome371 .hm372-row:first-child{border-top:0}
+  body.mhome371 .hm372-rank{flex:none;font-weight:800;font-size:12px;color:#e9c766;background:rgba(18,14,2,.78);border:1px solid rgba(233,199,102,.45);border-radius:999px;padding:3px 8px;min-width:34px;text-align:center}
+  body.mhome371 .hm372-row-main{flex:1;min-width:0}
+  body.mhome371 .hm372-row-who{display:block;font-weight:700;font-size:13.5px;color:#fff}
+  body.mhome371 .hm372-row-title{display:block;font-weight:400;font-size:12px;color:#a9a9a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.mhome371 .hm372-row-votes{flex:none;font-weight:700;font-size:12.5px;color:#e9c766}
+  body.mhome371 .hm372-full{display:block;text-align:center;font-weight:700;font-size:13px;color:#e9c766;text-decoration:none;padding:10px 0 4px}
+
+  /* 7) The November winner card: the champion's poster
+     under a gold winner chip, the label + real title
+     in the caption. */
+  body.mhome371 .hm372-winner{margin:14px 12px 0;border:1px solid rgba(233,199,102,.5);border-radius:14px;overflow:hidden;background:#0b0b0e}
+  body.mhome371 .hm372-winner[hidden]{display:none}
+  body.mhome371 .hm372-winner-media{position:relative;aspect-ratio:16/9;cursor:pointer;background:#15151a}
+  body.mhome371 .hm372-winner-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  body.mhome371 .hm372-winner-media .home-poster-fallback232{position:absolute;inset:0;display:grid;place-items:center}
+  body.mhome371 .hm372-winner-media .tile-ph316{position:absolute;inset:0}
+  body.mhome371 .hm372-winner-chip{position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:800;letter-spacing:.13em;color:#231a00;background:#e9c766;border-radius:6px;padding:5px 9px}
+  body.mhome371 .hm372-winner-play{position:absolute;right:12px;bottom:12px;z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding-left:3px;box-sizing:border-box}
+  body.mhome371 .hm372-winner-cap{padding:10px 13px 12px}
+  body.mhome371 .hm372-winner-who{font-weight:700;font-size:13.5px;color:#fff;margin:0}
+  body.mhome371 .hm372-winner-title{font-weight:400;font-size:12.5px;color:#cfcfc9;margin:1px 0 0}
+
+  /* 8) The sticky Post pill: fixed bottom-right, this
+     flow only, standing well clear of the deck (it can
+     only appear once the Post bar — which sits below
+     the vote row — has scrolled away). */
+  body.mhome371 .hm372-sticky{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom, 0px));z-index:60;padding:12px 18px;background:var(--volt);color:#0c0f00;font:inherit;font-weight:800;font-size:14px;border:0;border-radius:999px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.55)}
+  body.mhome371 .hm372-sticky[hidden]{display:none}
+}
+/* The upload overlay owns the screen while it stands —
+   the sticky pill stands down with the section's other
+   panel states. */
+body.upload-open .hm372-sticky{display:none}

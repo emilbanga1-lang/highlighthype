@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=371" />
+<link rel="stylesheet" href="styles.css?v=372" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -643,16 +643,21 @@
     </div>
     <!-- Round 371 (2026-12-13, Emil — mockup v4): the mobile
          homepage's slim header carries ONE door beside the
-         brand — the Standings pill, riding the standing
-         standings door (hd344StandingsDoor, whose phone
-         branch is the Round 369 scroll that lands
-         #homeLb230 at the top of the viewport). styles.css
+         brand — the Standings pill. styles.css
          shows it only on the mobile home flow (≤1023px under
          body.mhome371), where the header's Post pill and
          menu button stand down; every other surface keeps
          this header exactly as it was, and the desktop bar
-         never sees the pill. -->
-    <button type="button" class="hm371-standings-pill" id="homeStandingsPill371" onclick="hd344StandingsDoor()">Standings</button>
+         never sees the pill.
+         →372: the pill rides the Round 372 door
+         (hm372StandingsDoor372): on this flow the full
+         standings block stands down, so the pill lands on
+         the compact leaderboard inside the flow; off the
+         flow it falls back to the standing door
+         (hd344StandingsDoor, whose phone branch is the
+         Round 369 scroll that lands #homeLb230 at the top
+         of the viewport). -->
+    <button type="button" class="hm371-standings-pill" id="homeStandingsPill371" onclick="hm372StandingsDoor372()">Standings</button>
     <!-- Round 107 (2026-11-12): the hybrid header carries the
          Post a Play pill — the upload entry rides in the bar at
          every width now (wired at the end of app.js to the same
@@ -1077,35 +1082,68 @@
      play, the Post bar rides the header Post pill's own
      click (the one upload flow), and More Moments is the
      highlights grid with kind chips and the Round 369
-     new-first behavior. The standings block (#homeLb230)
-     keeps its place below this section in the flow; the
-     legacy phone sections (hero 309, the feed strip, the
-     More rail, the Life section, the shop pair, the
-     battle teaser, the board) stand down on this flow
-     only — styles.css holds every rule under the gate,
-     the desktop homepage is byte-untouched, and every
-     legacy renderer still runs. The section starts
-     hidden like every home section; renderHome371 lifts
-     the flag. -->
+     new-first behavior. The legacy phone sections (hero
+     309, the feed strip, the More rail, the Life section,
+     the shop pair, the battle teaser, the board) stand
+     down on this flow only — styles.css holds every rule
+     under the gate, the desktop homepage is byte-untouched,
+     and every legacy renderer still runs. The section
+     starts hidden like every home section; renderHome371
+     lifts the flag.
+     →372 (2026-12-13, the outside review, Emil's approved
+     mapping): the flow gains the contest head with the
+     prize line, the post-vote state box, the contextual
+     post invitation host, the compact leaderboard + the
+     November winner card (which replace the standings
+     block IN THIS FLOW — #homeLb230 stands down under
+     the gate and stays fully reachable through the
+     ?view=month deep link on the compact block's own
+     door), and the sticky Post pill. renderHome372 in
+     app.js paints the new hosts. -->
 <section class="home371 view-home" id="home371" hidden>
+  <div class="hm372-hotm-head" id="hm372HotmHead" hidden>
+    <p class="hm372-hotm-title">HYPE <span class="gold">OF THE MONTH</span><span class="hm372-hotm-month" id="hm372HotmMonth"></span></p>
+    <p class="hm372-prize">🏆 Most votes wins a Hype Frame hoodie.</p>
+  </div>
   <div class="hm371-hero" id="hm371Hero"></div>
   <div class="hm371-voterow" id="hm371VoteRow" hidden>
-    <button type="button" class="hm371-vote" id="hm371VoteBtn" aria-pressed="false"></button>
-    <button type="button" class="hm371-next" id="hm371NextBtn" onclick="hm371Next371()">Next play <span aria-hidden="true">→</span></button>
+    <div class="hm372-votemain" id="hm372VoteMain">
+      <button type="button" class="hm371-vote" id="hm371VoteBtn" aria-pressed="false"></button>
+      <button type="button" class="hm371-next" id="hm371NextBtn" onclick="hm371Next371()">Next play <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="hm372-votedbox" id="hm372VotedBox" hidden>
+      <button type="button" class="hm372-votedline" id="hm372VotedLine" aria-label="You voted for this play — tap to remove your vote"></button>
+      <p class="hm372-votedsub" id="hm372VotedSub"></p>
+      <div class="hm372-votedactions">
+        <button type="button" class="hm372-shareplay" id="hm372SharePlayBtn">Share Play</button>
+        <button type="button" class="hm372-votednext" id="hm372VotedNextBtn" onclick="hm371Next371()">Next Play <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
   </div>
   <p class="hm371-freq" id="hm371Freq" hidden>One vote per person, per play, each month.</p>
-  <div class="hm371-postbar">
+  <div class="hm371-postbar" id="hm372Postbar">
     <div class="hm371-postbar-copy">
       <p class="hm371-postbar-title">YOUR MOMENT.<br><span class="volt">YOUR HYPE.</span></p>
-      <p class="hm371-postbar-sub">Big plays and team selfies both count.</p>
+      <p class="hm371-postbar-sub">Share your sports highlights, team photos and life beyond the game.</p>
     </div>
-    <button type="button" class="hm371-postbtn" onclick="document.getElementById('postPlayBtn').click()">+ Post</button>
+    <button type="button" class="hm371-postbtn" onclick="document.getElementById('postPlayBtn').click()">+ Post a Moment</button>
+  </div>
+  <div class="hm372-invite" id="hm372Invite" hidden>
+    <p class="hm372-invite-title">Think you've got the next Hype of the Month?</p>
+    <button type="button" class="hm372-invite-btn" onclick="document.getElementById('postPlayBtn').click()">+ Post Your Moment</button>
   </div>
   <div class="hm371-moments-head" id="hm371MomentsHead" hidden>
     <h2>More Moments</h2>
     <a href="/highlights">See all <span aria-hidden="true">→</span></a>
   </div>
   <div class="hm371-grid" id="hm371Grid" hidden></div>
+  <div class="hm372-board" id="hm372Board" hidden>
+    <h2 class="hm372-board-title">🏆 <span id="hm372BoardMonth">DECEMBER</span> STANDINGS</h2>
+    <div class="hm372-rows" id="hm372Rows"></div>
+    <a class="hm372-full" href="/?view=month">View full standings <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="hm372-winner" id="hm372Winner" hidden></div>
+  <button type="button" class="hm372-sticky" id="hm372StickyPost" onclick="document.getElementById('postPlayBtn').click()" hidden>+ Post</button>
 </section>
 
 <!-- Round 311 (2026-12-04, Emil's mobile mock): the mobile
@@ -4213,6 +4251,6 @@
   </div>
 </div>
 
-<script src="app.js?v=371"></script>
+<script src="app.js?v=372"></script>
 </body>
 </html>
