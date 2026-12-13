@@ -15591,7 +15591,7 @@ function btlPlayBig118(player, force) {
       started on black. This block is the per-play start-offset
       mechanism for the Battles big players ONLY (the Watch view
       and the feed never consult it):
-      - btlStartOffset119 maps play id → seconds (50 → 1.5; 82 → 1.1, Round 367 — Juliana's corrected clip opens on her batting stance, the same hand-set frame the server's R124_FREEZE_OVERRIDES freezes its poster at). Add
+      - btlStartOffset119 maps play id → seconds (50 → 1.5; 82 → 1.0, Round 370 — the wide Vinny P. recording opens on its swing/contact moment, the same hand-set frame the server's R124_FREEZE_OVERRIDES freezes its poster at; the value was 1.1 through Round 369, the stance frame of the portrait clip this recording replaced). Add
         a future play by adding a line here.
       - btlSelNote118 stamps the offset on the player with the
         selection; btlWatch / d100Watch then call
@@ -15607,7 +15607,7 @@ function btlPlayBig118(player, force) {
         retire points, so the banked poster is the first real
         frame instead of the black intro.
       Clips with no map entry behave exactly as before. */
-const btlStartOffset119 = { 50: 1.5, 82: 1.1, 85: 1.6 };
+const btlStartOffset119 = { 50: 1.5, 82: 1.0, 85: 1.6 };
 function btlOffsetFor119(play) {
   if (!play) return 0;
   const off = btlStartOffset119[play.id];
