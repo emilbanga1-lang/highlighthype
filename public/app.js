@@ -22772,6 +22772,50 @@ function hm371HeroRender371(entries) {
          head's layout never moves (the strand is an
          overlay, never in-flow). */
       { const pp389 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number); head372.classList.toggle("hm372-dec389", pp389[1] === 12); }
+      /* Round 391: ONE LINE, ONE SIZE. Emil: "make
+         'DECEMBER' the same size font as the other
+         words" — and, shown the consequence, chose ONE
+         LINE: the whole heading shrinks to fit. The
+         month rule now inherits the title's size and
+         tracking (styles.css), so the two words share
+         one computed size by construction; this fit is
+         the shrink itself. It resets the title to its
+         stylesheet size, then steps the inline size
+         down in half-pixel steps until the title's full
+         content width — title, the standing gap, the
+         month word (the title children's flex-shrink:0
+         keeps the read honest: nothing wraps or
+         compresses, an unfitted line overflows) — fits
+         the head's content width (its client width
+         less the 14px side padding). September, the
+         longest month, sets the floor case; December
+         and January ride at or near the full size. The
+         fit runs on every render (the month name is
+         the width), again when the webfont lands (the
+         measure is only honest in Anton), and again
+         on resize; the listeners bind once, on the
+         hm371 state, and re-run the standing fit. A
+         hidden head — no entries, or the desktop gate,
+         where this section never displays — measures
+         zero and the fit stands down untouched. */
+      const title391 = head372.querySelector(".hm372-hotm-title");
+      if (title391) {
+        const fit391 = () => {
+          if (!head372.clientWidth) return;
+          const avail391 = head372.clientWidth - 28;
+          title391.style.fontSize = "";
+          let fs391 = parseFloat(getComputedStyle(title391).fontSize) || 19;
+          let guard391 = 40;
+          while (title391.scrollWidth > avail391 && fs391 > 9 && guard391-- > 0) { fs391 = Math.max(9, fs391 - 0.5); title391.style.fontSize = fs391 + "px"; }
+        };
+        hm371.fitHead391 = fit391;
+        fit391();
+        if (!hm371.fitBound391) {
+          hm371.fitBound391 = 1;
+          window.addEventListener("resize", () => { if (hm371.fitHead391) hm371.fitHead391(); });
+          if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(() => { if (hm371.fitHead391) hm371.fitHead391(); });
+        }
+      }
     }
   }
   if (!has) { hm371.curId = null; return; }
