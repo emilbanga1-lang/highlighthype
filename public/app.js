@@ -23396,7 +23396,32 @@ function hm372BoardRender372() {
   if (countEl374) countEl374.textContent = entries.length ? `${entries.length} PLAYS` : "";
   if (!entries.length) { board.hidden = true; return; }
   const ranks = typeof contestRanks335 === "function" ? contestRanks335(entries) : [];
-  const html = entries.map((h, i) => {
+  /* Round 392: the board's full standings open IN
+     PLACE (Emil: the old ?view=month door "takes you
+     to the old home page"). The expansion state rides
+     the board element's own dataset (data-open392),
+     so it survives every re-render this function
+     runs — including the loadData repaint a vote
+     cast from an expanded card triggers — with no
+     new global state. Collapsed (the standing
+     state): the top three RANKS as the compact rows,
+     byte-for-byte the board's standing render.
+     Expanded: ALL the month's entries as the
+     standing Round 386 entry cards (homeHotmCard333
+     — the still opens the play, the title opens the
+     play, the name opens the profile, the vote row
+     votes and the count votes), stacked inside the
+     board. The control under the rows is a button
+     now: it flips the dataset flag and re-renders,
+     reading "Show less" while open. The classic full
+     standings themselves are untouched — they still
+     stand behind the desktop flow and the footer's
+     Rules door; only this surface's door changed. */
+  const open392 = board.dataset.open392 === "1";
+  const cards392 = open392 ? entries.map((h, i) => (typeof homeHotmCard333 === "function" ? homeHotmCard333(h, ranks[i]) : "")).join("") : "";
+  const html = open392
+    ? (cards392 ? `<div class="hm392-cards392">${cards392}</div>` : "")
+    : entries.map((h, i) => {
     const rk = ranks[i];
     if (!rk || rk.rank > 3) return "";
     const label = typeof homeAthleteLabel230 === "function" ? homeAthleteLabel230(h) : "";
@@ -23415,6 +23440,13 @@ function hm372BoardRender372() {
   }).join("");
   rows.innerHTML = html;
   board.hidden = !html;
+  const full392 = document.getElementById("hm372Full392");
+  if (full392) {
+    full392.hidden = !html;
+    full392.innerHTML = open392 ? `Show less <span aria-hidden="true">↑</span>` : `View full standings <span aria-hidden="true">→</span>`;
+    full392.setAttribute("aria-expanded", open392 ? "true" : "false");
+    full392.onclick = () => { board.dataset.open392 = open392 ? "" : "1"; hm372BoardRender372(); };
+  }
 }
 
 /* The November winner card: the standing champion
