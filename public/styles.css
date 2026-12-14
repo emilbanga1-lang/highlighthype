@@ -6423,6 +6423,15 @@ button.byline317{min-height:40px;padding-top:9px;padding-bottom:9px;margin-top:-
    card's layout is identical month to month. */
 .hlb385-lights{display:none;width:100%;height:24px;margin:0 0 2px}
 .hlb311-card.hlb311-dec385 .hlb385-lights{display:block}
+/* Round 388: the phone flow's compact standings board
+   strings the same lights across its own top in
+   December — its December class (hm372-dec388, set by
+   hm372BoardRender372 on the same live-period
+   condition) shows the strand that stands in the
+   board's markup; in-flow above the board's heading,
+   so it never overlaps it, and display:none (space-
+   free) in every other month. */
+body.mhome371 .hm372-board.hm372-dec388 .hlb385-lights{display:block}
 .hlb385-wire{stroke:#23272f;stroke-width:1.6}
 .hlb385-lights .lb-r{fill:#ff5040;filter:drop-shadow(0 0 4px rgba(255,80,64,.9))}
 .hlb385-lights .lb-g{fill:#ffc93e;filter:drop-shadow(0 0 4px rgba(255,201,62,.9))}
@@ -8698,6 +8707,15 @@ body.page-sub .home371{display:none}
   body.mhome371 .hm372-hotm-title{font-family:"Anton",sans-serif;font-size:19px;letter-spacing:.04em;color:#fff;margin:0;display:flex;align-items:baseline;gap:8px}
   body.mhome371 .hm372-hotm-title .gold{color:#e9c766}
   body.mhome371 .hm372-hotm-month{margin-left:auto;font-family:inherit;font-size:11px;letter-spacing:.22em;color:#a9a9a2}
+  /* Round 388: in December the head's month wears the
+     Round 385 frozen treatment — the same ombré and
+     glow, declaration for declaration, as
+     .hlb311-month.hlb311-frozen385 (the class is the
+     same one, toggled by hm371HeroRender371 on the
+     live period); the label keeps its own size,
+     tracking and right-hand place, so the head's
+     layout is identical month to month. */
+  body.mhome371 .hm372-hotm-month.hlb311-frozen385{background:linear-gradient(180deg,#ffffff 0%,#d6ecff 42%,#8ec9f5 74%,#4aa3e8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 5px rgba(140,200,255,.45))}
   body.mhome371 .hm372-prize{font-size:12px;color:#d8d8d2;margin:3px 0 0}
 
   /* 3) The hero refinements: the stage height eases
