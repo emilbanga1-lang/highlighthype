@@ -22733,6 +22733,18 @@ function hm371BindDeck371(hero) {
       if (slide) slide.classList.add("hm371-live");
       hm371Paint371();
     });
+    /* →384: the canplay safety net — playable data has
+       arrived for a slide whose start attempt was
+       interrupted (or whose loadeddata paint already
+       ran while it stood off-stage): if the slide is
+       the shown one and still paused, the Round 384
+       drive starts it here, through the same gates the
+       paint rides. A non-shown slide's canplay changes
+       nothing — the paint owns its pause. */
+    v.addEventListener("canplay", () => {
+      const slide = v.closest(".hm371-slide");
+      if (slide && slide.classList.contains("on") && typeof hm384Drive384 === "function") hm384Drive384(v);
+    });
     /* Round 372: the frame fit learns the clip's own
        aspect from its metadata (and from the poster
        still, which shares it) so the stage can tighten
@@ -22810,11 +22822,24 @@ function hm371Preload371(entries) {
    their buffer back — they hold their media and finish
    loading it (the Round 380 block), so a swipe lands on
    a buffered clip; slides beyond the neighbours still
-   give theirs back. */
+   give theirs back.
+   →384: the first-frame wait is superseded for the
+   SHOWN slide: its start is driven, not awaited (the
+   Round 384 block) — attempted at any readyState,
+   netted at canplay, re-kicked if the load stalls.
+   The loadeddata paint stands as one more door, no
+   longer the only one; the neighbours' warming gate
+   above still reads the shown clip's first frame. */
 function hm371Paint371() {
   const hero = document.getElementById("hm371Hero");
   if (!hero) return;
   const blocked = typeof hm309Blocked === "function" ? hm309Blocked() : false;
+  /* →384: every paint re-decides the shown slide's
+     load re-kick (the Round 384 block) — the arm left
+     standing by the previous paint belonged to that
+     paint's facts, so it clears here, and the shown
+     branch below re-arms it if it is still needed. */
+  if (typeof hm384KickClear384 === "function") hm384KickClear384();
   const slides380 = hero.querySelectorAll(".hm371-slide");
   /* →380: the neighbour warming below is gated on the
      shown clip having its first frame (readyState ≥ 2,
@@ -22837,8 +22862,24 @@ function hm371Paint371() {
          chrome's play button) holds across repaints —
          the deck never restarts a play the visitor
          stopped. The hold names the play, so it can
-         only ever hold the slide it was set on. */
-      if (hm371.visible && !blocked && v.readyState >= 2 && Number(hm371.hold374) !== Number(hm371.curId)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+         only ever hold the slide it was set on.
+         →384: the start no longer waits for the first
+         frame. The Round 384 drive attempts it at any
+         readyState — a muted play() asked before the
+         data lands stays pending and resolves as the
+         clip buffers — so a slide whose loadeddata
+         already fired off-stage (and whose buffer the
+         phone then dropped), or whose load is merely
+         slow, cannot strand on its poster waiting for
+         an event that already happened. The drive
+         carries the same three gates this line carried
+         (the hero on screen, nothing covering the page,
+         no visitor hold); the old readyState-gated line
+         stands as the fallback. The re-kick arm then
+         covers a load that stalls outright. */
+      if (typeof hm384Drive384 === "function") hm384Drive384(v);
+      else if (hm371.visible && !blocked && v.readyState >= 2 && Number(hm371.hold374) !== Number(hm371.curId)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      if (typeof hm384KickArm384 === "function") hm384KickArm384(v);
     } else {
       try { v.pause(); } catch (e) {}
       /* →380: the shown slide's neighbours keep their
@@ -23816,4 +23857,99 @@ function hm380Neighbor380(i, n) {
     if (i === idx) return false;
     return i === (idx + 1) % n || i === (((idx - 1) % n) + n) % n;
   } catch (e) { return false; }
+}
+
+/* ================================================================
+   Round 384 (2026-12-14, Emil): the deck DRIVES the shown
+   slide to playback. Emil, on his phone: a swipe from
+   Jaxon's play (81) to Vinny's (88) landed on Vinny's
+   slide and the video never played — it sat on its
+   poster until the stall watch moved the deck on. The
+   media was never the problem (both of play 88's
+   renditions probe clean and serve range responses);
+   the start was. The paint started the shown slide
+   only at readyState ≥ 2 and otherwise left it "for
+   its loadeddata paint" — but a warmed neighbour's
+   loadeddata fires while the slide stands OFF-stage
+   (that paint pauses it, correctly), and a phone may
+   then drop the paused off-screen buffer: at the swipe
+   commit the slide stands under readyState 2 again
+   with no second loadeddata coming, and the paint's
+   gate never opens. A merely slow load strands the
+   same way (play 88's phone file is the deck's
+   heaviest per second). From this round the shown
+   slide's start depends on no event: the paint
+   attempts it at once, at any readyState
+   (hm384Drive384, ridden from hm371Paint371); a
+   canplay net starts the slide if that attempt was
+   interrupted before the data landed (wired per video
+   in hm371BindDeck371); and if the load itself has
+   stalled, a short re-kick reloads it
+   (hm384KickArm384). Every start path rides the same
+   three gates the paint always carried — the hero on
+   screen, nothing covering the page (hm309Blocked),
+   and NO Round 374 visitor hold: a play the visitor
+   paused is never restarted by the drive, the net or
+   the re-kick. The Round 375 tap, the Round 377 drag,
+   the Round 380 warming and the stall watch (still
+   the last resort for genuinely dead media) are
+   exactly as they stood, and nothing beside the hero
+   loads: the drive, the net and the re-kick all act
+   on the shown slide alone.
+   ================================================================ */
+
+const hm384 = { kickTimer: null };
+
+/* The one gated start: attempt playback of the shown
+   slide's video now, whatever its readyState — a muted
+   play() asked before the data arrives stays pending
+   and resolves as the clip buffers. Stands down for a
+   video already playing, for a hero off screen or
+   covered, and — always — for a visitor-held pause. */
+function hm384Drive384(v) {
+  try {
+    if (!v) return;
+    if (typeof hm371 === "undefined" || !hm371 || !hm371.visible) return;
+    if (typeof hm309Blocked === "function" && hm309Blocked()) return;
+    if (Number(hm371.hold374) === Number(hm371.curId)) return;
+    if (!v.paused && !v.ended) return;
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* a refused start is the stall watch's case, not an error */ }
+}
+
+function hm384KickClear384() {
+  if (hm384.kickTimer) { clearTimeout(hm384.kickTimer); hm384.kickTimer = null; }
+}
+
+/* The re-kick arm: the paint arms it for a shown slide
+   whose media is attached but has not reached its
+   first frame. If the slide still stands in that
+   state a short beat later — the load has stalled,
+   not merely started — the kick reloads it (a fresh
+   resource selection is the one reliable restart for
+   a wedged load) and drives the start again. Every
+   paint clears and re-decides the arm, so it can only
+   ever stand for the currently shown slide's current
+   facts; the hold, visibility and covered gates are
+   re-read at the kick itself, exactly as at the arm. */
+function hm384KickArm384(v) {
+  try {
+    if (!v || v.readyState >= 2 || !v.getAttribute("src")) return;
+    if (typeof hm371 === "undefined" || !hm371) return;
+    if (Number(hm371.hold374) === Number(hm371.curId)) return;
+    hm384.kickTimer = setTimeout(() => {
+      hm384.kickTimer = null;
+      try {
+        const hero = document.getElementById("hm371Hero");
+        const cur = hero ? hero.querySelector(".hm371-slide.on .hm371-video") : null;
+        if (cur !== v) return;
+        if (!hm371.visible) return;
+        if (typeof hm309Blocked === "function" && hm309Blocked()) return;
+        if (Number(hm371.hold374) === Number(hm371.curId)) return;
+        if (!v.paused || v.readyState >= 2) return;
+        try { v.load(); } catch (e) {}
+        hm384Drive384(v);
+      } catch (e) { /* a kick that cannot read its facts does nothing */ }
+    }, 1600);
+  } catch (e) { /* arming is a courtesy — the stall watch stands behind it */ }
 }
