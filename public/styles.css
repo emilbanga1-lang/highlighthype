@@ -6812,8 +6812,8 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
 .hlb333-row .hlb333-card{flex:0 0 calc((100% - 34px)/2);scroll-snap-align:start}
 .hlb333-card{display:flex;flex-direction:column;min-width:0}
 .hlb333-media{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer}
-.hlb333-media img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
-.hlb333-media .fame-thumb-fallback134{display:grid;place-items:center;width:100%;aspect-ratio:3/2}
+.hlb333-media img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.hlb333-media .fame-thumb-fallback134{display:grid;place-items:center;width:100%;aspect-ratio:4/3}
 .hlb333-badge{position:absolute;top:8px;left:8px;background:rgba(8,8,10,.85);color:var(--gold);font-size:14px;font-weight:900;font-style:italic;line-height:1;padding:4px 8px;border-radius:6px;border:1px solid rgba(240,180,0,.55)}
 .hlb333-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(10,10,10,.55);border:1.5px solid rgba(255,255,255,.85);display:grid;place-items:center}
 .hlb333-name{font-size:16.5px;font-weight:800;line-height:1.2;color:#fff;margin:10px 0 0}
@@ -6848,6 +6848,16 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
 button.hlb333-title{display:block;width:100%;background:none;border:0;padding:0;font-family:inherit;text-align:left;cursor:pointer}
 button.hlb333-title:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
 button.hlb333-count{background:none;border:0;padding:0;font-family:inherit;cursor:pointer;text-align:left}
+/* ================= Round 392 (2026-12-14, Emil): the standings still grows again =================
+   The entry card's media (image and fallback alike, the two
+   rules above) steps 3/2 → 4/3 — at the same card width the
+   still stands ~12% taller. Emil: "make the video image a
+   little bigger on the December standings." The component is
+   shared, so the homepage leaderboard card and the standings
+   page move together, exactly as they did in Round 386; the
+   desktop mirror (.hd333-*) is a separate component and
+   stands. The compact board's row thumbnail takes the same
+   4/3 at its fixed width (52×39, in its own rule below). */
 button.hlb333-count:hover{text-decoration:underline;text-underline-offset:3px}
 /* --- desktop card (mirrors) --- */
 .hd333-feat{margin-top:2px}
@@ -8829,6 +8839,14 @@ body.page-sub .home371{display:none}
   body.mhome371 .hm372-row-title{display:block;font-weight:400;font-size:12px;color:#a9a9a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.mhome371 .hm372-row-votes{flex:none;font-weight:700;font-size:12.5px;color:#e9c766}
   body.mhome371 .hm372-full{display:block;text-align:center;font-weight:700;font-size:13px;color:#e9c766;text-decoration:none;padding:10px 0 4px}
+  /* Round 392: the full-standings control is a BUTTON now
+     (it expands the board in place instead of navigating
+     to /?view=month) — the reset strips the UA button
+     dress so it keeps the standing .hm372-full type and
+     measure exactly; and the expanded entries stack
+     inside the board with air between the cards. */
+  body.mhome371 button.hm372-full{width:100%;background:none;border:0;font-family:inherit;cursor:pointer}
+  body.mhome371 .hm392-cards392{display:flex;flex-direction:column;gap:18px;padding:8px 0 6px}
 
   /* 7) The November winner card: the champion's poster
      under a gold winner chip, the label + real title
@@ -8922,7 +8940,7 @@ body.upload-open .hm372-sticky{display:none}
      the hm374-rk class the renderer stamps). */
   body.mhome371 .hm372-board-title{display:flex;align-items:center;gap:8px}
   body.mhome371 .hm374-board-count{margin-left:auto;font-family:inherit;font-size:10.5px;font-weight:700;letter-spacing:.18em;color:#8a8a84}
-  body.mhome371 .hm374-row-thumb{flex:none;width:52px;height:38px;border-radius:7px;object-fit:cover;display:block;background:#15151a}
+  body.mhome371 .hm374-row-thumb{flex:none;width:52px;height:39px;border-radius:7px;object-fit:cover;display:block;background:#15151a}
   body.mhome371 .hm374-row-thumb-ph{display:block}
   body.mhome371 .hm372-rank{background:none;border:0;border-radius:0;padding:0;min-width:30px;font-family:"Anton",sans-serif;font-weight:400;font-size:17px;letter-spacing:.02em}
   body.mhome371 .hm374-rk1{color:#e9c766}
