@@ -300,7 +300,7 @@ img{max-width:100%;display:block}
        preload="none" until the first hover (see the
        delegated wiring below). */
     var vid = (h.media_kind === "file" || h.media_kind === "link_video") && h.media_url
-      ? '<video class="gal-vid348" data-src348="' + esc(h.stream_url || h.media_url) + '" muted loop playsinline preload="none" aria-hidden="true" onplaying="this.classList.add(\'gal-on348\')"></video>'
+      ? '<video class="gal-vid348" data-cardprev381 data-src348="' + esc(h.stream_url || h.media_url) + '" muted loop playsinline preload="none" aria-hidden="true" onplaying="this.classList.add(\'gal-on348\')"></video>'
       : "";
     return '<a class="gal-tile342" href="/#play-' + h.id + '" aria-label="Watch ' + esc(athleteOf(h)) + " — " + esc(h.title) + '">'
       + '<div class="gal-media342">' + media + vid + '<span class="gal-play342" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span></div>'
@@ -351,6 +351,7 @@ img{max-width:100%;display:block}
     }
     moreBtn.hidden = !(list.length > shown);
     saveState351();
+    galBind381();
   }
 
   /* Round 348: hover-to-play, delegated at the grid so
@@ -360,22 +361,64 @@ img{max-width:100%;display:block}
      Entering a tile assigns the waiting data-src348 URL
      (the first hover is what downloads any video bytes)
      and plays; leaving pauses and fades back to the
-     poster. */
+     poster.
+     →381 (2026-12-13, Emil): the gallery takes the Round
+     381 card-preview rules, same as the in-app surfaces
+     (this page is standalone and carries its own copy, as
+     it did for 348): ONE preview at a time across the grid
+     (starting one stops the previous), leaving a tile
+     unloads back to the poster, a data-saver signal
+     disables previews, and on touch the MOST VISIBLE tile
+     (≥0.65) autoplays muted while scrolling it out pauses
+     it back to its poster. A tap still just follows the
+     tile link — the preview binds no click behavior. */
   function finePointer348() { return !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches); }
   function tileOf348(e) { var t = e.target; while (t && t !== grid) { if (t.classList && t.classList.contains("gal-tile342")) return t; t = t.parentNode; } return null; }
+  var galCur381 = null, galIo381 = null, galVis381 = new Map();
+  function galSaveData381() { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } }
+  function galStart381(v) {
+    if (!v || galSaveData381()) return;
+    if (galCur381 && galCur381 !== v) galStop381(galCur381);
+    if (!v.getAttribute("src") && v.getAttribute("data-src348")) v.src = v.getAttribute("data-src348");
+    try { v.muted = true; } catch (e) {}
+    galCur381 = v;
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+  }
+  function galStop381(v) {
+    if (!v) return;
+    try { v.pause(); } catch (e) {}
+    v.classList.remove("gal-on348");
+    if (galCur381 === v) galCur381 = null;
+    if (v.getAttribute("src")) { v.removeAttribute("src"); try { v.load(); } catch (e) {} }
+  }
+  function galPick381() {
+    var best = null, bestR = 0;
+    galVis381.forEach(function (r, v) { if (r >= 0.65 && r > bestR) { best = v; bestR = r; } });
+    if (best) { if (galCur381 !== best) galStart381(best); }
+    else if (galCur381) galStop381(galCur381);
+  }
+  function galBind381() {
+    if (finePointer348() || typeof IntersectionObserver === "undefined") return;
+    if (galIo381) { try { galIo381.disconnect(); } catch (e) {} galIo381 = null; }
+    galVis381 = new Map();
+    galIo381 = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en && en.target) galVis381.set(en.target, en.intersectionRatio || 0); });
+      galPick381();
+    }, { threshold: [0, 0.25, 0.5, 0.65, 0.8, 1] });
+    Array.prototype.slice.call(grid.querySelectorAll("video[data-cardprev381]")).forEach(function (v) { galIo381.observe(v); });
+  }
   grid.addEventListener("mouseover", function (e) {
     var tile = tileOf348(e); if (!tile) return;
     if (e.relatedTarget && tile.contains(e.relatedTarget)) return;
     if (!finePointer348()) return;
     var v = tile.querySelector("video.gal-vid348"); if (!v) return;
-    if (!v.getAttribute("src") && v.getAttribute("data-src348")) v.src = v.getAttribute("data-src348");
-    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    galStart381(v);
   });
   grid.addEventListener("mouseout", function (e) {
     var tile = tileOf348(e); if (!tile) return;
     if (e.relatedTarget && tile.contains(e.relatedTarget)) return;
     var v = tile.querySelector("video.gal-vid348"); if (!v) return;
-    v.pause(); v.classList.remove("gal-on348");
+    galStop381(v);
   });
 
   searchEl.addEventListener("input", function () { shown = PAGE; render(); });
