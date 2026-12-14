@@ -20839,7 +20839,7 @@ function hd302LbHtml() {
      the Round 333 modes (see the →333 note at the mode
      branch below). */
   const head326 = `<div class="hd302-lb-head">${CROWN227}<h3 class="hd302-lb-title">Hype of the Month</h3></div>
-    <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes wins a Hype Frame hoodie — a custom hoodie made from the winning play, claimed by a parent/guardian.</p>
+    <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes wins a Hype Frame custom hoodie, claimed by a parent/guardian.</p>
     <p class="hlb385-prize"><button type="button" class="hlb385-prize-btn" onclick="openHfStudio281()">See the prize →</button></p>`;
   /* →333 (2026-12-06, Emil): the desk card takes the
      Round 333 presentation (hd333HotmHtml) — featured /
@@ -21181,7 +21181,7 @@ function renderHomeDesk342() {
         <h2 class="hd342-title">Hype of the Month</h2>
         ${standingsBtn347}
       </div>
-      <p class="hd342-sub">${esc(monthName || "This month")}’s winner wins a Hype Frame hoodie — a custom hoodie made from the winning play, claimed by a parent/guardian.</p>
+      <p class="hd342-sub">${esc(monthName || "This month")}’s winner wins a Hype Frame custom hoodie, claimed by a parent/guardian.</p>
     </div>`;
   let cards = "";
   if (!entries.length) {
