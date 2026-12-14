@@ -22742,6 +22742,20 @@ function hm371HeroRender371(entries) {
       const mEl = document.getElementById("hm372HotmMonth");
       const mName = typeof contestMonthName351 === "function" ? contestMonthName351() : "";
       if (mEl && mName) mEl.textContent = mName.toUpperCase();
+      /* Round 388: the phone head's month takes the
+         Round 385 December dress — the frozen class,
+         toggled on the same live-period condition
+         renderHomeLb230 uses for the leaderboard card
+         (pp311[1] === 12 there; the same CONTEST.period
+         parse here). Dyanna's treatment was mapped to
+         the card in R385, but the phone homepage shows
+         THIS head above the deck — so the frozen ombré
+         stands here too, on the same class, painted by
+         the Round 388 rule beside the head's own styles.
+         Every other month the class stands down and the
+         month keeps its plain grey caps; the head's
+         layout never moves. */
+      if (mEl) { const pp388 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number); mEl.classList.toggle("hlb311-frozen385", pp388[1] === 12); }
     }
   }
   if (!has) { hm371.curId = null; return; }
@@ -23315,6 +23329,18 @@ function hm372BoardRender372() {
   const monthEl = document.getElementById("hm372BoardMonth");
   const mName = typeof contestMonthName351 === "function" ? contestMonthName351() : "";
   if (monthEl && mName) monthEl.textContent = mName.toUpperCase();
+  /* Round 388: in December the board takes its
+     December class, and the Round 385 string of lights
+     (the strand stands in the board's markup as its
+     first child) shows across the board's top — the
+     same December-only condition as the card's
+     (the live CONTEST.period's month is 12). The
+     heading's own month word (#hm372BoardMonth above)
+     keeps its standing wording and styling exactly;
+     the lights are this card's treatment. Every other
+     month the class stands down, the strand is
+     display:none, and the board takes no extra space. */
+  { const pp388b = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number); board.classList.toggle("hm372-dec388", pp388b[1] === 12); }
   /* Round 374: the head carries the entries count at
      its right — computed from the same leaderboard
      data the rows render (the month's entry count). */
