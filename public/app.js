@@ -22756,6 +22756,22 @@ function hm371HeroRender371(entries) {
          month keeps its plain grey caps; the head's
          layout never moves. */
       if (mEl) { const pp388 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number); mEl.classList.toggle("hlb311-frozen385", pp388[1] === 12); }
+      /* Round 389: in December the head itself takes
+         a December class, and the string of lights
+         draped around its letters shows — the strand
+         stands in the head's markup as an overlay
+         (Round 389's rules in the gate), on the same
+         live-period condition. Round 388 had strung
+         the lights on the standings board below;
+         Dyanna's clarification, seeing that live, was
+         that the lights belong at the top of the page,
+         around the heading's letters — so the strand
+         moved up here and the board stands plain
+         again. Every other month the class stands
+         down, the strand is display:none, and the
+         head's layout never moves (the strand is an
+         overlay, never in-flow). */
+      { const pp389 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number); head372.classList.toggle("hm372-dec389", pp389[1] === 12); }
     }
   }
   if (!has) { hm371.curId = null; return; }
@@ -23329,18 +23345,6 @@ function hm372BoardRender372() {
   const monthEl = document.getElementById("hm372BoardMonth");
   const mName = typeof contestMonthName351 === "function" ? contestMonthName351() : "";
   if (monthEl && mName) monthEl.textContent = mName.toUpperCase();
-  /* Round 388: in December the board takes its
-     December class, and the Round 385 string of lights
-     (the strand stands in the board's markup as its
-     first child) shows across the board's top — the
-     same December-only condition as the card's
-     (the live CONTEST.period's month is 12). The
-     heading's own month word (#hm372BoardMonth above)
-     keeps its standing wording and styling exactly;
-     the lights are this card's treatment. Every other
-     month the class stands down, the strand is
-     display:none, and the board takes no extra space. */
-  { const pp388b = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number); board.classList.toggle("hm372-dec388", pp388b[1] === 12); }
   /* Round 374: the head carries the entries count at
      its right — computed from the same leaderboard
      data the rows render (the month's entry count). */
