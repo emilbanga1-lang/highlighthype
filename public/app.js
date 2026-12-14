@@ -507,6 +507,18 @@ function mediaHtml(h, opts = {}) {
      a play IS the intent to watch it. */
   const poster123 = (typeof posterAttr123 === "function") ? posterAttr123(h) : "";
   const rest192 = !!(opts && opts.rest192);
+  /* Round 381: the card-preview form (athlete profile grid) —
+     a deferred video with NO src at rest: the Round 381
+     controller assigns the URL only on hover (desktop) or
+     most-visible (touch), plays it muted, and unloads it back
+     to this poster on stop. No controls, no autoplay attr —
+     the standing tap layer above it keeps the card's open
+     action exactly as it was. */
+  if (opts && opts.cardprev381 && (h.media_kind === "file" || h.media_kind === "link_video")) {
+    if (h.media_kind === "file" && (h.mime || "").startsWith("image/")) return `<img src="${esc(h.poster_url || h.media_url)}" alt="">`;
+    const src381 = h.media_kind === "link_video" ? h.media_url : ((typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url);
+    return `<video data-cardprev381 data-src381="${esc(src381)}"${poster123} muted loop playsinline preload="none" class="card-prev381-vid"></video>`;
+  }
   const vidAttrs192 = rest192 ? `controls playsinline muted loop preload="metadata"` : `controls playsinline muted loop preload="auto" autoplay`;
   if (h.media_kind === "file") {
     if ((h.mime || "").startsWith("image/")) return `<img src="${esc(h.poster_url || h.media_url)}" alt="">`;
@@ -616,7 +628,7 @@ function cardHtml(h, opts = {}) {
   const votes = opts.monthVotes != null ? opts.monthVotes : h.voteCount;
   const voteLabel = opts.monthVotes != null ? "this month" : "all-time";
   return `<article class="card" data-play-id="${h.id}" onclick="cardOpen356(event, ${h.id}, this)">
-    <div class="thumb">${mediaHtml(h, { rest192: true })}${h.media_kind === "file" || h.media_kind === "link_video" ? `<span class="tile-tap" aria-hidden="true" onclick="event.stopPropagation();openPlay189(${h.id}, this)"></span>` : ""}${h.isWinner ? `<span class="badge" style="background:#fff;color:#0a0a0a">🏆 Hype of the Month winner</span>` : ""}${opts.rank && !h.isSample ? `<span class="ranktag">#${opts.rank}</span>` : ""}</div>
+    <div class="thumb">${mediaHtml(h, { rest192: true, cardprev381: !!(opts && opts.cardprev381) })}${h.media_kind === "file" || h.media_kind === "link_video" ? `<span class="tile-tap" aria-hidden="true" onclick="event.stopPropagation();openPlay189(${h.id}, this)"></span>` : ""}${h.isWinner ? `<span class="badge" style="background:#fff;color:#0a0a0a">🏆 Hype of the Month winner</span>` : ""}${opts.rank && !h.isSample ? `<span class="ranktag">#${opts.rank}</span>` : ""}</div>
     <div class="card-body">
       <h3>${esc(h.title)}</h3>
       <p class="meta"><b>${esc(cap(h.sport))}</b>${h.play_type ? ` · ${esc(h.play_type)}` : ""} · ${h.division === "girls" ? "Girls" : h.division === "boys" ? "Boys" : "Coed"}</p>
@@ -1754,7 +1766,7 @@ function fameThumbHtml(h, opts) {
        once playing; the gate's unload drops the fade class
        with the src (tileGateUnload233). The video keeps its
        poster attribute as the reload-path backstop. */
-    return `${(typeof tileBase316 === "function") ? tileBase316(poster233raw, (typeof shortTitle === "function") ? shortTitle(h.title) : h.title) : ""}<video data-src233="${src233}"${poster233 ? ` data-poster233="${esc(poster233)}" poster="${esc(poster233)}"` : ""} muted loop playsinline preload="none" class="tile-vid233 tile-vid316" onplaying="tileVidOn316(this)"></video>`;
+    return `${(typeof tileBase316 === "function") ? tileBase316(poster233raw, (typeof shortTitle === "function") ? shortTitle(h.title) : h.title) : ""}<video data-cardprev381 data-src233="${src233}"${poster233 ? ` data-poster233="${esc(poster233)}" poster="${esc(poster233)}"` : ""} muted loop playsinline preload="none" class="tile-vid233 tile-vid316" onplaying="tileVidOn316(this)"></video>`;
   }
   if (h.media_kind === "file" || h.media_kind === "link_video") return `${(typeof tileBase316 === "function") ? tileBase316((typeof posterUrlFor134 === "function") ? posterUrlFor134(h) : "", (typeof shortTitle === "function") ? shortTitle(h.title) : h.title) : ""}<video class="tile-vid316" onplaying="tileVidOn316(this)" src="${esc((typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url)}"${(typeof posterAttr315 === "function") ? posterAttr315(h) : ((typeof posterAttr123 === "function") ? posterAttr123(h) : "")} muted loop playsinline${opts && opts.rest133 ? "" : " autoplay"} preload="metadata"></video>`;
   return `<span style="display:grid;place-items:center;height:100%;color:#fff;font-weight:800">${esc(cap(h.sport))}</span>`;
@@ -1846,13 +1858,13 @@ function bindTileGate233(root) {
   const scope = root || (typeof document !== "undefined" ? document : null);
   if (!scope || typeof scope.querySelectorAll !== "function") return;
   let vids = [];
-  try { vids = Array.prototype.slice.call(scope.querySelectorAll("video[data-src233]:not(.vfill)")); } catch (e) { return; }
+  try { vids = Array.prototype.slice.call(scope.querySelectorAll("video[data-src233]:not(.vfill):not([data-cardprev381])")); } catch (e) { return; }
   /* Round 283: same iOS guard as tileGateLoad233 — set the
      muted property on every gated tile at bind time too, so
      the element is silent from birth, not just from load. */
   vids.forEach((v) => { try { v.muted = true; v.defaultMuted = true; } catch (e) { /* attribute fallback */ } });
-  if (!vids.length) { if (tileGateObs233) { try { tileGateObs233.disconnect(); } catch (e) { /* fine */ } tileGateObs233 = null; } return; }
-  if (typeof IntersectionObserver === "undefined") { vids.forEach(tileGateLoad233); return; }
+  if (!vids.length) { if (tileGateObs233) { try { tileGateObs233.disconnect(); } catch (e) { /* fine */ } tileGateObs233 = null; } if (typeof bindCardPrev381 === "function") bindCardPrev381(scope); return; }
+  if (typeof IntersectionObserver === "undefined") { vids.forEach(tileGateLoad233); if (typeof bindCardPrev381 === "function") bindCardPrev381(scope); return; }
   if (tileGateObs233) { try { tileGateObs233.disconnect(); } catch (e) { /* fine */ } tileGateObs233 = null; }
   tileGateObs233 = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
@@ -1861,6 +1873,120 @@ function bindTileGate233(root) {
     });
   }, { rootMargin: "100% 0px 100% 0px", threshold: 0 });
   vids.forEach((v) => tileGateObs233.observe(v));
+  if (typeof bindCardPrev381 === "function") bindCardPrev381(scope);
+}
+/* ---------------- Round 381 (2026-12-13, Emil): "Any where we
+   have a video they should be able to hover over and it starts
+   playing?" — plus, for touch, in-view autoplay as you scroll.
+   One principle on both platforms: THE VIDEO YOU ARE LOOKING
+   AT IS THE ONE THAT PLAYS. The controller below owns every
+   video carrying data-cardprev381 — the board/feed tiles (the
+   Round 233 gate form of fameThumbHtml, which the gate now
+   EXCLUDES: the gate played every tile in a wide margin at
+   once, which is exactly what this round replaces), the
+   mobile home's More Moments cards (a deferred preview layer
+   over the standing poster still), and the athlete profile
+   grid cards (mediaHtml's cardprev381 form). The /highlights
+   gallery page carries its own copy of the same rules (that
+   page is standalone, as its Round 348 hover already was).
+   The hero deck is NOT a card surface and is untouched.
+
+   DESKTOP (fine pointer): hovering a card starts its video
+   MUTED (playsinline; hover never produces sound); leaving
+   pauses it and returns the card to its poster (the source is
+   unloaded, the standing poster paints again). Only the
+   hovered card plays — starting one stops the previous.
+   TOUCH (coarse pointer): an IntersectionObserver tracks
+   every card video's visible ratio; the MOST visible card at
+   or above the 0.65 threshold plays, muted; scrolling it
+   below the threshold pauses it back to its poster. Only one
+   plays at a time, ever — a single `current` slot enforces
+   it across both modes and every surface.
+   LOADING DISCIPLINE: a card's video carries NO src at rest
+   (preload="none"; the URL waits in data-src381 /
+   data-src233) and is assigned only on hover (desktop) or on
+   becoming the most-visible card (touch) — never the whole
+   grid at page load. A data-saver signal (navigator
+   .connection.saveData) disables previews entirely: posters
+   stand, nothing autoplays. A tap keeps its standing
+   behavior everywhere — the preview layer is
+   pointer-events:none / sits under the standing tap layers,
+   and the controller binds no click handlers at all, so a
+   tap still opens the play properly, with sound, exactly as
+   before; Vote buttons keep their own actions (they stop
+   propagation themselves, and hover/scroll playback never
+   touches them). */
+const cardPrev381 = { current: null, io: null, bound: new WeakSet(), vis: new Map() };
+function cardPrevSaveData381() {
+  try { const c = (typeof navigator !== "undefined" && navigator) ? navigator.connection : null; return !!(c && c.saveData); } catch (e) { return false; }
+}
+function cardPrevFine381() {
+  try { return !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches); } catch (e) { return false; }
+}
+function cardPrevSrc381(v) { return v.getAttribute("data-src381") || v.getAttribute("data-src233") || ""; }
+function cardPrevStart381(v) {
+  if (!v || cardPrevSaveData381()) return;
+  if (cardPrev381.current && cardPrev381.current !== v) cardPrevStop381(cardPrev381.current);
+  const src = cardPrevSrc381(v);
+  if (!src) return;
+  if (!v.getAttribute("src")) v.src = src;
+  try { v.muted = true; v.defaultMuted = true; } catch (e) { /* attribute fallback */ }
+  cardPrev381.current = v;
+  const p = v.play();
+  if (p && typeof p.catch === "function") p.catch(() => {});
+}
+function cardPrevStop381(v) {
+  if (!v) return;
+  try { v.pause(); } catch (e) { /* best-effort */ }
+  v.classList.remove("cardprev-on381");
+  v.classList.remove("tile-vid-on316");
+  if (cardPrev381.current === v) cardPrev381.current = null;
+  /* Return to the poster: unloading the source is what makes
+     the element paint its poster (or the poster still beneath
+     it) again instead of holding the last frame. */
+  if (v.getAttribute("src")) { v.removeAttribute("src"); try { v.load(); } catch (e) { /* fine */ } }
+}
+function cardPrevPick381() {
+  /* Touch mode's election: the most visible card at or above
+     the threshold plays; everything else stands down. */
+  let best = null, bestR = 0;
+  cardPrev381.vis.forEach((r, v) => { if (r >= 0.65 && r > bestR) { best = v; bestR = r; } });
+  if (best) { if (cardPrev381.current !== best) cardPrevStart381(best); }
+  else if (cardPrev381.current) cardPrevStop381(cardPrev381.current);
+}
+function bindCardPrev381(root) {
+  try {
+    const scope = root || (typeof document !== "undefined" ? document : null);
+    if (!scope || typeof scope.querySelectorAll !== "function") return;
+    const vids = Array.prototype.slice.call(scope.querySelectorAll("video[data-cardprev381]:not(.vfill)"));
+    if (!vids.length) return;
+    const fine = cardPrevFine381();
+    vids.forEach((v) => {
+      try { v.muted = true; v.defaultMuted = true; } catch (e) { /* attribute fallback */ }
+      if (cardPrev381.bound.has(v)) return;
+      cardPrev381.bound.add(v);
+      v.addEventListener("playing", () => { v.classList.add("cardprev-on381"); });
+      if (fine) {
+        const host = v.closest(".tile, .card, .hm371-card, article") || v.parentElement;
+        if (host && typeof host.addEventListener === "function") {
+          host.addEventListener("mouseenter", () => cardPrevStart381(v));
+          host.addEventListener("mouseleave", () => cardPrevStop381(v));
+        }
+      }
+    });
+    if (!fine && typeof IntersectionObserver !== "undefined") {
+      if (cardPrev381.io) { try { cardPrev381.io.disconnect(); } catch (e) { /* fine */ } cardPrev381.io = null; }
+      cardPrev381.vis = new Map();
+      cardPrev381.io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en && en.target) cardPrev381.vis.set(en.target, en.intersectionRatio || 0); });
+        cardPrevPick381();
+      }, { threshold: [0, 0.25, 0.5, 0.65, 0.8, 1] });
+      /* Observe the DOCUMENT's full set, not just this call's
+         scope — renders land surface by surface, and the
+         election must see every card at once. */
+      Array.prototype.slice.call(document.querySelectorAll("video[data-cardprev381]:not(.vfill)")).forEach((v) => cardPrev381.io.observe(v));
+    }
+  } catch (e) { /* a preview is decoration — it never breaks a card */ }
 }
 /* Round 134: one Hall of Fame row — rank, a POSTER thumbnail
    with the play icon on it (no autoplaying video thumb: the
@@ -3494,7 +3620,10 @@ function renderProfileBoard317() {
   const pinnedId362 = PROFILE317.profile.pinned ? Number(PROFILE317.profile.pinned.id) : null;
   const inFilter362 = (PROFILE317.profile.plays || []).filter((h) => (f === "all" || (f === "life" ? kindOf327(h) === "life" : kindOf327(h) === "highlight")));
   const plays = inFilter362.filter((h) => pinnedId362 === null || Number(h.id) !== pinnedId362);
-  $("#athleteBoard").innerHTML = plays.map((h) => cardHtml(h, { numbers: true, nameOnly318: true })).join("");
+  $("#athleteBoard").innerHTML = plays.map((h) => cardHtml(h, { numbers: true, nameOnly318: true, cardprev381: true })).join("");
+  /* Round 381: the profile grid's cards are preview cards —
+     bind the controller to the fresh grid. */
+  if (typeof bindCardPrev381 === "function") bindCardPrev381(document);
   const empty = $("#athleteEmpty");
   if (plays.length) { empty.style.display = "none"; }
   else if (inFilter362.length) {
@@ -22853,6 +22982,7 @@ function hm371Tile371(h, fresh) {
   return `<article class="hm371-card">
     <div class="hm371-card-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(title)}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">
       ${typeof homePosterMedia230 === "function" ? homePosterMedia230(h, ' loading="lazy" decoding="async"') : ""}
+      ${/* Round 381: the deferred preview layer over the poster still (homePosterMedia230's standing contract is stills-only, so the video rides as a sibling layer, never inside it) — no src at rest; the Round 381 controller assigns it on hover / most-visible and unloads it back to the poster. pointer-events:none in styles.css: the media div's own tap (open the play) is untouched. */ (typeof playHasVideo === "function" && playHasVideo(h)) ? `<video class="card-prev381-vid" data-cardprev381 data-src381="${esc((typeof playSrc334 === "function") ? playSrc334(h) : (h.media_url || ""))}"${(typeof posterAttr123 === "function") ? posterAttr123(h) : ""} muted loop playsinline preload="none" aria-hidden="true"></video>` : ""}
       <span class="hm371-kind${life ? " life" : ""}">${life ? "ATHLETE LIFE" : "HIGHLIGHT"}</span>
       ${fresh ? `<span class="hm371-new">NEW</span>` : ""}
       <span class="hm371-play" aria-hidden="true"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>
