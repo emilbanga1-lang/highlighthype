@@ -14035,6 +14035,150 @@ async function r370Streams8687() {
   }
 }
 
+/* ================= Round 380 (2026-12-13): the master-derived phone names =================
+   WHY: Emil, on his phone (2026-12-13 evening): on a first
+   visit, swiping the Hype of the Month deck is delayed —
+   he named Jaxon's play (81) and Nicholas's (84). Two
+   causes; this block is the first (the deck's cold
+   transitions are the second — the Round 380 block in
+   app.js). A play's phone encode has two names in the
+   system's life: the name RECORDED on its row
+   (stream_url_m — the payload serves it only while its
+   file exists, the Round 315 gate in publicHighlight)
+   and the name DERIVED from its current master
+   (<master-base>-m.mp4 — the name the Round 315 ensure
+   itself derives whenever a row carries no recorded
+   name, and the name any derivation off the master
+   produces). For four plays the derived name resolves
+   to nothing (verified live at build time by direct
+   fetch of every approved play's URLs):
+     · plays 82 and 84: their recorded names derive from
+       a RETIRED pre-enhancement base (the R368/R369 media
+       passes regenerated their phone encodes into the
+       previously recorded name), so the recorded file
+       resolves with the current media — but the name
+       derived from the CURRENT master 404s.
+     · plays 88 and 89: no phone encode exists at all.
+       The Round 315 ensure declines them at every boot
+       under its not-smaller rule: the encode the raised
+       spec makes from their already-light stream
+       renditions measures LARGER than the rendition it
+       would replace (play 88: ~1.31 MB off a 1.25 MB
+       stream; play 89: ~1.14 MB off a 0.97 MB stream —
+       both measured at build time with the ensure's own
+       recipe), so the ensure keeps the stream rendition
+       on phones by design and records nothing.
+   THE PASS (per play below, claim-keyed and
+   marker-recorded — the R368–R370 shape): the play's
+   media still stands on its expected master base AND
+   the derived-name file is missing → the phone
+   rendition is encoded from the CURRENT MASTER under
+   the standing Round 315 spec (r315EncodeMobile at
+   r315FitDims315 — width cap 1280, CRF 26, maxrate
+   1200k, forced limited range) into the derived name,
+   probe-verified (H.264 / yuv420p / faststart, the
+   fit's geometry, the master's duration ±0.75s) before
+   the rename lands. The not-smaller rule is NOT applied
+   here: the file's job is to exist at the derived name
+   at the phone spec, and for plays 88/89 it is encoded
+   from the master (2.50 MB / 1.57 MB) it does undercut.
+   For plays 88/89, whose rows record no phone encode,
+   the derived name is then RECORDED as the row's
+   stream_url_m — the payload advertises it and the
+   Round 315 ensure adopts it as the recorded name from
+   then on. For plays 82/84 the recorded name is NOT
+   touched: its file resolves with the current media,
+   and the derived file lands beside it so both names
+   serve. Guards (log, NO marker, a later boot retries):
+   play missing, media on a foreign base, the master
+   file missing, ffmpeg unavailable, or an encode /
+   verify failure. Already-done (the derived file
+   stands): a marker records it — and records the name
+   for an 88/89-shape row that somehow still lacks one —
+   and nothing else is touched.
+   THE AUDIT: the same pass logs one line per approved
+   file play — the recorded name and the derived name,
+   each with its on-disk verdict, and the name the
+   payload actually serves — so the boot log carries
+   the library's phone-rendition table. Read-only. The
+   pass runs on a late timer in the listen callback,
+   after the boot migrations and the Round 315 backfill
+   have had their head start, so the audit reads the
+   settled state. */
+const R380_DERIVED380 = [
+  { id: 84, base: "1797152816104-176b61bfab81-enhanced", record: false },
+  { id: 82, base: "1797187060595-3112a3fa834b-enhanced", record: false },
+  { id: 88, base: "1797134784450-91c67c921821-enhanced-upscaled", record: true },
+  { id: 89, base: "1797213697296-49ddc006a78c-enhanced", record: true },
+];
+const R380_MARKER380 = (id) => `r380_play${id}_derived_m_v1`;
+/* The targeted encode: a play's phone rendition from
+   its MASTER (not the stream rendition the Round 315
+   ensure prefers as its source) under the standing
+   Round 315 spec, into an explicit target name,
+   probe-verified before the rename lands — the
+   r368RegenMobile368 discipline with the name given.
+   Returns the facts for the marker, or null. */
+async function r380RegenDerived380(bins, row, targetName) {
+  const masterName = path.basename(row.media_url || "");
+  const masterAbs = path.join(UPLOAD_DIR, masterName);
+  if (!masterName || !fs.existsSync(masterAbs)) return null;
+  const info = r124VideoInfo(await r124Probe(bins, masterAbs));
+  if (!info || !info.dispWidth || !info.dispHeight) return null;
+  const dims = r315FitDims315(info.dispWidth, info.dispHeight);
+  const tmpOut = path.join(UPLOAD_DIR, targetName.replace(/\.mp4$/, "") + ".r380tmp.mp4");
+  if (!(await r315EncodeMobile(bins, masterAbs, tmpOut, dims))) { try { fs.unlinkSync(tmpOut); } catch {} return null; }
+  const chk = r124VideoInfo(await r124Probe(bins, tmpOut));
+  const cw = chk ? (chk.dispWidth || chk.width) : 0, ch = chk ? (chk.dispHeight || chk.height) : 0;
+  if (!chk || chk.codec !== "h264" || chk.pixFmt !== "yuv420p" || !r124IsFaststart(tmpOut) || Math.abs(cw - dims.w) > 4 || Math.abs(ch - dims.h) > 4 || (info.duration && chk.duration && Math.abs(chk.duration - info.duration) > 0.75)) { try { fs.unlinkSync(tmpOut); } catch {} return null; }
+  fs.renameSync(tmpOut, path.join(UPLOAD_DIR, targetName));
+  return { file: targetName, w: cw, h: ch, bytes: fs.statSync(path.join(UPLOAD_DIR, targetName)).size };
+}
+async function r380DerivedPhones380() {
+  for (const spec of R380_DERIVED380) {
+    const markerKey = R380_MARKER380(spec.id);
+    try {
+      if (getSetting(markerKey)) continue; /* applied once — restarts never re-run it */
+      const row = db.prepare("SELECT media_url, stream_url_m FROM highlights WHERE id=?").get(spec.id);
+      if (!row) { console.log(`[r380] play ${spec.id} derived phone name skipped — play not found (guard)`); continue; }
+      const masterName = path.basename(row.media_url || "");
+      if (masterName !== spec.base + ".mp4") { console.log(`[r380] play ${spec.id} derived phone name skipped — media stands on ${masterName || "(none)"}, not the expected ${spec.base}.mp4 (guard; nothing touched)`); continue; }
+      const targetName = spec.base + "-m.mp4";
+      const targetAbs = path.join(UPLOAD_DIR, targetName);
+      if (fs.existsSync(targetAbs)) {
+        let recorded380 = false;
+        if (spec.record && !row.stream_url_m) { db.prepare("UPDATE highlights SET stream_url_m=? WHERE id=?").run(`/uploads/${targetName}`, spec.id); recorded380 = true; }
+        setSetting(markerKey, JSON.stringify({ phase: "done", already: true, file: targetName, recorded: recorded380, at: new Date().toISOString() }));
+        console.log(`[r380] play ${spec.id}: the master-derived phone file already stands (${targetName})${recorded380 ? " — recorded as the play's stream_url_m" : ""} — nothing touched`);
+        continue;
+      }
+      const masterAbs = path.join(UPLOAD_DIR, masterName);
+      if (!fs.existsSync(masterAbs)) { console.log(`[r380] play ${spec.id} derived phone encode deferred — the master ${masterName} is not on disk (no marker written)`); continue; }
+      const bins = await r124ResolveBins();
+      if (!bins) { console.log(`[r380] play ${spec.id} derived phone encode deferred — ffmpeg unavailable (no marker written)`); continue; }
+      console.log(`[r380] play ${spec.id}: no phone file at the master-derived name ${targetName} — encoding from the master at the Round 315 spec`);
+      const facts = await r380RegenDerived380(bins, row, targetName);
+      if (!facts) { console.log(`[r380] play ${spec.id} derived phone encode deferred — the master would not encode to spec (no marker written)`); continue; }
+      let recorded380 = false;
+      if (spec.record && !row.stream_url_m) { db.prepare("UPDATE highlights SET stream_url_m=? WHERE id=?").run(`/uploads/${targetName}`, spec.id); recorded380 = true; }
+      setSetting(markerKey, JSON.stringify({ phase: "done", file: facts.file, w: facts.w, h: facts.h, bytes: facts.bytes, recorded: recorded380, at: new Date().toISOString() }));
+      console.log(`[r380] play ${spec.id}: phone encode landed at the master-derived name — ${facts.file} at ${facts.w}x${facts.h}, ${facts.bytes} bytes (from the master, the Round 315 spec)${recorded380 ? "; recorded as the play's stream_url_m" : `; the recorded name ${row.stream_url_m || "(none)"} stands untouched`}`);
+    } catch (e) { console.error(`[r380] play ${spec.id} derived phone name failed (no marker written — a later boot retries):`, e.message); }
+  }
+  /* ---- the audit: the library's phone-rendition table ---- */
+  try {
+    const rows = db.prepare("SELECT id, media_url, stream_url_m FROM highlights WHERE media_kind='file' AND status='approved' ORDER BY id").all();
+    for (const r of rows) {
+      const recName = r.stream_url_m ? path.basename(r.stream_url_m) : "";
+      const derName = r.media_url ? path.basename(r.media_url).replace(/\.[^.]+$/, "") + "-m.mp4" : "";
+      const recOk = !!recName && fs.existsSync(path.join(UPLOAD_DIR, recName));
+      const derOk = !!derName && fs.existsSync(path.join(UPLOAD_DIR, derName));
+      console.log(`[r380] audit play ${r.id}: recorded ${recName || "(none)"}${recName ? (recOk ? " [on disk]" : " [MISSING]") : ""} · derived ${derName || "(none)"}${derName ? (derOk ? " [on disk]" : " [MISSING]") : ""} · payload serves ${recOk ? recName : "(the stream rendition)"}`);
+    }
+    console.log(`[r380] audit complete (${rows.length} approved file plays)`);
+  } catch (e) { console.error("[r380] audit failed:", e.message); }
+}
+
 /* ================= Round 318 (2026-12-04): varied-frame poster re-picks =================
    WHY: Emil (2026-12-04): on mobile the homepage row's two
    baseball batting thumbnails (plays 71 and 66) read alike at
@@ -14574,4 +14718,4 @@ async function r335ApplyStill335(spec) {
 }
 function r335ApplyStills335() { for (const spec of R335_STILL_SPECS) r335ApplyStill335(spec); }
 
-server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 332: the Jaxon play poster re-pick (the re-keyable R332_REPICK_SPEC — final key: play 81, 20.617 → 3.3) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either; the guard makes it a no-op on any database where the spec's play does not stand at the spec's fromTime. */ r332RepickPoster332(); /* Round 335: the decoupled poster stills (poster image ONLY — play 81's still from 20.5s while its poster_time stays 3.3; play 79's from 9.6s while its stays 6.872) start here too — phase 1 is likewise synchronous, and the guard makes each a no-op on any database where the play does not stand at its recorded from-state. */ r335ApplyStills335(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 366: the one-time Juliana merge (guarded, transactional, marker-recorded) runs with the boot migrations — on the production database it folds the R338-minted duplicate athlete ef83ee786fd24dd6 (play 82) back into the original fab89fb7560ed9a6 before any surface can offer two Julianas; on any other database the guards leave every byte untouched. */ r366MergeJuliana366(); /* Round 367: the play-51 name alignment (guarded, transactional, marker-recorded) runs with the boot migrations, and the play-82 media replacement claims synchronously here — its pipeline rides async behind the claim, so a wrong-clip database is repaired on this boot and every other database sees only the logged guards. */ r367Play51Name367(); r367ReplacePlay82Media367(); /* Round 368: the play-82 second attempt (probe-keyed claim — R367's replacement completed but the Round 186 crop ate it; the crop stages are exempted for the play this time), the play-84 title + v2-clip pass, and the play-85 poster pin run with the boot migrations too — each guarded and marker-recorded, their probes and pipelines riding async behind the claims, so any other database sees only the logged guards. */ r368Play82Media368(); r368Play84Pass368(); r368Play85Poster368(); /* Round 369: the play-85 media restoration (from its pre-crop master, with the crop exemption registered above), the play-84 watermark-free v3 swap, and the plays 86/87 phone-encode regeneration run with the boot migrations too — each guarded and marker-recorded, their probes and pipelines riding async behind the claims, so any other database sees only the logged guards. */ r369Play85Media369(); r369Play84V3Pass369(); r369Mobile8687(); /* Round 370: the play-82 wide-recording swap (claimed on the portrait family the R368 replacement landed) and the plays 86/87 stream-rendition regeneration (claimed on the 404-wide portrait squeeze) run with the boot migrations too — each guarded and marker-recorded, their probes and pipelines riding async behind the claims, so any other database sees only the logged guards. */ r370Play82Wide370(); r370Streams8687(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 323: the play-75 poster re-pick (20.0 → 15.0, the V3 cut's opening frame) runs on a 14s timer so R316's own phase-2 grab settles first on a database where R316 is only now applying; its guard re-checks the R316 origin at run time either way. */ setTimeout(() => { r323Repick75Poster323(); }, 14000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); });
+server.listen(PORT, () => { console.log(`HighlightHype listening on http://localhost:${PORT} (data: ${DATA_DIR})`); r131RunMigration(); r130RunMigration(); r124RunMigration(); r146PurgeExpiredTrash(); r226TeamFix78(); /* Round 241: the poster re-pick migration starts here, with the other boot migrations — its record phase is synchronous (no await before the grabs), so both frame-time records are durable before the backfill timers below are even scheduled; the Round 227 re-pick gate (8s) therefore always sees the recorded times and never re-picks these two posters. */ r241RepickPosters(); /* Round 254: the play-71 at-bat re-pick starts here too — its record phase is likewise synchronous (no await before the grab), so play 71's r227time record is durable before the backfill timers below are scheduled and the Round 227 re-pick gate never re-picks this poster either; its own clean phase rides the Round 227 stage directly. */ r254Repick71(); /* Round 316: the play-75 poster re-pick (17.5 → 20.0) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either. */ r316Repick75(); /* Round 318: the approved title changes (guarded SQL, synchronous) and the varied-frame poster re-picks (71 → 19.5, 66 → 17.5, 51 → 7.75) start here too — the re-picks' record phase is likewise synchronous, so the Round 227 gate never re-picks these posters either. */ r318TitleMigration318(); r318RepickPosters318(); /* Round 332: the Jaxon play poster re-pick (the re-keyable R332_REPICK_SPEC — final key: play 81, 20.617 → 3.3) starts here too — its record phase is likewise synchronous, so the Round 227 gate never re-picks this poster either; the guard makes it a no-op on any database where the spec's play does not stand at the spec's fromTime. */ r332RepickPoster332(); /* Round 335: the decoupled poster stills (poster image ONLY — play 81's still from 20.5s while its poster_time stays 3.3; play 79's from 9.6s while its stays 6.872) start here too — phase 1 is likewise synchronous, and the guard makes each a no-op on any database where the play does not stand at its recorded from-state. */ r335ApplyStills335(); /* Round 320: the sample plays are removed (guarded, idempotent) with the boot migrations, before any battle is dealt. */ r320RemoveSamples320(); /* Round 366: the one-time Juliana merge (guarded, transactional, marker-recorded) runs with the boot migrations — on the production database it folds the R338-minted duplicate athlete ef83ee786fd24dd6 (play 82) back into the original fab89fb7560ed9a6 before any surface can offer two Julianas; on any other database the guards leave every byte untouched. */ r366MergeJuliana366(); /* Round 367: the play-51 name alignment (guarded, transactional, marker-recorded) runs with the boot migrations, and the play-82 media replacement claims synchronously here — its pipeline rides async behind the claim, so a wrong-clip database is repaired on this boot and every other database sees only the logged guards. */ r367Play51Name367(); r367ReplacePlay82Media367(); /* Round 368: the play-82 second attempt (probe-keyed claim — R367's replacement completed but the Round 186 crop ate it; the crop stages are exempted for the play this time), the play-84 title + v2-clip pass, and the play-85 poster pin run with the boot migrations too — each guarded and marker-recorded, their probes and pipelines riding async behind the claims, so any other database sees only the logged guards. */ r368Play82Media368(); r368Play84Pass368(); r368Play85Poster368(); /* Round 369: the play-85 media restoration (from its pre-crop master, with the crop exemption registered above), the play-84 watermark-free v3 swap, and the plays 86/87 phone-encode regeneration run with the boot migrations too — each guarded and marker-recorded, their probes and pipelines riding async behind the claims, so any other database sees only the logged guards. */ r369Play85Media369(); r369Play84V3Pass369(); r369Mobile8687(); /* Round 370: the play-82 wide-recording swap (claimed on the portrait family the R368 replacement landed) and the plays 86/87 stream-rendition regeneration (claimed on the 404-wide portrait squeeze) run with the boot migrations too — each guarded and marker-recorded, their probes and pipelines riding async behind the claims, so any other database sees only the logged guards. */ r370Play82Wide370(); r370Streams8687(); /* Round 319: the template-cut boot scan starts last — a restart-stranded 'rendering' row resets to 'queued' and any eligible queued cut re-drives, behind the same serializer as every other scan. */ setTimeout(() => { r319BootScan319(); }, 9000); /* Round 319: the play-71 poster correction (19.5 → 5.0, the R318 post-deploy fix) runs on a 12s timer so R318's own phase-2 grabs settle first on a database where R318 is only now applying; its guard re-checks the R318 origin at run time either way. */ setTimeout(() => { r319Repick71Correction319(); }, 12000); /* Round 323: the play-75 poster re-pick (20.0 → 15.0, the V3 cut's opening frame) runs on a 14s timer so R316's own phase-2 grab settles first on a database where R316 is only now applying; its guard re-checks the R316 origin at run time either way. */ setTimeout(() => { r323Repick75Poster323(); }, 14000); /* Round 224: the recovery scan starts ahead of the backfills below — a play it converts has its stage stamps cleared, so those scans re-run their stages against the healed file within this same boot; it starts a few seconds late for the same reason Round 192 does (the boot migrations and the first requests own the ffmpeg queue first). */ setTimeout(() => { r224Backfill(); }, 2500); /* Round 192: the rendition backfill starts a few seconds late on purpose — the boot migrations and the first requests own the ffmpeg queue first, so a background encode never delays a migration poster or a fresh upload's pipeline. */ setTimeout(() => { r192Backfill(); }, 5000); /* Round 195: the trim/upscale backfill starts on the same delay — the two scans share the ffmpeg serializer, and a play this round trims or upscales gets its rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r195Backfill(); }, 5000); /* Round 203: the reframe backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and a play this round reframes gets its poster and rendition regenerated in place, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r203Backfill(); }, 5000); /* Round 209: the smart-poster backfill starts on the same delay, on the same reasoning — the scans share the ffmpeg serializer, and this stage only ever rewrites the poster file, so the end state is the same whichever scan reaches a play first. */ setTimeout(() => { r209Backfill(); }, 5000); /* Round 227: the poster auto-clean backfill starts last on purpose — the poster backfills above settle first (a re-pick it would otherwise race is exactly the poster this scan then detect+cleans), and its own smart re-pick gate covers the plays those scans leave unstamped. */ setTimeout(() => { r227Backfill(); }, 8000); /* Round 315: the phone-hero-encode backfill starts after the rendition backfill — a play whose rendition is made this boot gets its mobile encode derived from the rendition's name on the next ensure (its own backfill pass or the next boot), and the shared ffmpeg serializer keeps the two scans from ever contending. */ setTimeout(() => { r315Backfill(); }, 6000); /* Round 316: the hero slate-cut backfill starts after the phone-encode backfill — a play whose rendition or encode settles this boot gets its slate scan (and hero renditions, where a card is proven) on a convergence pass, and the shared ffmpeg serializer keeps the scans from ever contending. */ setTimeout(() => { r316Backfill(); }, 7000); /* Round 380: the master-derived phone-name backfill + audit starts later still — the boot migrations and the Round 315 backfill own the ffmpeg queue first, and the audit should read the settled state. */ setTimeout(() => { r380DerivedPhones380(); }, 12000); });
