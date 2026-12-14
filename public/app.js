@@ -1246,7 +1246,7 @@ window.enterContest = (id) => {
     return;
   }
   setEnterMsg(id, `<form class="enter-form" onsubmit="submitContestEntry(${id}, this); return false">
-    <p class="card-msg-text">Parents/guardians: enter the email you posted this play with to enter it. The winner is featured on the homepage and claims free HighlightHype swag — always through a parent/guardian.</p>
+    <p class="card-msg-text">Parents/guardians: enter the email you posted this play with to enter it. The winner wins a Hype Frame hoodie — always claimed through a parent/guardian.</p>
     <input type="text" name="guardianEmail" required placeholder="Email or mobile used to post this play" autocomplete="email" aria-label="Email or mobile used to post this play">
     <div class="card-msg-btns">
       <button type="submit" class="mini-btn">🏆 Enter in Hype of the Month</button>
@@ -1580,6 +1580,14 @@ function renderMonth() {
      one on screen, the (possibly new) #1's showcase starts —
      featEnter163 gates on the live view itself. */
   if (typeof featEnter163 === "function") featEnter163();
+  /* Round 382 (2026-12-14): the empty state starts HIDDEN
+     in the markup (the hidden attribute — the youth panel
+     caught it flashing on a slow load, before the
+     stylesheet or any render could hide it). This write is
+     its only door, and renderMonth runs only on a loaded
+     render (loadData's, or a post-load filter change), so
+     the state now appears solely when a loaded filter is
+     genuinely empty. */
   $("#emptyState").style.display = filtered.length ? "none" : "block";
   /* Round 86 (2026-11-09): when the month has NO entries at all, the
      empty state explains what this board is — the real contest — and
@@ -11978,7 +11986,7 @@ function renderOwnerQueue157() {
         /* Round 331: the contact channel as its own chip —
            email / phone / both — ahead of the details. */
         const channel331 = h.guardian_email && h.guardian_phone ? "Email + phone" : h.guardian_phone ? "Phone only" : h.guardian_email ? "Email only" : "";
-        return bits.length ? `<br>Parent/guardian (owner only) · <span class="tagchip">${channel331}</span>: ${bits.join("<br>")}` : `<br><span style="color:var(--muted)">No parent/guardian contact on file — can't be crowned a winner or claim the free swag.</span>`; })()}
+        return bits.length ? `<br>Parent/guardian (owner only) · <span class="tagchip">${channel331}</span>: ${bits.join("<br>")}` : `<br><span style="color:var(--muted)">No parent/guardian contact on file — can't be crowned a winner or claim the Hype Frame hoodie.</span>`; })()}
       ${h.guardian_consent_at ? `<br>Guardian consent ✓ ${esc(new Date(h.guardian_consent_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}` : ""}
       ${h.story_consent ? `<br><span class="tagchip">⭐ Story OK — may feature as a Hype Story</span>${h.story_text ? `<br>“What made this moment matter?” ${esc(h.story_text)}` : ""}` : (h.story_text ? `<br><span style="color:var(--muted)">Story note (no story permission given):</span> ${esc(h.story_text)}` : "")}
       <br><label class="moment-set162">Moment tag: <select class="moment-select162" aria-label="Milestone tag for this play" onchange="setMomentKind162(${h.id}, this.value)"><option value="">None</option>${Object.entries(typeof MOMENT_LABELS162 !== "undefined" ? MOMENT_LABELS162 : {}).map(([k, l]) => `<option value="${k}"${h.moment_kind === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>${h.moment_kind && typeof momentChipInline162 === "function" ? ` ${momentChipInline162(h)}` : ""}
@@ -19166,11 +19174,15 @@ function renderHomeFeed265() {
      ("🏆 HYPE OF THE MONTH · NOVEMBER 2026 —
      Enter to Win Free Swag" in November). It lives inside
      this section, so the section's hidden state is the
-     banner's too. */
+     banner's too.
+     →382 (2026-12-14): the banner's tail now states the
+     standing prize — "Most votes wins a Hype Frame hoodie"
+     — the November swag line retired in Emil's site-wide
+     prize-copy unification. */
   const [y, m] = String(CONTEST.period || "").split("-").map(Number);
   const monthName = y && m && typeof MONTHS !== "undefined" ? `${MONTHS[m - 1]} ${y}` : "";
   if (banner261) {
-    banner261.textContent = monthName ? `🏆 HYPE OF THE MONTH · ${monthName.toUpperCase()} — Enter to Win Free Swag` : "🏆 HYPE OF THE MONTH — Enter to Win Free Swag";
+    banner261.textContent = monthName ? `🏆 HYPE OF THE MONTH · ${monthName.toUpperCase()} — Most votes wins a Hype Frame hoodie` : "🏆 HYPE OF THE MONTH — Most votes wins a Hype Frame hoodie";
     banner261.hidden = false;
   }
   if (homeFeedIdx265 > entries.length) homeFeedIdx265 = entries.length;
@@ -20756,7 +20768,7 @@ function hd302LbHtml() {
      the Round 333 modes (see the →333 note at the mode
      branch below). */
   const head326 = `<div class="hd302-lb-head">${CROWN227}<h3 class="hd302-lb-title">Hype of the Month</h3></div>
-    <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes earns a homepage feature and HighlightHype swag.</p>`;
+    <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes wins a Hype Frame hoodie, claimed by a parent/guardian.</p>`;
   /* →333 (2026-12-06, Emil): the desk card takes the
      Round 333 presentation (hd333HotmHtml) — featured /
      pair / swipe modes of the same entry-card component;
@@ -21097,7 +21109,7 @@ function renderHomeDesk342() {
         <h2 class="hd342-title">Hype of the Month</h2>
         ${standingsBtn347}
       </div>
-      <p class="hd342-sub">${esc(monthName || "This month")}’s winner earns a homepage feature and HighlightHype swag.</p>
+      <p class="hd342-sub">${esc(monthName || "This month")}’s winner wins a Hype Frame hoodie, claimed by a parent/guardian.</p>
     </div>`;
   let cards = "";
   if (!entries.length) {

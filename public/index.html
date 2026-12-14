@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=381" />
+<link rel="stylesheet" href="styles.css?v=382" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -1415,7 +1415,7 @@
           <p class="hlb311-month" id="homeLbMonth311"></p>
         </div>
       </div>
-      <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes earns a homepage feature and HighlightHype swag.</p>
+      <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes wins a Hype Frame hoodie, claimed by a parent/guardian.</p>
       <div id="homeLbRows230"></div>
       <!-- Round 343 (2026-12-10, Emil): the Round 335 tie
            note relocates HERE, directly beneath the standings
@@ -1714,7 +1714,12 @@
            and render both. Its job moves to the winner link under
            the homepage Hype of the Month card (app.js homeWinner326);
            see the Round 326 note in renderMonth. -->
-      <div class="empty" id="emptyState">No plays here yet — be the first to post one.</div>
+      <!-- Round 382 (2026-12-14): the empty state starts
+           HIDDEN (the attribute) — renderMonth's display
+           write is its only door and runs on a loaded render
+           only, so a slow load no longer flashes this line
+           before the plays arrive (the youth panel catch). -->
+      <div class="empty" id="emptyState" hidden>No plays here yet — be the first to post one.</div>
       <!-- Round 335 (2026-12-06): the standings' tie note
            lived here — renderMonth stood it up whenever the
            month had entries.
@@ -2258,7 +2263,7 @@
            field names and the payload are exactly as before. -->
       <div class="quick-field guardian-block step2-329">
         <span class="quick-label" id="guardianPickLabel">Parent or guardian — needed to win 🏆</span>
-        <p class="small" id="guardianWinNote341">Email or mobile — either one is enough. We only use it to contact the winner's parent or guardian — ask a parent first. You can still post with neither; your play just can't win — be featured and claim the free swag — until we have one. Private — never shown on the site. We also use it to tell you when the play is approved; texts go out only if the box below is checked.</p>
+        <p class="small" id="guardianWinNote341">Email or mobile — either one is enough. We only use it to contact the winner's parent or guardian — ask a parent first. You can still post with neither; your play just can't win — or claim the Hype Frame hoodie — until we have one. Private — never shown on the site. We also use it to tell you when the play is approved; texts go out only if the box below is checked.</p>
         <!-- Round 341: the Athlete Life version of the note
              above — no contest framing at all (Life posts are
              never contest entries). setKindPick327 swaps the
@@ -3438,7 +3443,7 @@
           <p><b>Post it, share it right away.</b> Your link is live the moment you post — it joins the public board after a quick safety check.</p>
         </div>
         <div class="review-note">
-          <p><b>What's on the line:</b> the <b>Hype of the Month</b> title — the play with the most votes cast this month wins, and every play starts the month even. The winner gets <b>featured on the homepage</b> plus a <b>shoutout on HighlightHype socials</b> — and <b>free HighlightHype swag</b>, claimed by a parent/guardian.</p>
+          <p><b>What's on the line:</b> the <b>Hype of the Month</b> title — the play with the most votes cast this month wins, and every play starts the month even. The winner gets a <b>Hype Frame hoodie</b>, claimed by a parent/guardian.</p>
         </div>
         <div class="review-note">
           <p><b>Fair play:</b> one win per play — a winning play retires to the Hall of Fame. Champions sit out the next month, then they're back in. And one clip, one play: the same video can't be posted or entered twice.</p>
@@ -4312,6 +4317,6 @@
   </div>
 </div>
 
-<script src="app.js?v=381"></script>
+<script src="app.js?v=382"></script>
 </body>
 </html>
