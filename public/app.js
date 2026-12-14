@@ -22848,7 +22848,7 @@ function renderHome371() {
   hm371HeroRender371(hm371Entries371());
   hm371MomentsRender371();
   try { renderHome372(); } catch (e) { /* the R372 refinements are decoration — a hiccup here never breaks the R371 flow */ }
-  try { hm376Bind376(); } catch (e) { /* →376: the swipe binding is a courtesy — the deck's own buttons carry navigation without it */ }
+  try { hm377Bind377(); } catch (e) { /* →377: the drag-follow binding is a courtesy — the deck's own buttons carry navigation without it */ }
 }
 
 /* ================================================================
@@ -23294,6 +23294,13 @@ window.hm375VideoTap375 = (v) => {
    horizontal-dominant gestures count, a swipe never
    fires the Round 375 tap toggle, and the chrome's own
    surfaces keep their own jobs.
+   →377: the swipe half of this round is superseded in
+   place by the Round 377 block at the file's end — the
+   deck now FOLLOWS the finger and navigation lands on
+   release after a settle; hm376Bind376 stands in the
+   source unbound from R377 (renderHome371 calls
+   hm377Bind377), while hm376Prev376 stands as the
+   previous door the drag's release rides.
    ================================================================ */
 
 const hm376 = { bound: false, track: null, lastSwipeAt: 0 };
@@ -23384,6 +23391,215 @@ function hm376Bind376() {
         e.stopPropagation();
         e.preventDefault();
         hm376.lastSwipeAt = 0;
+      }
+    } catch (err) { /* an unsuppressed click is just a click */ }
+  }, true);
+}
+
+/* ================================================================
+   Round 377 (2026-12-13, Emil): the hero swipe becomes a
+   true drag-follow carousel. Round 376's swipe was
+   discrete — the gesture was tracked and the slide cut
+   the instant the threshold cleared; the video never
+   followed the finger ("The swipe is there but it's not
+   smooth"). From this round the deck TRANSLATES with the
+   finger: the shown slide and the incoming slide sit
+   side by side and move together (transform only — no
+   layout work, no new assets), the incoming slide rides
+   its poster hold so there is never a black gap, and on
+   release the deck settles the remaining distance with
+   a short ease — into the new slide past the commit
+   point, back to the current slide short of it — and
+   only then does the deck's own paint discipline take
+   over, through the same doors the buttons ride
+   (hm371Next371 / hm376Prev376), so the counter, the
+   tag, the badge and the vote row re-render for the new
+   play exactly as they do for a button tap. Direction
+   and boundaries mirror the buttons exactly: left =
+   next, wrapping from the last slide to the first (the
+   drag wraps too — the first slide stands as the last
+   slide's peer); right = previous, and at the first
+   slide there is no previous: the drag rubber-bands at
+   a third of the travel and always springs back. This
+   block SUPERSEDES the Round 376 tracker in place:
+   hm376Bind376 stands in the source unbound from this
+   round (renderHome371 calls hm377Bind377, marked
+   →377), the click suppressor's discipline is carried
+   whole into the binding below, and hm376Prev376 stands
+   as the previous door. The Round 374 pause hold carries
+   across a committed drag exactly as across a Next Play
+   tap (the advance releases it), and a committed drag
+   away from a tap-paused, held clip lands on a slide
+   that plays with no hold set. A drag never fires the
+   Round 375 tap toggle: a press that never locks
+   horizontally is a plain tap, and a locked drag's
+   trailing click is eaten by the capture-phase
+   suppressor below. Vertical scrolling is untouched —
+   touch-action:pan-y (the Round 376 styles) hands
+   vertical gestures to the page outright, and a
+   vertical-dominant press abandons the tracker before
+   it can lock.
+   ================================================================ */
+
+const hm377 = { bound: false, drag: null, settling: false, lastSwipeAt: 0 };
+
+/* The drag binding: a press is tracked from the hero
+   (delegated, as the Round 376 tracker was — the slides
+   re-render under the hero; the hero stands), and the
+   move / release are heard on the window, so a drag
+   that drifts off the stage still finishes where the
+   finger does. A press counts only when it starts on
+   the SHOWN slide's video — the chrome (the scrub rides
+   the media frame beside the video, its buttons stop
+   their own pointerdowns), the sound control and the
+   counter are overlays beside the video element, never
+   inside it, so a gesture starting on any of them never
+   tracks and keeps its own behavior — the deck holds
+   more than one play, and no settle is still running. */
+function hm377Bind377() {
+  if (hm377.bound) return;
+  const hero = document.getElementById("hm371Hero");
+  if (!hero) return;
+  hm377.bound = true;
+  const LOCK377 = 8;       /* px of horizontal-dominant travel before a press becomes a drag */
+  const RESIST377 = 0.35;  /* the first slide's rubber band for a right drag (there is no previous) */
+  const SETTLE377 = 290;   /* the settle's hand-off beat (the styles ease runs 260ms) */
+
+  const clearSlide377 = (s) => { if (!s) return; try { s.classList.remove("hm377-peer"); s.style.transform = ""; } catch (e) {} };
+  /* Abandon a drag with no settle (a rebuild under the
+     finger, a deck shrunk to one play): the pair returns
+     to rest at once, the stall watch re-arms, and the
+     deck is exactly as it stood. */
+  const resetDrag377 = () => {
+    const d = hm377.drag;
+    hm377.drag = null;
+    if (!d) return;
+    clearSlide377(d.cur); clearSlide377(d.peer);
+    hero.classList.remove("hm377-drag");
+    try { hm371StallArm371(); } catch (e) {}
+  };
+
+  hero.addEventListener("pointerdown", (e) => {
+    try {
+      if (hm377.settling || hm377.drag) return;
+      const t = e.target;
+      const v = t && typeof t.closest === "function" ? t.closest(".hm371-video") : null;
+      const slide = v && typeof v.closest === "function" ? v.closest(".hm371-slide") : null;
+      hm377.drag = (v && slide && slide.classList.contains("on") && hm371Entries371().length > 1)
+        ? { id: e.pointerId, x: e.clientX, y: e.clientY, locked: false, side: 0, cur: slide, peer: null, dx: 0, w: hero.clientWidth || 0 }
+        : null;
+    } catch (err) { hm377.drag = null; }
+  }, { passive: true });
+
+  window.addEventListener("pointermove", (e) => {
+    const d = hm377.drag;
+    if (!d || e.pointerId !== d.id) return;
+    try {
+      if (!d.cur || !document.contains(d.cur)) { resetDrag377(); return; }
+      const dxRaw = e.clientX - d.x, dyRaw = e.clientY - d.y;
+      if (!d.locked) {
+        /* Direction is judged before the lock: a
+           vertical-dominant press is the page's (the
+           browser's scroll, under pan-y) and abandons
+           the tracker untouched; a horizontal-dominant
+           one locks and becomes a drag — and the deck's
+           stall watch stands down for the drag's
+           duration, so the stage can never advance
+           under the finger. */
+        if (Math.abs(dyRaw) >= LOCK377 && Math.abs(dyRaw) > Math.abs(dxRaw)) { hm377.drag = null; return; }
+        if (Math.abs(dxRaw) < LOCK377 || Math.abs(dxRaw) <= Math.abs(dyRaw)) return;
+        d.locked = true;
+        hero.classList.add("hm377-drag");
+        hm377.lastSwipeAt = Date.now();
+        if (hm371.stallTimer) { clearTimeout(hm371.stallTimer); hm371.stallTimer = null; }
+      }
+      const n = hm371Entries371().length;
+      if (n <= 1 || !d.w) { resetDrag377(); return; }
+      const side = dxRaw < 0 ? -1 : (dxRaw > 0 ? 1 : d.side);
+      if (!side) return;
+      /* The peer: next wraps (the last slide's peer is
+         the first slide), previous is the slide before —
+         and at the first slide there is none: the drag
+         rubber-bands instead and can never commit. A
+         mid-drag reversal swaps the peer to the other
+         side. */
+      const idx = hm371.idx;
+      const peerIdx = side < 0 ? (idx + 1) % n : (idx > 0 ? idx - 1 : -1);
+      const peer = peerIdx >= 0 ? (hero.querySelectorAll(".hm371-slide")[peerIdx] || null) : null;
+      if (peer !== d.peer) { clearSlide377(d.peer); d.peer = peer; if (peer) peer.classList.add("hm377-peer"); }
+      d.side = side;
+      let dx = (side > 0 && idx === 0) ? dxRaw * RESIST377 : dxRaw;
+      dx = Math.max(-d.w, Math.min(d.w, dx));
+      d.dx = dx;
+      d.cur.style.transform = `translateX(${dx}px)`;
+      if (d.peer) d.peer.style.transform = `translateX(${dx + (side < 0 ? d.w : -d.w)}px)`;
+    } catch (err) { resetDrag377(); }
+  }, { passive: true });
+
+  /* The release: past the commit point (the greater of
+     the Round 376 threshold and a quarter of the stage)
+     the pair settles into the incoming slide; short of
+     it — or on a cancel — the pair settles back. The
+     settle animates transforms only (the Round 377
+     styles), and at its end the hand-off lands under a
+     one-beat transition freeze: a commit rides the
+     deck's own doors, so the paint discipline takes
+     over for the new play, and the drag's transforms
+     clear in the same beat — no flash of the pair at
+     rest. A spring-back simply re-arms the stall watch. */
+  const finishDrag377 = (e, cancelled) => {
+    const d = hm377.drag;
+    if (!d || e.pointerId !== d.id) return;
+    hm377.drag = null;
+    if (!d.locked) return;
+    hm377.lastSwipeAt = Date.now();
+    const commitAt = Math.max(56, Math.round(d.w * 0.25));
+    const commit = !cancelled && !!d.peer && Math.abs(d.dx) >= commitAt;
+    const dir = commit ? d.side : 0;
+    hero.classList.remove("hm377-drag");
+    hero.classList.add("hm377-settle");
+    hm377.settling = true;
+    try {
+      if (commit) {
+        d.cur.style.transform = `translateX(${dir < 0 ? -d.w : d.w}px)`;
+        if (d.peer) d.peer.style.transform = "translateX(0px)";
+      } else {
+        d.cur.style.transform = "translateX(0px)";
+        if (d.peer) d.peer.style.transform = `translateX(${d.side < 0 ? d.w : -d.w}px)`;
+      }
+    } catch (err) {}
+    setTimeout(() => {
+      try {
+        hero.classList.add("hm377-snap");
+        if (dir < 0) { if (typeof hm371Next371 === "function") hm371Next371(); }
+        else if (dir > 0) { if (typeof hm376Prev376 === "function") hm376Prev376(); }
+        else { try { hm371StallArm371(); } catch (err2) {} }
+        clearSlide377(d.cur); clearSlide377(d.peer);
+        hero.classList.remove("hm377-settle");
+        hero.classList.remove("hm377-snap");
+      } catch (err) {}
+      hm377.settling = false;
+    }, SETTLE377);
+  };
+  window.addEventListener("pointerup", (e) => finishDrag377(e, false), { passive: true });
+  window.addEventListener("pointercancel", (e) => finishDrag377(e, true), { passive: true });
+
+  /* The click a drag leaves behind — the Round 376
+     suppressor's discipline, carried whole: it stands
+     in the CAPTURE phase on the hero, ahead of the
+     video's own click listener (the Round 375 tap
+     toggle) and the media frame's door alike, eats
+     exactly one click inside the media frame within the
+     drag's own moment, and leaves every other click (a
+     plain tap included) exactly as it was. */
+  hero.addEventListener("click", (e) => {
+    try {
+      if (!hm377.lastSwipeAt || Date.now() - hm377.lastSwipeAt > 700) return;
+      const t = e.target;
+      if (t && typeof t.closest === "function" && t.closest(".hm371-media")) {
+        e.stopPropagation();
+        e.preventDefault();
+        hm377.lastSwipeAt = 0;
       }
     } catch (err) { /* an unsuppressed click is just a click */ }
   }, true);
