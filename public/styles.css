@@ -8708,31 +8708,50 @@ body.page-sub .home371{display:none}
   body.mhome371 .hm372-hotm-head[hidden]{display:none}
   body.mhome371 .hm372-hotm-title{font-family:"Anton",sans-serif;font-size:19px;letter-spacing:.04em;color:#fff;margin:0;display:flex;align-items:baseline;gap:8px}
   body.mhome371 .hm372-hotm-title .gold{color:#e9c766}
-  body.mhome371 .hm372-hotm-month{margin-left:auto;font-family:inherit;font-size:11px;letter-spacing:.22em;color:#a9a9a2}
+  body.mhome371 .hm372-hotm-month{margin-left:2px;font-family:inherit;font-size:11px;letter-spacing:.22em;color:#a9a9a2}
   /* Round 388: in December the head's month wears the
      Round 385 frozen treatment — the same ombré and
      glow, declaration for declaration, as
      .hlb311-month.hlb311-frozen385 (the class is the
      same one, toggled by hm371HeroRender371 on the
-     live period); the label keeps its own size,
-     tracking and right-hand place, so the head's
-     layout is identical month to month. */
+     live period); the label keeps its own size and
+     tracking, so the head's layout is identical month
+     to month. (Round 390 moves its PLACE: the
+     margin-left:2px above — with the title's standing
+     8px flex gap, a ~10px gap — sets the month on the
+     title line directly after "OF THE MONTH" in every
+     month, replacing the margin-left:auto that parked
+     it at the head's right edge.) */
   body.mhome371 .hm372-hotm-month.hlb311-frozen385{background:linear-gradient(180deg,#ffffff 0%,#d6ecff 42%,#8ec9f5 74%,#4aa3e8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 5px rgba(140,200,255,.45))}
-  /* Round 389: the string of lights hangs AROUND the
-     head's letters in December. The strand stands in
-     the head's markup as an overlay: the head takes a
-     positioning context only under its December class
-     (hm372-dec389, set by hm371HeroRender371 on the
-     same live-period condition as the frozen month),
-     the strand lies absolutely over the title line —
-     its wire sagging in swags over the lettering, the
-     bulbs hanging at the dips between the words — and
-     it never takes a tap (pointer-events:none) and
-     never moves the head's layout (out of flow in
-     every month; display:none, from the strand's own
-     base rule, outside December). */
-  body.mhome371 .hm372-hotm-head.hm372-dec389{position:relative}
-  body.mhome371 .hm372-hotm-head .hlb385-lights{position:absolute;top:0;left:0;height:30px;margin:0;pointer-events:none}
+  /* Round 389: the string of lights came up to the
+     head and draped its letters — but on Emil's phone
+     the wire cut THROUGH the lettering ("a mess") and
+     the strand stretched the full page width.
+     Round 390: THE LIGHTS RIDE OVER THE LETTERS,
+     NEVER THROUGH THEM. The strand now stands INSIDE
+     the title itself, and under the head's December
+     class (hm372-dec389, set by hm371HeroRender371 on
+     the same live-period condition as the frozen
+     month) the title shrink-wraps its own text
+     (width:fit-content) and takes the positioning
+     context — so the strand spans exactly the heading
+     text's own width (title + the month word that now
+     sits beside it), never the page. The strand is a
+     shallow 12px band pinned to the head's top edge
+     (top:-2px against the title, whose own top is the
+     head's 2px padding): its wire sags in four shallow
+     swags whose dips stay in the band over the
+     letters' cap tops, and every bulb hangs in that
+     band — bulb bottoms graze the cap-top edge at
+     most, nothing reaches into the letterforms. It
+     never takes a tap (pointer-events:none) and never
+     moves the head's layout (out of flow in every
+     month; display:none, from the strand's own base
+     rule, outside December; outside December the
+     title is not even a containing block and keeps
+     its full-width form, so no month differs). */
+  body.mhome371 .hm372-hotm-head.hm372-dec389 .hm372-hotm-title{position:relative;width:fit-content}
+  body.mhome371 .hm372-hotm-head .hlb385-lights{position:absolute;top:-2px;left:0;height:12px;margin:0;pointer-events:none}
   body.mhome371 .hm372-hotm-head.hm372-dec389 .hlb385-lights{display:block}
   body.mhome371 .hm372-prize{font-size:12px;color:#d8d8d2;margin:3px 0 0}
 
