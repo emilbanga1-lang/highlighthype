@@ -8852,3 +8852,16 @@ body.upload-open .hm372-sticky{display:none}
      one-beat freeze, so nothing flashes at rest. */
   body.mhome371 .hm377-snap .hm371-slide{transition:none!important}
 }
+
+/* ================= Round 380 (2026-12-13) =================
+   The hero deck warms its neighbours (app.js, the Round
+   380 block): a warmed neighbour's video can already hold
+   its first frame (hm371-live) while it waits off-stage.
+   When that slide stands as the Round 377 drag's peer,
+   the drag's visual stays its poster hold — the video
+   stays under the poster until the hand-off, when the
+   slide takes .on, the peer class clears, and the
+   buffered video is simply there. Same ≤1023px gate. */
+@media (max-width:1023px){
+  body.mhome371 .hm371-slide.hm377-peer .hm371-video{opacity:0}
+}

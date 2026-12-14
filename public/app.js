@@ -22659,12 +22659,25 @@ function hm371Preload371(entries) {
    and nothing covers the page (hm309Blocked — the intro,
    the feed). Every other slide pauses and gives its
    buffer back. Playback itself waits for the first frame:
-   a not-yet-ready video is left for its loadeddata paint. */
+   a not-yet-ready video is left for its loadeddata paint.
+   →380: the shown slide's two neighbours no longer give
+   their buffer back — they hold their media and finish
+   loading it (the Round 380 block), so a swipe lands on
+   a buffered clip; slides beyond the neighbours still
+   give theirs back. */
 function hm371Paint371() {
   const hero = document.getElementById("hm371Hero");
   if (!hero) return;
   const blocked = typeof hm309Blocked === "function" ? hm309Blocked() : false;
-  hero.querySelectorAll(".hm371-slide").forEach((s, i) => {
+  const slides380 = hero.querySelectorAll(".hm371-slide");
+  /* →380: the neighbour warming below is gated on the
+     shown clip having its first frame (readyState ≥ 2,
+     the deck's own start signal) — until then the shown
+     slide loads alone, exactly the Round 371 startup
+     discipline, and a neighbour simply stands as it was. */
+  const shownV380 = slides380[hm371.idx] ? slides380[hm371.idx].querySelector(".hm371-video") : null;
+  const shownReady380 = !shownV380 || shownV380.readyState >= 2;
+  slides380.forEach((s, i) => {
     const on = i === hm371.idx;
     s.classList.toggle("on", on);
     const v = s.querySelector(".hm371-video");
@@ -22682,7 +22695,21 @@ function hm371Paint371() {
       if (hm371.visible && !blocked && v.readyState >= 2 && Number(hm371.hold374) !== Number(hm371.curId)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
     } else {
       try { v.pause(); } catch (e) {}
-      if (v.getAttribute("src")) { v.removeAttribute("src"); try { v.load(); } catch (e) {} }
+      /* →380: the shown slide's neighbours keep their
+         media and finish loading it (hm380Neighbor380,
+         the Round 380 block) — a swipe in either
+         direction, and the Round 377 drag's hand-off,
+         land on a buffered clip instead of a cold fetch.
+         Every slide beyond the neighbours gives its
+         buffer back, exactly as before. */
+      if (typeof hm380Neighbor380 === "function" && hm380Neighbor380(i, slides380.length)) {
+        if (shownReady380) {
+          const want380 = v.getAttribute("data-src371") || "";
+          if (want380 && v.getAttribute("src") !== want380) v.setAttribute("src", want380);
+          v.preload = "auto";
+          if (v.getAttribute("src") && (typeof feedWarmNeedsLoad334 !== "function" || feedWarmNeedsLoad334(v))) { try { v.load(); } catch (e) {} }
+        }
+      } else if (v.getAttribute("src")) { v.removeAttribute("src"); v.preload = "none"; try { v.load(); } catch (e) {} }
     }
   });
   /* Round 372: every paint re-fits the stage to the
@@ -23603,4 +23630,43 @@ function hm377Bind377() {
       }
     } catch (err) { /* an unsuppressed click is just a click */ }
   }, true);
+}
+
+/* ================================================================
+   Round 380 (2026-12-13, Emil): the hero deck warms its
+   neighbours. On a first visit a swipe was delayed even
+   where the incoming play's phone encode existed: the
+   deck attached a slide's media only when the slide took
+   the stage (the Round 371 discipline — only the shown
+   slide ever carried a src, and every other slide gave
+   its buffer back at every paint), so the slide a swipe
+   landed on stalled while its clip fetched cold. From
+   this round the shown slide's two neighbours (next, and
+   previous wrapping) hold their media: once the shown
+   clip has its first frame, hm371Paint371 leaves a
+   neighbour's src attached at preload="auto" and
+   finishes the load through feedWarmNeedsLoad334 (so a
+   buffer already bought is never reset), while every
+   slide beyond the neighbours still gives its buffer
+   back — the whole deck is never preloaded, neighbours
+   only. The Round 377 drag's peer IS the neighbour
+   slide, so a committed drag hands off to the same
+   element already holding buffered media; the poster
+   hold stays the drag's visual (the Round 380 styles
+   keep a warmed peer's video under its poster until
+   the hand-off). Nothing else moves: the Round 374
+   pause hold, the Round 375 tap, the stall watch and
+   the deck's own doors are exactly as they stood.
+   ================================================================ */
+
+/* Whether slide i stands next to the shown slide
+   (idx ± 1, wrapping) in a deck of n — the two slides a
+   swipe can land on. Pure on the deck's own state. */
+function hm380Neighbor380(i, n) {
+  try {
+    if (!n || n <= 1 || typeof hm371 === "undefined" || !hm371) return false;
+    const idx = Number(hm371.idx) || 0;
+    if (i === idx) return false;
+    return i === (idx + 1) % n || i === (((idx - 1) % n) + n) % n;
+  } catch (e) { return false; }
 }
