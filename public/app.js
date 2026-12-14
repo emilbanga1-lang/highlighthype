@@ -3737,7 +3737,12 @@ window.openAthlete = async (athleteId) => {
        before. No team, no division, no jersey. */
     $("#athleteMeta").textContent = [p.sport ? cap(p.sport) : "", String(p.identity_tags || "").trim()].filter(Boolean).join(" · ");
     const pron = profilePronoun317(p);
-    $("#athleteGuardian317").textContent = `Profile managed by ${pron} parent`;
+    /* Round 383 (2026-12-14, Emil — say it once per journey):
+       the Round 317 "Profile managed by his/her parent" line
+       is no longer written — its element left index.html with
+       this round. The guardian role is stated at upload, in
+       How it works and in the Terms, not under every
+       athlete's name. */
     $("#athleteCount").textContent = (p.plays || []).length;
     /* Round 172: the header's Share button always names the
        athlete on screen — shareAthlete reads this stamp. */
@@ -3772,7 +3777,7 @@ window.openAthlete = async (athleteId) => {
     const fb356 = $("#profileFrameBtn317"); if (fb356) fb356.hidden = true;
     $("#profilePinned317").hidden = true; $("#profileChips317").hidden = true;
     $("#athleteName").textContent = "Athlete profile";
-    $("#athleteMeta").textContent = ""; $("#athleteGuardian317").textContent = "";
+    $("#athleteMeta").textContent = "";
     $("#athleteEmpty").textContent = "This profile isn't available right now.";
     $("#athleteEmpty").style.display = "block";
   }

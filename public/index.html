@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=382" />
+<link rel="stylesheet" href="styles.css?v=383" />
 </head>
 <body>
 <!-- Round 160 (2026-11-14, HOTFIX): the hero film froze on its
@@ -2271,8 +2271,13 @@
              with the kind. The contact fields, the text opt-in
              and the guardian consent below stay: approval
              notices ride the contact, and the consent is
-             required for every post. -->
-        <p class="small" id="guardianLifeNote341" hidden>Email or mobile — either one is enough. We use it to tell you when the post is approved and to look after the post — ask a parent first. You can still post with neither. Private — never shown on the site. Texts go out only if the box below is checked.</p>
+             required for every post. Round 383 (2026-12-14,
+             Emil — say it once per journey): the Life note's
+             own copy of the ask-a-parent-first line is
+             removed — it stands once, in the contest note
+             above; the Life note keeps its distinct facts
+             (approval notice, looking after the post). -->
+        <p class="small" id="guardianLifeNote341" hidden>Email or mobile — either one is enough. We use it to tell you when the post is approved and to look after the post. You can still post with neither. Private — never shown on the site. Texts go out only if the box below is checked.</p>
         <label>Parent/guardian email <input type="email" name="notifyEmail" placeholder="parent/guardian email"></label>
         <label>Parent/guardian mobile <input type="tel" name="guardianPhone" placeholder="e.g. 516-555-0123" autocomplete="tel"></label>
         <!-- Round 331: the text opt-in appears only once a mobile
@@ -2456,9 +2461,19 @@
          read to parents as if the page showed everyone's
          plays. Public collections stay reachable from any play
          card and via the HH tag field above. -->
+    <!-- Round 383 (2026-12-14, Emil — the youth panel's #1
+         shared complaint): SAY IT ONCE PER JOURNEY. Two of the
+         three panels below used to restate the section intro's
+         guardian point in different words; they are merged
+         into one panel that keeps their distinct facts —
+         nothing public unless posted on purpose, no public
+         profile or link, the family decides what is saved and
+         who is invited — without repeating the parent/guardian
+         statement. The intro above is the section's one
+         statement of it, and the grid drops to two columns
+         (.mine-points) so the remaining pair stays balanced. -->
     <div class="mine-points">
-      <div class="mp"><h4>Private by default</h4><p>Nothing here sits on the public board unless a parent chooses to post it. No public profile, no public link.</p></div>
-      <div class="mp"><h4>Parent-managed</h4><p>Verified parents and guardians run the space — what gets saved, and who gets invited to watch it.</p></div>
+      <div class="mp"><h4>Private by default</h4><p>Nothing here sits on the public board unless it's posted on purpose. No public profile, no public link — you decide what gets saved, and who gets invited to watch it.</p></div>
       <div class="mp"><h4>Built to last</h4><p>Seasons end and phones get replaced. The first goal and the diving catch stay here, season after season.</p></div>
     </div>
   </div>
@@ -2488,8 +2503,15 @@
              parent-managed (Phase 1 shipped with no follow
              button; Round 327's Phase 2 keeps it parked, gated
              on the counsel look). Wording set by the profile
-             renderer ("his"/"her" from the athlete's division). -->
-        <p id="athleteGuardian317" class="athlete-guardian317" style="margin:2px 0 0"></p>
+             renderer ("his"/"her" from the athlete's division).
+             Round 383 (2026-12-14, Emil — say it once per
+             journey): the line itself is REMOVED — it rendered
+             under every athlete's name; the parent/guardian
+             role is stated at upload, in How it works and in
+             the Terms instead. The renderer no longer writes
+             it (app.js, openAthlete). The Round 339 guardian /
+             connected-device block further down is a mechanism
+             and stands untouched. -->
       </div>
       <div class="athlete-side356">
         <div class="mine-count"><b id="athleteCount">0</b><span>Public plays</span></div>
@@ -3100,7 +3122,10 @@
             <button type="button" class="hf-review-btn215 hf-review-btn260" id="hfReviewBtn215">Review order ›</button>
           </div>
         </div>
-        <p class="hf-pane-note260">No payment today — a parent or guardian confirms first</p>
+        <!-- Round 383 (2026-12-14, Emil — say it once per
+             journey): the no-payment note that stood under this
+             bar is removed — in the studio journey the point is
+             stated once, at the review step's approval panel. -->
         </div>
         </div>
         <!-- Round 357 (2026-12-11, Emil's two desktop
@@ -3165,7 +3190,8 @@
               <div class="hf-order-total357"><span>Subtotal</span><span class="hf-order-amt357" id="hfPackSubtotal357">$49.99</span></div>
               <p class="hf-order-msg357" id="hfPackMsg357" role="alert" hidden></p>
               <button type="button" class="hf-order-btn357" id="hfPackReview357">Review order <span aria-hidden="true">→</span></button>
-              <p class="hf-order-note357">No payment today. A parent or guardian confirms first.</p>
+              <!-- Round 383: this build screen's no-payment note
+                   is removed — stated once, at the review step. -->
             </aside>
           </div>
         </div>
@@ -3209,7 +3235,8 @@
               <div class="hf-order-total357"><span>Subtotal</span><span class="hf-order-amt357" id="hfCrownSubtotal357">$64.99</span></div>
               <p class="hf-order-msg357" id="hfCrownMsg357" role="alert" hidden></p>
               <button type="button" class="hf-order-btn357" id="hfCrownReview357">Review order <span aria-hidden="true">→</span></button>
-              <p class="hf-order-note357">No payment today. A parent or guardian confirms first.</p>
+              <!-- Round 383: this build screen's no-payment note
+                   is removed — stated once, at the review step. -->
             </aside>
           </div>
         </div>
@@ -3693,7 +3720,11 @@
         <span class="sec-tag">Hype Frame</span>
         <h3>Your Play. Your <span class="purple">Hoodie.</span></h3>
         <p>Freeze a frame from your own highlight video — and wear it. Your still, your name, your number, printed on a premium youth hoodie or tee.</p>
-        <p class="hs-hf-guardian">No payment today — a parent or guardian confirms by email before anything is printed.</p>
+        <!-- Round 383 (2026-12-14, Emil — say it once per
+             journey): the Store feature's no-payment line is
+             removed — the point is stated at the studio's
+             review step, where the approval email is
+             collected. -->
         <a class="hfc-cta hs-hf-cta" href="#deck" data-hf-start onclick="openHfStudio281();return false">Create a Hype Frame →</a>
       </div>
       <!-- Round 83 (2026-11-09, Emil): the still photo is replaced
@@ -4317,6 +4348,6 @@
   </div>
 </div>
 
-<script src="app.js?v=382"></script>
+<script src="app.js?v=383"></script>
 </body>
 </html>

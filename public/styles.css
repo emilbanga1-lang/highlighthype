@@ -361,7 +361,9 @@
   @media (max-width:560px){ .mine-count{margin-left:0;text-align:left} }
   .saved-row{margin-top:auto;padding-top:16px;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13.5px;font-weight:600}
   .saved-row svg{flex:none}
-  .mine-points{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:30px}
+  /* Round 383: two columns — the My Plays points are two
+     panels since this round's merge (see index.html). */
+  .mine-points{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:30px}
   .mine-points .mp{padding:20px 24px;border-left:1px solid var(--line)}
   .mine-points .mp:first-child{border-left:0;padding-left:0}
   .mine-points .mp h4{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px;color:#fff}
