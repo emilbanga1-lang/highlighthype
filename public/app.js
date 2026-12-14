@@ -22848,6 +22848,7 @@ function renderHome371() {
   hm371HeroRender371(hm371Entries371());
   hm371MomentsRender371();
   try { renderHome372(); } catch (e) { /* the R372 refinements are decoration — a hiccup here never breaks the R371 flow */ }
+  try { hm376Bind376(); } catch (e) { /* →376: the swipe binding is a courtesy — the deck's own buttons carry navigation without it */ }
 }
 
 /* ================================================================
@@ -23274,3 +23275,116 @@ window.hm375VideoTap375 = (v) => {
     }
   } catch (e) { /* a tap that toggles nothing is just a tap */ }
 };
+
+/* ================================================================
+   Round 376 (2026-12-13, Emil): two changes to the mobile
+   homepage flow. (1) The ☰ menu stands back up in the
+   gated home's header — Emil found Shop and the menu's
+   other doors unreachable from the homepage; the restore
+   is styles.css only (the R371 hide rule lets the button
+   go, the Round 376 block seats it beside the Standings
+   pill), because the menu component and its wiring never
+   left — they stand on every other surface exactly as
+   they now stand here, carrying exactly the doors they
+   carry elsewhere (and no Hype of the Month link joins
+   the header; that removal is standing). (2) The hero
+   deck takes swipe navigation, bound below: a horizontal
+   swipe on the shown slide's video rides the deck's own
+   doors, under the discipline the brief sets — only
+   horizontal-dominant gestures count, a swipe never
+   fires the Round 375 tap toggle, and the chrome's own
+   surfaces keep their own jobs.
+   ================================================================ */
+
+const hm376 = { bound: false, track: null, lastSwipeAt: 0 };
+
+/* The swipe-right door: the deck's own advance at -1,
+   with the one boundary the brief sets — at the first
+   slide, previous does nothing (where the deck's doors
+   wrap forward, a visitor who has not moved yet has
+   nowhere to go back to). Riding hm371Advance371 means
+   the Round 374 pause hold releases across a swipe
+   exactly as it does across a Next Play tap, and the
+   paint discipline carries over untouched. */
+window.hm376Prev376 = function () {
+  try {
+    if (!hm371Entries371().length || hm371.idx <= 0) return;
+    hm371Advance371(-1);
+  } catch (e) { /* a refused step back leaves the deck where it stands */ }
+};
+
+/* The swipe binding: pointer gestures delegated on the
+   hero (the slides re-render under it; the hero itself
+   stands). A gesture counts only when it starts on the
+   SHOWN slide's video — the chrome (the scrub rides the
+   media frame beside the video, its buttons stop their
+   own pointerdowns), the sound control and the counter
+   are overlays beside the video element, never inside
+   it, so a gesture starting on any of them never enters
+   the tracker and keeps its own behavior. Horizontal
+   dominance is judged on the move: |dx| must clear the
+   threshold AND outweigh |dy| by half again; the CSS
+   touch-action (pan-y, the Round 376 styles block)
+   hands vertical gestures to the page scroll outright,
+   so a vertical drag never reaches a navigation and
+   page scrolling is untouched. Navigation fires ONCE
+   per gesture, on the move that clears the bar — left
+   rides the deck's own Next door (hm371Next371, whose
+   wrap at the last slide is the deck's standing
+   boundary behavior), right rides hm376Prev376. */
+function hm376Bind376() {
+  if (hm376.bound) return;
+  const hero = document.getElementById("hm371Hero");
+  if (!hero) return;
+  hm376.bound = true;
+  const THRESH376 = 56, DOM376 = 1.5;
+  hero.addEventListener("pointerdown", (e) => {
+    try {
+      const t = e.target;
+      const v = t && typeof t.closest === "function" ? t.closest(".hm371-video") : null;
+      const slide = v && typeof v.closest === "function" ? v.closest(".hm371-slide") : null;
+      hm376.track = (v && slide && slide.classList.contains("on"))
+        ? { id: e.pointerId, x: e.clientX, y: e.clientY, swiped: false }
+        : null;
+    } catch (err) { hm376.track = null; }
+  }, { passive: true });
+  hero.addEventListener("pointermove", (e) => {
+    const tr = hm376.track;
+    if (!tr || tr.swiped || e.pointerId !== tr.id) return;
+    const dx = e.clientX - tr.x, dy = e.clientY - tr.y;
+    if (Math.abs(dx) < THRESH376 || Math.abs(dx) < DOM376 * Math.abs(dy)) return;
+    tr.swiped = true;
+    hm376.lastSwipeAt = Date.now();
+    if (dx < 0) { if (typeof hm371Next371 === "function") hm371Next371(); }
+    else hm376Prev376();
+  }, { passive: true });
+  const end376 = (e) => {
+    if (hm376.track && e.pointerId === hm376.track.id) {
+      if (hm376.track.swiped) hm376.lastSwipeAt = Date.now();
+      hm376.track = null;
+    }
+  };
+  hero.addEventListener("pointerup", end376, { passive: true });
+  hero.addEventListener("pointercancel", end376, { passive: true });
+  /* The click a drag leaves behind: a real swipe ends
+     in a click on the surface it started on, and the
+     Round 375 tap toggle must never see it (it would
+     pause the slide the swipe just brought up, under a
+     fresh hold). The suppression stands in the CAPTURE
+     phase on the hero — ahead of the video's own click
+     listener and the media frame's door alike — eats
+     exactly one click inside the media frame within
+     the swipe's own moment, and leaves every other
+     click (a plain tap included) exactly as it was. */
+  hero.addEventListener("click", (e) => {
+    try {
+      if (!hm376.lastSwipeAt || Date.now() - hm376.lastSwipeAt > 700) return;
+      const t = e.target;
+      if (t && typeof t.closest === "function" && t.closest(".hm371-media")) {
+        e.stopPropagation();
+        e.preventDefault();
+        hm376.lastSwipeAt = 0;
+      }
+    } catch (err) { /* an unsuppressed click is just a click */ }
+  }, true);
+}

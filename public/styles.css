@@ -8510,13 +8510,17 @@ body.studio-page350 #hfReview215{padding-bottom:0}
   body.mhome371 .trust,
   body.mhome371 #plays{display:none}
   /* 4) The slim header: brand + the Standings pill. The
-     header's Post pill and menu button stand down here —
-     the Post bar below is the flow's upload door (it
-     rides the Post pill's own click), and the footer's
-     slim row carries the doors the mock keeps. */
+     header's Post pill stands down here — the Post bar
+     below is the flow's upload door (it rides the Post
+     pill's own click), and the footer's slim row carries
+     the doors the mock keeps.
+     →376: the menu button stands BACK UP on this flow
+     (Emil: Shop and the menu's other doors were
+     unreachable from the homepage) — see the Round 376
+     block at the file's end; the same ☰ menu, the same
+     doors, beside the pill. */
   body.mhome371 .hm371-standings-pill{display:inline-block;margin-left:auto;flex:none;font:inherit;font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#e9c766;border:1.5px solid #a8853c;border-radius:999px;padding:5px 11px;background:transparent;cursor:pointer}
-  body.mhome371 .post-play-btn,
-  body.mhome371 .menu-btn{display:none}
+  body.mhome371 .post-play-btn{display:none}
   /* 5) The slim footer: the lockup (wordmark + tagline,
      the standing image) stays; the social row and the
      full link row stand down for the mock's four doors. */
@@ -8794,4 +8798,28 @@ body.upload-open .hm372-sticky{display:none}
   body.mhome371 .foot-crest374{width:24px;height:auto;display:block}
   body.mhome371 .foot-links374{display:flex;gap:16px}
   body.mhome371 .foot-links374 a{color:#a9a9a2;text-decoration:none;margin:0;font-size:11.5px}
+}
+
+/* ================= Round 376 (2026-12-13) =================
+   Two restorations/additions to the R371 flow (Emil):
+   the ☰ menu stands back up in the gated home's header,
+   and the hero deck takes swipe navigation. Every rule
+   lives in the same ≤1023px query under body.mhome371. */
+@media (max-width:1023px){
+  /* 1) The menu button returns beside the Standings
+     pill: the base .menu-btn styling (44px, grid) stands
+     as it does on every other phone surface; the pill's
+     own margin-left:auto takes the row's free space, so
+     the button drops its base auto margin and sits
+     beside the pill on the wrap's own gap. The menu
+     itself (#navMenu) is the standing component, styled
+     by its standing rules — nothing here touches it. */
+  body.mhome371 .menu-btn{display:grid;margin-left:0}
+  /* 2) The hero video is a horizontal-swipe surface:
+     pan-y hands vertical gestures to the page scroll
+     (the browser owns them outright, so page scrolling
+     is untouched) while horizontal drags keep arriving
+     as pointer events for the Round 376 swipe binding
+     in app.js. */
+  body.mhome371 .hm371-video{touch-action:pan-y}
 }
