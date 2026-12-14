@@ -6156,7 +6156,8 @@ body.page-battles304 #deck.view-home{display:block}
   #homeMore230 .hm311-badge{display:grid;place-items:center;position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(10,10,10,.55);border:1.5px solid rgba(255,255,255,.85);z-index:2}
 
   /* The Hype of the Month card: gold hairline, the month
-     under the title, pill tabs, the rows' vote pills
+     on the title line (Round 385 — it stood under the
+     title before), pill tabs, the rows' vote pills
      pinned to the rows' right edge (the mock's counts),
      then the Vote button and the entry line. */
   .home-lb230{margin-top:26px}
@@ -6164,7 +6165,14 @@ body.page-battles304 #deck.view-home{display:block}
   .hlb311-head{margin:0 0 4px;align-items:flex-start}
   .hlb311-title{color:var(--gold);font-size:26px;line-height:1.05}
   .hlb311-trophy{font-size:20px;font-style:normal}
-  .hlb311-month{margin:4px 0 0;font-size:12px;font-weight:800;letter-spacing:.22em;color:rgba(255,255,255,.78);text-transform:uppercase}
+  /* Round 385: the month rides the title line, inside the
+     heading — it inherits the title's lettering (Anton,
+     italic, uppercase, 26px, gold) and only needs its gap.
+     December's frozen class paints the same lettering
+     as frost — white at the top melting into ice blue,
+     with a faint icy glow. */
+  .hlb311-month{margin-left:.28em}
+  .hlb311-month.hlb311-frozen385{background:linear-gradient(180deg,#ffffff 0%,#d6ecff 42%,#8ec9f5 74%,#4aa3e8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 5px rgba(140,200,255,.45))}
   .hlb230-tabs{gap:0;background:#1d1d20;border-radius:999px;padding:3px;flex:none}
   .hlb230-tabs>span{display:none}
   .hlb230-tabs button{padding:7px 13px;border-radius:999px;border-bottom:0;color:#b9b9b2;font-size:13.5px}
@@ -6399,6 +6407,27 @@ button.byline317{min-height:40px;padding-top:9px;padding-bottom:9px;margin-top:-
 /* P1-2: the one-line vote purpose, on the Hype of the Month
    cards and the play detail's vote block. */
 .vote-purpose320{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+/* Round 385: "See the prize →" — the line under the
+   homepage cards' prize sentence, riding the standing
+   Hype Frame studio door (openHfStudio281). */
+.hlb385-prize{margin:8px 0 0}
+.hlb385-prize-btn{background:none;border:0;padding:0;color:var(--gold);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+/* Round 385 (Dyanna's Option B): the string of Christmas
+   lights across the leaderboard card's top edge — a
+   sagging wire with glowing bulbs, pure CSS/SVG, no
+   animation. The strand is an in-flow strip at the very
+   top of the card, shown ONLY in December mode (the
+   card's hlb311-dec385 class, set by the same render
+   write that fills the month); in every other month it
+   is display:none and takes no space at all, so the
+   card's layout is identical month to month. */
+.hlb385-lights{display:none;width:100%;height:24px;margin:0 0 2px}
+.hlb311-card.hlb311-dec385 .hlb385-lights{display:block}
+.hlb385-wire{stroke:#23272f;stroke-width:1.6}
+.hlb385-lights .lb-r{fill:#ff5040;filter:drop-shadow(0 0 4px rgba(255,80,64,.9))}
+.hlb385-lights .lb-g{fill:#ffc93e;filter:drop-shadow(0 0 4px rgba(255,201,62,.9))}
+.hlb385-lights .lb-gr{fill:#37d67a;filter:drop-shadow(0 0 4px rgba(55,214,122,.9))}
+.hlb385-lights .lb-b{fill:#4db2ff;filter:drop-shadow(0 0 4px rgba(77,178,255,.9))}
 /* P1-1: the Moment Pack explainer line under the detail's
    action row and in the My Plays rows. */
 .mp-explain320{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted)}
@@ -6821,14 +6850,20 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
 .hs324-sub333{font-size:14.5px;font-weight:700;color:#fff;margin:0 0 4px}
 /* --- Round 335: HotM refinements — the standings tie note
    and the tied-rank chip. The card badges (.hlb333-badge /
-   .hd333-badge) need no new rules: the T- form is text in
+   .hd333-badge) need no new rules: the tied form is text in
    the same chip, top-left on the still, and the play
    affordance sits bottom-right — measured clear at 390px
-   in test-r335. The standings rank chip is a large Anton
+   in test-r335. (Round 385: the tied form spells out as
+   "Tied for 3rd"; the chips are auto-width pills, so the
+   longer words simply widen the chip — no rule change.) The standings rank chip is a large Anton
    numeral, so its tied form steps down to hold the rank
    column. --- */
 .tie-note335{margin-top:10px}
-.fame-rank-tie335{font-size:.6em;letter-spacing:.01em;white-space:nowrap}
+/* Round 385: the tied form is words now ("Tied for 3rd"),
+   so the step-down lets it wrap inside the rank column
+   instead of holding one nowrap line — the words are
+   never shortened to fit. */
+.fame-rank-tie335{font-size:.52em;letter-spacing:.01em;line-height:1.15}
 
 /* ================= Round 337 (2026-12-06): profile isolation,
    name links, the feed profile icon, and the Create a Post
@@ -7117,7 +7152,8 @@ button.hd302-side-name{text-align:left;font-size:13.5px;font-weight:700}
   body.desk-home302 #homeLb230 .wrap{max-width:none;margin:0;padding:0}
   body.desk-home302 #homeLb230 .hlb311-card{border:1px solid rgba(240,180,0,.5);border-radius:18px;background:linear-gradient(180deg,#161206 0%,#0e0e10 78%);padding:20px 22px 22px}
   body.desk-home302 #homeLb230 .hlb311-title{color:var(--gold);font-size:26px;line-height:1.05}
-  body.desk-home302 #homeLb230 .hlb311-month{margin:4px 0 0;font-size:12px;font-weight:800;letter-spacing:.22em;color:rgba(255,255,255,.78);text-transform:uppercase}
+  body.desk-home302 #homeLb230 .hlb311-month{margin-left:.28em}
+  body.desk-home302 #homeLb230 .hlb311-month.hlb311-frozen385{background:linear-gradient(180deg,#ffffff 0%,#d6ecff 42%,#8ec9f5 74%,#4aa3e8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 5px rgba(140,200,255,.45))}
   body.desk-home302 #homeLb230 .hlb311-enter{text-align:center;margin:12px 0 0;color:var(--muted);font-size:13.5px;font-weight:600}
   body.desk-home302 #homeLb230 .hlb311-enter-btn{background:none;border:0;color:var(--gold);font:inherit;font-weight:800;cursor:pointer;padding:0}
   body.desk-home302 #homeLb230 .hlb333-feat{max-width:720px}

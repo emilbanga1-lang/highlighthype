@@ -277,7 +277,12 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
    everywhere a count appears — "2 December votes" for the
    current month's race, "16 all-time votes" for lifetime
    counts. The month comes from the live contest period, so
-   the label rolls forward on its own each month. */
+   the label rolls forward on its own each month.
+   →385 (2026-12-14, Dyanna via Emil): the month-scope form
+   is plain language now — "2 votes this month" (the month
+   name left the count; a first-time reader could not tell
+   what "2 December votes" meant). The all-time form is
+   byte-identical to Round 351's. */
 function contestMonthName351() {
   const pp = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
   return pp[0] && pp[1] && typeof MONTHS !== "undefined" ? MONTHS[pp[1] - 1] : "";
@@ -285,7 +290,7 @@ function contestMonthName351() {
 function fmtVotes351(n, scope) {
   n = Number(n) || 0;
   const word = n === 1 ? "vote" : "votes";
-  if (scope === "month") { const m = contestMonthName351(); return m ? `${n} ${m} ${word}` : `${n} contest ${word}`; }
+  if (scope === "month") return `${n} ${word} this month`;
   return `${n} all-time ${word}`;
 }
 
@@ -2126,9 +2131,14 @@ function fameRowHtml134(h, i, opts = {}) {
      (T-n on a shared rank) and the "top" styling follows
      rank 1 rather than the row position. When absent the
      row renders exactly as it always has (the Hall of
-     Fame's positional ranks are untouched). */
+     Fame's positional ranks are untouched).
+     →385 (2026-12-14): the chip's tied form spells out
+     with the same words as hotmBadge335 — "Tied for 3rd"
+     — so the shorthand Dyanna could not decode stands
+     nowhere on the standings; a sole rank keeps this
+     surface's standing bare numeral. */
   const rk335 = opts && opts.rank335 ? opts.rank335 : null;
-  const rankChip335 = rk335 ? (rk335.tied ? `T-${rk335.rank}` : `${rk335.rank}`) : `${i + 1}`;
+  const rankChip335 = rk335 ? (rk335.tied ? `Tied for ${hotmOrdinal385(rk335.rank)}` : `${rk335.rank}`) : `${i + 1}`;
   const top335 = rk335 ? (rk335.rank === 1 ? " top" : "") : (i === 0 ? " top" : "");
   return `<div class="fame-row${top335}${hof298}" data-tile-id="${h.id}" role="button" tabindex="0" title="See this play's card" onclick="${tap134}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${tap134}}">
       <span class="fame-rank${rk335 && rk335.tied ? " fame-rank-tie335" : ""}">${rankChip335}</span>
@@ -19713,6 +19723,20 @@ function hd345CardHead() {
   } else {
     if (title.innerHTML !== hd345HeadOrig.html) title.innerHTML = hd345HeadOrig.html;
     if (monthLine) monthLine.style.display = "";
+    /* Round 385: the month span rides INSIDE the title
+       now, so the desk branch's textContent swap removes
+       it and this restore recreates it — re-query the
+       fresh element and re-fill it from the live period
+       (the same write renderHomeLb230 makes), so a
+       breakpoint crossing never strands an empty month
+       on the title line. */
+    const mBack385 = document.getElementById("homeLbMonth311");
+    if (mBack385) {
+      const pp385 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
+      mBack385.textContent = pp385[0] && pp385[1] && typeof MONTHS !== "undefined" ? MONTHS[pp385[1] - 1] : "";
+      mBack385.classList.toggle("hlb311-frozen385", pp385[1] === 12);
+      mBack385.style.display = "";
+    }
   }
 }
 /* Round 347 (2026-12-10, Emil — revised scope): on
@@ -19893,9 +19917,20 @@ function contestRanks335(entries) {
     return { rank, tied };
   });
 }
+/* Round 385 (2026-12-14, Dyanna via Emil): a tied rank
+   spells itself out — "Tied for 3rd" — where Round 335's
+   shorthand read "T-3", which a first-time reader could
+   not decode. A sole rank keeps "#3" exactly. Every
+   surface rides this one helper, so they all change
+   together. */
+function hotmOrdinal385(n) {
+  const v = Math.abs(Number(n) || 0) % 100;
+  const s = ["th", "st", "nd", "rd"];
+  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+}
 function hotmBadge335(rk) {
   if (!rk) return "";
-  return rk.tied ? `T-${rk.rank}` : `#${rk.rank}`;
+  return rk.tied ? `Tied for ${hotmOrdinal385(rk.rank)}` : `#${rk.rank}`;
 }
 /* ---------------- Round 333 (2026-12-06, Emil): the
    HotM entry card — ONE component for every mode, built
@@ -19923,8 +19958,9 @@ function homeHotmCard333(h, rk335) {
     ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async"><span class="hlb333-play" aria-hidden="true"><svg width="13" height="15" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`
     : `<span class="fame-thumb-fallback134">${esc(cap(h.sport))}</span>`;
   /* Round 335: the badge carries the tie-aware rank
-     (hotmBadge335) — T-1 on a shared lead, #1 on a sole
-     one; the featured mode still passes no rank. */
+     (hotmBadge335) — "Tied for 1st" on a shared lead
+     (Round 385's spelled-out form), #1 on a sole one;
+     the featured mode still passes no rank. */
   const badge = rk335 ? `<span class="hlb333-badge" aria-hidden="true">${hotmBadge335(rk335)}</span>` : "";
   const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
   return `<article class="hlb333-card">
@@ -20099,6 +20135,20 @@ function renderHomeLb230() {
   if (month311) {
     const pp311 = String((typeof CONTEST !== "undefined" && CONTEST && CONTEST.period) || "").split("-").map(Number);
     month311.textContent = pp311[0] && pp311[1] && typeof MONTHS !== "undefined" ? MONTHS[pp311[1] - 1] : "";
+    /* Round 385: the month rides the title line now (the
+       span stands inside the .hlb311-title heading); in
+       December it carries the frozen class — the Round
+       385 styles paint it as frost, white melting into
+       ice blue — and the card itself takes the December
+       class that strings the Christmas lights across
+       its top edge (Dyanna's Option B). Every other
+       month both stand down: the month simply wears
+       the title's gold and no lights stand. The text
+       still comes from the live contest period, exactly
+       as it always has. */
+    month311.classList.toggle("hlb311-frozen385", pp311[1] === 12);
+    const card385 = document.querySelector("#homeLb230 .hlb311-card");
+    if (card385) card385.classList.toggle("hlb311-dec385", pp311[1] === 12);
   }
   /* ---------------- Round 324 (2026-12-05, Emil's
      confirmed mapping): the homepage card is a LIVE RACE
@@ -20773,7 +20823,8 @@ function hd302LbHtml() {
      the Round 333 modes (see the →333 note at the mode
      branch below). */
   const head326 = `<div class="hd302-lb-head">${CROWN227}<h3 class="hd302-lb-title">Hype of the Month</h3></div>
-    <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes wins a Hype Frame hoodie, claimed by a parent/guardian.</p>`;
+    <p class="vote-purpose320">Watch the plays and vote for your favorite. The play with the most votes wins a Hype Frame hoodie — a custom hoodie made from the winning play, claimed by a parent/guardian.</p>
+    <p class="hlb385-prize"><button type="button" class="hlb385-prize-btn" onclick="openHfStudio281()">See the prize →</button></p>`;
   /* →333 (2026-12-06, Emil): the desk card takes the
      Round 333 presentation (hd333HotmHtml) — featured /
      pair / swipe modes of the same entry-card component;
@@ -21114,7 +21165,7 @@ function renderHomeDesk342() {
         <h2 class="hd342-title">Hype of the Month</h2>
         ${standingsBtn347}
       </div>
-      <p class="hd342-sub">${esc(monthName || "This month")}’s winner wins a Hype Frame hoodie, claimed by a parent/guardian.</p>
+      <p class="hd342-sub">${esc(monthName || "This month")}’s winner wins a Hype Frame hoodie — a custom hoodie made from the winning play, claimed by a parent/guardian.</p>
     </div>`;
   let cards = "";
   if (!entries.length) {
