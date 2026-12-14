@@ -19948,9 +19948,19 @@ function hotmBadge335(rk) {
    its own hd333 builders below. ---------------- */
 function homeHotmVote333(h) {
   const n = Number(h.voteCount) || 0;
-  const count = `<span class="hlb333-count">${fmtVotes351(n, "month")}</span>`;
-  if (h.isSample) return `<span class="hlb333-vote is-static">Vote</span>${count}`;
-  return `<button type="button" class="hlb333-vote${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"}</button>${count}`;
+  const label = fmtVotes351(n, "month");
+  if (h.isSample) return `<span class="hlb333-vote is-static">Vote</span><span class="hlb333-count">${label}</span>`;
+  /* Round 386: the count itself votes — Dyanna tapped the
+     number expecting the vote and nothing happened. The
+     count is a button riding the SAME toggleVote with the
+     SAME element a Vote-button tap passes (the row's own
+     vote button, found from the count), so the busy guard,
+     the pending label and the failure restore all land on
+     the button exactly as they do for a button tap — one
+     action, one re-render, and the count and the button
+     can never disagree about state. The count stays
+     visible at zero, as it always has. */
+  return `<button type="button" class="hlb333-vote${h.hasVoted ? " voted" : ""}" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this)">${h.hasVoted ? "Voted" : "Vote"}</button><button type="button" class="hlb333-count" aria-pressed="${h.hasVoted ? "true" : "false"}" aria-label="${h.hasVoted ? "You voted for this play — tap to remove your vote" : "Vote for this play"}" onclick="event.stopPropagation();toggleVote(${h.id}, this.parentElement.querySelector('.hlb333-vote'))">${label}</button>`;
 }
 function homeHotmCard333(h, rk335) {
   const poster = typeof posterUrlFor134 === "function" ? posterUrlFor134(h) : "";
@@ -19963,10 +19973,16 @@ function homeHotmCard333(h, rk335) {
      the featured mode still passes no rank. */
   const badge = rk335 ? `<span class="hlb333-badge" aria-hidden="true">${hotmBadge335(rk335)}</span>` : "";
   const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
+  /* Round 386: the title is a button opening the play
+     through the media's own door (homeLbOpenPlay243,
+     'month' context) — Dyanna's "click anywhere": image,
+     rank badge and title all open the play. The name
+     keeps its athlete-profile link and the vote row
+     keeps voting; neither changes here. */
   return `<article class="hlb333-card">
     <button type="button" class="hlb333-media" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${media}${badge}</button>
     <h4 class="hlb333-name">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, firstNameOf(h)) : esc(firstNameOf(h))}</h4>
-    <p class="hlb333-title">${title}</p>
+    <button type="button" class="hlb333-title" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${title}</button>
     <div class="hlb333-voterow">${homeHotmVote333(h)}</div>
   </article>`;
 }

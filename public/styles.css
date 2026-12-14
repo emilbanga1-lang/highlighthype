@@ -6798,11 +6798,11 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
 .hlb333-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .hlb333-row{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hlb333-row::-webkit-scrollbar{display:none}
-.hlb333-row .hlb333-card{flex:0 0 calc((100% - 46px)/2);scroll-snap-align:start}
+.hlb333-row .hlb333-card{flex:0 0 calc((100% - 34px)/2);scroll-snap-align:start}
 .hlb333-card{display:flex;flex-direction:column;min-width:0}
 .hlb333-media{position:relative;display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer}
-.hlb333-media img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.hlb333-media .fame-thumb-fallback134{display:grid;place-items:center;width:100%;aspect-ratio:16/9}
+.hlb333-media img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.hlb333-media .fame-thumb-fallback134{display:grid;place-items:center;width:100%;aspect-ratio:3/2}
 .hlb333-badge{position:absolute;top:8px;left:8px;background:rgba(8,8,10,.85);color:var(--gold);font-size:14px;font-weight:900;font-style:italic;line-height:1;padding:4px 8px;border-radius:6px;border:1px solid rgba(240,180,0,.55)}
 .hlb333-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(10,10,10,.55);border:1.5px solid rgba(255,255,255,.85);display:grid;place-items:center}
 .hlb333-name{font-size:16.5px;font-weight:800;line-height:1.2;color:#fff;margin:10px 0 0}
@@ -6819,6 +6819,25 @@ body:not(.booted322) #deck, body:not(.booted322) .trust, body:not(.booted322) fo
 .hlb333-pos{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .hlb333-bar{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
 .hlb333-fill{display:block;height:100%;width:38%;background:var(--gold);border-radius:99px;transition:width .15s ease}
+/* ================= Round 386 (2026-12-14, Dyanna via Emil): the entry card's still grows, its title opens the play, its count votes =================
+   (1) THE STILL: the .hlb333-media image (and its fallback)
+   steps from 16/9 to 3/2 — at the same card width the still
+   stands ~19% taller — and the swipe row's cards widen a
+   touch (flex basis (100% - 46px)/2 → (100% - 34px)/2), so
+   the still's area grows by roughly a fifth overall. Every
+   mode's structure stands (featured full width, pair grid,
+   the swipe row still peeking the next card); only sizes
+   moved. (2) THE TITLE: .hlb333-title renders as a <button>
+   now (it opens the play) — the reset below strips the UA
+   button dress so it keeps the standing title type exactly.
+   (3) THE COUNT: .hlb333-count renders as a <button> on
+   live cards (it votes) — the same reset keeps the
+   standing count type (13.5px/700, 17px/800 in #homeLb230)
+   exactly. */
+button.hlb333-title{display:block;width:100%;background:none;border:0;padding:0;font-family:inherit;text-align:left;cursor:pointer}
+button.hlb333-title:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+button.hlb333-count{background:none;border:0;padding:0;font-family:inherit;cursor:pointer;text-align:left}
+button.hlb333-count:hover{text-decoration:underline;text-underline-offset:3px}
 /* --- desktop card (mirrors) --- */
 .hd333-feat{margin-top:2px}
 .hd333-feat-meta{color:var(--muted);font-size:13px;font-weight:700;margin:8px 0 0}
