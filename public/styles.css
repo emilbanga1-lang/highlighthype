@@ -8823,3 +8823,32 @@ body.upload-open .hm372-sticky{display:none}
      in app.js. */
   body.mhome371 .hm371-video{touch-action:pan-y}
 }
+
+/* ================= Round 377 (2026-12-13) =================
+   The hero swipe becomes a drag-follow carousel (Emil:
+   "The swipe is there but it's not smooth"): the deck
+   translates WITH the finger — the shown slide and its
+   incoming peer side by side, transform only — and
+   settles the remaining distance on release. Every rule
+   lives in the same ≤1023px query under body.mhome371. */
+@media (max-width:1023px){
+  /* The incoming slide stands visible beside the shown
+     one for the drag's duration, riding its poster hold
+     (the blurred backdrop + the sharp still under its
+     video), so the stage never shows a black gap; it
+     takes no taps of its own. */
+  body.mhome371 .hm371-slide.hm377-peer{opacity:1;pointer-events:none}
+  /* Mid-drag the pair answers the finger instantly — no
+     transition stands between the pointer and the
+     transform, and the transform is the only thing that
+     moves (compositor work, no layout). */
+  body.mhome371 .hm377-drag .hm371-slide{transition:none;will-change:transform}
+  /* On release the pair eases the remaining distance —
+     into the incoming slide past the commit point, back
+     to the shown slide short of it. */
+  body.mhome371 .hm377-settle .hm371-slide{transition:transform .26s ease}
+  /* The hand-off beat: the deck's own advance + paint
+     land and the drag's transforms clear under a
+     one-beat freeze, so nothing flashes at rest. */
+  body.mhome371 .hm377-snap .hm371-slide{transition:none!important}
+}
