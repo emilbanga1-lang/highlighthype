@@ -565,6 +565,14 @@
 
 <header class="nav">
   <div class="wrap">
+    <!-- Round 401: the profile's back arrow rides the site
+         header — visible only while the athlete panel is the
+         active view (body.athlete-open337, styles.css). Its
+         click delegates to the profile panel's own back
+         button (profHeaderBack401, app.js), so every return
+         that button's wiring knows — feed, play, home
+         scroll — runs exactly as before. -->
+    <button type="button" class="hdr-back401" id="hdrBack401" aria-label="Back" onclick="profHeaderBack401()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
     <a class="brand" href="#top" aria-label="HighlightHype home">
       <!-- Round 114 (2026-11-12, Emil): the header logo is the
            footer's metallic gold master art now (logo-header-gold.png
@@ -2509,42 +2517,33 @@
 <section class="panel" id="athlete" data-panel="athlete">
   <div class="wrap">
     <p class="athlete-backrow356"><button type="button" class="mini-btn" data-panel-btn="plays">← Back to highlights</button></p>
-    <!-- Round 356 (2026-12-11, Emil — "less scrolling"): the
-         header compresses into one tight row — avatar, the
-         name block (name / sport line / guardian line), then
-         a right-side group carrying the plays count INLINE
-         (number + label on one line, no tall stacked block),
-         the Share button, and the Hype Frame door as a
-         regular-size button (Round 317's full-width gold bar
-         below the header is retired; the button itself, its
-         label logic and its studio destination are unchanged,
-         and openAthlete now toggles the button's own hidden
-         flag instead of the old actions row's). -->
-    <div class="athlete-head">
-      <div class="athlete-avatar" id="athleteAvatar" aria-hidden="true">?</div>
-      <div class="athlete-id356">
-        <h2 id="athleteName" style="font-family:Anton,sans-serif;text-transform:uppercase;margin:0;font-size:clamp(30px,5vw,46px)">Athlete</h2>
-        <p id="athleteMeta" style="margin:4px 0 0;color:var(--muted);font-weight:600"></p>
-        <!-- Round 317: the profile's guardian line — profiles are
-             parent-managed (Phase 1 shipped with no follow
-             button; Round 327's Phase 2 keeps it parked, gated
-             on the counsel look). Wording set by the profile
-             renderer ("his"/"her" from the athlete's division).
-             Round 383 (2026-12-14, Emil — say it once per
-             journey): the line itself is REMOVED — it rendered
-             under every athlete's name; the parent/guardian
-             role is stated at upload, in How it works and in
-             the Terms instead. The renderer no longer writes
-             it (app.js, openAthlete). The Round 339 guardian /
-             connected-device block further down is a mechanism
-             and stands untouched. -->
+    <!-- Round 401 (2026-12-14, Emil's approved profile mock +
+         walkthrough): the athlete page becomes a destination —
+         a star header, a stats row, the Trophy Case, the
+         Featured Moment, the Hype of the Month strip, the kind
+         tabs over a two-column gallery, and the athlete's own
+         Hype Frame band. The renderers live in the Round 401
+         block of app.js. Everything underneath stands: the
+         /api/profile fetch, the Round 339 guardian access
+         block, the return wiring on the back button above
+         (the site header's back arrow delegates to it — the
+         row itself no longer renders, styles.css). The Round
+         356 header row, the plays-count block and the header
+         Hype Frame button retire: the stats row carries the
+         count now, and the merch band at the page foot is the
+         Frame door. -->
+    <div class="athlete-head prof-head401">
+      <div class="athlete-avatar prof-avatar401" id="athleteAvatar" aria-hidden="true">?</div>
+      <div class="athlete-id356 prof-id401">
+        <h2 id="athleteName" style="font-family:Anton,sans-serif;text-transform:uppercase;margin:0;font-size:clamp(32px,6vw,52px)">Athlete</h2>
+        <p id="athleteMeta" class="prof-meta401"></p>
+        <p id="athleteTags401" class="prof-tags401" hidden></p>
       </div>
-      <div class="athlete-side356">
-        <div class="mine-count"><b id="athleteCount">0</b><span>Public plays</span></div>
-        <!-- Round 172: share this athlete's page — data-athlete-id is (re)stamped by openAthlete on every render; shareAthlete (app.js) runs the share/clipboard chain. -->
-        <button type="button" class="mini-btn" id="athleteShareBtn" data-athlete-id="" onclick="shareAthlete(this.dataset.athleteId, this)">🔗 Share this athlete's page</button>
-        <button type="button" class="btn gold profile-frame-btn317" id="profileFrameBtn317" hidden>Get the Hype Frame</button>
-      </div>
+      <!-- Round 172's share door, in the mock's form: a round
+           icon button at the header's right. The id, the
+           data-athlete-id stamp and the shareAthlete chain are
+           unchanged. -->
+      <button type="button" class="prof-share401" id="athleteShareBtn" data-athlete-id="" onclick="shareAthlete(this.dataset.athleteId, this)" aria-label="Share this athlete's page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8.5 6.5 12 3l3.5 3.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg></button>
     </div>
     <!-- Round 339: guardian + connected-device access. The
          block renders ONLY for a guardian of record (Add a
@@ -2562,28 +2561,36 @@
       </p>
       <div class="access-panel339" id="accessPanel339" hidden></div>
     </div>
-    <!-- Round 317: the profile's pinned moment, per the Phase 1
-         mock. (Round 356: the Hype Frame button moved up into
-         the header row — see .athlete-side356 above; the pinned
-         block hides itself when the athlete has no approved
-         posts.) -->
-    <div class="profile-pinned317" id="profilePinned317" hidden></div>
-    <!-- Round 317: the category chips — All / Plays / Skills &
-         Firsts / Game Day. They filter the athlete's own posts
-         below (rendered client-side from the profile payload);
-         Skills & Firsts and Game Day posts live ONLY here. -->
-    <div class="profile-chips317" id="profileChips317" hidden>
-      <!-- Round 327: the profile tabs are the two KINDS now —
-           All Posts / Athlete Life / Highlights (Skills &
-           Firsts and Game Day posts ride under Athlete Life,
-           their kind; their names survive as tags). -->
+    <!-- Round 401: the stats row — Posts · Total Views ·
+         Battle Wins · Awards, computed from the profile
+         payload by profStats401 (app.js). -->
+    <div class="prof-stats401" id="profileStats401" hidden></div>
+    <!-- Round 401: the Trophy Case — the athlete's top three
+         achievement groups; See all (or the card itself)
+         opens the sheet with every instance. -->
+    <div class="prof-trophy401" id="profileTrophy401" hidden></div>
+    <!-- Round 401: the Featured Moment — the guardian's
+         pinned play when one is set (gold PINNED chip), else
+         the athlete's most-viewed highlight. The block keeps
+         the Round 317 element id the open/close paths know. -->
+    <div class="profile-pinned317 prof-feat401" id="profilePinned317" hidden></div>
+    <!-- Round 401: the Hype of the Month strip — stands only
+         while the athlete holds a play in the current
+         contest; Watch & Vote opens that play's voting view. -->
+    <div class="prof-strip401" id="profileStrip401" hidden></div>
+    <!-- Round 401: the kind tabs in the mock's order — All
+         Posts / Highlights / Athlete Life (the Round 327
+         filter keys and setProfileChip317 stand). -->
+    <div class="profile-chips317 prof-tabs401" id="profileChips317" hidden>
       <button type="button" class="pchip317 on" data-pchip317="all" onclick="setProfileChip317('all')">All Posts</button>
-      <button type="button" class="pchip317" data-pchip317="life" onclick="setProfileChip317('life')">Athlete Life</button>
       <button type="button" class="pchip317" data-pchip317="plays" onclick="setProfileChip317('plays')">Highlights</button>
+      <button type="button" class="pchip317" data-pchip317="life" onclick="setProfileChip317('life')">Athlete Life</button>
     </div>
-    <div class="board" id="athleteBoard"></div>
+    <div class="board prof-gal401" id="athleteBoard"></div>
     <div class="empty" id="athleteEmpty">No approved public plays for this athlete yet.</div>
-    <p class="board-note">This athlete's plays — across months and teams.</p>
+    <!-- Round 401: the athlete's Hype Frame band — the shop
+         door at the page foot, named for the athlete. -->
+    <div class="prof-merch401" id="profileMerch401" hidden></div>
   </div>
 </section>
 
@@ -4371,6 +4378,19 @@
       <button type="button" class="btn review-approve150" id="reviewApprove150">✓ Approve</button>
     </div>
     <p class="review-hint150">Swipe right or press → to approve · swipe left or ← to move to Trash. Trashed plays can be restored for 7 days.</p>
+  </div>
+</div>
+
+<!-- Round 401: the Trophy Case sheet — every achievement
+     instance for the open profile (award, date, winning
+     play), opened from the case's See all. Rendered by
+     profTrophyOpen401 in app.js; a tap on an instance
+     opens its play. -->
+<div class="prof-sheet401" id="trophySheet401" hidden role="dialog" aria-modal="true" aria-label="Trophy case">
+  <div class="prof-sheet-card401">
+    <div class="prof-sheet-head401"><h3 id="trophySheetTitle401">Trophy Case</h3><button type="button" class="prof-sheet-x401" onclick="profTrophyClose401()" aria-label="Close the trophy case">✕</button></div>
+    <p class="prof-sheet-sub401" id="trophySheetSub401"></p>
+    <div class="prof-sheet-list401" id="trophySheetList401"></div>
   </div>
 </div>
 
