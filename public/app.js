@@ -3137,14 +3137,15 @@ async function fetchLinkPlay249(id) {
    sessionStorage copy keeps the grid page and this page
    reading the same "previous visit" all session long),
    then advance the stored time to now. A play is new
-   when its created_at (the payload's timestamp) is
-   after the captured previous-visit time and it is not
-   in the watched set. Watching — the play detail
+   when the visitor has a previous visit and the play is
+   not in the watched set. Watching — the play detail
    opening, a feed slide settling — records the id, and
-   the badge lifts on the next render; once the baseline
-   has moved past a play's time it can never badge
-   again. The Hype of the Month order, profiles, Battles
-   and the shop/studio never read any of this. */
+   the badge lifts on the next render. (Round 398,
+   2026-12-14: the created_at gate is dropped — a play
+   no longer ages out of NEW as the baseline advances;
+   it stays new across any number of visits until it is
+   watched.) The Hype of the Month order, profiles,
+   Battles and the shop/studio never read any of this. */
 const HH_VISIT_KEY369 = "hhLastVisit369";
 const HH_WATCHED_KEY369 = "hhWatched369";
 const HH_PREV_SS369 = "hhPrevVisit369";
@@ -3186,7 +3187,7 @@ function hhIsNew369(h) {
   const prev = hhPrev369();
   if (!prev) return false; /* the first visit sets the baseline silently */
   if (hhWatchedSet369().has(Number(h.id))) return false;
-  return hhPlayTime369(h) > prev;
+  return true; /* Round 398: NEW until watched — the created_at gate is dropped, so a play stays NEW across any number of visits until the visitor opens it (hhMarkWatched369 clears it) */
 }
 function hhMarkWatched369(id) {
   const n = Number(id);
