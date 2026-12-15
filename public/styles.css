@@ -9134,3 +9134,19 @@ body.athlete-open337 .float-submit{display:none}
    never wrap mid-label. */
 @media (max-width:640px){ #athlete .prof-id401 #athleteName{font-size:27px !important} }
 .prof-act401{white-space:nowrap}
+
+/* Round 405 (2026-12-15, Emil): athlete-name profile doors,
+   Treatment B. Every rendered athlete-name label that opens the
+   athlete's profile carries .athlete-link405 — a subtle gold
+   underline (the site's --gold at reduced strength, 1px, offset
+   3px) so the door reads as tappable. The treatment is
+   underline-only: it sets no font, size, padding or margin, so
+   no host surface's layout box moves. Two whole-row doors the
+   round converts from <button> to div[role=button] (the phone
+   board's .hm372-row and the desktop compact .hlb346-row)
+   already carry their metrics in their class rules, so the
+   conversion moves no layout; the desktop Athlete Life band's
+   tile keeps its <button> shell and its name rides a focusable
+   span instead (athleteNameSpan405), since a button cannot
+   stand inside a button. */
+.athlete-link405{text-decoration-line:underline;text-decoration-color:rgba(212,175,55,.55);text-decoration-thickness:1px;text-underline-offset:3px}
