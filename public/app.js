@@ -3757,20 +3757,28 @@ function renderProfileBoard317() {
   /* Round 327: the tabs filter by KIND — 'life' keeps every
      Athlete Life post (categories life/skills/gameday),
      'plays' keeps Highlights only. */
-  const pinnedId362 = PROFILE317.profile.pinned ? Number(PROFILE317.profile.pinned.id) : null;
+  /* Round 401: the board is the mock's two-column gallery
+     now — profTile401 tiles instead of the full cards. The
+     exclusion follows the FEATURED play the Round 401 slot
+     renders (the stored pin when one stands, else the
+     most-viewed highlight); the empty-state logic below is
+     the 362 logic against it, word for word but for the
+     pointer line's name for the slot. */
+  const feat401 = profFeatured401(PROFILE317.profile);
+  const pinnedId362 = feat401.play ? Number(feat401.play.id) : null;
   const inFilter362 = (PROFILE317.profile.plays || []).filter((h) => (f === "all" || (f === "life" ? kindOf327(h) === "life" : kindOf327(h) === "highlight")));
   const plays = inFilter362.filter((h) => pinnedId362 === null || Number(h.id) !== pinnedId362);
-  $("#athleteBoard").innerHTML = plays.map((h) => cardHtml(h, { numbers: true, nameOnly318: true, cardprev381: true })).join("");
-  /* Round 381: the profile grid's cards are preview cards —
+  $("#athleteBoard").innerHTML = plays.map((h) => profTile401(h)).join("");
+  /* Round 381: the gallery's tiles are preview tiles —
      bind the controller to the fresh grid. */
   if (typeof bindCardPrev381 === "function") bindCardPrev381(document);
   const empty = $("#athleteEmpty");
   if (plays.length) { empty.style.display = "none"; }
   else if (inFilter362.length) {
     /* The filter holds approved posts, but every one of
-       them is the pinned play the grid excludes — point at
-       the feature above; never claim there are no plays. */
-    empty.textContent = `Featured above — ${profilePronoun317(PROFILE317.profile)} pinned play.`;
+       them is the featured play the grid excludes — point
+       at the feature above; never claim there are no plays. */
+    empty.textContent = `Featured above — ${profilePronoun317(PROFILE317.profile)} featured moment.`;
     empty.style.display = "block";
   }
   else {
@@ -3862,42 +3870,27 @@ window.openAthlete = async (athleteId) => {
     if (p.avatar_url) { av.innerHTML = `<img src="${esc(p.avatar_url)}" alt="">`; av.classList.add("has-img317"); }
     else { av.textContent = (label || "?")[0].toUpperCase(); av.classList.remove("has-img317"); }
     $("#athleteName").textContent = label;
-    /* Round 317 decision (4) was sport-only; Round 327
-       (Emil, Athlete Life decision 2) EXPANDS the line: the
-       sport first, then the guardian's optional identity
-       tags, joined with " · " — no tags = sport only, as
-       before. No team, no division, no jersey. */
-    $("#athleteMeta").textContent = [p.sport ? cap(p.sport) : "", String(p.identity_tags || "").trim()].filter(Boolean).join(" · ");
-    const pron = profilePronoun317(p);
-    /* Round 383 (2026-12-14, Emil — say it once per journey):
-       the Round 317 "Profile managed by his/her parent" line
-       is no longer written — its element left index.html with
-       this round. The guardian role is stated at upload, in
-       How it works and in the Terms, not under every
-       athlete's name. */
-    $("#athleteCount").textContent = (p.plays || []).length;
+    /* Round 401: the header line is the mock's — the sport
+       (with its emoji) and the jersey: the featured play's
+       jersey first, else any of the athlete's plays that
+       carries one. Round 327's identity tags move to their
+       own line underneath — the interests line. (The Round
+       317/327 single sport-then-tags line is superseded by
+       the approved mock's header.) */
+    const feat401 = profFeatured401(p);
+    const jerseyPlay401 = (feat401.play && feat401.play.jersey) ? feat401.play : (p.plays || []).find((h) => h.jersey);
+    const emoji401 = PROF_EMOJI401[String(p.sport || "").toLowerCase()] || "";
+    $("#athleteMeta").textContent = [p.sport ? (emoji401 ? `${emoji401} ${cap(p.sport)}` : cap(p.sport)) : "", jerseyPlay401 && jerseyPlay401.jersey ? `#${jerseyPlay401.jersey}` : ""].filter(Boolean).join(" · ");
+    const tagsEl401 = $("#athleteTags401");
+    if (tagsEl401) { const t401 = String(p.identity_tags || "").trim(); tagsEl401.textContent = t401; tagsEl401.hidden = !t401; }
     /* Round 172: the header's Share button always names the
        athlete on screen — shareAthlete reads this stamp. */
     const shareBtn172 = $("#athleteShareBtn");
     if (shareBtn172) shareBtn172.dataset.athleteId = athleteId;
-    const frameBtn = $("#profileFrameBtn317");
-    if (frameBtn) { frameBtn.textContent = `Get ${pron} Hype Frame`; frameBtn.onclick = () => window.openProfileFrame317(); }
-    /* Round 356: the frame button rides in the header row
-       now — its own hidden flag carries the pinned gate the
-       retired actions row used to hold. */
-    if (frameBtn) frameBtn.hidden = !p.pinned;
-    const pinBox = $("#profilePinned317");
-    if (p.pinned) {
-      const pin = p.pinned;
-      pinBox.innerHTML = `<button type="button" class="pin-card317" onclick="openPlayDetail(${pin.id})">
-        ${pin.poster_url ? `<img src="${esc(pin.poster_url)}" alt="">` : ""}
-        <span class="pin-tag317">📌 PINNED</span>
-        <span class="pin-play317">▶</span>
-        <span class="pin-title317">${esc(pin.title)}</span>
-        <span class="pin-meta317">${esc(cap(pin.sport))}${pin.category && pin.category !== "plays" ? ` · ${esc(pin.category_label || "")}` : ""}</span>
-      </button>`;
-      pinBox.hidden = false;
-    } else { pinBox.innerHTML = ""; pinBox.hidden = true; }
+    profRenderStats401();
+    profRenderTrophy401();
+    profRenderDynamic401(true);
+    profRenderMerch401();
     $("#profileChips317").hidden = !(p.plays || []).length;
     renderProfileBoard317();
     /* Round 339: the guardian / connected-device access
@@ -3906,7 +3899,8 @@ window.openAthlete = async (athleteId) => {
   } catch (e) {
     const ab339 = $("#athleteAccess339"); if (ab339) ab339.hidden = true;
     $("#athleteBoard").innerHTML = "";
-    const fb356 = $("#profileFrameBtn317"); if (fb356) fb356.hidden = true;
+    /* Round 401: the new blocks stand down with the rest of the page. */
+    for (const id401 of ["profileStats401", "profileTrophy401", "profileStrip401", "profileMerch401", "athleteTags401"]) { const n401 = document.getElementById(id401); if (n401) n401.hidden = true; }
     $("#profilePinned317").hidden = true; $("#profileChips317").hidden = true;
     $("#athleteName").textContent = "Athlete profile";
     $("#athleteMeta").textContent = "";
@@ -3915,6 +3909,305 @@ window.openAthlete = async (athleteId) => {
   }
   document.getElementById("athlete").scrollIntoView({ behavior: "smooth" });
 };
+
+/* ================= Round 401 (2026-12-14): the athlete
+   profile becomes a destination — Emil's approved mock +
+   17-second walkthrough. The page structure, top to bottom:
+   the star header (large gold-ring avatar, name, sport +
+   jersey, the guardian's identity tags as the interests
+   line, a round share icon at the right), the stats row
+   (Posts · Views · Battle wins · Awards), the Trophy Case,
+   the Featured Moment, the Hype of the Month strip, the
+   kind tabs (All Posts / Highlights / Athlete Life) over a
+   two-column gallery, and the athlete's Hype Frame band.
+   Everything underneath stands: the /api/profile fetch and
+   its payload, the guardian access block, the vote path,
+   the share chains, the feed and the play detail. Visitor
+   experience only — the owner controls are a later phase.
+   DATA (verified in server.js before building): Daily
+   Winner history IS retained — play_crowns holds one row
+   per win (kind 'daily', ref = the ET date) written at
+   finalization by awardCrown105, over the finalized
+   daily_battles rows; monthly wins ride the same ledger
+   (kind 'monthly', ref = the period). Round 401's server
+   change is two additive payload fields the case and the
+   Featured slot genuinely need: the crown's ref (the
+   payload's crowns carried only the display title — no
+   year, and not sortable across plays) and the profile's
+   pin_stored (a stranger's read could not tell a real pin
+   from the resolved most-voted default). Awards count =
+   award INSTANCES: every crown counts (3× Daily Winner
+   counts 3) plus one per athlete-level badge award
+   (Battle Tested / First Hype / Best Celebration, from
+   the plays' computed Round 100 badges). ================= */
+const PROF_EMOJI401 = { baseball: "⚾", softball: "🥎", basketball: "🏀", football: "🏈", soccer: "⚽", cheer: "📣", gymnastics: "🤸", hockey: "🏒", lacrosse: "🥍", volleyball: "🏐", wrestling: "🤼", track: "🏃", swimming: "🏊", dance: "💃" };
+const PROF_SHARE_SVG401 = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8.5 6.5 12 3l3.5 3.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg>`;
+const PROF_FRAME_SVG401 = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>`;
+/* The Featured Moment: the guardian's pinned play when a
+   pin is actually stored (profile.pin_stored — the chip
+   rule below), else the athlete's most-viewed highlight
+   (viewCount desc, newest on a tie — the site's standing
+   comparator shape). A Life-only athlete has no featured
+   moment; the slot simply stands down. */
+function profFeatured401(p) {
+  const plays = (p && p.plays) || [];
+  if (p && p.pin_stored && p.pinned) return { play: p.pinned, pinned: true };
+  const hl = plays.filter((h) => kindOf327(h) === "highlight");
+  if (!hl.length) return { play: null, pinned: false };
+  const best = hl.slice().sort((a, b) => (Number(b.viewCount) || 0) - (Number(a.viewCount) || 0) || (Number(b.id) - Number(a.id)))[0];
+  return { play: best, pinned: false };
+}
+function profCrownDate401(c) {
+  const ref = String((c && c.ref) || "");
+  const m = ref.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
+  if (m) {
+    const MON_S = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const MON_L = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    return m[3] ? `${MON_S[Number(m[2]) - 1] || ""} ${Number(m[3])}, ${m[1]}` : `${MON_L[Number(m[2]) - 1] || ""} ${m[1]}`;
+  }
+  /* A payload without ref (a pre-401 server) — the crown
+     title's own suffix is the only date there is. */
+  const t = String((c && c.title) || "");
+  const i = t.indexOf("·");
+  return i >= 0 ? t.slice(i + 1).trim() : t;
+}
+function profCrownSort401(c) {
+  const ref = String((c && c.ref) || "");
+  return /^\d{4}-\d{2}$/.test(ref) ? ref + "-31" : ref;
+}
+/* Every achievement the athlete holds, as instances (the
+   sheet's rows) and as case groups (the card's top three).
+   Crown instances come from the plays' crowns; badge
+   awards are athlete-level — one instance per badge kind,
+   held by the first play that carries it. Order: crowns
+   newest first, then Battle Tested, First Hype, Best
+   Celebration (the mock's case order). */
+function profAwards401(plays) {
+  const crowns = [];
+  for (const h of plays || []) {
+    for (const c of h.crowns || []) {
+      const monthly = c.kind === "monthly";
+      crowns.push({ key: monthly ? "monthly" : "daily", name: monthly ? "Hype of the Month" : "Daily Winner", icon: monthly ? "👑" : "🏆", dateLabel: profCrownDate401(c), sortKey: profCrownSort401(c), playId: h.id, playTitle: h.title });
+    }
+  }
+  crowns.sort((a, b) => String(b.sortKey || "").localeCompare(String(a.sortKey || "")));
+  const badgeMeta401 = [["battle_tested", "Battle Tested", "⚡"], ["first_hype", "First Hype", "🔥"], ["best_celebration", "Best Celebration", "🎉"]];
+  const badgeInstances = [];
+  for (const [key, name, icon] of badgeMeta401) {
+    const holder = (plays || []).find((h) => (h.badges || []).includes(key));
+    if (holder) badgeInstances.push({ key, name, icon, dateLabel: "", sortKey: "", playId: holder.id, playTitle: holder.title });
+  }
+  const groups = [];
+  const monthly = crowns.filter((i) => i.key === "monthly");
+  const daily = crowns.filter((i) => i.key === "daily");
+  if (monthly.length) groups.push({ key: "monthly", name: "Hype of the Month", icon: "👑", count: monthly.length });
+  if (daily.length) groups.push({ key: "daily", name: "Daily Winner", icon: "🏆", count: daily.length });
+  for (const bi of badgeInstances) groups.push({ key: bi.key, name: bi.name, icon: bi.icon, count: 1 });
+  return { instances: crowns.concat(badgeInstances), groups };
+}
+function profStats401(plays) {
+  const list = plays || [];
+  return {
+    posts: list.length,
+    views: list.reduce((s, h) => s + (Number(h.viewCount) || 0), 0),
+    battleWins: list.reduce((s, h) => s + (Number(h.battleWins) || 0), 0),
+    awards: profAwards401(list).instances.length,
+  };
+}
+function profRenderStats401() {
+  const elx = $("#profileStats401"); if (!elx || !PROFILE317) return;
+  const plays = PROFILE317.profile.plays || [];
+  if (!plays.length) { elx.hidden = true; elx.innerHTML = ""; return; }
+  const st = profStats401(plays);
+  elx.innerHTML = [[st.posts, "Posts"], [fmtCount151(st.views), "Views"], [st.battleWins, "Battle wins"], [st.awards, "Awards"]].map(([n, l]) => `<div class="prof-stat401"><b>${n}</b><span>${l}</span></div>`).join("");
+  elx.hidden = false;
+}
+function profRenderTrophy401() {
+  const elx = $("#profileTrophy401"); if (!elx || !PROFILE317) return;
+  const aw = profAwards401(PROFILE317.profile.plays || []);
+  if (!aw.groups.length) { elx.hidden = true; elx.innerHTML = ""; return; }
+  elx.innerHTML = `<div class="prof-trophy-head401"><span class="prof-trophy-title401">TROPHY CASE</span><button type="button" class="prof-seeall401" onclick="profTrophyOpen401()">See all ›</button></div>
+  <div class="prof-trophy-row401">${aw.groups.slice(0, 3).map((g) => `<button type="button" class="prof-trophy-item401" onclick="profTrophyOpen401()"><span class="prof-trophy-ic401" aria-hidden="true">${g.icon}</span><span class="prof-trophy-nm401">${g.count > 1 ? `${g.count}× ` : ""}${esc(g.name)}</span></button>`).join("")}</div>`;
+  elx.hidden = false;
+}
+window.profTrophyOpen401 = () => {
+  if (!PROFILE317) return;
+  const p = PROFILE317.profile;
+  const aw = profAwards401(p.plays || []);
+  const title = $("#trophySheetTitle401"); if (title) title.textContent = p.display_name || "Trophy Case";
+  const sub = $("#trophySheetSub401"); if (sub) sub.textContent = `${aw.instances.length} AWARD${aw.instances.length === 1 ? "" : "S"}`;
+  const list = $("#trophySheetList401");
+  if (list) list.innerHTML = aw.instances.map((i) => `<button type="button" class="prof-sheet-row401" onclick="profTrophyPick401(${i.playId})"><span class="prof-sheet-ic401" aria-hidden="true">${i.icon}</span><span class="prof-sheet-main401"><span class="prof-sheet-name401">${esc(i.name)}${i.dateLabel ? ` · ${esc(i.dateLabel)}` : ""}</span><span class="prof-sheet-play401">${esc(i.playTitle)}</span></span><span class="prof-sheet-go401" aria-hidden="true">›</span></button>`).join("");
+  const sheet = $("#trophySheet401"); if (sheet) sheet.hidden = false;
+};
+window.profTrophyClose401 = () => { const sheet = $("#trophySheet401"); if (sheet) sheet.hidden = true; };
+window.profTrophyPick401 = (id) => { profTrophyClose401(); if (typeof openPlayDetail === "function") openPlayDetail(id); };
+/* The contest strip's play: the athlete's strongest
+   current entry (this month's votes, newest on a tie). */
+function profStripEntry401(p) {
+  const ids = new Set(((p && p.plays) || []).map((h) => Number(h.id)));
+  const mine = ((typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || []).filter((e) => ids.has(Number(e.id)));
+  if (!mine.length) return null;
+  return mine.slice().sort((a, b) => (Number(b.votesMonth) || 0) - (Number(a.votesMonth) || 0) || (Number(b.id) - Number(a.id)))[0];
+}
+function profRenderStrip401() {
+  const elx = $("#profileStrip401"); if (!elx || !PROFILE317) return;
+  const entry = profStripEntry401(PROFILE317.profile);
+  if (!entry) { elx.hidden = true; elx.innerHTML = ""; return; }
+  const MON_S = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  const mon = MON_S[Number(String((CONTEST && CONTEST.period) || "").slice(5, 7)) - 1] || "";
+  elx.innerHTML = `<button type="button" class="prof-strip-card401" onclick="openPlayDetail(${entry.id})">
+    <span class="prof-strip-ic401" aria-hidden="true">🏆</span>
+    <span class="prof-strip-main401"><span class="prof-strip-kicker401">HYPE OF THE MONTH${mon ? ` · ${mon}` : ""}</span>
+    <span class="prof-strip-title401">${esc(entry.title)}</span></span>
+    ${entry.hasVoted ? `<span class="prof-strip-voted401">✓ Voted</span>` : `<span class="prof-strip-cta401">Watch &amp; Vote ›</span>`}
+  </button>`;
+  elx.hidden = false;
+}
+function profRenderFeatured401() {
+  const box = $("#profilePinned317"); if (!box || !PROFILE317) return;
+  const feat = profFeatured401(PROFILE317.profile);
+  if (!feat.play) { box.innerHTML = ""; box.hidden = true; return; }
+  const h = feat.play;
+  const fresh = (typeof findPlay === "function" ? findPlay(h.id) : null) || h;
+  const entry = ((typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || []).find((e) => Number(e.id) === Number(h.id)) || null;
+  const voted = !!(entry ? entry.hasVoted : fresh.hasVoted);
+  const vcount = entry ? (Number(entry.votesMonth) || 0) : null;
+  box.innerHTML = `<div class="prof-feat-media401 dur-host">
+      ${mediaHtml(h, { rest192: true })}
+      ${feat.pinned ? `<span class="prof-pin-chip401">📌 PINNED</span>` : ""}
+      <div class="prof-feat-cap401"><span class="prof-feat-title401">${esc(h.title)}</span>${typeof storyLineHtml317 === "function" ? storyLineHtml317(h, "prof-feat-story401") : ""}</div>
+      ${typeof durPillHtml === "function" ? durPillHtml(h) : ""}
+    </div>
+    <div class="prof-feat-actions401">
+      ${h.isSample
+        ? `<span class="prof-vote401 is-sample401">Vote · ${Number(fresh.voteCount) || 0}</span>`
+        : `<button type="button" class="prof-vote401${voted ? " voted" : ""}" aria-pressed="${voted ? "true" : "false"}" onclick="profFeatVote401(${h.id}, this)">${voted ? "Voted" : "Vote"}${vcount !== null ? ` · ${vcount}` : ""}</button>`}
+      <button type="button" class="prof-act401" onclick="sharePlay(${h.id}, this)">${PROF_SHARE_SVG401}<span>Share</span></button>
+      ${h.isSample ? "" : `<button type="button" class="prof-act401" onclick="openHypeFrame(${h.id})">${PROF_FRAME_SVG401}<span>Hype Frame</span></button>`}
+      <span class="prof-more401">
+        <button type="button" class="prof-act401 prof-more-btn401" aria-expanded="false" aria-haspopup="true" aria-label="More options" onclick="profMenu401(this)">•••</button>
+        <span class="prof-menu401" hidden>
+          ${h.isSample ? "" : `<button type="button" class="prof-menu-item401" onclick="openMpStudio316(${h.id})">🎴 Moment Pack</button>`}
+          ${(typeof playHasVideo === "function" && playHasVideo(h)) ? `<button type="button" class="prof-menu-item401" onclick="saveClip(${h.id}, this)">⬇ Save clip</button>` : ""}
+          <button type="button" class="prof-menu-item401" onclick="reportPlay(${h.id})">🚩 Report</button>
+          ${(!h.linkLive && !entry && !h.contestRetired && typeof enterControl182 === "function") ? enterControl182(h, "") : ""}
+        </span>
+      </span>
+    </div>`;
+  box.hidden = false;
+}
+/* The featured menu — the watch view's More options
+   pattern (Round 353) in the profile's own classes. */
+window.profMenu401 = (btn) => {
+  const menu = btn && btn.parentElement ? btn.parentElement.querySelector(".prof-menu401") : null;
+  if (!menu) return;
+  const open = menu.hidden;
+  $$(".prof-menu401").forEach((m) => { m.hidden = true; });
+  $$(".prof-more401 > button").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  menu.hidden = !open;
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+};
+window.profFeatVote401 = async (id, btn) => {
+  if (typeof window.toggleVote === "function") { try { await window.toggleVote(id, btn); } catch (e) { /* toggleVote reports its own failures on the button */ } }
+  profRenderDynamic401(true);
+};
+/* The dynamic pair (Featured + strip) repaints only when
+   the vote state it shows actually moved — a signature
+   over the featured play, its vote state and the strip
+   entry's — so a background refresh can never restart a
+   video the visitor is watching on the profile itself. */
+let profSig401 = "";
+function profRenderDynamic401(force) {
+  if (!PROFILE317) return;
+  const p = PROFILE317.profile;
+  const feat = profFeatured401(p);
+  const entry = profStripEntry401(p);
+  const ff = feat.play ? ((typeof findPlay === "function" ? findPlay(feat.play.id) : null) || feat.play) : null;
+  const sig = [feat.play ? feat.play.id : 0, feat.pinned ? 1 : 0, ff ? (ff.hasVoted ? 1 : 0) : 0, ff ? (Number(ff.votesMonth) || 0) : 0, entry ? entry.id : 0, entry ? (entry.hasVoted ? 1 : 0) : 0, entry ? (Number(entry.votesMonth) || 0) : 0].join("|");
+  if (!force && sig === profSig401) return;
+  profSig401 = sig;
+  profRenderFeatured401();
+  profRenderStrip401();
+}
+function profRenderMerch401() {
+  const elx = $("#profileMerch401"); if (!elx || !PROFILE317) return;
+  const p = PROFILE317.profile;
+  const plays = p.plays || [];
+  if (!plays.length) { elx.hidden = true; elx.innerHTML = ""; return; }
+  const first = (p.display_name || "Athlete").trim().split(/\s+/)[0] || "Athlete";
+  const feat = profFeatured401(p);
+  const target = feat.play || p.pinned || plays[0];
+  elx.innerHTML = `<button type="button" class="prof-merch-card401" onclick="openHypeFrame(${target.id})">
+    <span class="prof-merch-main401"><span class="prof-merch-title401">${esc(first)}'s <b>HYPE FRAME</b></span>
+    <span class="prof-merch-sub401">Shop hoodies &amp; Moment Packs ›</span></span>
+    <img class="prof-merch-img401" src="/hf-hoodie-kameron272.jpg" alt="" loading="lazy" decoding="async">
+  </button>`;
+  elx.hidden = false;
+}
+/* One gallery tile: poster media (the Round 381 deferred
+   preview form for files and file-links — the standing
+   controller warms it on hover / most-visible exactly as
+   it did the profile's cards), a play disc and the
+   duration pill on videos, then the title and the
+   views · votes line the mock draws. */
+function profTile401(h) {
+  const isVideo = h.media_type !== "image" && h.media_kind !== "link_embed";
+  const media = (h.media_kind === "file" || h.media_kind === "link_video")
+    ? mediaHtml(h, { cardprev381: true })
+    : (typeof homePosterMedia230 === "function" ? homePosterMedia230(h) : (h.poster_url ? `<img src="${esc(h.poster_url)}" alt="" loading="lazy" decoding="async">` : ""));
+  const entry = ((typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || []).find((e) => Number(e.id) === Number(h.id));
+  const votes = entry ? (Number(entry.votesMonth) || 0) : (Number(h.voteCount) || 0);
+  return `<article class="prof-tile401" data-tile-id="${h.id}">
+    <button type="button" class="prof-tile-media401 dur-host" onclick="profTileOpen401(${h.id}, this)" aria-label="${esc(h.title)} — open the play">
+      ${media}
+      ${isVideo ? `<span class="prof-tile-disc401" aria-hidden="true"><svg width="12" height="13" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>` : ""}
+      ${typeof durPillHtml === "function" ? durPillHtml(h) : ""}
+    </button>
+    <p class="prof-tile-title401">${esc(h.title)}</p>
+    <p class="prof-tile-meta401">👁 ${fmtCount151(h.viewCount)} views · ${fmtCount151(votes)} votes</p>
+  </article>`;
+}
+/* A video tile opens the watch feed over the gallery's own
+   visible order, positioned at the tapped post; a photo
+   or an embed opens the play detail — the two standing
+   viewers, as the Life grid already splits them. */
+window.profTileOpen401 = (id, el) => {
+  const h = (PROFILE317 && (PROFILE317.profile.plays || []).find((x) => Number(x.id) === Number(id))) || null;
+  if (h && h.media_type !== "image" && h.media_kind !== "link_embed" && typeof feedEnabled189 === "function" && feedEnabled189() && typeof window.openFeed189 === "function") {
+    const ids = [...document.querySelectorAll("#athleteBoard [data-tile-id]")].map((n) => Number(n.getAttribute("data-tile-id"))).filter((n) => n > 0);
+    if (ids.length && window.openFeed189(ids, id, null)) return;
+  }
+  if (typeof openPlayDetail === "function") openPlayDetail(id);
+};
+/* The header's back arrow delegates to the profile panel's
+   own back button — every return its wiring knows (the
+   feed return, the play return, the home-scroll restore)
+   runs exactly as it did from the in-page row. */
+window.profHeaderBack401 = () => {
+  const b = document.querySelector("#athlete [data-panel-btn]");
+  if (b) { b.click(); return; }
+  if (typeof goHome === "function") goHome();
+};
+if (typeof document !== "undefined" && !window.__profInit401) {
+  window.__profInit401 = true;
+  document.addEventListener("click", (e) => {
+    if (e.target && typeof e.target.closest === "function" && e.target.closest(".prof-more401")) return;
+    $$(".prof-menu401").forEach((m) => { m.hidden = true; });
+  });
+  const sheet401 = document.getElementById("trophySheet401");
+  if (sheet401) sheet401.addEventListener("click", (e) => { if (e.target === sheet401) profTrophyClose401(); });
+  /* Returning from the play detail or the feed (a vote
+     cast in the voting view) repaints the strip and the
+     Featured vote state from the refreshed data — the
+     signature above keeps the repaint surgical. */
+  const profObs401 = () => { try { profRenderDynamic401(false); } catch (e) { /* the profile stands */ } };
+  if (document.body && typeof MutationObserver !== "undefined") new MutationObserver(profObs401).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  const pd401 = document.getElementById("playDetail");
+  if (pd401 && typeof MutationObserver !== "undefined") new MutationObserver(profObs401).observe(pd401, { attributes: true, attributeFilter: ["hidden"] });
+  const fd401 = document.getElementById("feed189");
+  if (fd401 && typeof MutationObserver !== "undefined") new MutationObserver(profObs401).observe(fd401, { attributes: true, attributeFilter: ["hidden"] });
+}
 
 /* ---------------- panels / menu / store ---------------- */
 const menuBtn = $("#menuBtn"), navMenu = $("#navMenu");

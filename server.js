@@ -2992,7 +2992,12 @@ function awardCrown105(highlightId, kind, ref) {
   try { db.prepare("INSERT OR IGNORE INTO play_crowns(highlight_id,kind,ref,title) VALUES(?,?,?,?)").run(highlightId, kind, ref, crownTitle105(kind, ref)); } catch { /* a crown must never break finalization */ }
 }
 function crownsFor105(id) {
-  try { return db.prepare("SELECT kind,title FROM play_crowns WHERE highlight_id=? ORDER BY id DESC").all(id).map((c) => ({ kind: c.kind, title: c.title })); } catch { return []; }
+  /* Round 401: the crown's ref rides along (a daily's ET date,
+     a monthly's period) — the profile Trophy Case dates and
+     orders its instances from it; the title alone carries no
+     year and cannot be sorted across plays. Additive: every
+     standing reader keys on kind/title only. */
+  try { return db.prepare("SELECT kind,title,ref FROM play_crowns WHERE highlight_id=? ORDER BY id DESC").all(id).map((c) => ({ kind: c.kind, title: c.title, ref: c.ref || "" })); } catch { return []; }
 }
 // Round 287: has this play's Crown Edition 1/1 been claimed?
 // (The crown_claims registry — distinct from the play_crowns
@@ -9366,6 +9371,12 @@ const server = http.createServer(async (req, res) => {
           avatar_url: avatarPlay ? (avatarPlay.poster_url || "") : "",
           avatar_play_id: avatarPlay ? avatarPlay.id : null,
           pin_play_id: pinned ? pinned.id : null,
+          /* Round 401: whether a guardian's STORED pin stands
+             behind the resolved pin — the profile's Featured
+             Moment flies its PINNED chip only for a real pin;
+             the resolved most-voted default is not one, and a
+             stranger's read otherwise cannot tell them apart. */
+          pin_stored: !!(prof && prof.pin_play_id),
           // The guardian's STORED picks (null = default), so the
           // My Profile manager can show what was actually chosen
           // rather than the resolved default. Guardian-only: a
