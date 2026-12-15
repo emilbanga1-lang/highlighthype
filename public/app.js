@@ -3758,29 +3758,28 @@ function renderProfileBoard317() {
      Athlete Life post (categories life/skills/gameday),
      'plays' keeps Highlights only. */
   /* Round 401: the board is the mock's two-column gallery
-     now — profTile401 tiles instead of the full cards. The
-     exclusion follows the FEATURED play the Round 401 slot
-     renders (the stored pin when one stands, else the
-     most-viewed highlight); the empty-state logic below is
-     the 362 logic against it, word for word but for the
-     pointer line's name for the slot. */
-  const feat401 = profFeatured401(PROFILE317.profile);
-  const pinnedId362 = feat401.play ? Number(feat401.play.id) : null;
-  const inFilter362 = (PROFILE317.profile.plays || []).filter((h) => (f === "all" || (f === "life" ? kindOf327(h) === "life" : kindOf327(h) === "highlight")));
-  const plays = inFilter362.filter((h) => pinnedId362 === null || Number(h.id) !== pinnedId362);
+     now — profTile401 tiles instead of the full cards.
+     →404 (2026-12-15, Emil, with photos of Nicholas B.'s
+     live profile): the featured exclusion is RETIRED, and
+     with it the "Featured above" pointer. The 318/362 shape
+     kept the featured play out of the grid; 401 widened the
+     exclusion from the stored pin to the featured FALLBACK
+     (the most-viewed highlight), so Nicholas's most-viewed
+     play (71 — no pin stored) vanished from All Posts and
+     Highlights entirely, and a one-post athlete showed an
+     empty grid under his own featured moment. Emil's call:
+     the gallery lists EVERY approved post on every tab, the
+     featured one included — the slot above features it,
+     the grid below is the complete record. The empty state
+     renders only at a true zero for the active filter, with
+     the standing per-filter copy. */
+  const plays = (PROFILE317.profile.plays || []).filter((h) => (f === "all" || (f === "life" ? kindOf327(h) === "life" : kindOf327(h) === "highlight")));
   $("#athleteBoard").innerHTML = plays.map((h) => profTile401(h)).join("");
   /* Round 381: the gallery's tiles are preview tiles —
      bind the controller to the fresh grid. */
   if (typeof bindCardPrev381 === "function") bindCardPrev381(document);
   const empty = $("#athleteEmpty");
   if (plays.length) { empty.style.display = "none"; }
-  else if (inFilter362.length) {
-    /* The filter holds approved posts, but every one of
-       them is the featured play the grid excludes — point
-       at the feature above; never claim there are no plays. */
-    empty.textContent = `Featured above — ${profilePronoun317(PROFILE317.profile)} featured moment.`;
-    empty.style.display = "block";
-  }
   else {
     if (f === "life") {
       empty.innerHTML = `No Athlete Life posts yet — they will live right here. <button type="button" class="mini-btn" onclick="setProfileChip317('plays')">See Highlights →</button>`;
@@ -3890,7 +3889,6 @@ window.openAthlete = async (athleteId) => {
     profRenderStats401();
     profRenderTrophy401();
     profRenderDynamic401(true);
-    profRenderMerch401();
     $("#profileChips317").hidden = !(p.plays || []).length;
     renderProfileBoard317();
     /* Round 339: the guardian / connected-device access
@@ -3900,7 +3898,7 @@ window.openAthlete = async (athleteId) => {
     const ab339 = $("#athleteAccess339"); if (ab339) ab339.hidden = true;
     $("#athleteBoard").innerHTML = "";
     /* Round 401: the new blocks stand down with the rest of the page. */
-    for (const id401 of ["profileStats401", "profileTrophy401", "profileStrip401", "profileMerch401", "athleteTags401"]) { const n401 = document.getElementById(id401); if (n401) n401.hidden = true; }
+    for (const id401 of ["profileStats401", "profileTrophy401", "profileStrip401", "athleteTags401"]) { const n401 = document.getElementById(id401); if (n401) n401.hidden = true; }
     $("#profilePinned317").hidden = true; $("#profileChips317").hidden = true;
     $("#athleteName").textContent = "Athlete profile";
     $("#athleteMeta").textContent = "";
@@ -4130,21 +4128,6 @@ function profRenderDynamic401(force) {
   profRenderFeatured401();
   profRenderStrip401();
 }
-function profRenderMerch401() {
-  const elx = $("#profileMerch401"); if (!elx || !PROFILE317) return;
-  const p = PROFILE317.profile;
-  const plays = p.plays || [];
-  if (!plays.length) { elx.hidden = true; elx.innerHTML = ""; return; }
-  const first = (p.display_name || "Athlete").trim().split(/\s+/)[0] || "Athlete";
-  const feat = profFeatured401(p);
-  const target = feat.play || p.pinned || plays[0];
-  elx.innerHTML = `<button type="button" class="prof-merch-card401" onclick="openHypeFrame(${target.id})">
-    <span class="prof-merch-main401"><span class="prof-merch-title401">${esc(first)}'s <b>HYPE FRAME</b></span>
-    <span class="prof-merch-sub401">Shop hoodies &amp; Moment Packs ›</span></span>
-    <img class="prof-merch-img401" src="/hf-hoodie-kameron272.jpg" alt="" loading="lazy" decoding="async">
-  </button>`;
-  elx.hidden = false;
-}
 /* One gallery tile: poster media (the Round 381 deferred
    preview form for files and file-links — the standing
    controller warms it on hover / most-visible exactly as
@@ -4153,9 +4136,23 @@ function profRenderMerch401() {
    views · votes line the mock draws. */
 function profTile401(h) {
   const isVideo = h.media_type !== "image" && h.media_kind !== "link_embed";
+  /* →404: a video tile pairs the poster layer with the
+     deferred preview video, composed exactly as the
+     homepage tiles (hm371Tile371) compose them: the poster
+     <img> stands IN FLOW — it gives the media box its
+     height and is what a visitor sees at rest — and the
+     preview video overlays it, fading in only once it has
+     decoded frames (the R402 rule). R401 shipped the video
+     alone: absolutely positioned and opacity:0 until a
+     preview starts, it left the media button with no
+     in-flow content at all, so every video tile collapsed
+     to zero height — no poster, no box, bare text — and
+     the one in-flow tile (a photo post's <img>) towered
+     over the grid, scrambling the pairing. */
+  const poster = typeof homePosterMedia230 === "function" ? homePosterMedia230(h, ' loading="lazy" decoding="async"') : (h.poster_url ? `<img src="${esc(h.poster_url)}" alt="" loading="lazy" decoding="async">` : "");
   const media = (h.media_kind === "file" || h.media_kind === "link_video")
-    ? mediaHtml(h, { cardprev381: true })
-    : (typeof homePosterMedia230 === "function" ? homePosterMedia230(h) : (h.poster_url ? `<img src="${esc(h.poster_url)}" alt="" loading="lazy" decoding="async">` : ""));
+    ? (isVideo ? poster + mediaHtml(h, { cardprev381: true }) : mediaHtml(h, { cardprev381: true }))
+    : poster;
   const entry = ((typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || []).find((e) => Number(e.id) === Number(h.id));
   const votes = entry ? (Number(entry.votesMonth) || 0) : (Number(h.voteCount) || 0);
   return `<article class="prof-tile401" data-tile-id="${h.id}">
