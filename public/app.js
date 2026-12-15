@@ -560,7 +560,7 @@ function athleteLine(h, opts = {}) {
      fallback frame) — so the card's byline is portrait + name,
      tappable as one piece into the profile. */
   const av317 = h.athlete_avatar_url || h.poster_url ? `<img class="byline-av317 card-av317" src="${esc(h.athlete_avatar_url || h.poster_url)}" alt="" loading="lazy" decoding="async">` : "";
-  if (h.athlete_id) return `<p class="meta">Athlete: <button type="button" class="athlete-link" onclick="openAthlete('${esc(h.athlete_id)}')">${av317}${esc(parts.join(" · "))}</button>${tag}</p>`;
+  if (h.athlete_id) return `<p class="meta">Athlete: <button type="button" class="athlete-link athlete-link405" onclick="openAthlete('${esc(h.athlete_id)}')">${av317}${esc(parts.join(" · "))}</button>${tag}</p>`;
   return `<p class="meta">Athlete: ${esc(parts.join(" · "))}${tag}</p>`;
 }
 /* Round 100 (2026-11-11): play badges — the server computes the
@@ -917,13 +917,43 @@ function humanAge(createdAt, now = Date.now()) {
    here, beside the tile helpers, so every renderer's slice of
    this file — the VM test chains included — can see it.) */
 function storyLineHtml317(h, cls) { return h && h.story_line ? `<p class="story-line317 ${cls || ""}">&ldquo;${esc(h.story_line)}&rdquo;</p>` : ""; }
+/* ================= Round 405 (2026-12-15, Emil): every rendered
+   athlete-name label is a profile door, Treatment B — the name
+   carries .athlete-link405 (a subtle gold underline; the rule
+   stands in styles.css's Round 405 block) so visitors can tell
+   it is tappable. The class rides the standing name doors
+   (athleteNameLink317, feedNameLink357, bylineHtml317,
+   athleteLine, watchHtml107's athlete bit, the Hall of Fame
+   name, the battle strips' inline names) and this round wires
+   the labels that still rendered plain: the phone hero deck's
+   hm374-who, the More Moments caption, the phone board's
+   compact rows, the winner card, the desktop compact rows
+   (hlb346), the desktop standings byline (hd342) and the
+   Athlete Life tiles. Two whole-row <button> doors (hm372-row,
+   hlb346-row) become div[role=button] — the site's own idiom —
+   so the name's button can stand inside them, with the row
+   keydown target-guarded so the name keeps its own keyboard
+   door; every other tap on those rows keeps its standing
+   action. The desktop Athlete Life band's tile keeps its
+   <button> shell — its name rides athleteNameSpan405, a
+   focusable span, since a button cannot stand inside a button.
+   ================ */
 /* Round 317: a tappable athlete name for the compact homepage
    tiles (More Plays rail, desktop Watch grid) — the same
    profile door as the cards / tiles / rows, in the tile's own
    inline idiom. Falls back to plain text without an athlete. */
 function athleteNameLink317(h, label) {
   if (!h || !h.athlete_id || !label) return esc(label || "");
-  return `<button type="button" class="athlete-link name-link317" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')">${esc(label)}</button>`;
+  return `<button type="button" class="athlete-link name-link317 athlete-link405" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')">${esc(label)}</button>`;
+}
+/* Round 405: the name door for the one surface whose name rides
+   inside a standing <button> shell (the desktop Athlete Life
+   band's watch tile) — a focusable span with the link role and
+   the same door, since a button cannot stand inside a button.
+   Plain text without an athlete, like athleteNameLink317. */
+function athleteNameSpan405(h, label) {
+  if (!h || !h.athlete_id || !label) return esc(label || "");
+  return `<span class="athlete-link405" role="link" tabindex="0" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openAthlete('${esc(h.athlete_id)}')}">${esc(label)}</span>`;
 }
 /* Round 317: the card BYLINE — a small round athlete portrait
    (the profile avatar: guardian-picked frame, else the top
@@ -938,7 +968,7 @@ function bylineHtml317(h, label) {
   if (!name) return "";
   const img = (h && (h.athlete_avatar_url || h.poster_url)) || "";
   const inner = `${img ? `<img class="byline-av317" src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ""}<span class="byline-name317">${esc(name)}</span>`;
-  if (h && h.athlete_id) return `<button type="button" class="byline317" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')">${inner}</button>`;
+  if (h && h.athlete_id) return `<button type="button" class="byline317 athlete-link405" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')">${inner}</button>`;
   return `<span class="byline317">${inner}</span>`;
 }
 function tileInfoHtml(h, votes, voteLabel) {
@@ -2260,7 +2290,7 @@ function fameRowHtml134(h, i, opts = {}) {
   return `<div class="fame-row${top335}${hof298}" data-tile-id="${h.id}" role="button" tabindex="0" title="See this play's card" onclick="${tap134}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${tap134}}">
       <span class="fame-rank${rk335 && rk335.tied ? " fame-rank-tie335" : ""}">${rankChip335}</span>
       <span class="fame-thumb fame-thumb134">${thumb}</span>
-      <div class="fame-info"><h4>${name ? (h.athlete_id ? `<button type="button" class="athlete-link fame-name317" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')" onkeydown="event.stopPropagation()">${esc(name)}</button> · ` : `${esc(name)} · `) : ""}${esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}${crown297 ? `<span class="fame-crownwrap298"> · ${crown297}</span>` : ""}</p>${pill220}</div>
+      <div class="fame-info"><h4>${name ? (h.athlete_id ? `<button type="button" class="athlete-link fame-name317 athlete-link405" onclick="event.stopPropagation();openAthlete('${esc(h.athlete_id)}')" onkeydown="event.stopPropagation()">${esc(name)}</button> · ` : `${esc(name)} · `) : ""}${esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title))}</h4><p>${esc(cap(h.sport))}${Number(h.viewCount) >= 1 ? ` · ▶ ${fmtCount151(h.viewCount)}` : ""}${typeof momentChipInline162 === "function" && momentChipInline162(h) ? ` · ${momentChipInline162(h)}` : ""}${crown297 ? `<span class="fame-crownwrap298"> · ${crown297}</span>` : ""}</p>${pill220}</div>
       ${crown297 ? `<div class="fame-crownline298" aria-hidden="true">${crown297}</div>` : ""}
     </div>`;
 }
@@ -2977,7 +3007,7 @@ function watchHtml107(h, entry, markPeriod) {
      and stays out until approval. The name itself is the
      public form (first name + last initial), as everywhere. */
   const athleteBit = label
-    ? (h.athlete_id && !h.linkLive ? `<button type="button" class="athlete-link watch-athlete" onclick="openAthleteFromPlay351('${esc(h.athlete_id)}', ${h.id})">${esc(label)}</button>` : esc(label))
+    ? (h.athlete_id && !h.linkLive ? `<button type="button" class="athlete-link watch-athlete athlete-link405" onclick="openAthleteFromPlay351('${esc(h.athlete_id)}', ${h.id})">${esc(label)}</button>` : esc(label))
     : "";
   /* Round 223 (2026-11-27): the watch view gains an ALWAYS-
      visible control row under the player — play/pause, a
@@ -17306,7 +17336,7 @@ function feedHypeRail189(h) {
    the feed at the same slide. Same classes, same styling. */
 function feedNameLink357(h, label) {
   if (!h || !h.athlete_id || !label) return esc(label || "");
-  return `<button type="button" class="athlete-link name-link317" onclick="event.stopPropagation();feedProfile337(${Number(h.id)})">${esc(label)}</button>`;
+  return `<button type="button" class="athlete-link name-link317 athlete-link405" onclick="event.stopPropagation();feedProfile337(${Number(h.id)})">${esc(label)}</button>`;
 }
 function feedVsHtml189(current) {
   const b = feed189.battle;
@@ -19334,7 +19364,7 @@ function homeBattleTeaser255(r) {
      the teaser becomes a div with role=button, its own
      click/keyboard behavior unchanged, and the name button
      stopPropagation()s its way to the profile. */
-  const side = (p) => `<span class="hb255-side" data-play-id="${p.id}">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hb255-name">${p.athlete_id ? `<button type="button" class="athlete-link name-link317 hb255-nm326" onclick="event.stopPropagation();openAthlete('${p.athlete_id}')">${esc(homeAthleteLabel230(p))}</button>` : `<span class="hb255-nm326">${esc(homeAthleteLabel230(p))}</span>`}${same320 ? `<span class="hb255-play320">${esc(shortPlayLabel320(p))}</span>` : ""}</span></span>`;
+  const side = (p) => `<span class="hb255-side" data-play-id="${p.id}">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hb255-name">${p.athlete_id ? `<button type="button" class="athlete-link name-link317 hb255-nm326 athlete-link405" onclick="event.stopPropagation();openAthlete('${p.athlete_id}')">${esc(homeAthleteLabel230(p))}</button>` : `<span class="hb255-nm326">${esc(homeAthleteLabel230(p))}</span>`}${same320 ? `<span class="hb255-play320">${esc(shortPlayLabel320(p))}</span>` : ""}</span></span>`;
   /* Round 320: the tag states the true stakes — on an official
      day the picks decide today's winner (the battle view's own
      line); "Just for fun" undersold it. A practice teaser says
@@ -20535,7 +20565,7 @@ function hd346CompactRowHtml(h, rk335) {
   const n = Number(h.voteCount) || 0;
   const title = esc(shortTitle(typeof stripNamePrefix320 === "function" ? stripNamePrefix320(h) : h.title));
   const badge = rk335 ? `<span class="hlb346-badge" aria-hidden="true">${hotmBadge335(rk335)}</span>` : "";
-  return `<button type="button" class="hlb346-row" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${badge}<span class="hlb346-name">${esc(typeof firstNameOf === "function" ? firstNameOf(h) : "")}</span><span class="hlb346-title">${title}</span><span class="hlb346-count">${fmtVotes351(n, "month")}</span></button>`;
+  return `<div role="button" tabindex="0" class="hlb346-row" onclick="homeLbOpenPlay243(${h.id},'month')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();homeLbOpenPlay243(${h.id},'month')}" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(shortTitle(h.title))}">${badge}<span class="hlb346-name">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, typeof firstNameOf === "function" ? firstNameOf(h) : "") : esc(typeof firstNameOf === "function" ? firstNameOf(h) : "")}</span><span class="hlb346-title">${title}</span><span class="hlb346-count">${fmtVotes351(n, "month")}</span></div>`;
 }
 function hd346CompactRowsHtml(entries) {
   const ranks335 = contestRanks335(entries);
@@ -21403,7 +21433,7 @@ function hd302BattleHtml() {
      link button cannot nest inside a <button>), its own
      click/keyboard behavior unchanged; the name button
      stopPropagation()s to the profile. */
-  const side = (p, other) => `<div role="button" tabindex="0" class="hd302-side" aria-label="Today's battle — ${esc(homeAthleteLabel230(p))} versus ${esc(homeAthleteLabel230(other))}" onclick="hd302GoBattles()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hd302GoBattles()}">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hd302-side-play"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>${p.athlete_id ? `<button type="button" class="athlete-link name-link317 hd302-side-name" onclick="event.stopPropagation();openAthlete('${p.athlete_id}')">${esc(homeAthleteLabel230(p))}</button>` : `<span class="hd302-side-name">${esc(homeAthleteLabel230(p))}</span>`}</div>`;
+  const side = (p, other) => `<div role="button" tabindex="0" class="hd302-side" aria-label="Today's battle — ${esc(homeAthleteLabel230(p))} versus ${esc(homeAthleteLabel230(other))}" onclick="hd302GoBattles()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hd302GoBattles()}">${homePosterMedia230(p, ' loading="lazy" decoding="async"')}<span class="hd302-side-play"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>${p.athlete_id ? `<button type="button" class="athlete-link name-link317 hd302-side-name athlete-link405" onclick="event.stopPropagation();openAthlete('${p.athlete_id}')">${esc(homeAthleteLabel230(p))}</button>` : `<span class="hd302-side-name">${esc(homeAthleteLabel230(p))}</span>`}</div>`;
   return `<h3 class="hd302-battle-title">Today's Battle</h3>
     <div class="hd302-battle-row">${side(r.a, r.b)}<span class="hd302-vs" aria-hidden="true">VS</span>${side(r.b, r.a)}</div>
     <button type="button" class="hd302-battle-cta" onclick="hd302GoBattles()">Watch &amp; pick a winner <span aria-hidden="true">→</span></button>`;
@@ -21564,7 +21594,7 @@ function hd342CardHtml(h, rk, small342) {
     <div class="hd342-media" role="button" tabindex="0" aria-label="Watch ${esc(homeAthleteLabel230(h))} — ${esc(h.title)}" onclick="hd302OpenPlay(${h.id},'month')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hd302OpenPlay(${h.id},'month')}">${media}${hd342BadgeHtml(rk)}</div>
     <div class="hd342-card-body">
       <div class="hd342-who">
-        <p class="hd342-byline">${esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>
+        <p class="hd342-byline">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, homeAthleteLabel230(h)) : esc(homeAthleteLabel230(h))} · ${esc(cap(h.sport))}</p>
         <h3 class="hd342-card-title">${esc(h.title)}</h3>
       </div>
       <div class="hd342-votecol">${hd342VoteHtml(h)}</div>
@@ -22053,7 +22083,7 @@ function lifeTileHtml327(h) {
       ${h.media_type === "image" ? "" : `<span class="hm230-play" aria-hidden="true"><svg width="11" height="12" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>`}
     </button>
     <div class="hm230-meta">
-      <span class="hm230-athlete">${esc(homeAthleteLabel230(h))}</span>
+      <span class="hm230-athlete">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, homeAthleteLabel230(h)) : esc(homeAthleteLabel230(h))}</span>
       ${h.tag_label ? `<span class="life-tag327">${esc(h.tag_label)}</span>` : ""}
     </div>
     <p class="hm230-ptitle">${esc(shortTitle(h.title))}</p>
@@ -22078,7 +22108,7 @@ function renderHomeLife327() {
     if (!posts.length) { band.hidden = true; row.innerHTML = ""; }
     else {
       band.hidden = false;
-      row.innerHTML = posts.slice(0, 4).map((h) => `<button type="button" class="hd302-watch-tile" onclick="openPlayDetail(${h.id})">${homePosterMedia230(h, ' loading="lazy" decoding="async"')}<span class="hd302-watch-name">${esc(homeAthleteLabel230(h))}</span><span class="hd302-watch-title">${esc(shortTitle(h.title))}</span></button>`).join("")
+      row.innerHTML = posts.slice(0, 4).map((h) => `<button type="button" class="hd302-watch-tile" onclick="openPlayDetail(${h.id})">${homePosterMedia230(h, ' loading="lazy" decoding="async"')}<span class="hd302-watch-name">${typeof athleteNameSpan405 === "function" ? athleteNameSpan405(h, homeAthleteLabel230(h)) : esc(homeAthleteLabel230(h))}</span><span class="hd302-watch-title">${esc(shortTitle(h.title))}</span></button>`).join("")
         + lifePromptCardHtml327("life-prompt-desk327");
     }
   }
@@ -23130,7 +23160,7 @@ function hm371SlideHtml371(h, i, n, rk) {
       ${scrub}
     </div>
     <div class="hm374-tag">
-      <div class="hm374-tag-main"><p class="hm374-who">${esc(label)}</p><p class="hm374-title">${esc(String(h.title || "").trim())}</p></div>
+      <div class="hm374-tag-main"><p class="hm374-who">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, label) : esc(label)}</p><p class="hm374-title">${esc(String(h.title || "").trim())}</p></div>
       <span class="hm371-votes">${esc(badge)}</span>
     </div>
   </div>`;
@@ -23611,7 +23641,7 @@ function hm371Tile371(h, fresh, eager402) {
       ${fresh ? `<span class="hm371-new">NEW</span>` : ""}
       <span class="hm371-play" aria-hidden="true"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>
     </div>
-    <div class="hm371-cap"><p class="hm371-cap-who">${esc(label)}</p><p class="hm371-cap-title">${esc(title)}</p></div>
+    <div class="hm371-cap"><p class="hm371-cap-who">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, label) : esc(label)}</p><p class="hm371-cap-title">${esc(title)}</p></div>
   </article>`;
 }
 
@@ -23856,12 +23886,12 @@ function hm372BoardRender372() {
        the mock's colors — 1 gold, 2 white, 3 (tied or
        not) bronze — via the hm374-rk class. */
     const poster374 = typeof heroPoster315 === "function" ? heroPoster315(h) : "";
-    return `<button type="button" class="hm372-row" onclick="homeLbOpenPlay243(${h.id},'month')" aria-label="Watch ${esc(label)} — ${esc(h.title || "")}">
+    return `<div role="button" tabindex="0" class="hm372-row" onclick="homeLbOpenPlay243(${h.id},'month')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();homeLbOpenPlay243(${h.id},'month')}" aria-label="Watch ${esc(label)} — ${esc(h.title || "")}">
       ${poster374 ? `<img class="hm374-row-thumb" src="${esc(poster374)}" alt="" loading="lazy" decoding="async">` : `<span class="hm374-row-thumb hm374-row-thumb-ph" aria-hidden="true"></span>`}
       <span class="hm372-rank hm374-rk${Math.min(rk.rank, 3)}">${esc(typeof hotmBadge335 === "function" ? hotmBadge335(rk) : "")}</span>
-      <span class="hm372-row-main"><span class="hm372-row-who">${esc(label)}</span><span class="hm372-row-title">${esc(String(h.title || "").trim())}</span></span>
+      <span class="hm372-row-main"><span class="hm372-row-who">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, label) : esc(label)}</span><span class="hm372-row-title">${esc(String(h.title || "").trim())}</span></span>
       <span class="hm372-row-votes">${n} ${n === 1 ? "vote" : "votes"}</span>
-    </button>`;
+    </div>`;
   }).join("");
   rows.innerHTML = html;
   board.hidden = !html;
@@ -23897,11 +23927,11 @@ function hm372WinnerRender372() {
      the play's real title in large display type (the
      title's text is verbatim; the display case is
      CSS only). */
-  host.innerHTML = `<div class="hm372-winner-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(play.title || "")}" onclick="homeWinnerOpen333(${play.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeWinnerOpen333(${play.id})}">
+  host.innerHTML = `<div class="hm372-winner-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(play.title || "")}" onclick="homeWinnerOpen333(${play.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();homeWinnerOpen333(${play.id})}">
     ${poster ? `<img class="hm372-winner-img" src="${esc(poster)}" alt="" loading="lazy" decoding="async">` : (typeof homePosterMedia230 === "function" ? homePosterMedia230(play, ' loading="lazy" decoding="async"') : "")}
     <span class="hm372-winner-chip">🏆 ${esc(String(info.month || "").toUpperCase())} WINNER</span>
     <span class="hm372-winner-play" aria-hidden="true"><svg width="13" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>
-    <div class="hm374-winner-overlay"><p class="hm374-winner-who">${esc(label)}</p><p class="hm374-winner-title">${esc(String(play.title || "").trim())}</p></div>
+    <div class="hm374-winner-overlay"><p class="hm374-winner-who">${typeof athleteNameLink317 === "function" ? athleteNameLink317(play, label) : esc(label)}</p><p class="hm374-winner-title">${esc(String(play.title || "").trim())}</p></div>
   </div>`;
   host.hidden = false;
 }
