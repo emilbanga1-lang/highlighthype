@@ -3144,7 +3144,11 @@ async function fetchLinkPlay249(id) {
    2026-12-14: the created_at gate is dropped — a play
    no longer ages out of NEW as the baseline advances;
    it stays new across any number of visits until it is
-   watched.) The Hype of the Month order, profiles,
+   watched.) (Round 399, 2026-12-14: the badge is
+   capped to plays posted within the last 14 days —
+   inside that window the until-watched rule stands;
+   older plays no longer badge, however unwatched.)
+   The Hype of the Month order, profiles,
    Battles and the shop/studio never read any of this. */
 const HH_VISIT_KEY369 = "hhLastVisit369";
 const HH_WATCHED_KEY369 = "hhWatched369";
@@ -3187,7 +3191,7 @@ function hhIsNew369(h) {
   const prev = hhPrev369();
   if (!prev) return false; /* the first visit sets the baseline silently */
   if (hhWatchedSet369().has(Number(h.id))) return false;
-  return true; /* Round 398: NEW until watched — the created_at gate is dropped, so a play stays NEW across any number of visits until the visitor opens it (hhMarkWatched369 clears it) */
+  return hhPlayTime369(h) > Date.now() - 14 * 24 * 3600 * 1000; /* Round 399: NEW is capped to the last 14 days — inside that window the Round 398 rule stands (a play stays NEW until watched), but a play posted more than 14 days ago no longer badges, however unwatched; a missing or unparseable created_at reads as time 0 and never badges */
 }
 function hhMarkWatched369(id) {
   const n = Number(id);
