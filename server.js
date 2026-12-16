@@ -8820,7 +8820,13 @@ function seo404408(res) {
    1200x630 dimension tags leave with it — they describe
    og-share.jpg, not a play poster or an athlete frame. */
 function seoShell408(opts) {
-  let html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+  /* Round 409: the shell comes from the boot Buffer (the
+     Round 409 block above the server) — the same bytes this
+     read returned, without a disk touch per page view. The
+     disk read remains as the fallback for a failed boot
+     read. (The Buffer is declared below this function and
+     is read at request time, long after module load.) */
+  let html = R409_SHELL_BUF409 ? R409_SHELL_BUF409.toString("utf8") : fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
   const esc = escHtml;
   /* The shell names its two text assets RELATIVELY (app.js?v=,
      styles.css?v=) — every app path until now was one segment
@@ -8885,6 +8891,11 @@ function seoPlayPage408(req, res, id, reqPath) {
     + "<p><a href=\"" + escHtml(canonPath) + "\" style=\"color:#D4AF37\">Watch and vote on HighlightHype</a></p>"
     + "</main>";
   const jsonld = video ? { "@context": "https://schema.org", "@type": "VideoObject", name: row.title, description: desc, thumbnailUrl: image, uploadDate: seoIso408(row.created_at), contentUrl: video, embedUrl: canon } : null;
+  /* Round 409: the play document is edge-cacheable — the
+     header rides res.setHeader so sendHtml's own headers stay
+     exactly as they are (the 404 above and the 301 keep
+     today's headers). */
+  res.setHeader("cache-control", R409_DOC_CACHE409);
   return sendHtml(res, 200, seoShell408({ title, desc, url: canon, image, video, jsonld, block }));
 }
 function seoAthletePage408(req, res, seg) {
@@ -8935,6 +8946,10 @@ function seoAthletePage408(req, res, seg) {
     + (line ? "<p style=\"color:#a8a8a0;margin:0 0 14px\">" + escHtml(line) + "</p>" : "")
     + "<ul style=\"padding:0;margin:0\">" + lis + "</ul>"
     + "</main>";
+  /* Round 409: the athlete document is edge-cacheable —
+     the same setHeader pattern as the play page (the 404s
+     above and the 301 keep today's headers). */
+  res.setHeader("cache-control", R409_DOC_CACHE409);
   return sendHtml(res, 200, seoShell408({ title, desc, url: canon, image, video: "", jsonld, block }));
 }
 function seoSitemap408(req, res) {
@@ -8966,6 +8981,94 @@ function seoSitemap408(req, res) {
   lines.push("</urlset>");
   res.writeHead(200, { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" });
   return res.end(lines.join("\n") + "\n");
+}
+
+/* ================= Round 409 (2026-12-16, Emil): the shield —
+   documents serve from memory and become edge-cacheable
+   =================
+   WHY: the Dec 16 diagnostics (projects/highlighthype-perf-audit/
+   diagnostics-2026-12-16.md) proved the Render origin stalls
+   ~16 s on the first homepage request after a few idle minutes
+   — the whole wait sits in time-to-first-byte, the API (which
+   never reads the shell from disk) stays at 0.3–0.7 s, and a
+   service restart bought only ~20 minutes before the stalls
+   returned. The research ranking (the render-ttfb-stalls
+   report, mitigations #1 and #2): serve the shell from
+   memory, and let the edge cache the documents so a stalled
+   origin stops reaching visitors.
+   SHAPE:
+   (1) public/index.html and public/how-it-works.html are read
+       ONCE here at boot into Buffers. The static handler serves
+       both documents from them (the homepage, /studio, the SPA
+       fallback, /how-it-works), and seoShell408 builds the
+       play/athlete pages from the same in-memory shell. Nothing
+       in this server ever writes either file — they change
+       only on a deploy, which restarts the process and re-reads
+       them — so the boot bytes are the bytes a per-request
+       read would return. A failed boot read leaves the Buffer
+       null and every path falls back to the standing disk
+       serve, unchanged.
+   (2) The shell's SERVED bytes are computed once, lazily, from
+       the boot Buffer with the standing outcomes: the Round
+       189/196 kill-switch stamps when their switches are set
+       (the same replaces, the same precedence — 196 first,
+       exactly as the handler's branches ran), else the Round
+       325 comment-strip transform of the same bytes (a pure
+       function of them; its HH_MINIFY_OFF / sabotage switches
+       are read at module load, so the cached outcome equals
+       the per-request outcome), else the raw bytes when the
+       transform is off, unavailable or refused.
+   (3) A Range header on either document opts back into the
+       standing pipeline below, byte-for-byte (browsers do not
+       range documents; the carve-out keeps every ranged byte
+       identical to today).
+   (4) Document responses — the two documents above and the
+       Round 408 play/athlete pages — carry Cache-Control:
+       public, s-maxage=120, stale-while-revalidate=86400, so
+       Cloudflare can answer from the edge and revalidate in
+       the background. The matching Cloudflare cache rule is a
+       deploy-day step, NOT in this code. /api/* keeps its
+       standing uncached posture, /uploads/* keeps its rules,
+       ?v= assets keep theirs, the other standalone pages
+       (/about, /shop, /highlights, /terms, /privacy, /demo)
+       keep theirs, and the play/athlete 301s and 404 keep
+       today's headers — only the 200 documents change. The
+       shell carries no per-visitor content (personalization
+       is client-side, through the API), so a shared edge copy
+       is the same document every visitor already receives. */
+const R409_DOC_CACHE409 = "public, s-maxage=120, stale-while-revalidate=86400";
+const R409_SHELL_PATH409 = path.join(__dirname, "public", "index.html");
+const R409_HOW_PATH409 = path.join(__dirname, "public", "how-it-works.html");
+let R409_SHELL_BUF409 = null;
+let R409_HOW_BUF409 = null;
+try { R409_SHELL_BUF409 = fs.readFileSync(R409_SHELL_PATH409); } catch (e) { console.error("[r409] shell boot read failed — the disk serve stands:", e && e.message); }
+try { R409_HOW_BUF409 = fs.readFileSync(R409_HOW_PATH409); } catch (e) { console.error("[r409] how-it-works boot read failed — the disk serve stands:", e && e.message); }
+let r409ShellServed409;        // undefined = not computed yet
+let r409ShellServedJob409 = null;
+async function r409ServedShell409() {
+  if (!R409_SHELL_BUF409) return null;
+  if (r409ShellServed409 !== undefined) return r409ShellServed409;
+  if (!r409ShellServedJob409) {
+    r409ShellServedJob409 = (async () => {
+      let buf = R409_SHELL_BUF409;
+      let stamped = false;
+      if (process.env.HH_NO_FEEDFILL196 === "1") {
+        try { buf = Buffer.from(buf.toString("utf8").replace('<script src="app.js', '<script>window.HH_NO_FEEDFILL196=true;</script>\n<script src="app.js'), "utf8"); stamped = true; } catch { /* the unstamped serve below carries on, as the handler's fall-through did */ }
+      }
+      if (!stamped && process.env.HH_NO_FEED === "1") {
+        try { buf = Buffer.from(buf.toString("utf8").replace('<script src="app.js', '<script>window.HH_NO_FEED189=true;</script>\n<script src="app.js'), "utf8"); stamped = true; } catch { /* same fall-through */ }
+      }
+      if (!stamped && !R325_MINIFY_OFF325) {
+        try {
+          const t409 = await r325Transform325("html", buf);
+          if (t409 && t409.length > 0 && t409.length < buf.length) buf = t409;
+        } catch { /* transform refused — the raw bytes serve, as today */ }
+      }
+      r409ShellServed409 = buf;
+      return buf;
+    })();
+  }
+  return r409ShellServedJob409;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -12158,6 +12261,27 @@ const server = http.createServer(async (req, res) => {
     let filePath = path.join(__dirname, "public", p === "/" ? "index.html" : p === "/terms" ? "terms.html" : p === "/privacy" ? "privacy.html" : p === "/demo" ? "demo.html" : p === "/about" ? "about.html" : p === "/our-story" ? "about.html" : p === "/highlights" ? "highlights.html" : p === "/shop" ? "shop.html" : p === "/how-it-works" ? "how-it-works.html" : p === "/studio" ? "index.html" : p);
     if (!filePath.startsWith(path.join(__dirname, "public")) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory())
       filePath = path.join(__dirname, "public", "index.html");
+    /* Round 409: the two documents — the shell (the homepage,
+       /studio and every SPA fallback) and the /how-it-works
+       page — serve from the boot Buffers (the Round 409 block
+       above the server): no stat, read or stream touches the
+       disk for them, and they carry the round's edge-cache
+       header. A Range header opts back into the standing
+       pipeline below, byte-for-byte; a null Buffer (a failed
+       boot read) does the same. Every other file keeps the
+       standing serve. */
+    if (!req.headers.range && (filePath === R409_SHELL_PATH409 || filePath === R409_HOW_PATH409)) {
+      const docBuf409 = filePath === R409_SHELL_PATH409 ? await r409ServedShell409() : R409_HOW_BUF409;
+      if (docBuf409) {
+        const docType409 = MIME[path.extname(filePath)] || "text/plain";
+        if (r369AcceptsGzip369(req)) {
+          const gz409 = r369GzipOf369(docBuf409);
+          if (gz409) { res.writeHead(200, { "content-type": docType409, "content-length": gz409.length, "cache-control": R409_DOC_CACHE409, "content-encoding": "gzip", "vary": "Accept-Encoding" }); return res.end(gz409); }
+        }
+        res.writeHead(200, { "content-type": docType409, "accept-ranges": "bytes", "content-length": docBuf409.length, "cache-control": R409_DOC_CACHE409 });
+        return res.end(docBuf409);
+      }
+    }
     const type = MIME[path.extname(filePath)] || "text/plain";
     const size = fs.statSync(filePath).size;
     /* Round 84 (2026-11-09, Emil): the store's pictures popped in
