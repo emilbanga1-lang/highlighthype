@@ -2748,7 +2748,7 @@ $("#mineFind").addEventListener("submit", async (e) => {
    plays' renditions warm at metadata level (tapWarmBoard217 in
    the Round 217 block — capped, detached elements, typeof-
    guarded like every cross-block call). */
-function renderAll() { syncFilterUI(); renderMonth(); renderAll2(); /* Round 363: the shared-link route runs here — right after the strips it depends on — instead of after the Hall of Fame and detail renders, whose string builds stood between an arrival and its feed open. */ highlightSharedPlay(); renderFame(); renderPlayDetail(); if (typeof updateContestStrip107 === "function") updateContestStrip107(); if (typeof renderSpotlight162 === "function") renderSpotlight162(); if (typeof tapWarmBoard217 === "function") tapWarmBoard217(); if (typeof renderHome230 === "function") renderHome230(); }
+function renderAll() { syncFilterUI(); renderMonth(); renderAll2(); /* Round 363: the shared-link route runs here — right after the strips it depends on — instead of after the Hall of Fame and detail renders, whose string builds stood between an arrival and its feed open. */ highlightSharedPlay(); routeSeoPath408(); renderFame(); renderPlayDetail(); if (typeof updateContestStrip107 === "function") updateContestStrip107(); if (typeof renderSpotlight162 === "function") renderSpotlight162(); if (typeof tapWarmBoard217 === "function") tapWarmBoard217(); if (typeof renderHome230 === "function") renderHome230(); }
 /* Round 107 (2026-11-12): the hybrid contest strip + the Month
    panel's sub line — both filled from the live contest payload on
    every render, with honest states only: no entries says so, no
@@ -3706,6 +3706,51 @@ function feedRouteForShared360(id) {
     if (window.openFeed189([nid], nid, null)) return true;
   } catch (e) { /* any feed hiccup leaves the detail route standing */ }
   return false;
+}
+/* Round 408: the SEO path routes. /play/<id>-<slug> and
+   /athlete/<slug>-<idprefix> are real URLs now — the server
+   renders their head and a crawlable block (#seoPlay408 /
+   #seoAthlete408; see the Round 408 block in server.js) —
+   and a visit that lands on one must end where a shared
+   #play- / #athlete- link ends. The play route reuses the
+   standing hash route whole: the hash is set by
+   replaceState (which fires no hashchange — this call IS
+   the route) and highlightSharedPlay does the rest,
+   link-live resolution included. The athlete route resolves
+   the URL's trailing 8-character athlete_id prefix against
+   the loaded plays (board + Athlete Life) and opens the
+   profile through openAthlete; an unresolvable path stays
+   on the home view, silently. Either way the
+   server-rendered block leaves the DOM once the app is up:
+   renderAll calls this next to highlightSharedPlay, so the
+   removal rides the same post-data moment. */
+let seoPathRouted408 = false;
+function routeSeoPath408() {
+  const sp408 = document.getElementById("seoPlay408");
+  if (sp408) sp408.remove();
+  const sa408 = document.getElementById("seoAthlete408");
+  if (sa408) sa408.remove();
+  if (seoPathRouted408) return;
+  const pn408 = String(location.pathname || "");
+  const pm408 = pn408.match(/^\/play\/(\d+)/);
+  if (pm408) {
+    seoPathRouted408 = true;
+    try { history.replaceState(history.state, "", "#play-" + pm408[1]); } catch (e) { /* the route call below still lands the play */ }
+    if (typeof highlightSharedPlay === "function") highlightSharedPlay();
+    return;
+  }
+  const am408 = pn408.match(/^\/athlete\/(?:.*-)?([a-f0-9]{8})\/?$/i);
+  if (am408) {
+    const prefix408 = am408[1].toLowerCase();
+    const pool408 = [];
+    if (typeof ALL_PLAYS !== "undefined" && Array.isArray(ALL_PLAYS)) pool408.push(...ALL_PLAYS);
+    if (typeof LIFE327 !== "undefined" && LIFE327 && Array.isArray(LIFE327.posts)) pool408.push(...LIFE327.posts);
+    const hit408 = pool408.find((pl) => pl && pl.athlete_id && String(pl.athlete_id).toLowerCase().startsWith(prefix408));
+    if (hit408) {
+      seoPathRouted408 = true;
+      if (typeof window.openAthlete === "function") window.openAthlete(hit408.athlete_id);
+    }
+  }
 }
 function highlightSharedPlay() {
   /* Round 107: #watch-<id> is the watch view's own deep link and
