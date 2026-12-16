@@ -1957,6 +1957,14 @@ function bindTileGate233(root) {
    below the threshold pauses it back to its poster. Only one
    plays at a time, ever — a single `current` slot enforces
    it across both modes and every surface.
+   →407 (2026-12-15, Emil): ONE exception to the touch
+   rule — the mobile home's More Moments grid rests as
+   poster stills: its tiles never win the visibility
+   election (cardPrevGridRests407), because in the
+   two-column grid the handoff played tile 1, then tile
+   3, and never the rest, which read as breakage. A tap
+   still opens the play; desktop hover on those tiles
+   is unchanged; every other surface elects as above.
    LOADING DISCIPLINE: a card's video carries NO src at rest
    (preload="none"; the URL waits in data-src381 /
    data-src233) and is assigned only on hover (desktop) or on
@@ -2027,6 +2035,18 @@ function cardPrevSrc381(v) { return v.getAttribute("data-src381") || v.getAttrib
    where they matter — and still stamps ONLY the card
    previews' deferred URLs: the full-play surfaces keep
    playSrc334 whole, exactly as (2) left them.
+   →407 (2026-12-15): the smallest file is not always a
+   watchable one. Measured from the Dec-15 nightly, ten
+   plays' phone encodes are STARVED — video bitrate under
+   400 kbps (75: ~118k; 51: ~119k; 81: ~177k; 50: ~194k;
+   79: ~196k; 66/71: ~205k; 77: ~208k; 78: ~212k; 76:
+   ~219k) against stream renditions of 360k–1.64M — and
+   on a tile they read as blur (Emil, on play 77).
+   cardPrevFile402 now keeps a QUALITY FLOOR: a play on
+   the starved table (cardPrevStarved407) previews from
+   its stream rendition instead. Every other play keeps
+   the →406 order whole; the table is measured, and is
+   revisited only when one of those files is re-encoded.
    (3) FIRST-LOAD RELIEF — THE HERO GATE. While the
    mobile home's hero stands on stage without its first
    frame, no card preview may start loading: the hero's
@@ -2048,6 +2068,17 @@ function cardPrevSrc381(v) { return v.getAttribute("data-src381") || v.getAttrib
    those surfaces never wait on a deck that is not in
    front of the visitor.
    ================================================================ */
+/* Round 407: the QUALITY FLOOR's measured table — the plays
+   whose phone encode is starved (video bitrate under
+   400 kbps, measured from the Dec-15 nightly: 75 ~118k,
+   51 ~119k, 81 ~177k, 50 ~194k, 79 ~196k, 66 ~205k,
+   71 ~205k, 77 ~208k, 78 ~212k, 76 ~219k), while their
+   stream renditions run 360k–1.64M. A preview from one of
+   those encodes reads as blur on the tile (Emil, on play
+   77). The floor is this table, not a size guess: the
+   client carries no bitrates, and the table changes only
+   when one of these files is re-encoded. */
+const cardPrevStarved407 = new Set([50, 51, 66, 71, 75, 76, 77, 78, 79, 81]);
 function cardPrevFile402(h) {
   if (!h) return "";
   /* Round 406: the phone encode first (see the →406 note at
@@ -2056,8 +2087,10 @@ function cardPrevFile402(h) {
      than a few hundred KB (71: 1.01 MB against a 3.78 MB
      stream; 77: 0.59 against 3.67; 50: 0.98 against 3.16).
      A play with no phone encode keeps its stream rendition;
-     anything else keeps the standing playSrc334 order. */
-  if (h.media_kind === "file" && !(h.mime || "").startsWith("image/") && h.stream_url_m) return h.stream_url_m;
+     anything else keeps the standing playSrc334 order.
+     →407: a starved phone encode (cardPrevStarved407)
+     never previews — the stream rendition stands in. */
+  if (h.media_kind === "file" && !(h.mime || "").startsWith("image/") && h.stream_url_m && !cardPrevStarved407.has(Number(h.id))) return h.stream_url_m;
   if (h.media_kind === "file" && !(h.mime || "").startsWith("image/") && h.stream_url) return h.stream_url;
   return (typeof playSrc334 === "function") ? playSrc334(h) : (h.media_url || "");
 }
@@ -2128,11 +2161,28 @@ function cardPrevStop381(v) {
      it) again instead of holding the last frame. */
   if (v.getAttribute("src")) { v.removeAttribute("src"); try { v.load(); } catch (e) { /* fine */ } }
 }
+/* Round 407: the mobile home's More Moments grid
+   (#hm371Grid) rests as poster stills on touch — the
+   visibility election below never starts one of its
+   tiles. In the two-column grid the most-visible
+   handoff played tile 1, then tile 3, and never the
+   rest, which read as breakage (Emil, 2026-12-15); a
+   tap still opens the play exactly as before (the tile
+   binds no preview behavior of its own). Desktop hover
+   on those same tiles rides bindCardPrev381's
+   fine-pointer path, untouched, and every other
+   surface's tiles elect exactly as before. */
+function cardPrevGridRests407(v) {
+  try { return !!(v && typeof v.closest === "function" && v.closest("#hm371Grid")); } catch (e) { return false; }
+}
 function cardPrevPick381() {
   /* Touch mode's election: the most visible card at or above
      the threshold plays; everything else stands down. */
   let best = null, bestR = 0;
-  cardPrev381.vis.forEach((r, v) => { if (r >= 0.65 && r > bestR) { best = v; bestR = r; } });
+  /* →407: on a no-hover device a More Moments grid tile
+     is never elected (cardPrevGridRests407 above). */
+  const gridRests407 = !cardPrevFine381();
+  cardPrev381.vis.forEach((r, v) => { if (r >= 0.65 && r > bestR && !(gridRests407 && cardPrevGridRests407(v))) { best = v; bestR = r; } });
   if (best) { if (cardPrev381.current !== best) cardPrevStart381(best); }
   else if (cardPrev381.current) cardPrevStop381(cardPrev381.current);
 }
@@ -23634,7 +23684,26 @@ function hm371VoteRender371(h, count) {
    is excluded — the exclusion is captured ONCE, at this
    renderer's first run of the visit (hm372.heroExcludedId),
    so a mid-visit deck change or vote repaint never
-   reshuffles the grid under the visitor. */
+   reshuffles the grid under the visitor.
+   →407 (2026-12-15, Emil): the ORDER is a daily rotation
+   now. The Round 369 new-first bump and the Round 329
+   lead rule (homeMoreOrder329 — Marco's play 77 pinned
+   first, then the pool's first non-baseball play) both
+   stand down in THIS renderer: the same six tiles
+   greeted every return visit, and most of the catalog
+   never surfaced here at all. The pool is unchanged
+   (plays + Life posts, deduped, the deck's lead play
+   excluded once per visit); the grid windows it at a
+   start that advances six per day — (days since epoch
+   × 6) mod pool size, wrapping — so every visitor sees
+   the same six on a given day, a different six
+   tomorrow, and the whole catalog cycles through in
+   about four days. The NEW badge still rides each tile
+   that earns it (hhIsNew369 is untouched; it just no
+   longer moves the tile). homeMoreOrder329 itself is
+   NOT changed: the MORE PLAYS rail (renderHomeMore230)
+   and the desktop Watch grid (hd302WatchPlays) still
+   order by it. */
 function hm371MomentsRender371() {
   const head = document.getElementById("hm371MomentsHead");
   const grid = document.getElementById("hm371Grid");
@@ -23651,10 +23720,13 @@ function hm371MomentsRender371() {
     pool.push(h);
   }
   const isNew = (h) => { try { return typeof hhIsNew369 === "function" && hhIsNew369(h); } catch (e) { return false; } };
-  const fresh = pool.filter(isNew);
-  const restPool = pool.filter((h) => !isNew(h));
-  const rest = typeof homeMoreOrder329 === "function" ? homeMoreOrder329(restPool) : restPool;
-  const tiles = [...fresh, ...rest].slice(0, 6);
+  /* Round 407: the daily rotation (see the →407 note above)
+     — the window starts (days since epoch × 6) into the
+     pool and wraps; the NEW badge still rides its tiles
+     in the map below, but no play is bumped any more. */
+  const start407 = pool.length ? (Math.floor(Date.now() / 86400000) * 6) % pool.length : 0;
+  const tiles = [];
+  for (let k407 = 0; k407 < Math.min(6, pool.length); k407++) tiles.push(pool[(start407 + k407) % pool.length]);
   grid.innerHTML = tiles.map((h, i402) => hm371Tile371(h, isNew(h), i402 < 2)).join("");
   grid.hidden = tiles.length === 0;
   if (head) head.hidden = tiles.length === 0;
