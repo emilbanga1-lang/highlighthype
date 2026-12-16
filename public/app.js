@@ -520,9 +520,21 @@ function mediaHtml(h, opts = {}) {
      the standing tap layer above it keeps the card's open
      action exactly as it was. */
   if (opts && opts.cardprev381 && (h.media_kind === "file" || h.media_kind === "link_video")) {
-    if (h.media_kind === "file" && (h.mime || "").startsWith("image/")) return `<img src="${esc(h.poster_url || h.media_url)}" alt="">`;
+    /* Round 406: a card-preview tile never pulls the FULL
+       poster. The still beside this video already rides the
+       Round 315 640 variant (homePosterMedia230), but the
+       video's own poster attribute resolved through
+       posterAttr123 — the full-size frame (up to 359 KB) —
+       and a browser fetches a video poster on render, so
+       every tile paid for both. The video now resolves
+       through posterAttr315, posterAttr123's tile twin
+       (640 variant, banked-placeholder fallback intact);
+       an image post's still rides the same variant. The
+       watch/detail form below keeps poster123 whole. */
+    if (h.media_kind === "file" && (h.mime || "").startsWith("image/")) return `<img src="${esc((typeof posterVar315 === "function" && h.poster_url) ? posterVar315(h.poster_url, 640) : (h.poster_url || h.media_url))}" alt="">`;
     const src381 = h.media_kind === "link_video" ? h.media_url : ((typeof cardPrevFile402 === "function") ? cardPrevFile402(h) : ((typeof playSrc334 === "function") ? playSrc334(h) : (typeof playSrc192 === "function") ? playSrc192(h) : h.media_url));
-    return `<video data-cardprev381 data-src381="${esc(src381)}"${poster123} muted loop playsinline preload="none" class="card-prev381-vid"></video>`;
+    const poster315 = (typeof posterAttr315 === "function") ? posterAttr315(h) : poster123;
+    return `<video data-cardprev381 data-src381="${esc(src381)}"${poster315} muted loop playsinline preload="none" class="card-prev381-vid"></video>`;
   }
   const vidAttrs192 = rest192 ? `controls playsinline muted loop preload="metadata"` : `controls playsinline muted loop preload="auto" autoplay`;
   if (h.media_kind === "file") {
@@ -2003,6 +2015,18 @@ function cardPrevSrc381(v) { return v.getAttribute("data-src381") || v.getAttrib
    feed, the deck and the detail keep playSrc334 whole,
    and a play with no stream rendition falls back to the
    standing playSrc334 order untouched.
+   →406 (2026-12-15): the byte counts behind (2) were
+   backwards for most of the board. Measured from the
+   Dec-15 nightly, the phone encode is the SMALLER file
+   for 11 of the 16 plays carrying both renditions
+   (play 71: 1,012,981 B against its stream's 3,780,191;
+   play 77: 590,704 against 3,665,557; play 50: 979,970
+   against 3,159,046), and the stream is smaller for
+   five, by 0.12–0.25 MB each. cardPrevFile402 now takes
+   stream_url_m first — the multi-megabyte wins land
+   where they matter — and still stamps ONLY the card
+   previews' deferred URLs: the full-play surfaces keep
+   playSrc334 whole, exactly as (2) left them.
    (3) FIRST-LOAD RELIEF — THE HERO GATE. While the
    mobile home's hero stands on stage without its first
    frame, no card preview may start loading: the hero's
@@ -2026,6 +2050,14 @@ function cardPrevSrc381(v) { return v.getAttribute("data-src381") || v.getAttrib
    ================================================================ */
 function cardPrevFile402(h) {
   if (!h) return "";
+  /* Round 406: the phone encode first (see the →406 note at
+     (2) above) — stream_url_m is the smallest suitable file
+     on every play where the two renditions differ by more
+     than a few hundred KB (71: 1.01 MB against a 3.78 MB
+     stream; 77: 0.59 against 3.67; 50: 0.98 against 3.16).
+     A play with no phone encode keeps its stream rendition;
+     anything else keeps the standing playSrc334 order. */
+  if (h.media_kind === "file" && !(h.mime || "").startsWith("image/") && h.stream_url_m) return h.stream_url_m;
   if (h.media_kind === "file" && !(h.mime || "").startsWith("image/") && h.stream_url) return h.stream_url;
   return (typeof playSrc334 === "function") ? playSrc334(h) : (h.media_url || "");
 }
@@ -23636,7 +23668,7 @@ function hm371Tile371(h, fresh, eager402) {
   return `<article class="hm371-card">
     <div class="hm371-card-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(title)}" onclick="homeOpenPlay232(${h.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenPlay232(${h.id})}">
       ${typeof homePosterMedia230 === "function" ? homePosterMedia230(h, eager402 ? ' decoding="async"' : ' loading="lazy" decoding="async"') : ""}
-      ${/* Round 381: the deferred preview layer over the poster still (homePosterMedia230's standing contract is stills-only, so the video rides as a sibling layer, never inside it) — no src at rest; the Round 381 controller assigns it on hover / most-visible and unloads it back to the poster. pointer-events:none in styles.css: the media div's own tap (open the play) is untouched. */ (typeof playHasVideo === "function" && playHasVideo(h)) ? `<video class="card-prev381-vid" data-cardprev381 data-src381="${esc((typeof cardPrevFile402 === "function") ? cardPrevFile402(h) : ((typeof playSrc334 === "function") ? playSrc334(h) : (h.media_url || "")))}"${(typeof posterAttr123 === "function") ? posterAttr123(h) : ""} muted loop playsinline preload="none" aria-hidden="true"></video>` : ""}
+      ${/* Round 381: the deferred preview layer over the poster still (homePosterMedia230's standing contract is stills-only, so the video rides as a sibling layer, never inside it) — no src at rest; the Round 381 controller assigns it on hover / most-visible and unloads it back to the poster. pointer-events:none in styles.css: the media div's own tap (open the play) is untouched. */ (typeof playHasVideo === "function" && playHasVideo(h)) ? `<video class="card-prev381-vid" data-cardprev381 data-src381="${esc((typeof cardPrevFile402 === "function") ? cardPrevFile402(h) : ((typeof playSrc334 === "function") ? playSrc334(h) : (h.media_url || "")))}"${(typeof posterAttr315 === "function") ? posterAttr315(h) : ((typeof posterAttr123 === "function") ? posterAttr123(h) : "")} muted loop playsinline preload="none" aria-hidden="true"></video>` : ""}
       <span class="hm371-kind${life ? " life" : ""}">${life ? "ATHLETE LIFE" : "HIGHLIGHT"}</span>
       ${fresh ? `<span class="hm371-new">NEW</span>` : ""}
       <span class="hm371-play" aria-hidden="true"><svg width="10" height="11" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 L12 7 L0 14 Z" fill="#fff"/></svg></span>
