@@ -8756,6 +8756,218 @@ function r369GzipFile369(abs) {
   return gz;
 }
 
+/* ================= Round 408 (2026-12-15, Emil): SEO pages —
+   real, crawlable URLs for plays and athletes, a dynamic
+   sitemap, and the /how-it-works facts page (its static
+   mapping rides the static handler's chain below).
+   WHY: until this round every path served the same app shell
+   with the homepage's head, so search engines could rank one
+   page for the whole site and AI crawlers — which do not run
+   the app — saw almost none of the content: no play title,
+   story or athlete name in the raw HTML, and a 5-URL static
+   sitemap. Now:
+   (1) GET /play/<id>-<slug> answers with the shell carrying
+   THIS play's head (its own title, description, poster,
+   og:video, a VideoObject record, a self-canonical) plus a
+   server-rendered block (#seoPlay408) holding the play's
+   real content. The app boots on the path and opens the
+   play (routeSeoPath408 in app.js), removing the block as
+   it takes over.
+   (2) GET /athlete/<slug>-<idprefix> does the same for an
+   athlete (Person + ItemList records, #seoAthlete408),
+   resolving the athlete exactly as /api/profile's public
+   read does: unknown, no approved plays, or a hidden
+   profile is the same plain 404 here.
+   (3) GET /sitemap.xml is generated from the DB — this
+   route is registered before the static handler and wins
+   over it, so the static public/sitemap.xml is retired
+   (deleted in this round's change set).
+   Canonical slugs ride the standing slugify(); a bare id or
+   a wrong slug 301s to the canonical URL; unknown or
+   unapproved ids are a real 404, never the shell. */
+const HH_ORIGIN408 = "https://highlighthype.com";
+const HH_SPORT_LABELS408 = { martialarts: "Martial Arts", fieldhockey: "Field Hockey" };
+function seoSportLabel408(s) { const k = String(s || "").trim().toLowerCase(); if (!k) return ""; return HH_SPORT_LABELS408[k] || (k.charAt(0).toUpperCase() + k.slice(1)); }
+function seoAbs408(u) { const s = String(u || ""); if (!s) return ""; return /^https?:\/\//i.test(s) ? s : HH_ORIGIN408 + (s.startsWith("/") ? s : "/" + s); }
+function seoIso408(created) { const s = String(created || "").trim(); if (!s) return ""; return s.includes("T") ? s : s.replace(" ", "T") + "Z"; }
+function seoPlayPath408(row) { const slug = slugify(row && row.title); return "/play/" + Number(row.id) + (slug ? "-" + slug : ""); }
+function seoAthletePath408(label, key) { return "/athlete/" + (slugify(label) || "athlete") + "-" + String(key || "").slice(0, 8).toLowerCase(); }
+/* The athlete resolution /api/profile's public read makes,
+   shared by the athlete page and the sitemap: the athletes
+   row, its approved plays (newest first), its profile row
+   and its display label — or null when the athlete is not
+   public (unknown, no approved plays, hidden profile). */
+function seoAthleteResolve408(key) {
+  const athlete = db.prepare("SELECT * FROM athletes WHERE athlete_key=?").get(key);
+  if (!athlete) return null;
+  const rows = db.prepare("SELECT * FROM highlights WHERE athlete_id=? AND status='approved' ORDER BY id DESC").all(key);
+  if (!rows.length) return null;
+  const prof = profileRow317(key);
+  if (prof && prof.hidden) return null;
+  return { athlete, rows, prof, label: athleteDisplayName(athlete.display_name || (rows[0] && rows[0].player_name) || "") };
+}
+function seo404408(res) {
+  return sendHtml(res, 404, "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\" />\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n<title>Not Found — HighlightHype</title>\n</head>\n<body style=\"background:#0a0a0a;color:#fff;font-family:Archivo,system-ui,sans-serif;margin:0\">\n<main style=\"max-width:640px;margin:0 auto;padding:64px 20px\">\n<h1>That page isn't here.</h1>\n<p>The play or athlete you're looking for isn't live on HighlightHype.</p>\n<p><a href=\"/\" style=\"color:#D4AF37\">Go to HighlightHype →</a></p>\n</main>\n</body>\n</html>");
+}
+/* The app shell with a rewritten head: the homepage's tags
+   are replaced one-for-one (title, description, the og: and
+   twitter: title/description, og:url, og:image, the
+   canonical), an og:video pair is added when the page
+   carries a video, the page's JSON-LD rides in a SECOND
+   ld+json script (the Organization/WebSite block is never
+   touched), and the server-rendered block lands right after
+   <body>. When the og:image is not the site share card, its
+   1200x630 dimension tags leave with it — they describe
+   og-share.jpg, not a play poster or an athlete frame. */
+function seoShell408(opts) {
+  let html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+  const esc = escHtml;
+  /* The shell names its two text assets RELATIVELY (app.js?v=,
+     styles.css?v=) — every app path until now was one segment
+     deep, so they resolved. On /play/<id>-<slug> and
+     /athlete/<slug>-<prefix> they would resolve under the
+     section and the app would never boot; the rewritten pages
+     absolutize exactly those two references. */
+  html = html.replace(/(<link rel="stylesheet" href=")styles\.css/, (m, a) => a + "/styles.css");
+  html = html.replace(/(<script src=")app\.js/, (m, a) => a + "/app.js");
+  html = html.replace(/<title>[^<]*<\/title>/, () => "<title>" + esc(opts.title) + "</title>");
+  html = html.replace(/(<meta name="description" content=")[^"]*(")/, (m, a, b) => a + esc(opts.desc) + b);
+  html = html.replace(/(<meta property="og:title" content=")[^"]*(")/, (m, a, b) => a + esc(opts.title) + b);
+  html = html.replace(/(<meta property="og:description" content=")[^"]*(")/, (m, a, b) => a + esc(opts.desc) + b);
+  html = html.replace(/(<meta property="og:url" content=")[^"]*(")/, (m, a, b) => a + esc(opts.url) + b);
+  html = html.replace(/(<meta property="og:image" content=")[^"]*(")/, (m, a, b) => a + esc(opts.image) + b);
+  html = html.replace(/(<meta name="twitter:title" content=")[^"]*(")/, (m, a, b) => a + esc(opts.title) + b);
+  html = html.replace(/(<meta name="twitter:description" content=")[^"]*(")/, (m, a, b) => a + esc(opts.desc) + b);
+  html = html.replace(/(<meta name="twitter:image" content=")[^"]*(")/, (m, a, b) => a + esc(opts.image) + b);
+  html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, (m, a, b) => a + esc(opts.url) + b);
+  if (opts.image !== HH_ORIGIN408 + "/og-share.jpg") {
+    html = html.replace(/<meta property="og:image:width" content="[^"]*" \/>\n/, "");
+    html = html.replace(/<meta property="og:image:height" content="[^"]*" \/>\n/, "");
+  }
+  if (opts.video) {
+    html = html.replace(/(<meta property="og:image" content="[^"]*" \/>)/, (m) => m + "\n<meta property=\"og:video\" content=\"" + esc(opts.video) + "\" />\n<meta property=\"og:video:type\" content=\"video/mp4\" />");
+  }
+  if (opts.jsonld) {
+    const ld408 = "<script type=\"application/ld+json\">\n" + JSON.stringify(opts.jsonld, null, 2).replace(/</g, "\\u003c") + "\n</script>";
+    html = html.replace(/(<script type="application\/ld\+json">[\s\S]*?<\/script>)/, (m) => m + "\n" + ld408);
+  }
+  html = html.replace("<body>", () => "<body>\n" + opts.block);
+  return html;
+}
+function seoPlayPage408(req, res, id, reqPath) {
+  const row = db.prepare("SELECT * FROM highlights WHERE id=?").get(id);
+  if (!row || row.status !== "approved") return seo404408(res);
+  const canonPath = seoPlayPath408(row);
+  if (reqPath !== canonPath) { res.writeHead(301, { location: canonPath }); return res.end(); }
+  const pub = publicHighlight(row);
+  const label = pub.athlete_label || athleteDisplayName(row.player_name || "");
+  const title = label ? row.title + " — " + label + " | HighlightHype" : row.title + " | HighlightHype";
+  const story = String(pub.story || "").replace(/\s+/g, " ").trim();
+  const sport = seoSportLabel408(row.sport);
+  const desc = story || (label
+    ? label + "'s " + (sport ? sport + " " : "") + "highlight \"" + row.title + "\" on HighlightHype — watch the play and vote for Hype of the Month."
+    : "\"" + row.title + "\" on HighlightHype — watch the play and vote for Hype of the Month.");
+  const canon = HH_ORIGIN408 + canonPath;
+  const poster = seoAbs408(pub.poster_url);
+  const image = poster || HH_ORIGIN408 + "/og-share.jpg";
+  const isVideo = row.media_kind === "file" && !(row.mime || "").startsWith("image/");
+  const video = isVideo ? seoAbs408(pub.stream_url || row.media_url) : "";
+  const aRes = row.athlete_id ? seoAthleteResolve408(row.athlete_id) : null;
+  const athleteLink = aRes ? seoAthletePath408(aRes.label, row.athlete_id) : "";
+  const dateTxt = String(row.created_at || "").slice(0, 10);
+  const block = "<main id=\"seoPlay408\" style=\"max-width:820px;margin:0 auto;padding:24px 20px 8px;color:#fff;font-family:Archivo,system-ui,sans-serif\">"
+    + "<h1 style=\"font-size:28px;line-height:1.2;margin:0 0 10px\">" + escHtml(row.title) + "</h1>"
+    + "<p style=\"color:#a8a8a0;margin:0 0 14px\">"
+    + (athleteLink ? "<a href=\"" + escHtml(athleteLink) + "\" style=\"color:#D4AF37\">" + escHtml(label) + "</a>" : escHtml(label))
+    + (sport ? " · " + escHtml(sport) : "") + (dateTxt ? " · " + escHtml(dateTxt) : "") + "</p>"
+    + (story ? "<p style=\"line-height:1.6;margin:0 0 14px\">" + escHtml(story) + "</p>" : "")
+    + (poster ? "<img src=\"" + escHtml(pub.poster_url) + "\" alt=\"" + escHtml(row.title) + "\" style=\"max-width:100%;height:auto;border-radius:12px;display:block;margin:0 0 14px\" />" : "")
+    + "<p><a href=\"" + escHtml(canonPath) + "\" style=\"color:#D4AF37\">Watch and vote on HighlightHype</a></p>"
+    + "</main>";
+  const jsonld = video ? { "@context": "https://schema.org", "@type": "VideoObject", name: row.title, description: desc, thumbnailUrl: image, uploadDate: seoIso408(row.created_at), contentUrl: video, embedUrl: canon } : null;
+  return sendHtml(res, 200, seoShell408({ title, desc, url: canon, image, video, jsonld, block }));
+}
+function seoAthletePage408(req, res, seg) {
+  const pm = String(seg || "").match(/([a-f0-9]{8})$/i);
+  if (!pm) return seo404408(res);
+  const prefix = pm[1].toLowerCase();
+  const candKeys = db.prepare("SELECT athlete_key FROM athletes WHERE athlete_key LIKE ?").all(prefix + "%").map((r) => r.athlete_key);
+  const resolved = candKeys.map((k) => seoAthleteResolve408(k)).filter(Boolean);
+  if (!resolved.length) return seo404408(res);
+  let pick = resolved[0];
+  if (resolved.length > 1) {
+    const byPath = resolved.filter((r) => seoAthletePath408(r.label, r.athlete.athlete_key) === "/athlete/" + seg);
+    if (byPath.length === 1) pick = byPath[0]; else return seo404408(res);
+  }
+  const key = pick.athlete.athlete_key;
+  const canonPath = seoAthletePath408(pick.label, key);
+  if ("/athlete/" + seg !== canonPath) { res.writeHead(301, { location: canonPath }); return res.end(); }
+  const rows = pick.rows;
+  const label = pick.label;
+  const title = label + " | HighlightHype";
+  const sports = [...new Set(rows.map((r) => seoSportLabel408(r.sport)).filter(Boolean))];
+  const desc = label + " on HighlightHype — " + rows.length + (rows.length === 1 ? " play" : " plays") + (sports.length ? " (" + sports.join(", ") + ")" : "") + ". Watch the highlights and vote for Hype of the Month.";
+  const canon = HH_ORIGIN408 + canonPath;
+  /* The avatar is the profile's own resolution (athleteAvatarUrl317:
+     the stored pick's frame, else the most-voted play's) — accepted
+     only when it comes back as a path; else the newest play's
+     poster; else the site share card. */
+  const avatarRaw = athleteAvatarUrl317(key);
+  const avatar = /^(\/|https?:\/\/)/.test(avatarRaw || "") ? seoAbs408(avatarRaw) : "";
+  const firstPoster = rows[0] ? seoAbs408(posterUrl232(rows[0].poster_url)) : "";
+  const image = avatar || firstPoster || HH_ORIGIN408 + "/og-share.jpg";
+  const sport0 = seoSportLabel408((pick.prof && pick.prof.sport) || rows[0].sport || "");
+  const jersey = pick.athlete.jersey || rows[0].jersey || "";
+  const team = rows[0].team || "";
+  const line = [sport0, jersey ? "#" + jersey : "", team].filter(Boolean).join(" · ");
+  const jsonld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "Person", name: label, url: canon },
+    { "@type": "ItemList", itemListElement: rows.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: HH_ORIGIN408 + seoPlayPath408(r) })) },
+  ] };
+  const lis = rows.map((r) => {
+    const pp = posterUrl232(r.poster_url);
+    return "<li style=\"margin:0 0 12px;list-style:none\"><a href=\"" + escHtml(seoPlayPath408(r)) + "\" style=\"color:#D4AF37;text-decoration:none\">"
+      + (pp ? "<img src=\"" + escHtml(pp) + "\" alt=\"\" style=\"width:120px;max-width:40%;height:auto;border-radius:8px;vertical-align:middle;margin-right:12px\" />" : "")
+      + escHtml(r.title) + "</a></li>";
+  }).join("");
+  const block = "<main id=\"seoAthlete408\" style=\"max-width:820px;margin:0 auto;padding:24px 20px 8px;color:#fff;font-family:Archivo,system-ui,sans-serif\">"
+    + "<h1 style=\"font-size:28px;line-height:1.2;margin:0 0 10px\">" + escHtml(label) + "</h1>"
+    + (line ? "<p style=\"color:#a8a8a0;margin:0 0 14px\">" + escHtml(line) + "</p>" : "")
+    + "<ul style=\"padding:0;margin:0\">" + lis + "</ul>"
+    + "</main>";
+  return sendHtml(res, 200, seoShell408({ title, desc, url: canon, image, video: "", jsonld, block }));
+}
+function seoSitemap408(req, res) {
+  const escX = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const lines = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">"];
+  const add = (loc, changefreq, priority, lastmod) => {
+    lines.push("  <url>");
+    lines.push("    <loc>" + escX(loc) + "</loc>");
+    if (lastmod) lines.push("    <lastmod>" + escX(lastmod) + "</lastmod>");
+    lines.push("    <changefreq>" + changefreq + "</changefreq>");
+    lines.push("    <priority>" + priority + "</priority>");
+    lines.push("  </url>");
+  };
+  add(HH_ORIGIN408 + "/", "daily", "1.0");
+  add(HH_ORIGIN408 + "/about", "monthly", "0.7");
+  add(HH_ORIGIN408 + "/battles", "daily", "0.6");
+  add(HH_ORIGIN408 + "/privacy", "yearly", "0.3");
+  add(HH_ORIGIN408 + "/terms", "yearly", "0.3");
+  add(HH_ORIGIN408 + "/highlights", "daily", "0.8");
+  add(HH_ORIGIN408 + "/shop", "weekly", "0.7");
+  add(HH_ORIGIN408 + "/how-it-works", "monthly", "0.7");
+  const plays = db.prepare("SELECT * FROM highlights WHERE status='approved' ORDER BY id").all();
+  for (const r of plays) add(HH_ORIGIN408 + seoPlayPath408(r), "weekly", "0.6", String(r.created_at || "").slice(0, 10));
+  const keys = db.prepare("SELECT DISTINCT athlete_id FROM highlights WHERE status='approved' AND athlete_id<>'' ORDER BY athlete_id").all().map((r) => r.athlete_id);
+  for (const k of keys) {
+    const res408 = seoAthleteResolve408(k);
+    if (res408) add(HH_ORIGIN408 + seoAthletePath408(res408.label, k), "monthly", "0.6");
+  }
+  lines.push("</urlset>");
+  res.writeHead(200, { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" });
+  return res.end(lines.join("\n") + "\n");
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://localhost");
@@ -11904,6 +12116,19 @@ const server = http.createServer(async (req, res) => {
       return fs.createReadStream(file).pipe(res);
     }
 
+    // ---- Round 408: the SEO routes — registered BEFORE the
+    // static handler so a play page, an athlete page and the
+    // dynamic sitemap win over the SPA fallback (and over any
+    // static public/sitemap.xml still on disk). The handlers
+    // live in the Round 408 block above the server. ----
+    if (req.method === "GET") {
+      const mPlay408 = p.match(/^\/play\/(\d+)(?:-[^/]*)?\/?$/);
+      if (mPlay408) return seoPlayPage408(req, res, Number(mPlay408[1]), p);
+      const mAth408 = p.match(/^\/athlete\/([^/]+?)\/?$/);
+      if (mAth408) return seoAthletePage408(req, res, mAth408[1]);
+      if (p === "/sitemap.xml") return seoSitemap408(req, res);
+    }
+
     // ---- Static ----
     // Clean legal-page routes: /terms and /privacy serve the standalone
     // pages in public/ (also reachable directly as /terms.html etc.).
@@ -11930,7 +12155,7 @@ const server = http.createServer(async (req, res) => {
        app.js (the Round 350 block). The old /store view is
        untouched — it still boots from this same shell via
        its standing bootPath branch. */
-    let filePath = path.join(__dirname, "public", p === "/" ? "index.html" : p === "/terms" ? "terms.html" : p === "/privacy" ? "privacy.html" : p === "/demo" ? "demo.html" : p === "/about" ? "about.html" : p === "/our-story" ? "about.html" : p === "/highlights" ? "highlights.html" : p === "/shop" ? "shop.html" : p === "/studio" ? "index.html" : p);
+    let filePath = path.join(__dirname, "public", p === "/" ? "index.html" : p === "/terms" ? "terms.html" : p === "/privacy" ? "privacy.html" : p === "/demo" ? "demo.html" : p === "/about" ? "about.html" : p === "/our-story" ? "about.html" : p === "/highlights" ? "highlights.html" : p === "/shop" ? "shop.html" : p === "/how-it-works" ? "how-it-works.html" : p === "/studio" ? "index.html" : p);
     if (!filePath.startsWith(path.join(__dirname, "public")) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory())
       filePath = path.join(__dirname, "public", "index.html");
     const type = MIME[path.extname(filePath)] || "text/plain";
