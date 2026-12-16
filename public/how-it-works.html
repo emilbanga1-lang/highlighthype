@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0a0a0a" />
+<!-- Round 408 (2026-12-15): the How It Works page — the
+     contest's facts as a standalone, crawlable page (the
+     /about pattern: no app.js, no API, no tracking; its
+     only script is the small menu toggle at the end of the
+     body). Until this round /how-it-works served the app
+     shell and booted the in-app How panel, so the facts
+     below existed nowhere a search engine or an AI answer
+     could read them. The wording follows the site's
+     standing lines exactly — the prize line and the tie
+     line are byte-exact (Rounds 395 and 335). -->
+<title>How Hype of the Month Works | HighlightHype</title>
+<meta name="description" content="How Hype of the Month works on HighlightHype: post a young athlete's play, visitors vote, and the play with the most votes wins a Hype Frame custom hoodie." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="HighlightHype" />
+<meta property="og:title" content="How Hype of the Month Works | HighlightHype" />
+<meta property="og:description" content="How Hype of the Month works on HighlightHype: post a young athlete's play, visitors vote, and the play with the most votes wins a Hype Frame custom hoodie." />
+<meta property="og:url" content="https://highlighthype.com/how-it-works" />
+<meta property="og:image" content="https://highlighthype.com/og-share.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How Hype of the Month Works | HighlightHype" />
+<meta name="twitter:description" content="How Hype of the Month works on HighlightHype: post a young athlete's play, visitors vote, and the play with the most votes wins a Hype Frame custom hoodie." />
+<meta name="twitter:image" content="https://highlighthype.com/og-share.jpg" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://highlighthype.com/#organization",
+      "name": "HighlightHype",
+      "alternateName": "Highlight Hype",
+      "url": "https://highlighthype.com/",
+      "logo": "https://highlighthype.com/logo-header-gold.png",
+      "sameAs": [
+        "https://www.instagram.com/highlighthype_official/",
+        "https://www.tiktok.com/@highlighthype_offi"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://highlighthype.com/#website",
+      "name": "HighlightHype",
+      "alternateName": "Highlight Hype",
+      "url": "https://highlighthype.com/",
+      "publisher": { "@id": "https://highlighthype.com/#organization" }
+    }
+  ]
+}
+</script>
+<link rel="canonical" href="https://highlighthype.com/how-it-works" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#0a0a0a; --card2:#1a1a1a;
+  --white:#ffffff; --muted:#a8a8a0; --muted2:#7c7c74;
+  --volt:#c8ff00; --volt-ink:#131a00;
+  --gold:#D4AF37;
+  --line:#262622; --line2:#33332c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--white);font-family:"Archivo",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;overflow-x:hidden}
+img{max-width:100%;display:block}
+::selection{background:var(--volt);color:var(--volt-ink)}
+.story-in349{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* ---------- top chrome (the About page's bar + topnav) ---------- */
+.about-topbar173{display:flex;align-items:center;gap:9px;padding:12px 0 10px;border-bottom:1px solid var(--line);position:relative}
+.about-brand173{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;flex:none}
+.about-brand173 img{height:30px;width:auto}
+.about-home343{margin-left:14px;color:var(--white);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.about-home343:hover{color:var(--gold)}
+.story-topnav349{margin-left:auto;display:none;gap:26px;align-items:center}
+.story-topnav349 a{color:#fff;text-decoration:none;font-weight:700;font-size:14.5px}
+.story-topnav349 a:hover{color:var(--gold)}
+.story-topnav349 a[aria-current="page"]{color:var(--gold)}
+.story-upload349{margin-left:26px;display:none;background:var(--card2);border:1px solid var(--line2);color:#fff;font-weight:800;font-size:14px;padding:9px 16px;border-radius:10px;text-decoration:none;white-space:nowrap}
+.story-upload349:hover{border-color:var(--gold);color:var(--gold)}
+@media (min-width:1024px){
+  .story-topnav349{display:flex}
+  .story-upload349{display:inline-block}
+}
+
+/* ---------- the small-screen ☰ menu ---------- */
+.about-menu-btn177{margin-left:auto;flex:none;width:44px;height:44px;border-radius:10px;border:1px solid transparent;background:transparent;color:#fff;font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;text-shadow:0 1px 5px rgba(0,0,0,.55)}
+.about-menu-btn177:hover{background:rgba(255,255,255,.09)}
+.about-menu-btn177:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+@media (min-width:1024px){ .about-menu-btn177{display:none} }
+.about-nav-menu177{position:absolute;top:calc(100% + 8px);right:0;z-index:80;min-width:248px;background:#141414;border:1px solid var(--line2);border-radius:14px;padding:8px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.about-nav-menu177[hidden]{display:none}
+.about-nav-menu177 a{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;color:#fff;font:inherit;font-weight:700;font-size:15px;text-align:left;padding:12px 14px;border-radius:9px;text-decoration:none}
+.about-nav-menu177 a:hover{background:rgba(255,255,255,.07)}
+.about-nav-menu177 a:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+.about-nav-menu177 a[aria-current="page"]::after{content:"●";font-size:8px;color:var(--volt)}
+.about-nav-menu177 a.about-nav-swag177{color:var(--volt-ink);background:var(--volt);font-weight:800;margin-top:6px}
+.about-nav-menu177 a.about-nav-swag177:hover{background:#d9ff4d;color:var(--volt-ink)}
+@media (max-width:480px){ .about-nav-menu177{left:0;right:0;min-width:0} }
+
+/* ---------- the facts ---------- */
+.hiw-main408{max-width:820px;padding:46px 0 4px}
+.hiw-main408 h1{font-family:"Anton",sans-serif;font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 20px;color:#fff;letter-spacing:.002em}
+.hiw-main408 h2{font-family:"Anton",sans-serif;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:34px 0 14px;color:#fff;letter-spacing:.002em}
+.hiw-main408 p{margin:0 0 17px;color:#dcdcd4;font-size:17px;font-weight:500;line-height:1.72}
+.hiw-main408 a{color:var(--gold)}
+.hiw-prize408{border-left:4px solid var(--gold);padding-left:18px;font-size:19px;font-weight:700;color:#fff}
+.hiw-ctas408{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.hiw-cta-gold408{display:inline-flex;background:var(--gold);color:#171300;font-weight:800;font-size:15px;padding:12px 22px;border-radius:10px;text-decoration:none}
+.hiw-cta-gold408:active{transform:scale(.97)}
+.hiw-cta-ghost408{display:inline-flex;background:transparent;color:#fff;border:1px solid var(--line2);font-weight:800;font-size:15px;padding:12px 22px;border-radius:10px;text-decoration:none}
+.hiw-cta-ghost408:active{transform:scale(.97)}
+
+/* ---------- footer (the signoff bar) ---------- */
+.story-foot349{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 30px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.story-foot-sign349{font-family:"Anton",sans-serif;font-style:italic;font-size:18px;letter-spacing:.03em;text-transform:uppercase;color:#fff;margin:0}
+.story-foot-sign349 .gold{color:var(--gold)}
+.story-foot349 nav{display:flex;gap:8px;color:var(--muted2);font-size:13.5px;font-weight:600}
+.story-foot349 nav a{color:var(--muted);text-decoration:none}
+.story-foot349 nav a:hover{color:var(--gold)}
+.story-foot-note396{flex:0 0 100%;margin:6px 0 0;color:var(--muted2);font-size:13px;font-weight:500;line-height:1.5}
+</style>
+</head>
+<body>
+
+  <!-- top chrome -->
+  <div class="story-in349">
+    <div class="about-topbar173">
+      <a class="about-brand173" href="/" aria-label="HighlightHype home"><img src="/logo-header-gold.png?v=119" alt="HighlightHype" width="1280" height="238" /></a>
+      <a class="about-home343" href="/">← Back to home</a>
+      <nav class="story-topnav349" aria-label="Sections">
+        <a href="/highlights">Highlights</a>
+        <a href="/our-story">Our Story</a>
+        <a href="/shop">Shop</a>
+      </nav>
+      <a class="story-upload349" href="/#post">Upload</a>
+      <button type="button" class="about-menu-btn177" id="aboutMenuBtn" aria-label="Menu" aria-expanded="false" aria-haspopup="true" aria-controls="aboutNavMenu">☰</button>
+      <nav class="about-nav-menu177" id="aboutNavMenu" aria-label="Sections" hidden>
+        <a href="/highlights">All Hypes</a>
+        <a href="/my-highlights">My Plays</a>
+        <a href="/how-it-works" aria-current="page">How it works</a>
+        <a href="/about">Our Story</a>
+        <a href="/">📸 Hype Frame</a>
+        <a class="about-nav-swag177" href="/shop">Swag Shop — Rep The Hype</a>
+      </nav>
+    </div>
+
+    <!-- the contest, in plain text -->
+    <main class="hiw-main408">
+      <h1>How Hype of the Month Works</h1>
+      <p>Hype of the Month is HighlightHype's monthly contest for young athletes. Families post a young athlete's play — a hit, a goal, a routine, the moment they will always remember — and the play goes up on HighlightHype for everyone to watch. Visitors vote for the plays they love, all month long.</p>
+
+      <h2>The prize</h2>
+      <p class="hiw-prize408">The play with the most votes wins a Hype Frame custom hoodie.</p>
+      <p>The winning play becomes a custom Hype Frame hoodie — the athlete's own moment, made to wear. The prize is claimed by a parent or guardian.</p>
+
+      <h2>Voting</h2>
+      <p>One vote per person, per play, each month.</p>
+      <p>Tied entries share the rank. The month's winner is crowned from the top plays when the month ends.</p>
+
+      <h2>Winning</h2>
+      <p>A play can win Hype of the Month once. After it wins, the play retires to the Hall of Fame, and the winning athlete sits out the following month — so the next month's crown is always somebody else's to take.</p>
+
+      <h2>How to enter</h2>
+      <p>Post a play. Any young athlete's moment can be entered — share the play on HighlightHype and it is in the running for that month's votes.</p>
+      <div class="hiw-ctas408">
+        <a class="hiw-cta-gold408" href="/">Post a Play</a>
+        <a class="hiw-cta-ghost408" href="/highlights"><span aria-hidden="true">▶</span>&nbsp;Watch Highlights</a>
+      </div>
+    </main>
+
+    <!-- footer -->
+    <div class="story-foot349">
+      <p class="story-foot-sign349">Your Moment. <span class="gold">Your Hype.</span></p>
+      <nav aria-label="Footer">
+        <a href="mailto:hello@highlighthype.com">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/our-story">Our Story</a> · <a href="/battles">Today's Battle</a> · <a href="/how-it-works">Help</a>
+      </nav>
+      <p class="story-foot-note396">However you search for us — HighlightHype or Highlight Hype — this is home.</p>
+    </div>
+  </div>
+
+<script>
+/* The About page's menu toggle (the Round 177 pattern): no
+   network, no storage, no tracking — it flips the panel's
+   hidden state, keeps aria-expanded honest, and closes on
+   an outside tap or Escape. The links are plain anchors. */
+(function () {
+  var btn = document.getElementById("aboutMenuBtn");
+  var panel = document.getElementById("aboutNavMenu");
+  if (!btn || !panel) return;
+  function close177() { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+  btn.addEventListener("click", function () {
+    if (panel.hidden) { panel.hidden = false; btn.setAttribute("aria-expanded", "true"); }
+    else close177();
+  });
+  document.addEventListener("click", function (e) {
+    if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) close177();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close177(); });
+})();
+</script>
+</body>
+</html>
