@@ -119,6 +119,23 @@ const avatarHitsByIp = new Map();
 const FENCE_RATE_LIMIT = 6;               // fence removals per IP per window
 const FENCE_RATE_WINDOW_MS = 60 * 60 * 1000;
 const fenceHitsByIp = new Map();
+// Moderation-link guard (Round 410, see GET /api/moderate/request):
+// that endpoint emails a fresh moderation-queue link to the owner's
+// mailbox on EVERY hit, and anyone can hit it — the link itself only
+// ever goes to the owner, so the exposure is flooding (the Dec 19
+// 4 AM cluster: three sends in 23 minutes, no new plays). It gets
+// the standing per-IP pattern AND a short global cooldown, so even
+// distributed hits can produce at most one email per cooldown.
+// Over-limit requests return the same neutral success message
+// without sending — probing learns nothing, and the owner panel's
+// "email me a link" button (a single click, far under both caps)
+// works exactly as before. The per-IP map is in-memory only, like
+// the limiters above; accepted sends are logged with timestamp + IP.
+const MODLINK_RATE_LIMIT410 = 3;          // requests per IP per window
+const MODLINK_RATE_WINDOW_MS410 = 60 * 60 * 1000;
+const MODLINK_COOLDOWN_MS410 = 5 * 60 * 1000; // global: one accepted send per 5 minutes
+const modlinkHitsByIp410 = new Map();
+let modlinkLastSentAt410 = 0;
 // Backup file downloads may only ever serve files inside these
 // data subdirectories (the DB is served by its own snapshot
 // endpoint). Round 165: reels/ joins the list — cached Hype
@@ -8109,6 +8126,24 @@ function notifyRateLimited(req) {
   notifyHitsByIp.set(ip, hits);
   return false;
 }
+// Same per-IP pattern for the moderation-link endpoint (Round 410,
+// see constants), PLUS the global cooldown: returns true when the
+// request must NOT send — either this IP is over its hourly cap or
+// the last accepted send is still inside the cooldown. A rejected
+// request consumes no budget (the standing pattern: the filtered
+// hits go back un-pushed). An accepted request records the hit; the
+// handler stamps modlinkLastSentAt410 once the send lands and logs
+// timestamp + IP, so an overnight cluster is identifiable.
+function modlinkRateLimited410(req) {
+  const ip = clientIp(req);
+  const now = Date.now();
+  const hits = (modlinkHitsByIp410.get(ip) || []).filter((t) => now - t < MODLINK_RATE_WINDOW_MS410);
+  if (hits.length >= MODLINK_RATE_LIMIT410) { modlinkHitsByIp410.set(ip, hits); return true; }
+  if (now - modlinkLastSentAt410 < MODLINK_COOLDOWN_MS410) { modlinkHitsByIp410.set(ip, hits); return true; }
+  hits.push(now);
+  modlinkHitsByIp410.set(ip, hits);
+  return false;
+}
 // True when the data volume is below the free-space floor. Fails OPEN
 // (returns false) if the platform cannot report free space — a backup
 // guard must never take the beta down by itself.
@@ -11315,13 +11350,23 @@ const server = http.createServer(async (req, res) => {
       // Emails a fresh moderation-queue link to the owner's mailbox only.
       // Anyone can trigger it, but the link itself goes to NOTIFY_TO, not
       // to the requester, so it cannot hand moderation to a stranger.
+      // Round 410: rate-limited (per-IP cap + global cooldown — see
+      // the MODLINK constants at the top). Over-limit requests
+      // return the SAME neutral success message without sending, so
+      // probing learns nothing and the mailbox cannot be flooded.
       const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
       if (!user || !pass) return sendJson(res, 500, { ok: false, message: "Email is not configured on this server." });
+      if (modlinkRateLimited410(req)) return sendJson(res, 200, { ok: true, message: "Moderation link emailed to the owner's mailbox." });
       const to = process.env.NOTIFY_TO || "hello@highlighthype.com";
       const link = `https://highlighthype.com/moderate-queue?token=${moderateToken()}`;
       await smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to,
         subject: "HighlightHype: moderation queue link",
         body: `Here is a fresh link to the plays waiting for approval. It works on any device, no Owner token needed:\n\n${link}\n\nPrivate beta only: anyone with this link can approve or decline. Do not forward it.\n` });
+      // Round 410: the send landed — stamp the global cooldown
+      // and log timestamp + IP, so the next overnight cluster
+      // names its source instead of arriving as a mystery.
+      modlinkLastSentAt410 = Date.now();
+      console.log(`[r410] moderation link emailed to ${to} at ${new Date(modlinkLastSentAt410).toISOString()} (request from ${clientIp(req)})`);
       return sendJson(res, 200, { ok: true, message: "Moderation link emailed to the owner's mailbox." });
     }
 
