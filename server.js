@@ -136,6 +136,23 @@ const MODLINK_RATE_WINDOW_MS410 = 60 * 60 * 1000;
 const MODLINK_COOLDOWN_MS410 = 5 * 60 * 1000; // global: one accepted send per 5 minutes
 const modlinkHitsByIp410 = new Map();
 let modlinkLastSentAt410 = 0;
+// Moderation-link guard, second layer (Round 411, same endpoint):
+// R410's caps slowed the overnight hits but did not stop them —
+// 8 more link emails landed Dec 19–20, spaced just past the
+// 5-minute cooldown, with nothing waiting in the queue. So the
+// email must now earn its send: it goes out ONLY when at least
+// one play is actually pending moderation (the same
+// status='pending' rows the /moderate-queue page reads), and at
+// most ONE per hour globally, however the requests arrive. The
+// hour is measured on R410's own last-send stamp
+// (modlinkLastSentAt410 — a landed send is a landed send for
+// both guards); the state stays in-memory, so a restart forgets
+// the hour, exactly like R410's limiters. Every request, sent or
+// skipped, returns the SAME neutral body, and every decision is
+// logged with timestamp + IP as [r411] sent /
+// skipped-no-pending-plays / skipped-hourly-cap /
+// skipped-r410-limits.
+const MODLINK_MIN_SEND_GAP_MS411 = 60 * 60 * 1000; // global: one queue-link email per hour
 // Backup file downloads may only ever serve files inside these
 // data subdirectories (the DB is served by its own snapshot
 // endpoint). Round 165: reels/ joins the list — cached Hype
@@ -11354,9 +11371,21 @@ const server = http.createServer(async (req, res) => {
       // the MODLINK constants at the top). Over-limit requests
       // return the SAME neutral success message without sending, so
       // probing learns nothing and the mailbox cannot be flooded.
+      // Round 411: ahead of the rate limiter, the email must earn
+      // its send — at least one play actually pending moderation,
+      // and no queue-link email inside the last hour (see
+      // MODLINK_MIN_SEND_GAP_MS411 at the top). The R411 checks
+      // run FIRST so a skipped request consumes no R410 budget;
+      // every branch returns the SAME neutral body, and every
+      // decision is logged with timestamp + IP under the [r411]
+      // tag, so the response never reveals whether an email went
+      // out or whether plays are waiting.
       const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
       if (!user || !pass) return sendJson(res, 500, { ok: false, message: "Email is not configured on this server." });
-      if (modlinkRateLimited410(req)) return sendJson(res, 200, { ok: true, message: "Moderation link emailed to the owner's mailbox." });
+      const pendingCount411 = db.prepare("SELECT COUNT(*) AS n FROM highlights WHERE status='pending'").get().n;
+      if (!pendingCount411) { console.log(`[r411] moderation link decision: skipped-no-pending-plays (request from ${clientIp(req)}) at ${new Date().toISOString()}`); return sendJson(res, 200, { ok: true, message: "Moderation link emailed to the owner's mailbox." }); }
+      if (Date.now() - modlinkLastSentAt410 < MODLINK_MIN_SEND_GAP_MS411) { console.log(`[r411] moderation link decision: skipped-hourly-cap (request from ${clientIp(req)}) at ${new Date().toISOString()}`); return sendJson(res, 200, { ok: true, message: "Moderation link emailed to the owner's mailbox." }); }
+      if (modlinkRateLimited410(req)) { console.log(`[r411] moderation link decision: skipped-r410-limits (request from ${clientIp(req)}) at ${new Date().toISOString()}`); return sendJson(res, 200, { ok: true, message: "Moderation link emailed to the owner's mailbox." }); }
       const to = process.env.NOTIFY_TO || "hello@highlighthype.com";
       const link = `https://highlighthype.com/moderate-queue?token=${moderateToken()}`;
       await smtpSend({ host: process.env.SMTP_HOST || "mail.privateemail.com", port: Number(process.env.SMTP_PORT || 465), user, pass, from: user, to,
@@ -11367,6 +11396,7 @@ const server = http.createServer(async (req, res) => {
       // names its source instead of arriving as a mystery.
       modlinkLastSentAt410 = Date.now();
       console.log(`[r410] moderation link emailed to ${to} at ${new Date(modlinkLastSentAt410).toISOString()} (request from ${clientIp(req)})`);
+      console.log(`[r411] moderation link decision: sent (request from ${clientIp(req)}) at ${new Date(modlinkLastSentAt410).toISOString()}`);
       return sendJson(res, 200, { ok: true, message: "Moderation link emailed to the owner's mailbox." });
     }
 
