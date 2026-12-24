@@ -24785,7 +24785,15 @@ function hm384KickArm384(v) {
    - The inbox is cleared once the bytes are safely out: after
      the small-file handoff into the form, or after the native
      upload answers 2xx. Picking a real file over a shared pick
-     supersedes the share and clears it too. */
+     supersedes the share and clears it too.
+   Round 413 (2026-12-24): the R412 landing scrolled to the
+   dropzone — but the form lives in the upload OVERLAY, which is
+   display:none until opened, so a successful pickup changed
+   nothing on screen (Emil's first phone test: "It opened the
+   app but didn't land to the upload form"). The landing now
+   opens the overlay through the site's own openUploadOverlay —
+   the same door every Post button uses — so the share lands
+   on the form, receipt standing, exactly like a tap on Post. */
 (function () {
   const Plugins412 = (window.Capacitor && window.Capacitor.Plugins) || null;
   const ShareInbox412 = Plugins412 && Plugins412.ShareInbox;
@@ -24806,6 +24814,10 @@ function hm384KickArm384(v) {
   function renderPick412() { if (typeof window.syncCreateFile337 === "function") window.syncCreateFile337(); }
 
   function scrollToUpload412() {
+    /* Round 413: land ON the form — open the upload overlay via
+       the site's own door (the R412 scroll aimed at a form that
+       sits display:none inside the closed overlay). */
+    if (typeof openUploadOverlay === "function") { openUploadOverlay(); return; }
     const dz = document.querySelector("#dropzone");
     if (dz) dz.scrollIntoView({ behavior: "smooth", block: "center" });
   }
