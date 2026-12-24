@@ -7,6 +7,7 @@
 // token (or the owner's device) can moderate. Real login/password auth is
 // still required before a public launch. Never put OWNER_TOKEN in git.
 import http from "node:http";
+import http2 from "node:http2";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -897,6 +898,22 @@ db.exec(`CREATE TABLE IF NOT EXISTS drop_notifications(
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(email, sport)
 );`);
+/* Round 414 (2026-12-24): iOS push devices. A guardian's app
+   registers its APNs token here, keyed to the guardian email's
+   hash (the same sha(normIdentity(email)) the plays carry as
+   notify_email_hash — no plain email is stored in this table).
+   The token is the device; the hash is only ever a join key for
+   the approval + winner pushes (see sendPush414). A token with
+   no email yet sits unaddressed until the app re-registers with
+   one (the guardian's first in-app upload supplies it). */
+db.exec(`CREATE TABLE IF NOT EXISTS push_devices414(
+  token TEXT PRIMARY KEY,
+  email_hash TEXT NOT NULL DEFAULT '',
+  platform TEXT NOT NULL DEFAULT 'ios',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);`);
+db.exec(`CREATE INDEX IF NOT EXISTS idx_push_devices414_email ON push_devices414(email_hash);`);
 const DROP_NOTIFY_SPORTS = ["baseball", "football", "basketball", "soccer", "softball", "volleyball"];
 // Round 227 (2026-11-27): the coming-soon store cards (the six Drop 001
 // collection quick views + the per-sport Hype Sports hoodies) reuse the
@@ -1344,6 +1361,100 @@ function notifyApproval339(row, preSet) {
     if (row.notify_email) notifyApproved(row.title, row.id, row.notify_email);
     notifyGuardianText(row, body);
   }
+  /* Round 414: the push twin of this notification — the same
+     recipients (the pre-set's emails, or the play's own guardian
+     email), reached on their registered app devices instead.
+     Fire-and-forget, exactly like the texts above. */
+  const pushEmails414 = preSet && preSet.length ? preSet.filter((c) => c.k === "email").map((c) => c.v) : (row.notify_email ? [row.notify_email] : []);
+  notifyPush414(pushEmails414, { title: "Your play is live 🎉", body: `"${row.title}" was approved and is now live on HighlightHype.`, url: `/#play-${row.id}` });
+}
+
+/* ================= Round 414 (2026-12-24): APNs push =================
+   The native app registers its APNs token at /api/push/register,
+   keyed by the guardian email's hash. Two moments send: a play's
+   approval (notifyApproval339 above, via notifyPush414) and the
+   Hype of the Month crowning (notifyPushWinner414, called by
+   POST /api/contest/winner beside the winner text). Inert until
+   the APNS_* env is set (APNS_KEY_ID, APNS_TEAM_ID, and the key
+   itself as APNS_KEY_P8 or base64 APNS_KEY_P8_B64) — the same
+   config gate the mail and text integrations use. HH_APNS_HOST
+   overrides the APNs endpoint (the test rig's capture server). */
+const APNS_KEY_ID414 = process.env.APNS_KEY_ID || "";
+const APNS_TEAM_ID414 = process.env.APNS_TEAM_ID || "";
+const APNS_KEY_P8_414 = process.env.APNS_KEY_P8_B64 ? Buffer.from(process.env.APNS_KEY_P8_B64, "base64").toString("utf8") : (process.env.APNS_KEY_P8 || "");
+const APNS_HOST414 = process.env.HH_APNS_HOST || "https://api.push.apple.com";
+const APNS_TOPIC414 = "com.highlighthype.app";
+const apnsConfigured414 = () => !!(APNS_KEY_ID414 && APNS_TEAM_ID414 && APNS_KEY_P8_414);
+let apnsJwtCache414 = { token: "", exp: 0 };
+function apnsJwt414() {
+  const now = Math.floor(Date.now() / 1000);
+  if (apnsJwtCache414.token && apnsJwtCache414.exp > now + 60) return apnsJwtCache414.token;
+  const b64 = (s) => Buffer.from(s).toString("base64url");
+  const header = b64(JSON.stringify({ alg: "ES256", kid: APNS_KEY_ID414 }));
+  const payload = b64(JSON.stringify({ iss: APNS_TEAM_ID414, iat: now }));
+  const sig = crypto.sign("sha256", Buffer.from(`${header}.${payload}`), { key: crypto.createPrivateKey(APNS_KEY_P8_414), dsaEncoding: "ieee-p1363" });
+  apnsJwtCache414 = { token: `${header}.${payload}.${sig.toString("base64url")}`, exp: now + 3000 };
+  return apnsJwtCache414.token;
+}
+/* One APNs request for one token. A 410 (or a BadDeviceToken /
+   Unregistered reason) retires the token row — the device is
+   gone or the app was uninstalled and Apple will never accept
+   it again. Best-effort throughout: a push failure must never
+   break the approval or crowning that triggered it. */
+function sendPushToToken414(token, note) {
+  return new Promise((resolve) => {
+    let client;
+    try { client = http2.connect(APNS_HOST414); } catch { resolve(false); return; }
+    let settled = false;
+    const done = (v) => { if (!settled) { settled = true; try { client.close(); } catch {} resolve(v); } };
+    client.on("error", () => done(false));
+    let req;
+    try {
+      req = client.request({
+        ":method": "POST",
+        ":path": `/3/device/${token}`,
+        authorization: `bearer ${apnsJwt414()}`,
+        "apns-topic": APNS_TOPIC414,
+        "apns-push-type": "alert",
+        "apns-priority": "10",
+        "content-type": "application/json",
+      });
+    } catch { done(false); return; }
+    let status = 0, data = "";
+    req.on("response", (h) => { status = Number(h[":status"]) || 0; });
+    req.on("data", (c) => { data += c; });
+    req.on("end", () => {
+      if (status === 410 || /BadDeviceToken|Unregistered/.test(data)) {
+        try { db.prepare("DELETE FROM push_devices414 WHERE token=?").run(token); } catch {}
+      }
+      done(status >= 200 && status < 300);
+    });
+    req.on("error", () => done(false));
+    req.end(JSON.stringify({ aps: { alert: { title: note.title, body: note.body }, sound: "default" }, url: note.url || "/" }));
+  });
+}
+/* Address a push to guardians by email: every registered device
+   whose stored hash matches one of the emails hears it. */
+function notifyPush414(emails, note) {
+  if (!apnsConfigured414()) return;
+  const hashes = [...new Set((emails || []).filter(Boolean).map((e) => sha(normIdentity(e))))];
+  if (!hashes.length) return;
+  const rows = db.prepare(`SELECT token FROM push_devices414 WHERE email_hash IN (${hashes.map(() => "?").join(",")})`).all(...hashes);
+  for (const r of rows) sendPushToToken414(r.token, note).catch(() => {});
+}
+/* The winner push: the winning athlete's guardian set, or the
+   play's own guardian email when there is no set — the same
+   addressing as the winner text in /api/contest/winner. */
+function notifyPushWinner414(row) {
+  if (!row) return;
+  const set = row.athlete_id ? guardianSet339(row.athlete_id) : [];
+  const emails = set.length ? set.filter((c) => c.k === "email").map((c) => c.v) : (row.notify_email ? [row.notify_email] : []);
+  let name = "Your athlete";
+  if (row.athlete_id) {
+    const a = db.prepare("SELECT display_name FROM athletes WHERE athlete_key=?").get(row.athlete_id);
+    if (a && a.display_name) name = a.display_name;
+  }
+  notifyPush414(emails, { title: "🏆 Hype of the Month winner!", body: `${name}'s play "${row.title}" won Hype of the Month!`, url: `/#play-${row.id}` });
 }
 /* Owner-queue flag (spec item 5): a submission carrying a
    contact that is NOT in the athlete's set, while a set
@@ -11231,6 +11342,27 @@ const server = http.createServer(async (req, res) => {
       if (!info.changes) return sendJson(res, 200, { ok: false, notEntered: true, message: "This play isn't entered in Hype of the Month." });
       return sendJson(res, 200, { ok: true, period, message: "Withdrawn from Hype of the Month." });
     }
+    /* Round 414: push device registration from the iOS app. The
+       token is the device's APNs address; the guardian email,
+       when the app knows it, is stored ONLY as its hash — the
+       same join key the plays carry as notify_email_hash. A
+       re-register without an email never erases a known one. */
+    if (p === "/api/push/register" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const token = String(body.token || "").trim().toLowerCase();
+      if (!/^[a-f0-9]{64,200}$/.test(token)) return sendJson(res, 400, { ok: false, message: "Invalid device token." });
+      const emailHash = body.email ? sha(normIdentity(String(body.email))) : "";
+      db.prepare(`INSERT INTO push_devices414(token, email_hash, platform) VALUES(?,?,?)
+        ON CONFLICT(token) DO UPDATE SET email_hash = CASE WHEN excluded.email_hash <> '' THEN excluded.email_hash ELSE push_devices414.email_hash END, updated_at = datetime('now')`)
+        .run(token, emailHash, String(body.platform || "ios").slice(0, 16));
+      return sendJson(res, 200, { ok: true });
+    }
+    if (p === "/api/push/unregister" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      const token = String(body.token || "").trim().toLowerCase();
+      db.prepare("DELETE FROM push_devices414 WHERE token=?").run(token);
+      return sendJson(res, 200, { ok: true });
+    }
     if (p === "/api/contest/winner" && req.method === "POST") {
       if (!ownerAuthorized(req)) return sendJson(res, 403, { ok: false, message: "Owner access required." });
       const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
@@ -11256,6 +11388,8 @@ const server = http.createServer(async (req, res) => {
       // an athlete with no set falls back to the play's own
       // guardian text, as before.
       if (wrow) notifySetText339(wrow.athlete_id || "", wrow.athlete_id ? guardianSet339(wrow.athlete_id) : null, `HighlightHype: your athlete's play "${wrow.title}" won Hype of the Month! Reply to this text or check your email to claim. — HighlightHype`, wrow);
+      /* Round 414: the winner push rides the same crowning. */
+      if (wrow) notifyPushWinner414(wrow);
       return sendJson(res, 200, { ok: true, period, highlightId: id, warning: prizeEligibleFor(wrow) ? "" : "This play has no parent/guardian email or mobile on file, so the winner's parent/guardian cannot be contacted — it can't be crowned Hype of the Month or claim the free swag until one is added." });
     }
 

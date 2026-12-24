@@ -24906,3 +24906,77 @@ function hm384KickArm384(v) {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { wrapReset412(); checkPending412(); });
   else { wrapReset412(); checkPending412(); }
 })();
+
+/* ================= Round 414 (2026-12-24): iOS app push =================
+   The web half of push notifications (the server half — device
+   registration, the APNs sender, the approval + winner triggers —
+   is in server.js under the same round). In a plain browser there
+   is no PushNotifications plugin and this block returns at once.
+
+   Registration is tied to the guardian's email, because that is
+   who the pushes address ("your play is live", "your athlete
+   won"). The email reaches this block at the one moment the site
+   learns it inside the app: a successful upload (the success
+   screen's email, wrapped below). It is kept under
+   hh_push_email414; a returning guardian with a stored email
+   registers on launch. The permission ask therefore lands right
+   after their first in-app post — the moment "tell me when it's
+   live" makes sense — never cold at first open.
+
+   A tap on a push follows its data.url (the play's link). */
+(function () {
+  const Plugins414 = (window.Capacitor && window.Capacitor.Plugins) || null;
+  const Push414 = Plugins414 && Plugins414.PushNotifications;
+  if (!Push414 || typeof Push414.register !== "function") return;
+
+  const EMAIL_KEY414 = "hh_push_email414";
+  let pushToken414 = "";
+  let listeners414 = false;
+  let registering414 = false;
+
+  const knownEmail414 = () => { try { return hhStorageGet(EMAIL_KEY414) || ""; } catch { return ""; } };
+
+  async function postRegister414() {
+    if (!pushToken414) return;
+    try {
+      await fetch("/api/push/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: pushToken414, email: knownEmail414(), platform: "ios" }) });
+    } catch {}
+  }
+
+  async function registerPush414() {
+    if (registering414) return;
+    registering414 = true;
+    try {
+      if (!listeners414) {
+        listeners414 = true;
+        Push414.addListener("registration", (t) => { pushToken414 = (t && t.value) || ""; postRegister414(); });
+        Push414.addListener("registrationError", () => {});
+        Push414.addListener("pushNotificationActionPerformed", (ev) => {
+          const url = ev && ev.notification && ev.notification.data && ev.notification.data.url;
+          if (url) location.assign(url);
+        });
+      }
+      let perm = await Push414.checkPermissions();
+      if (perm && perm.receive === "prompt") perm = await Push414.requestPermissions();
+      if (!perm || perm.receive !== "granted") return;
+      await Push414.register();
+    } catch {} finally { registering414 = false; }
+  }
+
+  /* The identity moment: a successful in-app upload hands the
+     flow the guardian's email (showUploadSuccess121's second
+     argument). Keep it, then register. */
+  const origSuccess414 = window.showUploadSuccess121;
+  if (typeof origSuccess414 === "function") {
+    window.showUploadSuccess121 = function (tag, email) {
+      const r = origSuccess414.apply(this, arguments);
+      const em = String(email || "").trim();
+      if (em) { try { hhStorageSet(EMAIL_KEY414, em); } catch {} registerPush414(); }
+      return r;
+    };
+  }
+
+  /* A returning guardian (email already known) registers on
+     launch — no new ask unless iOS still owes us one. */
+  if (knownEmail414()) registerPush414();
+})();
