@@ -11954,7 +11954,11 @@ $("#uploadForm").addEventListener("submit", async (e) => {
   // name and one sport tap are required; division defaults to Boys.
   // "What happened?" is optional — blank becomes "<Name>'s highlight".
   const fileEl = form.elements.file;
-  if (!fileEl || !fileEl.files || !fileEl.files.length) { msg.textContent = "Add your clip first — tap the box at the top to pick it from your camera roll."; $("#dropzone")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  /* Round 412: a large clip shared into the iOS app stands as the
+     pick natively (window.__hhShareNative412) — it satisfies this
+     guard exactly like a picked file, and the R412 branch at the
+     post below is what carries it. */
+  if ((!fileEl || !fileEl.files || !fileEl.files.length) && !(window.__hhShareNative412 && window.__hhShareNative412.armed())) { msg.textContent = "Add your clip first — tap the box at the top to pick it from your camera roll."; $("#dropzone")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   const name = String(form.elements.playerName.value || "").trim();
   if (!name) { msg.textContent = "Add the athlete's first name — every hype needs its athlete."; form.elements.playerName.focus(); return; }
   /* Round 125 (2026-11-13, Dyanna): the last initial is its own
@@ -12044,7 +12048,20 @@ $("#uploadForm").addEventListener("submit", async (e) => {
     // r145 rig caught exactly that — the server answered 400
     // "Upload a file or paste a video link.").
     setUploadLock145(form, true);
-    const r = await fetch("/api/highlights", { method: "POST", body: fdSend125 });
+    /* Round 412: in the iOS app, a LARGE clip that arrived through
+       the Share Sheet never enters this form as a file — the native
+       ShareInbox plugin streams it from the app-group container
+       instead. window.__hhShareNative412 (the R412 block at the end
+       of this file) serializes these same form fields and returns
+       a fetch-shaped answer, so everything below this line — the
+       success screen, the dedupe and fast-lane variants, the error
+       path — behaves exactly as it does for the fetch. Everywhere
+       else (and for small shared files, which land in the file
+       input as real Files) the post is the fetch it always was. */
+    const shareNative412 = window.__hhShareNative412;
+    const r = (shareNative412 && shareNative412.armed())
+      ? await shareNative412.upload(fdSend125)
+      : await fetch("/api/highlights", { method: "POST", body: fdSend125 });
     const j = await r.json();
     if (!r.ok) throw new Error(j.message || "Upload failed");
     // Round 121: capture the posting email BEFORE the reset wipes
@@ -12105,10 +12122,22 @@ const isHeic337 = (f) => !!f && (/image\/hei[cf]/i.test(f.type || "") || /\.hei[
 window.syncCreateFile337 = () => {
   const block = $("#pickedFile337"), cont = $("#createContinue329");
   const f = pickedFile337();
-  const usable = !!f && !isHeic337(f);
+  /* Round 412: a large clip shared into the iOS app stands as the
+     pick without ever entering the file input (the native plugin
+     uploads it at submit time). Its receipt is the name/size line
+     only — there are no bytes in the page to preview from. A real
+     file in the input always wins over the shared pick. */
+  const nativePick412 = !f && window.__hhShareNative412 ? window.__hhShareNative412.pick() : null;
+  const usable = (!!f && !isHeic337(f)) || !!nativePick412;
   if (block) {
     if (pickedUrl337) { URL.revokeObjectURL(pickedUrl337); pickedUrl337 = ""; }
-    if (usable) {
+    if (nativePick412) {
+      const img = $("#pickedThumb337"), vid = $("#pickedVideo340"), nm = $("#pickedName337");
+      if (img) { img.hidden = true; img.removeAttribute("src"); }
+      if (vid) { vid.hidden = true; vid.removeAttribute("src"); try { vid.load(); } catch {} }
+      if (nm) nm.textContent = `✓ ${pickedLabel341(nativePick412.kind === "video")} — shared from your photos · ${fmtSize337(nativePick412.sizeBytes || 0)}`;
+      block.hidden = false;
+    } else if (usable) {
       const isVideo = (f.type || "").startsWith("video/");
       const img = $("#pickedThumb337"), vid = $("#pickedVideo340"), nm = $("#pickedName337");
       /* Round 340: one object URL per pick, bound to whichever
@@ -24730,3 +24759,138 @@ function hm384KickArm384(v) {
     }, 1600);
   } catch (e) { /* arming is a courtesy — the stall watch stands behind it */ }
 }
+
+/* ================= Round 412 (2026-12-24): iOS app share pickup =================
+   The native app's Share Extension drops a shared clip into the
+   app-group inbox and opens highlighthype://share. This block is
+   the web half of that handoff (the contract lives in the app
+   repo's README, "Share handoff contract"):
+
+   - In a plain browser there is no Capacitor bridge and this
+     block returns immediately — the site behaves exactly as
+     before, everywhere.
+   - A pending share is checked once on load (cold start: the
+     URL-open event can fire before the page is listening) and
+     again on every appUrlOpen for highlighthype://share.
+   - Small files (the plugin returns dataBase64) become a real
+     File in #fileInput: the standing flow — dropzone preview,
+     Upload Assist, the athlete prompt, the submit — takes the
+     pick from there, byte-for-byte the family's own pick.
+   - Large files (videos, usually) never enter the page. The
+     pending share stands as the pick (the R412 receipt branch in
+     syncCreateFile337), the guardian fills the same form, and at
+     submit the R412 branch in the handler hands the serialized
+     fields to the plugin, which streams the file natively to
+     POST /api/highlights and returns a fetch-shaped answer.
+   - The inbox is cleared once the bytes are safely out: after
+     the small-file handoff into the form, or after the native
+     upload answers 2xx. Picking a real file over a shared pick
+     supersedes the share and clears it too. */
+(function () {
+  const Plugins412 = (window.Capacitor && window.Capacitor.Plugins) || null;
+  const ShareInbox412 = Plugins412 && Plugins412.ShareInbox;
+  if (!ShareInbox412 || typeof ShareInbox412.getPendingShare !== "function") return;
+
+  let nativePick412 = null; /* { id, fileName, kind, sizeBytes } while a large shared file stands as the pick */
+
+  const mimeFor412 = (uti, kind) => ({
+    "com.apple.quicktime-movie": "video/quicktime",
+    "public.mpeg-4": "video/mp4",
+    "public.jpeg": "image/jpeg",
+    "public.png": "image/png",
+    "public.heic": "image/heic",
+  }[uti] || (kind === "image" ? "image/jpeg" : "video/mp4"));
+
+  async function clearInbox412() { try { await ShareInbox412.clearPendingShare(); } catch {} }
+
+  function renderPick412() { if (typeof window.syncCreateFile337 === "function") window.syncCreateFile337(); }
+
+  function scrollToUpload412() {
+    const dz = document.querySelector("#dropzone");
+    if (dz) dz.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  async function checkPending412() {
+    /* The upload form lives on the homepage; on any other page
+       the share simply waits in the inbox for the next visit. */
+    if (!document.querySelector("#uploadForm")) return;
+    let pending = null;
+    try { pending = await ShareInbox412.getPendingShare(); } catch { return; }
+    if (!pending || !pending.hasPending) return;
+    const input = document.querySelector("#fileInput");
+    if (pending.dataBase64 && input) {
+      try {
+        const bin = atob(pending.dataBase64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const file = new File([bytes], pending.fileName, { type: mimeFor412(pending.uti, pending.kind) });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        await clearInbox412();
+        scrollToUpload412();
+        return;
+      } catch { /* the native path below still holds the clip */ }
+    }
+    nativePick412 = { id: pending.id, fileName: pending.fileName, kind: pending.kind, sizeBytes: pending.sizeBytes || 0 };
+    renderPick412();
+    scrollToUpload412();
+  }
+
+  /* A real pick replaces the shared one — the share is superseded. */
+  document.addEventListener("change", (e) => {
+    if (!nativePick412 || !e.target || e.target.id !== "fileInput") return;
+    if (e.target.files && e.target.files[0]) { nativePick412 = null; clearInbox412(); }
+  }, true);
+
+  /* Every reset path (step 1's Remove, the preview ✕, the
+     post-submit reset) rides window.resetDropzone — wrap it so a
+     reset also stands the shared pick down. */
+  function wrapReset412() {
+    const orig = window.resetDropzone;
+    if (typeof orig !== "function" || orig.__hh412) return;
+    const wrapped = () => { nativePick412 = null; orig(); };
+    wrapped.__hh412 = true;
+    window.resetDropzone = wrapped;
+  }
+
+  async function nativeUpload412(fd) {
+    const fields = {};
+    for (const [k, v] of fd.entries()) { if (typeof v === "string") fields[k] = v; }
+    let progress = null;
+    try {
+      if (typeof ShareInbox412.addListener === "function") {
+        progress = await ShareInbox412.addListener("shareUploadProgress", (ev) => {
+          const msg = document.getElementById("uploadMsg");
+          if (msg && ev && ev.total > 0) msg.textContent = `Uploading… ${Math.min(99, Math.round((ev.loaded / ev.total) * 100))}%`;
+        });
+      }
+      const res = await ShareInbox412.uploadPendingShare({ url: `${location.origin}/api/highlights`, fields });
+      let json = null;
+      try { json = JSON.parse(res.body || ""); } catch {}
+      const okRes = res.status >= 200 && res.status < 300;
+      if (okRes) await clearInbox412();
+      return { ok: okRes, status: res.status, json: async () => json || {} };
+    } catch (err) {
+      throw new Error((err && err.message) || "Upload failed");
+    } finally {
+      if (progress && typeof progress.remove === "function") { try { await progress.remove(); } catch {} }
+    }
+  }
+
+  window.__hhShareNative412 = {
+    armed: () => !!nativePick412,
+    pick: () => nativePick412,
+    upload: nativeUpload412,
+  };
+
+  const AppPlugin412 = Plugins412.App;
+  if (AppPlugin412 && typeof AppPlugin412.addListener === "function") {
+    AppPlugin412.addListener("appUrlOpen", (ev) => {
+      if (ev && typeof ev.url === "string" && ev.url.indexOf("highlighthype://share") === 0) checkPending412();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { wrapReset412(); checkPending412(); });
+  else { wrapReset412(); checkPending412(); }
+})();
