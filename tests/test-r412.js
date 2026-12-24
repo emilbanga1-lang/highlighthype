@@ -24,6 +24,11 @@
    This suite asserts no fixture state — only its own posts
    (unique athlete, fresh bytes) and the form's behavior — so
    the night's contents can't drift it.
+   R413 amendment (2026-12-24): the pickup's landing opens the
+   upload overlay (openUploadOverlay) — R412 scrolled to a form
+   that sits display:none inside the closed overlay, so the
+   phone test landed nowhere. C1/C2 assert the overlay stands
+   open after the attach; the pins ride at 413.
    Run from the tree root: node tests/test-r412.js */
 import fs from "node:fs";
 import os from "node:os";
@@ -88,8 +93,9 @@ async function main() {
   ok(appJs.includes("window.__hhShareNative412.armed())) { msg.textContent = \"Add your clip first"), "A: the add-your-clip guard accepts the armed native pick");
   ok(appJs.includes("nativePick412") && appJs.includes("shared from your photos"), "A: the syncCreateFile337 receipt branch renders the shared pick");
   ok(appJs.includes('if (!ShareInbox412 || typeof ShareInbox412.getPendingShare !== "function") return;'), "A: no bridge, no behavior — the block returns before touching anything");
-  ok(indexHtml.includes('src="app.js?v=412"'), "A: index.html pins app.js?v=412");
-  ok(swJs.includes('const HH_SW_VERSION = "r412-v412";'), "A: HH_SW_VERSION bumped with the pin (r412-v412)");
+  ok(appJs.includes('if (typeof openUploadOverlay === "function") { openUploadOverlay(); return; }'), "A (R413): the landing opens the upload overlay — the form's only visible door");
+  ok(indexHtml.includes('src="app.js?v=413"'), "A: index.html pins app.js?v=413");
+  ok(swJs.includes('const HH_SW_VERSION = "r413-v413";'), "A: HH_SW_VERSION bumped with the pin (r413-v413)");
 
   /* ---------- boot the pinned fixture ---------- */
   const tmpBase = process.env.HH_TMPBASE || path.join(ROOT, "..", "hh-test-tmp");
@@ -150,6 +156,8 @@ async function main() {
     await page1.waitForFunction(() => { const b = document.querySelector("#pickedFile337"); return b && !b.hidden; }, null, { timeout: 15000 });
     const receipt = await page1.evaluate(() => document.querySelector("#pickedName337").textContent);
     ok(receipt.includes("shared from your photos"), `C1: the shared pick renders its receipt ("${receipt.trim()}")`);
+    const landed = await page1.evaluate(() => document.body.classList.contains("upload-open"));
+    ok(landed, "C1 (R413): the pickup lands ON the upload form — the overlay stands open");
     const contShown = await page1.evaluate(() => !document.querySelector("#createContinue329").hidden);
     ok(contShown, "C1: Continue stands for the shared pick");
     await page1.evaluate(() => {
@@ -178,8 +186,9 @@ async function main() {
     await page2.addInitScript(stub412({ hasPending: true, id: "share-413", fileName: "IMG_4130.mov", kind: "video", uti: "com.apple.quicktime-movie", createdAt: "2026-12-24T22:05:00Z", filePath: "/group/ShareInbox/IMG_4130.mov", sizeBytes: CLIP.length, dataBase64: CLIP.toString("base64") }));
     await page2.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await page2.waitForFunction(() => { const fi = document.querySelector("#fileInput"); return fi && fi.files && fi.files.length === 1; }, null, { timeout: 15000 });
-    const handed = await page2.evaluate(() => { const f = document.querySelector("#fileInput").files[0]; return { name: f.name, type: f.type, size: f.size, clears: window.__calls412.clears }; });
+    const handed = await page2.evaluate(() => { const f = document.querySelector("#fileInput").files[0]; return { name: f.name, type: f.type, size: f.size, clears: window.__calls412.clears, landed: document.body.classList.contains("upload-open") }; });
     ok(handed.name === "IMG_4130.mov" && handed.type === "video/quicktime" && handed.size === CLIP.length, `C2: the small shared file lands in #fileInput as a real File (${handed.name}, ${handed.type}, ${handed.size}b) — the standing flow owns it from there`);
+    ok(handed.landed, "C2 (R413): the small-file handoff also lands on the open form");
     ok(handed.clears >= 1, "C2: the inbox was cleared after the handoff");
     await ctx2.close();
 
