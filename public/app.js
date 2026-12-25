@@ -12121,9 +12121,27 @@ $("#uploadForm").addEventListener("submit", async (e) => {
        else (and for small shared files, which land in the file
        input as real Files) the post is the fetch it always was. */
     const shareNative412 = window.__hhShareNative412;
-    const r = (shareNative412 && shareNative412.armed())
-      ? await shareNative412.upload(fdSend125)
-      : await fetch("/api/highlights", { method: "POST", body: fdSend125 });
+    const sendOnce422 = () => (shareNative412 && shareNative412.armed())
+      ? shareNative412.upload(fdSend125)
+      : fetch("/api/highlights", { method: "POST", body: fdSend125 });
+    /* Round 422 (2026-12-25): a lost answer is not a refused
+       post. The server answers an upload only after the media
+       pipeline has converted the clip (Round 124's contract) —
+       tens of seconds after the bytes land — and a connection
+       that drops in that window leaves the phone showing
+       "Upload failed" over a play that is already in the
+       queue (Emil's plays #94 and #97 both landed exactly this
+       way; #97's push-registration moment died with its
+       answer). The server's standing dedupe (Rounds 145/182:
+       same bytes = same play, answered from the original)
+       makes ONE retry safe — it can only ever return the
+       original post's success. So a transport failure (a
+       throw: no response was received at all) retries exactly
+       once. A resolved response, however it reads, is a real
+       answer and is never retried. */
+    let r;
+    try { r = await sendOnce422(); }
+    catch (transportErr422) { r = await sendOnce422(); }
     const j = await r.json();
     if (!r.ok) throw new Error(j.message || "Upload failed");
     // Round 121: capture the posting email BEFORE the reset wipes
