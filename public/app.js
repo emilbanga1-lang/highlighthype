@@ -4940,7 +4940,13 @@ function hhPlainHomeLoad261(bootPath, bootPathTarget) {
     return true;
   } catch (e) { return false; }
 }
-/* Round 416 (2026-12-25, Emil): the front door IS the feed.
+/* Round 416 (2026-12-25, Emil) — STOOD DOWN in Round 418 the
+   same day: Emil's screenshot showed this feed open over the
+   homepage, and his correction named the real ask — the lead
+   video playing in the HOMEPAGE CAROUSEL, in place. The boot
+   chain no longer calls this function; it stands as the
+   record of the attempt (and its R417 outcome diagnostics).
+   The original R416 note follows.
    "I want when they click the link the Jaxon video is playing
    and then can swipe to the next one... This should be how it
    works no matter how you get to the site." Every plain
@@ -13527,7 +13533,7 @@ function hhStoreGone358() {
      storm; every explicit target above disqualifies the load. */
   if (typeof hhPlainHomeLoad261 === "function" && hhPlainHomeLoad261(bootPath, bootPathTarget)) hhArmTopGuard261();
   syncFilterUI();
-  loadData().then(() => { if (typeof loadLife327 === "function") loadLife327(); /* Round 327: the Athlete Life read rides the boot load; its completion re-renders the home pass with the life state settled. */ if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); /* Round 350: on the studio page the query seed is authoritative — it replays the door the URL names; the hash branch stands down behind it (a seedless /studio#hype-frame-<id> still lands through hm, in-page). */ const seeded350 = HH_STUDIO_PAGE350 ? hhStudioSeed350() : false; if (hm && !seeded350) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); /* Round 416: the arrival feed hangs off this load — hhArrivalFeed416 opens the standing feed at the board's first play on a plain homepage load. (The Round 309 arrival PAGE stays removed; this is the feed player itself.) */ if (typeof hhArrivalFeed416 === "function") hhArrivalFeed416(bootPath, bootPathTarget, bootHashTarget); });
+  loadData().then(() => { if (typeof loadLife327 === "function") loadLife327(); /* Round 327: the Athlete Life read rides the boot load; its completion re-renders the home pass with the life state settled. */ if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); /* Round 350: on the studio page the query seed is authoritative — it replays the door the URL names; the hash branch stands down behind it (a seedless /studio#hype-frame-<id> still lands through hm, in-page). */ const seeded350 = HH_STUDIO_PAGE350 ? hhStudioSeed350() : false; if (hm && !seeded350) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); /* Round 418: no arrival surface hangs off this load. The R416 arrival feed stood down the same day it shipped — Emil's correction, with his screenshot: he wanted the lead video playing in the HOMEPAGE CAROUSEL, in place, not a feed takeover. A plain load lands on the homepage and its carousel (the R418 prime lives in the hm371 block). */ });
   /* Round 322: the paint gate's fallback — loadData lifts
      .booted322 itself when its first render lands; if that
      load ever hangs or dies before rendering, this timer
@@ -23381,6 +23387,39 @@ function hm371SlideHtml371(h, i, n, rk) {
   </div>`;
 }
 
+/* Round 418 (2026-12-25, Emil): the gesture prime. The R384
+   drive starts the shown slide in ordinary browsers, but a
+   gesture-gated webview — TikTok's in-app browser is where
+   Emil hit it, twice on Christmas morning: the homepage
+   carousel stood on its poster, and a feed video sat at
+   0:00 under its spinner — refuses every programmatic
+   play(), however the drive retries. The one start such a
+   client always honors is the one riding a real touch. So
+   the first pointer, touch or key anywhere on the page
+   repaints the deck when the shown video stands paused:
+   the repaint's own drive then starts it under the
+   gesture's activation. In an ungated browser the video is
+   already playing and the prime is a no-op; a visitor-held
+   pause is respected by the drive's standing gates. Bound
+   once per page, from the hero render. */
+let hm418Primed418 = false;
+function hm418PrimeBind418() {
+  if (hm418Primed418) return;
+  hm418Primed418 = true;
+  const prime418 = () => {
+    try {
+      const hero = document.getElementById("hm371Hero");
+      const v = hero && typeof hero.querySelector === "function" ? hero.querySelector(".hm371-slide.on .hm371-video") : null;
+      if (v && v.paused && typeof hm371Paint371 === "function") hm371Paint371();
+    } catch (e) { /* the prime is a courtesy — the standing drive stands behind it */ }
+  };
+  try {
+    document.addEventListener("pointerdown", prime418, { passive: true });
+    document.addEventListener("touchstart", prime418, { passive: true });
+    document.addEventListener("keydown", prime418);
+  } catch (e) { /* no listeners — the drive stands alone */ }
+}
+
 function hm371HeroRender371(entries) {
   const hero = document.getElementById("hm371Hero");
   const row = document.getElementById("hm371VoteRow");
@@ -23400,6 +23439,7 @@ function hm371HeroRender371(entries) {
     const kept = hm371.curId != null ? entries.findIndex((h) => Number(h.id) === Number(hm371.curId)) : -1;
     hm371.idx = kept >= 0 ? kept : Math.min(Math.max(hm371.idx, 0), Math.max(0, entries.length - 1));
     hm371BindDeck371(hero);
+    if (typeof hm418PrimeBind418 === "function") hm418PrimeBind418();
     hm371Preload371(entries);
   }
   const has = entries.length > 0;
