@@ -12311,12 +12311,18 @@ function clearPick337(requery) {
   renderPickerPicked337();
   if (requery) { runNameLookup337(); runContactLookup337(true); }
 }
-function applyPick337(key, label) {
+function applyPick337(key, label, div423) {
   const form = $("#uploadForm"); if (!form) return;
   if (key) {
     pickerPick337 = { key, label: label || "this athlete" };
     form.elements.athleteChoice.value = "same";
     form.elements.athleteKey.value = key;
+    /* Round 423 (Emil, 2026-12-25): a picked athlete carries
+       their division — the Boys/Girls toggle defaults to the
+       athlete's own, instead of sitting on whatever it last
+       held. Only a real pick moves it; a new athlete leaves
+       the toggle where the poster put it. */
+    if ((div423 === "boys" || div423 === "girls") && typeof setDivPick === "function") setDivPick(div423);
     /* The pick IS the answer to the duplicate-name question
        for the name as it stands — mark it checked so the
        submit-time prompt doesn't ask again. If the name is
@@ -12343,7 +12349,7 @@ window.resetPicker337 = () => {
 };
 const pickerRowHtml337 = (a) => {
   const sub = [a.sport ? cap(a.sport) : "", a.team || ""].filter(Boolean).join(" · ");
-  return `<button type="button" class="picker-row337" data-pick-key337="${esc(a.athleteKey || a.athlete_id || "")}"><b>${esc(a.displayName || a.name || "")}</b>${sub ? ` <span class="picker-row-sub337">${esc(sub)}</span>` : ""}${a.playCount ? ` <span class="picker-row-sub337">· ${a.playCount} post${a.playCount === 1 ? "" : "s"}</span>` : ""}</button>`;
+  return `<button type="button" class="picker-row337" data-pick-key337="${esc(a.athleteKey || a.athlete_id || "")}" data-pick-div337="${esc(a.division || "")}"><b>${esc(a.displayName || a.name || "")}</b>${sub ? ` <span class="picker-row-sub337">${esc(sub)}</span>` : ""}${a.playCount ? ` <span class="picker-row-sub337">· ${a.playCount} post${a.playCount === 1 ? "" : "s"}</span>` : ""}</button>`;
 };
 async function runNameLookup337() {
   const form = $("#uploadForm"); if (!form) return;
@@ -12378,7 +12384,7 @@ async function runContactLookup337(force) {
     const athletes = (d && d.athletes) || [];
     if (!athletes.length) { box.innerHTML = ""; box.hidden = true; return; }
     box.innerHTML = `<span class="picker-list-label337">Your athletes on HighlightHype</span>`
-      + athletes.map((a) => pickerRowHtml337({ athleteKey: a.athlete_id, displayName: a.name, sport: a.sport, team: a.team, playCount: a.playCount })).join("");
+      + athletes.map((a) => pickerRowHtml337({ athleteKey: a.athlete_id, displayName: a.name, sport: a.sport, team: a.team, playCount: a.playCount, division: a.division })).join("");
     box.hidden = false;
   } catch { /* lookup is a courtesy — the form works without it */ }
 }
@@ -12398,7 +12404,7 @@ async function runContactLookup337(force) {
       if (row.hasAttribute("data-pick-new337")) { applyPick337("", "a new athlete"); return; }
       const key = row.getAttribute("data-pick-key337");
       const labelEl = row.querySelector("b");
-      if (key) applyPick337(key, labelEl ? labelEl.textContent : "");
+      if (key) applyPick337(key, labelEl ? labelEl.textContent : "", row.getAttribute("data-pick-div337") || "");
     });
   }
 }
@@ -25131,11 +25137,17 @@ function hm384KickArm384(v) {
   let pushToken414 = "";
   let listeners414 = false;
   let registering414 = false;
+  /* Round 423: the athlete tag of the post whose success
+     triggered registration — the server resolves it to the
+     guardian email on file for that athlete (see
+     /api/push/register), so picking an existing athlete is
+     enough; no typed email required. */
+  let successTag423 = "";
 
   async function postRegister414() {
     if (!pushToken414) return;
     try {
-      const r = await fetch("/api/push/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: pushToken414, email: knownEmail414(), platform: "ios" }) });
+      const r = await fetch("/api/push/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: pushToken414, email: knownEmail414(), athleteTag: successTag423, platform: "ios" }) });
       diag415(r && r.ok ? "posted" : "post-failed");
     } catch { diag415("post-failed"); }
   }
@@ -25169,13 +25181,18 @@ function hm384KickArm384(v) {
 
   /* The identity moment: a successful in-app upload hands the
      flow the guardian's email (showUploadSuccess121's second
-     argument). Keep it, then register. */
+     argument). Keep it, then register. Round 423: the athlete
+     tag (the first argument) is an identity too — a post that
+     picked an existing athlete may carry no typed email, and
+     the server resolves the tag to the email on file. Either
+     one earns the registration (and with it, the prompt). */
   const origSuccess414 = window.showUploadSuccess121;
   if (typeof origSuccess414 === "function") {
     window.showUploadSuccess121 = function (tag, email) {
       const r = origSuccess414.apply(this, arguments);
       const em = String(email || "").trim();
-      if (em) { try { hhStorageSet(EMAIL_KEY414, em); } catch {} diag415("upload-success"); registerPush414(); }
+      if (em) { try { hhStorageSet(EMAIL_KEY414, em); } catch {} }
+      if (em || tag) { successTag423 = String(tag || ""); diag415("upload-success"); registerPush414(); }
       return r;
     };
   }
