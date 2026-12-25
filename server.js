@@ -9612,6 +9612,12 @@ const server = http.createServer(async (req, res) => {
       }
       const matches = rows.map((a) => ({
         athleteKey: a.athlete_key, tag: a.tag, displayName: a.display_name,
+        /* Round 423: the athlete's division rides along — picking
+           an existing athlete in the upload form defaults the
+           Boys/Girls toggle to it (Emil, Dec 25: "when I selected
+           Nicholas it should have defaulted to boys"). Public
+           fact: the athlete's plays already list under it. */
+        division: a.division || "",
         team: db.prepare("SELECT team FROM highlights WHERE athlete_id=? AND team<>'' LIMIT 1").get(a.athlete_key)?.team || "",
         /* Round 337 (item 10): the upload picker's name lookup
            shows sport + team so a family can tell two
@@ -9701,7 +9707,7 @@ const server = http.createServer(async (req, res) => {
            carry the sport too — additive, same derivation as
            the name lookup's. */
         const sport = db.prepare("SELECT sport FROM highlights WHERE athlete_id=? AND status='approved' AND sport<>'' ORDER BY id DESC LIMIT 1").get(a.athlete_key)?.sport || "";
-        athletes.push({ athlete_id: a.athlete_key, tag: a.tag, name: a.display_name, team, sport, playCount });
+        athletes.push({ athlete_id: a.athlete_key, tag: a.tag, name: a.display_name, team, sport, playCount, division: a.division || "" });
       }
       // Round 121: the guardian's own plays (email lookups only).
       // Round 331: mobile lookups resolve to the SAME family view
@@ -11398,10 +11404,27 @@ const server = http.createServer(async (req, res) => {
       const token = String(body.token || "").trim().toLowerCase();
       if (!/^[a-f0-9]{64,200}$/.test(token)) return sendJson(res, 400, { ok: false, message: "Invalid device token." });
       const emailHash = body.email ? sha(normIdentity(String(body.email))) : "";
+      /* Round 423 (2026-12-25): the athlete's email, resolved
+         server-side. A post made by picking an existing athlete
+         can carry no typed email (Emil's play #98: he selected
+         Nicholas B, the form's email box stayed blank, and the
+         prompt never fired — the association existed, the post
+         just never carried it). The app may now register with
+         the play's athlete tag instead: the athlete registry
+         already holds that guardian's email hash, so the device
+         binds to it without the address ever leaving the
+         server. A typed email still wins when both arrive. */
+      let resolvedHash414 = emailHash;
+      if (!resolvedHash414 && body.athleteTag) {
+        try {
+          const a = db.prepare("SELECT email_hash FROM athletes WHERE tag=?").get(String(body.athleteTag).trim().toUpperCase());
+          if (a && a.email_hash) resolvedHash414 = a.email_hash;
+        } catch {}
+      }
       db.prepare(`INSERT INTO push_devices414(token, email_hash, platform) VALUES(?,?,?)
         ON CONFLICT(token) DO UPDATE SET email_hash = CASE WHEN excluded.email_hash <> '' THEN excluded.email_hash ELSE push_devices414.email_hash END, updated_at = datetime('now')`)
-        .run(token, emailHash, String(body.platform || "ios").slice(0, 16));
-      console.log(`[push] device registered · email ${emailHash ? "on file" : "not given"}`);
+        .run(token, resolvedHash414, String(body.platform || "ios").slice(0, 16));
+      console.log(`[push] device registered · email ${resolvedHash414 ? "on file" : "not given"}`);
       return sendJson(res, 200, { ok: true });
     }
     if (p === "/api/push/unregister" && req.method === "POST") {
