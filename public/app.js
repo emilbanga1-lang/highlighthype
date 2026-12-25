@@ -23382,8 +23382,20 @@ function hm371SlideHtml371(h, i, n, rk) {
       <button type="button" class="hm374-ctl hm374-fs" aria-label="Watch fullscreen" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();hm374FsBtn374(this)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
     </div>`
     : "";
+  /* Round 420 (2026-12-25, Emil): the frame's tap is a
+     PLAY tap, not a door. All morning his taps on the
+     carousel "opened the video up instead of staying in
+     the carousel" — the frame carried the play-page door
+     (homeLbOpenPlay243) on its whole surface, and only
+     the video element's own box toggled in place
+     (Round 375); a tap on the frame's bands went through
+     the door. Now the whole frame toggles through the
+     play button's own handler, and the play's page opens
+     from the title under the video (hm374-tag, below).
+     The sound control and the scrub chrome keep their
+     own stopped taps, as before. */
   return `<div class="hm371-slide" data-hm371-slide="${i}">
-    <div class="hm371-media" role="button" tabindex="0" aria-label="Watch ${esc(label)} — ${esc(title)}" onclick="homeLbOpenPlay243(${h.id},'month')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeLbOpenPlay243(${h.id},'month')}">
+    <div class="hm371-media" role="button" tabindex="0" aria-label="Play or pause ${esc(label)} — ${esc(title)}" onclick="event.stopPropagation();hm374PlayBtn374(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hm374PlayBtn374(this)}">
       ${media}
       <span class="hm371-kick">HYPE OF THE MONTH${month ? ` · ${esc(month.toUpperCase())}` : ""}</span>
       <span class="hm371-rot">${i + 1} / ${n}</span>
@@ -23391,7 +23403,7 @@ function hm371SlideHtml371(h, i, n, rk) {
       ${scrub}
     </div>
     <div class="hm374-tag">
-      <div class="hm374-tag-main"><p class="hm374-who">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, label) : esc(label)}</p><p class="hm374-title">${esc(String(h.title || "").trim())}</p></div>
+      <div class="hm374-tag-main"><p class="hm374-who">${typeof athleteNameLink317 === "function" ? athleteNameLink317(h, label) : esc(label)}</p><p class="hm374-title hm420-titledoor" role="button" tabindex="0" title="Open this play's page" onclick="homeLbOpenPlay243(${h.id},'month')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeLbOpenPlay243(${h.id},'month')}">${esc(String(h.title || "").trim())}</p></div>
       <span class="hm371-votes">${esc(badge)}</span>
     </div>
   </div>`;
