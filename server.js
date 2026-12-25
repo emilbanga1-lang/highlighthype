@@ -720,6 +720,11 @@ db.exec(`CREATE TABLE IF NOT EXISTS stat_events(
 // How It Works. Refusing everything else keeps the stats key space
 // bounded by construction (no unauthenticated disk-fill vector).
 const TRACK_VIEW_KEYS = ["home", "store", "mine", "how"];
+// Round 417: the arrival-feed outcome keys POST /api/track accepts
+// for kind "arrival417" — the client's own fixed decision list from
+// hhArrivalFeed416 (opened, or the exact guard that stood it down).
+// Nothing visitor-supplied reaches the table.
+const ARRIVAL417_KEYS = ["opened", "skip-target", "skip-notplain", "skip-feedoff", "skip-nofeed", "skip-overlay", "skip-nocontest", "skip-openfailed", "error"];
 // Referrer buckets: a visitor's previous page is only ever counted
 // as one of these recognizable hosts (suffix match, so
 // l.instagram.com and www.google.com land in their base bucket),
@@ -10235,6 +10240,12 @@ const server = http.createServer(async (req, res) => {
         // Hype Stories (Round 63): key is the episode id ("ep01").
         if (!/^ep\d{2}$/.test(key)) return sendJson(res, 400, { ok: false, message: "Unknown story." });
         bumpStat("story_open", key);
+      } else if (kind === "arrival417") {
+        // Round 417: the arrival feed's outcome, counted so a phone
+        // check that "didn't autoplay" leaves server-side evidence
+        // of which guard decided, instead of another guess.
+        if (!ARRIVAL417_KEYS.includes(key)) return sendJson(res, 400, { ok: false, message: "Unknown arrival outcome." });
+        bumpStat("arrival417", key);
       } else if (kind === "referrer") {
         bumpStat("referrer", normalizeReferrerKey(key));
       } else if (kind === "visit_source") {
