@@ -11347,6 +11347,20 @@ const server = http.createServer(async (req, res) => {
        when the app knows it, is stored ONLY as its hash — the
        same join key the plays carry as notify_email_hash. A
        re-register without an email never erases a known one. */
+    /* Round 415: the in-app push flow's vital signs. The Dec 24
+       phone check failed silently (no prompt, no registration,
+       every client catch swallowing the reason), so the client
+       now reports whitelisted state only — the stage reached,
+       plugin presence, the permission value, whether a guardian
+       email is on file — and the server logs one line per
+       report. No token, no email, nothing else is accepted. */
+    if (p === "/api/push/diag" && req.method === "POST") {
+      let body = {};
+      try { body = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}"); } catch {}
+      const clean415 = (v, n) => String(v == null ? "" : v).replace(/[^a-zA-Z0-9:_-]/g, "").slice(0, n);
+      console.log(`[push-diag] stage=${clean415(body.stage, 40) || "?"} pn=${body.pn ? 1 : 0} perm=${clean415(body.perm, 24) || "-"} at=${clean415(body.at, 24) || "-"} platform=${clean415(body.platform, 12) || "-"} email=${body.hasEmail ? "on-file" : "none"}`);
+      return sendJson(res, 200, { ok: true });
+    }
     if (p === "/api/push/register" && req.method === "POST") {
       const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
       const token = String(body.token || "").trim().toLowerCase();
@@ -11355,6 +11369,7 @@ const server = http.createServer(async (req, res) => {
       db.prepare(`INSERT INTO push_devices414(token, email_hash, platform) VALUES(?,?,?)
         ON CONFLICT(token) DO UPDATE SET email_hash = CASE WHEN excluded.email_hash <> '' THEN excluded.email_hash ELSE push_devices414.email_hash END, updated_at = datetime('now')`)
         .run(token, emailHash, String(body.platform || "ios").slice(0, 16));
+      console.log(`[push] device registered · email ${emailHash ? "on file" : "not given"}`);
       return sendJson(res, 200, { ok: true });
     }
     if (p === "/api/push/unregister" && req.method === "POST") {
