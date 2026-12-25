@@ -23350,10 +23350,20 @@ function hm371SlideHtml371(h, i, n, rk) {
   const title = typeof shortTitle === "function" ? shortTitle(h.title) : (h.title || "");
   const month = typeof contestMonthName351 === "function" ? contestMonthName351() : "";
   const badge = `${typeof hotmBadge335 === "function" ? hotmBadge335(rk) : ""} · ${typeof fmtVotes351 === "function" ? fmtVotes351(h.voteCount, "month") : ""}`;
+  /* Round 419: the FIRST slide's video also carries the
+     autoplay attribute. The detail view's videos have
+     always carried it (and one played end-to-end on
+     Emil's phone on 2026-12-25 while the deck's
+     script-driven starts sat refused in the same
+     browser): a muted, inline, attribute-led start is
+     the one some webviews honor when they refuse a
+     script's play(). First slide only — the paint
+     pauses every other slide, and an attribute on a
+     neighbour the warmer loads would fight it. */
   const media = playable
     ? `<div class="hm371-blur" ${poster ? `style="background-image:url('${esc(poster)}')"` : ""} aria-hidden="true"></div>`
       + (poster ? `<img class="hm371-posterhold" src="${esc(poster)}" alt="" decoding="async">` : "")
-      + `<video class="hm371-video" data-src371="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted playsinline preload="none" aria-label="${esc(label)} — ${esc(title)}"></video>`
+      + `<video class="hm371-video" data-src371="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} muted playsinline preload="none"${i === 0 ? " autoplay" : ""} aria-label="${esc(label)} — ${esc(title)}"></video>`
     : (poster
       ? `<div class="hm371-blur" style="background-image:url('${esc(poster)}')" aria-hidden="true"></div><img class="hm371-posterhold" src="${esc(poster)}" alt="" decoding="async">`
       : (typeof homePosterMedia230 === "function" ? homePosterMedia230(h) : ""));
@@ -23410,7 +23420,7 @@ function hm418PrimeBind418() {
     try {
       const hero = document.getElementById("hm371Hero");
       const v = hero && typeof hero.querySelector === "function" ? hero.querySelector(".hm371-slide.on .hm371-video") : null;
-      if (v && v.paused && typeof hm371Paint371 === "function") hm371Paint371();
+      if (v && v.paused && typeof hm371Paint371 === "function") { if (typeof hm419Diag419 === "function") hm419Diag419("primed"); hm371Paint371(); }
     } catch (e) { /* the prime is a courtesy — the standing drive stands behind it */ }
   };
   try {
@@ -23731,6 +23741,11 @@ function hm371Paint371() {
       if (typeof hm384Drive384 === "function") hm384Drive384(v);
       else if (hm371.visible && !blocked && v.readyState >= 2 && Number(hm371.hold374) !== Number(hm371.curId)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
       if (typeof hm384KickArm384 === "function") hm384KickArm384(v);
+      /* Round 419: a shown video found already playing —
+         the autoplay attribute's start, most often — still
+         reports its start, so the outcome is counted
+         whichever door opened it. */
+      if (!v.paused && typeof hm419Diag419 === "function") hm419Diag419("started");
     } else {
       try { v.pause(); } catch (e) {}
       /* →380: the shown slide's neighbours keep their
@@ -24805,6 +24820,21 @@ function hm380Neighbor380(i, n) {
 
 const hm384 = { kickTimer: null };
 
+/* Round 419: the start's outcome, counted once per key
+   per load (kind hero419, via trackEvent) — so a phone
+   report of "not playing" arrives with its reason
+   attached: the start landed (started), a play() was
+   refused (which refusal), or the visitor's first touch
+   had to prime it (primed). */
+const hm419Seen419 = new Set();
+function hm419Diag419(key) {
+  try {
+    if (hm419Seen419.has(key)) return;
+    hm419Seen419.add(key);
+    if (typeof trackEvent === "function") trackEvent("hero419", key);
+  } catch (e) { /* stats are best-effort */ }
+}
+
 /* The one gated start: attempt playback of the shown
    slide's video now, whatever its readyState — a muted
    play() asked before the data arrives stays pending
@@ -24818,7 +24848,11 @@ function hm384Drive384(v) {
     if (typeof hm309Blocked === "function" && hm309Blocked()) return;
     if (Number(hm371.hold374) === Number(hm371.curId)) return;
     if (!v.paused && !v.ended) return;
-    const p = v.play(); if (p && p.catch) p.catch(() => {});
+    const p = v.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => { if (!v.paused) hm419Diag419("started"); }, () => {});
+      if (p && p.catch) p.catch((err) => { hm419Diag419(err && err.name === "NotAllowedError" ? "refused-notallowed" : err && err.name === "AbortError" ? "refused-abort" : "refused-other"); });
+    } else if (p && p.catch) p.catch(() => {});
   } catch (e) { /* a refused start is the stall watch's case, not an error */ }
 }
 
