@@ -4960,20 +4960,22 @@ function hhPlainHomeLoad261(bootPath, bootPathTarget) {
    the feed's sound toggle turns sound on with a tap, as
    ever. Any failure leaves the homepage standing. */
 function hhArrivalFeed416(bootPath, bootPathTarget, bootHashTarget) {
+  const diag417 = (key) => { try { if (typeof trackEvent === "function") trackEvent("arrival417", key); } catch (e) { /* stats are best-effort */ } };
   try {
-    if (bootHashTarget) return;
-    if (typeof hhPlainHomeLoad261 !== "function" || !hhPlainHomeLoad261(bootPath, bootPathTarget)) return;
-    if (typeof feedEnabled189 !== "function" || !feedEnabled189()) return;
-    if (typeof window === "undefined" || typeof window.openFeed189 !== "function") return;
+    if (bootHashTarget) { diag417("skip-target"); return; }
+    if (typeof hhPlainHomeLoad261 !== "function" || !hhPlainHomeLoad261(bootPath, bootPathTarget)) { diag417("skip-notplain"); return; }
+    if (typeof feedEnabled189 !== "function" || !feedEnabled189()) { diag417("skip-feedoff"); return; }
+    if (typeof window === "undefined" || typeof window.openFeed189 !== "function") { diag417("skip-nofeed"); return; }
     /* The upload overlay owns the arrival when it is up (the
        native share pickup presents it in the app): never open
        the feed under it. */
     const up416 = typeof document !== "undefined" && document && typeof document.getElementById === "function" ? document.getElementById("uploadOverlay") : null;
-    if (up416 && !up416.hidden) return;
+    if (up416 && !up416.hidden) { diag417("skip-overlay"); return; }
     let ids416 = ((typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || []).map((p) => Number(p && p.id)).filter((n) => n > 0);
     if (!ids416.length && typeof feedHeroIds223 === "function") { try { ids416 = (feedHeroIds223() || []).map(Number).filter((n) => n > 0); } catch (e) { ids416 = []; } }
-    if (!ids416.length) return;
-    if (!window.openFeed189(ids416, ids416[0], null)) return;
+    if (!ids416.length) { diag417("skip-nocontest"); return; }
+    if (!window.openFeed189(ids416, ids416[0], null)) { diag417("skip-openfailed"); return; }
+    diag417("opened");
     /* Muted start, set after the open (openFeed189 reads the
        saved preference itself, and its activation runs on the
        next frame): this session's feed stands muted, so the
@@ -4982,7 +4984,7 @@ function hhArrivalFeed416(bootPath, bootPathTarget, bootHashTarget) {
       if (typeof feed194 !== "undefined" && feed194) feed194.sound = false;
       if (typeof feedSyncSoundBtn194 === "function") feedSyncSoundBtn194();
     } catch (e) { /* the open stands — the activation retry covers a refused start */ }
-  } catch (e) { /* an arrival hiccup leaves the homepage standing */ }
+  } catch (e) { diag417("error"); /* an arrival hiccup leaves the homepage standing */ }
 }
 function hhArmTopGuard261() {
   try { if (typeof history !== "undefined" && history && "scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) { /* the guard below still lands the top */ }
