@@ -9208,6 +9208,20 @@ function seoSitemap408(req, res) {
        is client-side, through the API), so a shared edge copy
        is the same document every visitor already receives. */
 const R409_DOC_CACHE409 = "public, s-maxage=120, stale-while-revalidate=86400";
+// Round 421 (2026-12-25): the SHELL leaves the stale-while-
+// revalidate posture. All Christmas morning, Emil's phone ran
+// exactly one release behind every deploy (R417's feed at the
+// R418 hour, R418's poster at R419's, R419's frame-door at
+// R420's): an SWR-honoring cache serves the previous shell
+// instantly and refreshes behind it — by design. For a content
+// page that trade is fine; for the shell, whose ?v= pins ARE
+// the release, it strands the very visitor testing the fix.
+// The shell now revalidates on every load (max-age=0 +
+// must-revalidate): one conditional request, the current pins
+// or a cheap revalidation answer, never yesterday's shell.
+// /how-it-works keeps the Round 409 header — it is a content
+// page, not the shell.
+const R421_SHELL_CACHE421 = "public, max-age=0, must-revalidate";
 const R409_SHELL_PATH409 = path.join(__dirname, "public", "index.html");
 const R409_HOW_PATH409 = path.join(__dirname, "public", "how-it-works.html");
 let R409_SHELL_BUF409 = null;
@@ -12516,11 +12530,12 @@ const server = http.createServer(async (req, res) => {
       const docBuf409 = filePath === R409_SHELL_PATH409 ? await r409ServedShell409() : R409_HOW_BUF409;
       if (docBuf409) {
         const docType409 = MIME[path.extname(filePath)] || "text/plain";
+        const docCache421 = filePath === R409_SHELL_PATH409 ? R421_SHELL_CACHE421 : R409_DOC_CACHE409;
         if (r369AcceptsGzip369(req)) {
           const gz409 = r369GzipOf369(docBuf409);
-          if (gz409) { res.writeHead(200, { "content-type": docType409, "content-length": gz409.length, "cache-control": R409_DOC_CACHE409, "content-encoding": "gzip", "vary": "Accept-Encoding" }); return res.end(gz409); }
+          if (gz409) { res.writeHead(200, { "content-type": docType409, "content-length": gz409.length, "cache-control": docCache421, "content-encoding": "gzip", "vary": "Accept-Encoding" }); return res.end(gz409); }
         }
-        res.writeHead(200, { "content-type": docType409, "accept-ranges": "bytes", "content-length": docBuf409.length, "cache-control": R409_DOC_CACHE409 });
+        res.writeHead(200, { "content-type": docType409, "accept-ranges": "bytes", "content-length": docBuf409.length, "cache-control": docCache421 });
         return res.end(docBuf409);
       }
     }
