@@ -11757,7 +11757,11 @@ function setKindPick327(cat) {
      Highlight button simply doesn't take (the server coerces
      the same case as its backstop). */
   const fi327 = $("#fileInput"); const pf327 = fi327 && fi327.files && fi327.files[0];
-  if (next === "plays" && pf327 && (pf327.type || "").startsWith("image/")) next = "life";
+  /* Round 415: a large shared PHOTO stands as the pick outside
+     the file input — the same never-a-Highlight rule applies. */
+  const np327 = !pf327 && window.__hhShareNative412 && window.__hhShareNative412.pick ? window.__hhShareNative412.pick() : null;
+  const photo327 = (pf327 && (pf327.type || "").startsWith("image/")) || (np327 && np327.kind === "image");
+  if (next === "plays" && photo327) next = "life";
   form.elements.category.value = next;
   $$("[data-kind-pick327]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kindPick327 === next)));
   const box = form.elements.contestOptin;
@@ -11864,7 +11868,13 @@ window.showCreateStep329 = (n) => {
      step 1. */
   if (cont329) cont329.addEventListener("click", () => {
     const fi = $("#fileInput");
-    if (!fi || !fi.files || !fi.files[0]) return;
+    /* Round 415: a large clip shared into the iOS app stands as
+       the pick OUTSIDE the file input (the native leg uploads it
+       at submit) — the R412 receipt already shows Continue for
+       it, so this gate honors it too. (Emil's Dec 24 phone test:
+       Continue lit but dead over a shared pick.) */
+    const hasNative415 = !!(window.__hhShareNative412 && window.__hhShareNative412.pick());
+    if ((!fi || !fi.files || !fi.files[0]) && !hasNative415) return;
     window.showCreateStep329(2);
   });
   const fi329 = $("#fileInput");
@@ -12176,7 +12186,10 @@ let titleLabelOrig337 = null;
 window.syncLifePhoto337 = () => {
   const form = $("#uploadForm"); if (!form || !form.elements.category) return;
   const f = pickedFile337();
-  const on = form.elements.category.value === "life" && !!f && (f.type || "").startsWith("image/") && !isHeic337(f);
+  /* Round 415: a large shared photo (native pick, kind "image")
+     wears the same short form a picked photo does. */
+  const np337 = !f && window.__hhShareNative412 && window.__hhShareNative412.pick ? window.__hhShareNative412.pick() : null;
+  const on = form.elements.category.value === "life" && (((!!f && (f.type || "").startsWith("image/")) || (np337 && np337.kind === "image")) && !isHeic337(f));
   form.classList.toggle("lifephoto337", on);
   const tIn = form.elements.title;
   const tLabel = tIn && typeof tIn.closest === "function" ? tIn.closest("label") : null;
@@ -24829,6 +24842,16 @@ function hm384KickArm384(v) {
     let pending = null;
     try { pending = await ShareInbox412.getPendingShare(); } catch { return; }
     if (!pending || !pending.hasPending) return;
+    /* Round 415: present the pickup ONCE per share. An unposted
+       pick stays in the inbox until it posts or is removed, and
+       before this round every app launch re-opened the form over
+       it (Emil's Dec 24 launches all landed on the form until he
+       tapped Remove). A fresh share (a new id) presents; the same
+       share on a later launch arms quietly and waits in the form. */
+    const presentedKey415 = "hh_share_presented415";
+    let fresh415 = true;
+    try { fresh415 = (typeof hhStorageGet === "function" ? hhStorageGet(presentedKey415) : "") !== String(pending.id || ""); } catch {}
+    const present415 = () => { try { if (typeof hhStorageSet === "function") hhStorageSet(presentedKey415, String(pending.id || "")); } catch {} scrollToUpload412(); };
     const input = document.querySelector("#fileInput");
     if (pending.dataBase64 && input) {
       try {
@@ -24841,13 +24864,13 @@ function hm384KickArm384(v) {
         input.files = dt.files;
         input.dispatchEvent(new Event("change", { bubbles: true }));
         await clearInbox412();
-        scrollToUpload412();
+        if (fresh415) present415();
         return;
       } catch { /* the native path below still holds the clip */ }
     }
     nativePick412 = { id: pending.id, fileName: pending.fileName, kind: pending.kind, sizeBytes: pending.sizeBytes || 0 };
     renderPick412();
-    scrollToUpload412();
+    if (fresh415) present415();
   }
 
   /* A real pick replaces the shared one — the share is superseded. */
@@ -24927,20 +24950,44 @@ function hm384KickArm384(v) {
 (function () {
   const Plugins414 = (window.Capacitor && window.Capacitor.Plugins) || null;
   const Push414 = Plugins414 && Plugins414.PushNotifications;
+
+  /* Round 415: the Dec 24 phone check failed SILENTLY — the
+     permission prompt never appeared and every catch swallowed
+     the reason. This round the flow reports its own vital signs
+     to /api/push/diag (whitelisted fields only): whether the
+     plugin is present, the permission state at each step, and
+     the stage reached — including a call that never returns,
+     which the timeout below names. A plain browser (no
+     Capacitor bridge) never reports. */
+  const EMAIL_KEY414 = "hh_push_email414";
+  const knownEmail414 = () => { try { return hhStorageGet(EMAIL_KEY414) || ""; } catch { return ""; } };
+  const diag415 = (stage, extra) => {
+    if (!window.Capacitor) return;
+    try {
+      const body = { stage: String(stage || "").slice(0, 40), pn: !!Push414, platform: "ios", hasEmail: !!knownEmail414() };
+      if (extra && extra.perm) body.perm = String(extra.perm).slice(0, 24);
+      if (extra && extra.at) body.at = String(extra.at).slice(0, 24);
+      fetch("/api/push/diag", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
+    } catch {}
+  };
+  const withTimeout415 = (p, label) => Promise.race([
+    Promise.resolve(p),
+    new Promise((_, reject) => setTimeout(() => { diag415("timeout", { at: label }); reject(new Error("timeout:" + label)); }, 6000)),
+  ]);
+
+  diag415("init");
   if (!Push414 || typeof Push414.register !== "function") return;
 
-  const EMAIL_KEY414 = "hh_push_email414";
   let pushToken414 = "";
   let listeners414 = false;
   let registering414 = false;
 
-  const knownEmail414 = () => { try { return hhStorageGet(EMAIL_KEY414) || ""; } catch { return ""; } };
-
   async function postRegister414() {
     if (!pushToken414) return;
     try {
-      await fetch("/api/push/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: pushToken414, email: knownEmail414(), platform: "ios" }) });
-    } catch {}
+      const r = await fetch("/api/push/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: pushToken414, email: knownEmail414(), platform: "ios" }) });
+      diag415(r && r.ok ? "posted" : "post-failed");
+    } catch { diag415("post-failed"); }
   }
 
   async function registerPush414() {
@@ -24949,18 +24996,25 @@ function hm384KickArm384(v) {
     try {
       if (!listeners414) {
         listeners414 = true;
-        Push414.addListener("registration", (t) => { pushToken414 = (t && t.value) || ""; postRegister414(); });
-        Push414.addListener("registrationError", () => {});
+        Push414.addListener("registration", (t) => { pushToken414 = (t && t.value) || ""; diag415("token"); postRegister414(); });
+        Push414.addListener("registrationError", () => { diag415("reg-error"); });
         Push414.addListener("pushNotificationActionPerformed", (ev) => {
           const url = ev && ev.notification && ev.notification.data && ev.notification.data.url;
           if (url) location.assign(url);
         });
       }
-      let perm = await Push414.checkPermissions();
-      if (perm && perm.receive === "prompt") perm = await Push414.requestPermissions();
+      diag415("check");
+      let perm = await withTimeout415(Push414.checkPermissions(), "checkPermissions");
+      diag415("perm", { perm: perm && perm.receive });
+      if (perm && (perm.receive === "prompt" || perm.receive === "prompt-with-rationale")) {
+        diag415("request");
+        perm = await withTimeout415(Push414.requestPermissions(), "requestPermissions");
+        diag415("perm-after", { perm: perm && perm.receive });
+      }
       if (!perm || perm.receive !== "granted") return;
-      await Push414.register();
-    } catch {} finally { registering414 = false; }
+      diag415("register-call");
+      await withTimeout415(Push414.register(), "register");
+    } catch (e) { diag415("error", { at: e && e.message }); } finally { registering414 = false; }
   }
 
   /* The identity moment: a successful in-app upload hands the
@@ -24971,7 +25025,7 @@ function hm384KickArm384(v) {
     window.showUploadSuccess121 = function (tag, email) {
       const r = origSuccess414.apply(this, arguments);
       const em = String(email || "").trim();
-      if (em) { try { hhStorageSet(EMAIL_KEY414, em); } catch {} registerPush414(); }
+      if (em) { try { hhStorageSet(EMAIL_KEY414, em); } catch {} diag415("upload-success"); registerPush414(); }
       return r;
     };
   }
