@@ -4940,6 +4940,50 @@ function hhPlainHomeLoad261(bootPath, bootPathTarget) {
     return true;
   } catch (e) { return false; }
 }
+/* Round 416 (2026-12-25, Emil): the front door IS the feed.
+   "I want when they click the link the Jaxon video is playing
+   and then can swipe to the next one... This should be how it
+   works no matter how you get to the site." Every plain
+   homepage load (hhPlainHomeLoad261's contract: front door,
+   no path target, no route hash, no back/forward) opens the
+   standing swipe feed at the Month board's first play — the
+   current leader — in standings order, so a swipe steps
+   through the race. This is NOT the Round 309 arrival page
+   (removed in R310 for its looks): it opens the feed player
+   itself, the canonical surface since R360, over the painted
+   homepage; the feed's own close lands on that homepage.
+   The arrival starts MUTED whatever the saved sound
+   preference says: a programmatic open carries no user
+   gesture, and an unmuted play() is refused by the browser
+   (the refusal behind the still previews Emil hit on his
+   second TikTok try). The preference itself is untouched —
+   the feed's sound toggle turns sound on with a tap, as
+   ever. Any failure leaves the homepage standing. */
+function hhArrivalFeed416(bootPath, bootPathTarget, bootHashTarget) {
+  try {
+    if (bootHashTarget) return;
+    if (typeof hhPlainHomeLoad261 !== "function" || !hhPlainHomeLoad261(bootPath, bootPathTarget)) return;
+    if (typeof feedEnabled189 !== "function" || !feedEnabled189()) return;
+    if (typeof window === "undefined" || typeof window.openFeed189 !== "function") return;
+    /* The upload overlay owns the arrival when it is up (the
+       native share pickup presents it in the app): never open
+       the feed under it. */
+    const up416 = typeof document !== "undefined" && document && typeof document.getElementById === "function" ? document.getElementById("uploadOverlay") : null;
+    if (up416 && !up416.hidden) return;
+    let ids416 = ((typeof CONTEST !== "undefined" && CONTEST && CONTEST.entries) || []).map((p) => Number(p && p.id)).filter((n) => n > 0);
+    if (!ids416.length && typeof feedHeroIds223 === "function") { try { ids416 = (feedHeroIds223() || []).map(Number).filter((n) => n > 0); } catch (e) { ids416 = []; } }
+    if (!ids416.length) return;
+    if (!window.openFeed189(ids416, ids416[0], null)) return;
+    /* Muted start, set after the open (openFeed189 reads the
+       saved preference itself, and its activation runs on the
+       next frame): this session's feed stands muted, so the
+       first play starts instead of resting on its poster. */
+    try {
+      if (typeof feed194 !== "undefined" && feed194) feed194.sound = false;
+      if (typeof feedSyncSoundBtn194 === "function") feedSyncSoundBtn194();
+    } catch (e) { /* the open stands — the activation retry covers a refused start */ }
+  } catch (e) { /* an arrival hiccup leaves the homepage standing */ }
+}
 function hhArmTopGuard261() {
   try { if (typeof history !== "undefined" && history && "scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) { /* the guard below still lands the top */ }
   const token = ++hhTopGuard261;
@@ -13481,7 +13525,7 @@ function hhStoreGone358() {
      storm; every explicit target above disqualifies the load. */
   if (typeof hhPlainHomeLoad261 === "function" && hhPlainHomeLoad261(bootPath, bootPathTarget)) hhArmTopGuard261();
   syncFilterUI();
-  loadData().then(() => { if (typeof loadLife327 === "function") loadLife327(); /* Round 327: the Athlete Life read rides the boot load; its completion re-renders the home pass with the life state settled. */ if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); /* Round 350: on the studio page the query seed is authoritative — it replays the door the URL names; the hash branch stands down behind it (a seedless /studio#hype-frame-<id> still lands through hm, in-page). */ const seeded350 = HH_STUDIO_PAGE350 ? hhStudioSeed350() : false; if (hm && !seeded350) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); /* Round 310: no arrival surface hangs off this load — the Round 309 arrival swipe page was removed the same morning it shipped (Emil, on his phone: it doesn't look good; take them directly to the homepage). A plain load lands on the homepage itself, the R307 state. */ });
+  loadData().then(() => { if (typeof loadLife327 === "function") loadLife327(); /* Round 327: the Athlete Life read rides the boot load; its completion re-renders the home pass with the life state settled. */ if (bootPath === "/battles") { switchView("battles"); document.getElementById("plays")?.scrollIntoView(); } if (am) openAthlete(am[1]); /* Round 350: on the studio page the query seed is authoritative — it replays the door the URL names; the hash branch stands down behind it (a seedless /studio#hype-frame-<id> still lands through hm, in-page). */ const seeded350 = HH_STUDIO_PAGE350 ? hhStudioSeed350() : false; if (hm && !seeded350) openHypeFrame(Number(hm[1])); if (typeof hhSettle139 === "function") hhSettle139(); /* Round 416: the arrival feed hangs off this load — hhArrivalFeed416 opens the standing feed at the board's first play on a plain homepage load. (The Round 309 arrival PAGE stays removed; this is the feed player itself.) */ if (typeof hhArrivalFeed416 === "function") hhArrivalFeed416(bootPath, bootPathTarget, bootHashTarget); });
   /* Round 322: the paint gate's fallback — loadData lifts
      .booted322 itself when its first render lands; if that
      load ever hangs or dies before rendering, this timer
@@ -17864,7 +17908,7 @@ function feedActivate189(index) {
          plays (the others are paused anyway — restating
          keeps them honest for their own turn). */
       feedApplySound194(v);
-      if (i === index) { try { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { /* a refused autoplay leaves the poster resting */ } }
+      if (i === index) { try { const pr = v.play(); if (pr && pr.catch) pr.catch(() => { /* Round 416: a refused start — an unmuted programmatic play is the common case — retries muted, once: a playing muted video is the arrival contract, and sound is the toggle's tap away. The session state follows the element so the sound button stays honest. */ try { if (!v.muted) { v.muted = true; if (typeof feed194 !== "undefined" && feed194) feed194.sound = false; if (typeof feedSyncSoundBtn194 === "function") feedSyncSoundBtn194(); } const pr2 = v.play(); if (pr2 && pr2.catch) pr2.catch(() => {}); } catch (e) { /* a twice-refused start leaves the poster resting */ } }); } catch (e) { /* a refused autoplay leaves the poster resting */ } }
       else { try { v.pause(); } catch (e) {} /* Round 316: a slide this settle pauses re-arms its poster hold, so swiping back to it is covered until its frame renders again. A user tap-pause never passes through here, so a paused-by-hand slide is never covered. */ if (s._feedHold316) { try { s._feedHold316.restore(); } catch (e) {} } }
     });
     /* Round 193: the settle is authoritative — the loop above
