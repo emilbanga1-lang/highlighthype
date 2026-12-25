@@ -58,6 +58,8 @@
   .nav-menu button,.nav-menu a{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;background:transparent;border:0;color:#fff;font:inherit;font-weight:700;font-size:15px;text-align:left;padding:12px 14px;border-radius:9px;cursor:pointer;text-decoration:none}
   .nav-menu button:hover,.nav-menu a:hover{background:rgba(255,255,255,.07)}
   .nav-menu button[aria-current="true"]{color:var(--volt)}
+  .nav-build420{display:block;padding:10px 14px 4px;color:#8a8a8a;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  .hm420-titledoor{cursor:pointer}
   .nav-menu button[aria-current="true"]::after{content:"●";font-size:8px;color:var(--volt)}
   .nav-menu a.nav-swag{color:var(--volt-ink);background:var(--volt);font-weight:800;margin-top:6px}
   .nav-menu a.nav-swag:hover{background:#d9ff4d;color:var(--volt-ink)}

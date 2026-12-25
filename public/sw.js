@@ -14,7 +14,7 @@
    the same commit that bumps the ?v= asset pin, so old caches
    are dropped on activate and no visitor is stranded on a
    stale app shell. */
-const HH_SW_VERSION = "r419-v419";
+const HH_SW_VERSION = "r420-v420";
 const HH_CACHE161 = "hh-static-" + HH_SW_VERSION;
 const HH_PRECACHE161 = [
   "/",
