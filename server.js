@@ -725,6 +725,9 @@ const TRACK_VIEW_KEYS = ["home", "store", "mine", "how"];
 // hhArrivalFeed416 (opened, or the exact guard that stood it down).
 // Nothing visitor-supplied reaches the table.
 const ARRIVAL417_KEYS = ["opened", "skip-target", "skip-notplain", "skip-feedoff", "skip-nofeed", "skip-overlay", "skip-nocontest", "skip-openfailed", "error"];
+// Round 419: the homepage carousel's start outcomes, same
+// discipline — the client's fixed list, nothing else stored.
+const HERO419_KEYS = ["started", "refused-notallowed", "refused-abort", "refused-other", "primed"];
 // Referrer buckets: a visitor's previous page is only ever counted
 // as one of these recognizable hosts (suffix match, so
 // l.instagram.com and www.google.com land in their base bucket),
@@ -10246,6 +10249,10 @@ const server = http.createServer(async (req, res) => {
         // of which guard decided, instead of another guess.
         if (!ARRIVAL417_KEYS.includes(key)) return sendJson(res, 400, { ok: false, message: "Unknown arrival outcome." });
         bumpStat("arrival417", key);
+      } else if (kind === "hero419") {
+        // Round 419: the homepage carousel's start outcome.
+        if (!HERO419_KEYS.includes(key)) return sendJson(res, 400, { ok: false, message: "Unknown hero outcome." });
+        bumpStat("hero419", key);
       } else if (kind === "referrer") {
         bumpStat("referrer", normalizeReferrerKey(key));
       } else if (kind === "visit_source") {
