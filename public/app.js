@@ -25102,7 +25102,18 @@ function hm384KickArm384(v) {
    after their first in-app post — the moment "tell me when it's
    live" makes sense — never cold at first open.
 
-   A tap on a push follows its data.url (the play's link). */
+   A tap on a push follows its data.url (the play's link).
+
+   Round 424 (2026-12-26): Emil's build-6 test GRANTED the
+   permission at the prompt, but no APNs token ever arrived —
+   and the 415 watchdog cried timeout after calls that had in
+   fact settled, so the trail could not be trusted. This round
+   makes the diagnostics truthful (the watchdog timer clears
+   when its call settles; a timeout diag now means a genuine
+   hang), adds register-resolved and a detailed reg-error, holds
+   a token that arrives with no identity until a post supplies
+   one, and retries registration on launch when permission
+   already stands granted (never a cold ask at first open). */
 (function () {
   const Plugins414 = (window.Capacitor && window.Capacitor.Plugins) || null;
   const Push414 = Plugins414 && Plugins414.PushNotifications;
@@ -25126,10 +25137,17 @@ function hm384KickArm384(v) {
       fetch("/api/push/diag", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
     } catch {}
   };
-  const withTimeout415 = (p, label) => Promise.race([
-    Promise.resolve(p),
-    new Promise((_, reject) => setTimeout(() => { diag415("timeout", { at: label }); reject(new Error("timeout:" + label)); }, 6000)),
-  ]);
+  /* Round 424: the watchdog timer is CLEARED when the wrapped
+     call settles — before this fix it fired 6s after EVERY call,
+     resolved or not, so a timeout diag meant nothing. Now a
+     timeout diag names a call that genuinely never returned. */
+  const withTimeout415 = (p, label) => {
+    let timer424 = null;
+    const watchdog424 = new Promise((_, reject) => {
+      timer424 = setTimeout(() => { diag415("timeout", { at: label }); reject(new Error("timeout:" + label)); }, 6000);
+    });
+    return Promise.race([Promise.resolve(p), watchdog424]).finally(() => { if (timer424) clearTimeout(timer424); });
+  };
 
   diag415("init");
   if (!Push414 || typeof Push414.register !== "function") return;
@@ -25146,6 +25164,12 @@ function hm384KickArm384(v) {
 
   async function postRegister414() {
     if (!pushToken414) return;
+    /* Round 424: a token with NO identity — no stored email and
+       no post tag — binds nothing on the server (the register
+       endpoint keys the device to a guardian). Hold it instead
+       of posting; the upload-success wrapper below posts it
+       the moment a post supplies the identity. */
+    if (!knownEmail414() && !successTag423) { diag415("token-held"); return; }
     try {
       const r = await fetch("/api/push/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: pushToken414, email: knownEmail414(), athleteTag: successTag423, platform: "ios" }) });
       diag415(r && r.ok ? "posted" : "post-failed");
@@ -25159,7 +25183,7 @@ function hm384KickArm384(v) {
       if (!listeners414) {
         listeners414 = true;
         Push414.addListener("registration", (t) => { pushToken414 = (t && t.value) || ""; diag415("token"); postRegister414(); });
-        Push414.addListener("registrationError", () => { diag415("reg-error"); });
+        Push414.addListener("registrationError", (err) => { diag415("reg-error", { at: String((err && (err.error || err.message)) || "unknown") }); });
         Push414.addListener("pushNotificationActionPerformed", (ev) => {
           const url = ev && ev.notification && ev.notification.data && ev.notification.data.url;
           if (url) location.assign(url);
@@ -25176,6 +25200,7 @@ function hm384KickArm384(v) {
       if (!perm || perm.receive !== "granted") return;
       diag415("register-call");
       await withTimeout415(Push414.register(), "register");
+      diag415("register-resolved");
     } catch (e) { diag415("error", { at: e && e.message }); } finally { registering414 = false; }
   }
 
@@ -25185,19 +25210,37 @@ function hm384KickArm384(v) {
      tag (the first argument) is an identity too — a post that
      picked an existing athlete may carry no typed email, and
      the server resolves the tag to the email on file. Either
-     one earns the registration (and with it, the prompt). */
+     one earns the registration (and with it, the prompt).
+     Round 424: a token held from a launch retry (postRegister414
+     stood it down for want of an identity) posts here, now
+     that this post supplies one. */
   const origSuccess414 = window.showUploadSuccess121;
   if (typeof origSuccess414 === "function") {
     window.showUploadSuccess121 = function (tag, email) {
       const r = origSuccess414.apply(this, arguments);
       const em = String(email || "").trim();
       if (em) { try { hhStorageSet(EMAIL_KEY414, em); } catch {} }
-      if (em || tag) { successTag423 = String(tag || ""); diag415("upload-success"); registerPush414(); }
+      if (em || tag) { successTag423 = String(tag || ""); diag415("upload-success"); registerPush414(); if (pushToken414) postRegister414(); }
       return r;
     };
   }
 
   /* A returning guardian (email already known) registers on
-     launch — no new ask unless iOS still owes us one. */
+     launch — no new ask unless iOS still owes us one.
+     Round 424: with no stored email, a QUIET launch check —
+     permission already granted (Emil's Dec 26 case: granted at
+     the prompt, but the token never landed, and the launch
+     path was the only retry left) earns a registration retry;
+     the token it wins is held until a post names the guardian.
+     Permission still at prompt earns NOTHING here — the ask
+     never lands cold at first open. */
   if (knownEmail414()) registerPush414();
+  else {
+    (async () => {
+      try {
+        const perm424 = await Push414.checkPermissions();
+        if (perm424 && perm424.receive === "granted") registerPush414();
+      } catch {}
+    })();
+  }
 })();
