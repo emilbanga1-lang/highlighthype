@@ -9263,10 +9263,25 @@ async function r409ServedShell409() {
   return r409ShellServedJob409;
 }
 
+/* Round 427 (2026-12-28, Emil): document-route timing traces
+   for the Render stall ticket. Jérémy at Render specified the
+   test (his Dec 28 reply): log when the request reaches Node,
+   before and after the static handler's synchronous filesystem
+   check, and when the response finishes, after idle minutes —
+   a late arrival means the delay is before the handler (the
+   platform), a gap between the later marks means it is inside
+   our code. Gated on HH_DOC_TRACE427=1; when the flag is off
+   the only cost is one comparison per request. This round
+   MEASURES ONLY — the check itself is untouched; it comes out
+   in a later round if the traces convict it. */
+const HH_TRACE427_ON = process.env.HH_DOC_TRACE427 === "1";
+let hhTraceSeq427 = 0;
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://localhost");
     const p = u.pathname;
+    if (HH_TRACE427_ON && req.method === "GET") req._t427 = { id: ++hhTraceSeq427, t0: Date.now() };
 
     // Security headers on EVERY response (hardening, 2026-11-04). The
     // CSP is deliberately frame-ancestors only: the app uses inline
@@ -12544,9 +12559,21 @@ const server = http.createServer(async (req, res) => {
        app.js (the Round 350 block). The old /store view is
        untouched — it still boots from this same shell via
        its standing bootPath branch. */
+    /* Round 427: the trace marks for this request — t_pre427
+       is taken immediately before the synchronous filesystem
+       check below; the post-check mark and the finish mark are
+       logged right after it. Only document resolutions (an
+       .html filePath) are traced; assets skip. */
+    const tPre427 = req._t427 ? Date.now() : 0;
     let filePath = path.join(__dirname, "public", p === "/" ? "index.html" : p === "/terms" ? "terms.html" : p === "/privacy" ? "privacy.html" : p === "/demo" ? "demo.html" : p === "/about" ? "about.html" : p === "/our-story" ? "about.html" : p === "/highlights" ? "highlights.html" : p === "/shop" ? "shop.html" : p === "/how-it-works" ? "how-it-works.html" : p === "/studio" ? "index.html" : p);
     if (!filePath.startsWith(path.join(__dirname, "public")) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory())
       filePath = path.join(__dirname, "public", "index.html");
+    if (req._t427 && filePath.endsWith(".html")) {
+      const tPost427 = Date.now();
+      console.log("[r427trace] id=" + req._t427.id + " url=" + req.url + " entry=" + new Date(req._t427.t0).toISOString() + " handler_to_static_ms=" + (tPre427 - req._t427.t0) + " fs_check_ms=" + (tPost427 - tPre427));
+      const t0_427 = req._t427.t0, id427 = req._t427.id, url427 = req.url;
+      res.on("finish", () => console.log("[r427trace] id=" + id427 + " url=" + url427 + " total_ms=" + (Date.now() - t0_427)));
+    }
     /* Round 409: the two documents — the shell (the homepage,
        /studio and every SPA fallback) and the /how-it-works
        page — serve from the boot Buffers (the Round 409 block
