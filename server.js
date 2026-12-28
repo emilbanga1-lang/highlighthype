@@ -2116,7 +2116,17 @@ function moderateQueuePage(rows, token, message = "", liveRows = []) {
 </body></html>`;
 }
 function sendHtml(res, code, html) { res.writeHead(code, { "content-type": "text/html; charset=utf-8" }); res.end(html); }
-function currentPeriod() { return new Date().toISOString().slice(0, 7); } // YYYY-MM
+/* Round 429 (2026-12-28, Emil): the contest month is an
+   EASTERN month. currentPeriod() used to read the UTC month
+   (toISOString), which rolls December into January at 7 PM ET
+   on the 31st — five hours before the midnight-ET close the
+   rally countdown promises, stranding every vote cast in
+   between in the wrong month. It now reads the ET calendar
+   month through the rally system's own etDay164, so the vote
+   cutoff, the entries, the sit-out, the standings default and
+   the winner-crowning default all turn at ET midnight,
+   exactly when the rally says voting ends. */
+function currentPeriod() { return etDay164(new Date()).slice(0, 7); } // YYYY-MM, America/New_York
 // ---- Round 182 (2026-11-14): contest integrity rules ----
 // Emil decided ("Adopt all three") after the 2026-11-14 fairness
 // review verified in this code that a repeat winner was possible:
@@ -2260,7 +2270,7 @@ function now164() {
   if (o) { const d = new Date(o); if (!isNaN(d)) return d; }
   return new Date();
 }
-function period164() { return now164().toISOString().slice(0, 7); } // YYYY-MM, the contest's own clock (currentPeriod is this, unpinned)
+function period164() { return etDay164(now164()).slice(0, 7); } // YYYY-MM, America/New_York (Round 429: was the UTC month, which closed the rally gate at 7 PM ET on the last day while its own countdown ran to ET midnight; currentPeriod is this, unpinned)
 function etDay164(d) {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
   const g = (t) => (parts.find((x) => x.type === t) || {}).value || "";
@@ -2438,7 +2448,14 @@ function maybeSendRally164() {
   } catch (err) { console.error("maybeSendRally164 failed:", err.message); }
 }
 function voteCount(id) { return db.prepare("SELECT COUNT(*) c FROM votes WHERE highlight_id=?").get(id).c; }
-function monthlyVoteCount(id, period) { try { return db.prepare("SELECT COUNT(*) c FROM votes WHERE highlight_id=? AND substr(created_at,1,7)=?").get(id, period).c; } catch { return voteCount(id); } }
+/* Round 429: the standings bucket a vote by its stored period
+   stamp — the single source of truth — not by the UTC month of
+   its timestamp (substr(created_at,1,7)), which disagreed with
+   the stamp for any vote cast between 7 PM ET and midnight on
+   a month's last day. Verified against the Dec 26 production
+   snapshot: all 175 votes carry period = the UTC month of
+   created_at, so no existing vote changes buckets. */
+function monthlyVoteCount(id, period) { try { return db.prepare("SELECT COUNT(*) c FROM votes WHERE highlight_id=? AND period=?").get(id, period).c; } catch { return voteCount(id); } }
 
 function normalizeUrl(u) {
   u = String(u || "").trim();
