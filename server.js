@@ -9277,6 +9277,18 @@ async function r409ServedShell409() {
 const HH_TRACE427_ON = process.env.HH_DOC_TRACE427 === "1";
 let hhTraceSeq427 = 0;
 
+/* Round 428 (2026-12-28, Emil): the mapped document routes.
+   These paths resolve from this table WITHOUT touching the
+   disk — the R427 traces showed the synchronous existsSync/
+   statSync ahead of the serve costing 0ms warm and 0ms after
+   a 10-minute idle, but the check never served a purpose on
+   this path (the two main documents serve from memory buffers
+   regardless, and the rest are fixed files in the repo), so
+   Emil directed its removal anyway: one less synchronous call
+   between a request and its response. Unmapped paths keep the
+   standing guarded resolution with its SPA fallback. */
+const R428_DOC_ROUTES428 = { "/": "index.html", "/terms": "terms.html", "/privacy": "privacy.html", "/demo": "demo.html", "/about": "about.html", "/our-story": "about.html", "/highlights": "highlights.html", "/shop": "shop.html", "/how-it-works": "how-it-works.html", "/studio": "index.html" };
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://localhost");
@@ -12565,9 +12577,20 @@ const server = http.createServer(async (req, res) => {
        logged right after it. Only document resolutions (an
        .html filePath) are traced; assets skip. */
     const tPre427 = req._t427 ? Date.now() : 0;
-    let filePath = path.join(__dirname, "public", p === "/" ? "index.html" : p === "/terms" ? "terms.html" : p === "/privacy" ? "privacy.html" : p === "/demo" ? "demo.html" : p === "/about" ? "about.html" : p === "/our-story" ? "about.html" : p === "/highlights" ? "highlights.html" : p === "/shop" ? "shop.html" : p === "/how-it-works" ? "how-it-works.html" : p === "/studio" ? "index.html" : p);
-    if (!filePath.startsWith(path.join(__dirname, "public")) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory())
-      filePath = path.join(__dirname, "public", "index.html");
+    /* Round 428: mapped document routes resolve from the
+       R428_DOC_ROUTES428 table — no filesystem check ahead of
+       their serve. Every other path keeps the standing guarded
+       resolution (traversal guard + existsSync/statSync +
+       SPA fallback to the shell), byte-for-byte. */
+    let filePath;
+    const mapped428 = R428_DOC_ROUTES428[p];
+    if (mapped428) {
+      filePath = path.join(__dirname, "public", mapped428);
+    } else {
+      filePath = path.join(__dirname, "public", p);
+      if (!filePath.startsWith(path.join(__dirname, "public")) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory())
+        filePath = path.join(__dirname, "public", "index.html");
+    }
     if (req._t427 && filePath.endsWith(".html")) {
       const tPost427 = Date.now();
       console.log("[r427trace] id=" + req._t427.id + " url=" + req.url + " entry=" + new Date(req._t427.t0).toISOString() + " handler_to_static_ms=" + (tPre427 - req._t427.t0) + " fs_check_ms=" + (tPost427 - tPre427));
