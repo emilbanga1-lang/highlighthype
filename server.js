@@ -9008,6 +9008,11 @@ function seoShell408(opts) {
   html = html.replace(/(<link rel="stylesheet" href=")styles\.css/, (m, a) => a + "/styles.css");
   html = html.replace(/(<script src=")app\.js/, (m, a) => a + "/app.js");
   html = html.replace(/<title>[^<]*<\/title>/, () => "<title>" + esc(opts.title) + "</title>");
+  /* Round 426 (2026-12-28, Emil): play and athlete pages
+     carry noindex — they stay live and shareable (og tags
+     untouched below) but leave search indexes; see the
+     R426 note at seoSitemap408. */
+  html = html.replace(/(<title>[^<]*<\/title>)/, (m) => m + "\n<meta name=\"robots\" content=\"noindex\" />");
   html = html.replace(/(<meta name="description" content=")[^"]*(")/, (m, a, b) => a + esc(opts.desc) + b);
   html = html.replace(/(<meta property="og:title" content=")[^"]*(")/, (m, a, b) => a + esc(opts.title) + b);
   html = html.replace(/(<meta property="og:description" content=")[^"]*(")/, (m, a, b) => a + esc(opts.desc) + b);
@@ -9142,13 +9147,15 @@ function seoSitemap408(req, res) {
   add(HH_ORIGIN408 + "/highlights", "daily", "0.8");
   add(HH_ORIGIN408 + "/shop", "weekly", "0.7");
   add(HH_ORIGIN408 + "/how-it-works", "monthly", "0.7");
-  const plays = db.prepare("SELECT * FROM highlights WHERE status='approved' ORDER BY id").all();
-  for (const r of plays) add(HH_ORIGIN408 + seoPlayPath408(r), "weekly", "0.6", String(r.created_at || "").slice(0, 10));
-  const keys = db.prepare("SELECT DISTINCT athlete_id FROM highlights WHERE status='approved' AND athlete_id<>'' ORDER BY athlete_id").all().map((r) => r.athlete_id);
-  for (const k of keys) {
-    const res408 = seoAthleteResolve408(k);
-    if (res408) add(HH_ORIGIN408 + seoAthletePath408(res408.label, k), "monthly", "0.6");
-  }
+  /* Round 426 (2026-12-28, Emil): the sitemap lists ONLY the
+     fixed pages. Round 408 deliberately made plays and athletes
+     crawlable; the Dec 28 SEO audit found 23 play URLs and 13
+     athlete profiles in the sitemap (36 of 44 URLs) with kids'
+     names in the paths, and Google had already indexed most of
+     them — the wrong default for a guardian-controlled private
+     beta. Play/athlete pages stay live and shareable; they are
+     no longer advertised to search, and seoShell408 marks them
+     noindex so indexed copies drop out on recrawl. */
   lines.push("</urlset>");
   res.writeHead(200, { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" });
   return res.end(lines.join("\n") + "\n");
