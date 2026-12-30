@@ -6113,6 +6113,13 @@ try {
     assert(gate161({ ...baseEnv161, hasPrompt: false, isIOS: false }) === "", "r161 gate: no prompt and not iOS -> shows nothing rather than dead instructions");
     assert(gate161({ ...baseEnv161, hasPrompt: true, isIOS: true }) === "prompt", "r161 gate: a real prompt beats the walkthrough when both could apply");
     assert(gate161(null) === "" && gate161({}) === "", "r161 gate: junk input degrades to hidden, never a crash");
+    assert(appJs.includes("inApp: a2hsInApp430(),"), "r430 wiring: initA2HS161 passes the native-shell detector's verdict into the gate");
+    assert(gate161({ ...baseEnv161, inApp: true }) === "", "r430 gate: inside the native app -> never shows (prompt variant suppressed)");
+    assert(gate161({ ...baseEnv161, hasPrompt: false, isIOS: true, inApp: true }) === "", "r430 gate: inside the native app -> never shows (iOS walkthrough suppressed)");
+    assert(gate161({ ...baseEnv161, visits: 5, elapsedMs: 60000, inApp: true }) === "", "r430 gate: inside the native app -> never shows (return visit, long elapsed)");
+    assert(gate161({ ...baseEnv161, visits: 1, elapsedMs: 25000, inApp: true }) === "", "r430 gate: inside the native app -> never shows (first visit at the ~25s mark)");
+    assert(gate161({ ...baseEnv161, inApp: false }) === "prompt", "r430 gate: inApp false leaves the prompt outcome unchanged");
+    assert(gate161({ ...baseEnv161, hasPrompt: false, isIOS: true, inApp: false }) === "ios", "r430 gate: inApp false leaves the iOS outcome unchanged");
 
     // ---- iOS detector (the REAL a2hsIsIOS161, vm) ----
     const iosSrc161 = appJs.slice(appJs.indexOf("function a2hsIsIOS161"), appJs.indexOf("function initA2HS161"));
@@ -6121,6 +6128,15 @@ try {
     assert(ios161("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1") === false, "r161 ios: Chrome on iOS is excluded (its toolbar is not Safari's)");
     assert(ios161("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 312.0") === false, "r161 ios: the Instagram in-app browser is excluded (no Share-sheet install there)");
     assert(ios161("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36") === false, "r161 ios: Android Chrome is not the walkthrough audience");
+
+    // ---- Native-shell detector (the REAL a2hsInApp430, vm) ----
+    const inAppSrc430 = appJs.slice(appJs.indexOf("function a2hsInApp430"), appJs.indexOf("function a2hsIsIOS161"));
+    const inApp430 = (win) => { const c = vm.createContext({ console, window: win }); vm.runInContext(inAppSrc430 + "\n;this.__f = a2hsInApp430;", c); return c.__f(); };
+    assert(inApp430({ Capacitor: { isNativePlatform: () => true } }) === true, "r430 inapp: the Capacitor bridge on a native platform -> in-app");
+    assert(inApp430({ Capacitor: { isNativePlatform: () => false } }) === false, "r430 inapp: the Capacitor web SDK in a browser -> not in-app");
+    assert(inApp430({ Capacitor: {} }) === true, "r430 inapp: a bridge object without the method still counts (older shell)");
+    assert(inApp430({}) === false, "r430 inapp: no bridge -> ordinary web page");
+    assert(inApp430(undefined) === false, "r430 inapp: no window at all -> not in-app, never a crash");
 
     // ---- Registration guard (the REAL registerSW161, vm) ----
     const regSrc161 = appJs.slice(appJs.indexOf("function registerSW161"), appJs.indexOf("function a2hsGate161"));
