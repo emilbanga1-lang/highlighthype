@@ -16756,7 +16756,9 @@ wireBtlChrome143();
    2. a2hsGate161 — the pure show/don't-show decision for the
       Add to Home Screen hint (kept pure so §69 can run it in
       a vm): never when already standalone, never after a
-      dismissal, never in a first visit's first seconds — a
+      dismissal, never inside the native app shell (R430:
+      env.inApp, via a2hsInApp430), never in a first visit's
+      first seconds — a
       return visit (visits >= 2) earns it at once, a first
       visit after ~25s. Then: a captured Chromium install
       prompt wins ("prompt"); iOS Safari, which has no prompt,
@@ -16783,7 +16785,7 @@ function registerSW161() {
 registerSW161();
 
 function a2hsGate161(env) {
-  if (!env || env.standalone || env.dismissed) return "";
+  if (!env || env.standalone || env.dismissed || env.inApp) return "";
   if (env.visits < 2 && env.elapsedMs < 25000) return "";
   if (env.hasPrompt) return "prompt";
   if (env.isIOS) return "ios";
@@ -16794,6 +16796,27 @@ function a2hsStandalone161() {
   try {
     if (typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) return true;
     return typeof navigator !== "undefined" && navigator.standalone === true;
+  } catch { return false; }
+}
+/* Round 430 (2026-12-29, Emil): the native-shell detector.
+   Inside the Capacitor app (com.highlighthype.app, which loads
+   the live site) the A2HS gate's standalone check never trips —
+   the webview reports neither display-mode: standalone nor
+   navigator.standalone — so the "Get the app / Add to Home
+   Screen" bar showed INSIDE the app, where it is nonsense.
+   Capacitor injects its bridge as window.Capacitor in the
+   native webview; on the plain web the object is absent (or,
+   with the web SDK loaded, isNativePlatform() is false). The
+   gate stays pure: this helper makes the call, the wiring
+   passes env.inApp, and the gate never shows the bar in-app.
+   Mobile-web behavior is otherwise unchanged. */
+function a2hsInApp430() {
+  try {
+    if (typeof window === "undefined") return false;
+    const cap430 = window.Capacitor;
+    if (!cap430) return false;
+    if (typeof cap430.isNativePlatform === "function") return !!cap430.isNativePlatform();
+    return true;
   } catch { return false; }
 }
 function a2hsIsIOS161() {
@@ -16831,6 +16854,7 @@ function initA2HS161() {
     try { dismissed161 = hhStorageGet("hh_a2hs_dismissed161") === "1"; } catch { dismissed161 = false; }
     const mode161 = a2hsGate161({
       standalone: a2hsStandalone161(),
+      inApp: a2hsInApp430(),
       dismissed: dismissed161,
       visits: visits161,
       elapsedMs: Date.now() - startedAt161,
